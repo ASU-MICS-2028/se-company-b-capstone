@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.core.types import Km
+from app.core.types import Km, OdometerKm
 
 Powertrain = Literal["petrol", "diesel", "hybrid", "plug_in_hybrid", "electric"]
 BodyStyle = Literal["sedan", "hatchback", "suv", "other", "unknown"]
@@ -51,7 +51,7 @@ class VehicleIn(BaseModel):
     last_oil_meets_spec: bool | None = None
     handbook_confirmed: bool = False
     nickname: str | None = Field(None, max_length=40)
-    odometer_km: Km = Field(ge=0, max_digits=9, decimal_places=1, examples=[48000])
+    odometer_km: OdometerKm = Field(description="Whole km, 0 to 1,000,000")
 
 
 class VehiclePatch(BaseModel):

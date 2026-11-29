@@ -151,7 +151,9 @@ def test_unlisted_car_is_saved_as_manual(client, catalogue):
 
 
 @pytest.mark.parametrize(
-    "odometer", [-5, None, "missing"], ids=["negative (3a)", "null (3b)", "blank (3b)"]
+    "odometer",
+    [-5, None, "missing", 48000.5, 1_000_001],
+    ids=["negative (3a)", "null (3b)", "blank (3b)", "fraction", "over 1,000,000"],
 )
 def test_bad_odometer_blocks_save(client, catalogue, odometer):
     """AT-US02-3a/3b: 422 pointing at odometer_km, and no vehicle is created."""
