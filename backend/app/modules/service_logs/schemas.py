@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from app.core.types import Km, OdometerKm
 
@@ -19,16 +19,12 @@ ServiceKey = Literal[
 
 class OdometerIn(BaseModel):
     odometer_km: OdometerKm = Field(description="Whole km, 0 to 1,000,000")
-    read_at: datetime | None = Field(None, description="Defaults to now. Future rejected.")
-    confirm_lower: bool = Field(
-        False, description="Must be true to save a reading lower than the latest (US-04)"
-    )
-    confirm_jump: bool = Field(
-        False, description="Must be true if the rise is over 1,000 km/day since the latest reading"
-    )
+    read_at: AwareDatetime | None = Field(None, description="Defaults to now. Future rejected.")
 
 
 class OdometerOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     odometer_km: Km
     read_at: datetime
@@ -41,16 +37,14 @@ class ServiceLogIn(BaseModel):
     service_keys: list[ServiceKey] = Field(min_length=1, examples=[["engine_oil_and_filter"]])
     service_date: date = Field(description="Future dates rejected (400 `future_date`)")
     odometer_km: OdometerKm | None = Field(None, description="Whole km, 0 to 1,000,000")
-    confirm_lower: bool = Field(False, description="Required if odometer_km < latest reading")
-    confirm_jump: bool = Field(
-        False, description="Must be true if the rise is over 1,000 km/day since the latest reading"
-    )
     oil_meets_spec: bool | None = None
     minder_reset_on: date | None = Field(None, description="Honda Minder reset (R09)")
     notes: str | None = Field(None, max_length=500)
 
 
 class ServiceLogOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     service_key: ServiceKey
     service_date: date

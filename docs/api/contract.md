@@ -1,15 +1,15 @@
 # API contract v1
 
-**Status:** draft for team review (#11). Implemented: auth (#49), catalogue and vehicles (#50). · **Base path:** `/api/v1` · **Live spec:** Swagger at http://localhost:8000/docs (OpenAPI at `/openapi.json`)
+**Status:** draft for team review (#11). Implemented: auth (#49), catalogue and vehicles (#50), service logs and odometer readings (#82). · **Base path:** `/api/v1` · **Live spec:** Swagger at http://localhost:8000/docs (OpenAPI at `/openapi.json`)
 
-Apart from auth and vehicles, every route below exists in the backend as a **stub** with real request/response schemas that returns example data. Real logic lands in the issue named per endpoint. Frontend work (#51) can build against the stubs now. The Pydantic schemas in `backend/app/modules/*/schemas.py` are the source of truth; if this page and Swagger disagree, Swagger wins and this page gets fixed.
+Routes for reminders, mechanics and admin operations return example data through **stubs** with request and response schemas. Real logic lands in the issue named per endpoint. Frontend work (#51) can build against the stubs now. The Pydantic schemas in `backend/app/modules/*/schemas.py` define the Swagger contract.
 
 ## Conventions
 
 - **JSON**, `snake_case` keys, UTF-8.
 - **Dates** ISO 8601: `date` = `YYYY-MM-DD`; `datetime` = UTC with offset (`2026-11-23T06:00:00Z`). Datetimes sent without an offset are rejected. The reminder engine evaluates calendar dates in `Africa/Accra`.
 - **Distance** in kilometres. Decimals are JSON numbers; exact thresholds keep their fraction (`16093.44`). **Odometer inputs are whole km, 0–1,000,000** (Elise, #68).
-- **Auth:** `Authorization: Bearer <token>` from `/auth/login` or `/auth/register`. Roles: `driver`, `mechanic`, `admin`. Auth and vehicle endpoints are real (#49, #50). The other routes are still stubs that accept the header without checking it, and each gets `CurrentUser` / `require_role(...)` when its logic lands.
+- **Auth:** `Authorization: Bearer <token>` from `/auth/login` or `/auth/register`. Roles: `driver`, `mechanic`, `admin`. Implemented routes use `CurrentUser` or `require_role(...)` where authentication is required.
 - **Ownership:** a driver only ever sees their own vehicles. Another user's vehicle returns **404**, not 403, so IDs don't leak.
 - **Pagination** on growing lists: `?page=1&page_size=20` (max 100). Response:
 
@@ -90,13 +90,14 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
 ## Decisions (Elise, #68 review)
 
-- **Lower odometer reading:** ask to confirm, don't reject (US-04): `409 odometer_lower_than_latest` unless `confirm_lower: true`. An **unusual jump** (more than about 1,000 km a day since the latest reading) is handled the same way, with `409 odometer_jump_unusual` unless `confirm_jump: true`. *Germain to confirm the 1,000 km/day threshold against the rule spec.*
 - **Phone:** a country picker defaulting to Ghana, stored as E.164. A local `0…` number is accepted for Ghana (#91).
 - **Snooze:** at most 30 days, and overdue reminders can't be snoozed (risk R-12). *Alice to add snooze to US-05/US-06.*
 - **Odometer update screen:** `POST /odometer-readings` has no story or screen yet. *Alice and Elise to add one.*
 
 ## Open questions
 
+- **US-04 lower mileage:** The #68 review proposed a confirmation override. The #82 implementation follows the reminder rules and requires correction. The story and acceptance case still describe confirmation and need team alignment.
+- **Unusual odometer increases:** The #68 review proposed `409 odometer_jump_unusual` and `confirm_jump` for increases over 1,000 km per day. The threshold is pending confirmation.
 - **Air-filter search links:** R05, R08 and R10 have no `search_service` until a matching category exists. *Germain to confirm.*
 
 ## Auth
@@ -408,7 +409,7 @@ Response:
 - **Supports:** US-04 · Log service
 - **Implemented in:** #82
 - **Success:** `200`
-- **Errors:** 404
+- **Errors:** 401 · 404 · 422 invalid pagination
 
 Response:
 
@@ -435,12 +436,13 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/service-logs` — Log service
 
-- **Purpose:** One row per `service_keys` entry (a combined engine+cabin filter job is two keys). Also records the odometer reading if given.
+- **Purpose:** One row per `service_keys` entry (a combined engine+cabin filter job is two keys). If mileage is supplied, saves one odometer reading timestamped when submitted, in the same transaction as the service rows.
 - **Auth:** owner
 - **Supports:** US-04 · Log service
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_date` · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` (over 1,000 km/day) unless `confirm_jump: true` · 404 · 422 (odometer not a whole km in 0–1,000,000)
+- **Errors:** 400 `future_date` for a service or Minder reset date after today in Accra · 401 · 404 · 409 `odometer_lower_than_latest` · 422 invalid input
+- On `409`, the error includes `details.latest_odometer_km`. The driver must correct the mileage before saving. A rejected request creates neither service rows nor an odometer reading.
 
 Request:
 
@@ -449,7 +451,10 @@ Request:
   "service_keys": [
     "engine_oil_and_filter"
   ],
-  "service_date": "2026-06-01"
+  "service_date": "2026-06-01",
+  "odometer_km": 40000,
+  "oil_meets_spec": true,
+  "notes": "0W-16 synthetic"
 }
 ```
 
@@ -478,7 +483,7 @@ Response:
 - **Supports:** US-02
 - **Implemented in:** #82
 - **Success:** `200`
-- **Errors:** 404
+- **Errors:** 401 · 404 · 422 invalid pagination
 
 Response:
 
@@ -500,12 +505,13 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/odometer-readings` — Record odometer
 
-- **Purpose:** Add a reading (`source: manual`). `read_at` defaults to now.
+- **Purpose:** Add a reading (`source: manual`). `read_at` defaults to now. When supplied, it must include a UTC offset.
 - **Auth:** owner
 - **Supports:** US-02, US-05
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_reading` · 409 `odometer_lower_than_latest` unless `confirm_lower` · 409 `odometer_jump_unusual` (over 1,000 km/day since the latest reading) unless `confirm_jump` · 422 (not a whole km in 0–1,000,000)
+- **Errors:** 400 `future_reading` · 401 · 404 · 409 `odometer_lower_than_latest` · 422 invalid input
+- Lower mileage requires correction as described for service logs.
 
 Request:
 
@@ -520,7 +526,7 @@ Response:
 ```json
 {
   "id": 1,
-  "odometer_km": 48000.0,
+  "odometer_km": 53000.0,
   "read_at": "2026-11-21T09:00:00Z",
   "source": "manual"
 }
