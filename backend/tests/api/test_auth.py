@@ -62,12 +62,12 @@ def test_sign_up_with_phone_only_and_log_in_with_spaces(client):
     "overrides",
     [
         {"email": None},  # neither email nor phone
-        {"phone": "0200000001"},  # not international
+        {"phone": "200000001"},  # neither +country nor a leading 0
         {"password": "short"},
         {"full_name": "   "},
         {"email": "not-an-email"},
     ],
-    ids=["no-contact", "local-phone", "short-password", "blank-name", "bad-email"],
+    ids=["no-contact", "no-prefix-phone", "short-password", "blank-name", "bad-email"],
 )
 def test_invalid_sign_up_is_422(client, overrides):
     assert register(client, **overrides).status_code == 422
@@ -119,3 +119,18 @@ def test_require_role_blocks_other_roles(client):
         assert res.status_code == 403 and res.json()["error"]["code"] == "forbidden"
     finally:
         app.router.routes[:] = [r for r in app.router.routes if r.path != "/_probe/admin"]
+
+
+@pytest.mark.parametrize("local", ["024 123 4567", "0241234567", "00233241234567"])
+def test_local_ghana_number_is_stored_as_e164(client, local):
+    """Elise on #68: country picker defaults to Ghana; accept the leading-0 local form."""
+    res = register(client, email=None, phone=local)
+    assert res.status_code == 201, res.text
+    assert res.json()["user"]["phone"] == "+233241234567"
+    login = client.post(f"{V}/login", json={"login": "024 123 4567", "password": AMA["password"]})
+    assert login.status_code == 200
+
+
+def test_local_number_for_unsupported_country_is_rejected(client):
+    res = register(client, email=None, phone="0241234567", phone_country="NG")
+    assert res.status_code == 422

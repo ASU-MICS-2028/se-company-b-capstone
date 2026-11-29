@@ -5,17 +5,33 @@ from pydantic import BaseModel, EmailStr, Field, field_validator, model_validato
 PHONE = re.compile(r"^\+\d{8,15}$")  # E.164
 
 
-def normalise_phone(value: str) -> str:
-    """'+233 20 000-0001' -> '+233200000001'. Spaces, dashes, dots and brackets are ignored."""
-    return re.sub(r"[\s\-.()]", "", value)
+# Country picker codes the backend can turn a local number into E.164 for (Elise, #68).
+# Other countries must send the number with its + prefix.
+DIAL_CODES = {"GH": "233"}
+
+
+def normalise_phone(value: str, country: str = "GH") -> str:
+    """To E.164. Separators are ignored; a local number with a leading 0 uses the country code.
+
+    '+233 20 000-0001' -> '+233200000001' · '024 123 4567' (GH) -> '+233241234567'
+    """
+    v = re.sub(r"[\s\-.()]", "", value)
+    if v.startswith("00"):
+        return "+" + v[2:]
+    if v.startswith("0") and country in DIAL_CODES:
+        return f"+{DIAL_CODES[country]}{v[1:]}"
+    return v
 
 
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=1, max_length=120, examples=["Ama Mensah"])
     email: EmailStr | None = Field(None, examples=["ama@example.com"])
     phone: str | None = Field(
-        None, examples=["+233 20 123 4567"], description="International format; spaces allowed"
+        None,
+        examples=["024 123 4567"],
+        description="E.164 (+233...) or a local number with a leading 0 for `phone_country`",
     )
+    phone_country: str = Field("GH", description="ISO country from the sign-up picker")
     password: str = Field(min_length=8, max_length=128)
 
     @field_validator("full_name")
@@ -35,13 +51,14 @@ class RegisterRequest(BaseModel):
     def _e164(cls, v: str | None) -> str | None:
         if not v:
             return None
-        v = normalise_phone(v)
-        if not PHONE.match(v):
-            raise ValueError("phone must be in international format, e.g. +233201234567")
-        return v
+        return v  # normalised with phone_country in _email_or_phone
 
     @model_validator(mode="after")
     def _email_or_phone(self):
+        if self.phone:
+            self.phone = normalise_phone(self.phone, self.phone_country)
+            if not PHONE.match(self.phone):
+                raise ValueError("phone: use +233... or a local number starting with 0")
         if not (self.email or self.phone):
             raise ValueError("email or phone is required")
         return self

@@ -54,10 +54,10 @@ def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenO
 
 def login(db: Session, body: LoginRequest) -> TokenOut:
     login_id = body.login.strip()
-    if login_id.startswith("+"):
-        user = repository.get_by_phone(db, normalise_phone(login_id))
-    else:
+    if "@" in login_id:
         user = repository.get_by_email(db, login_id.lower())
+    else:  # phone: +233..., 00233... or a local Ghana number 024...
+        user = repository.get_by_phone(db, normalise_phone(login_id))
     if not verify_password(body.password, user.password_hash if user else DUMMY_HASH) or not user:
         raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
     return issue_token(user)
