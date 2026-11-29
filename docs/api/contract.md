@@ -93,18 +93,18 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 - **Odometer rollback:** US-04 says "ask to confirm"; the rule spec says reject through the normal write path. The contract follows US-04 (`409` unless `confirm_lower: true`) and the engine treats confirmed-lower history as needing correction. *A&E + G&I to agree.*
 - **Air-filter search links:** R05, R08 and R10 have no `search_service` until a matching category exists. *Germain to confirm.*
 - **Snooze rules:** maximum length, and whether overdue cards can be snoozed. *A&E.*
-- **Phone format:** international (`+233…`) required for sign-up; spaces, dashes and brackets are stripped. *A&E to confirm.*
+- ~~Phone format~~ **Decided (Elise, #68):** a country picker defaulting to Ghana, stored as E.164; a local `0…` number is accepted for Ghana. Done in #91.
 
 ## Auth
 
 ### POST `/api/v1/auth/register` — Register
 
-- **Purpose:** Create a **driver** account with email **or** phone (spaces in the phone are ignored) and log in. A `role` in the body is ignored; admins and mechanics are created with `python -m app.modules.auth.cli`.
+- **Purpose:** Create a **driver** account with email **or** phone, and log in. Phone is E.164 (`+233…`) or a local number with a leading 0 plus `phone_country` (default `GH`, from the sign-up country picker), e.g. `024 123 4567` → `+233241234567`. Spaces, dashes and brackets are ignored. A `role` in the body is ignored; admins and mechanics are created with `python -m app.modules.auth.cli`.
 - **Auth:** none
 - **Supports:** US-01 · Sign up
 - **Implemented in:** #49 (done)
 - **Success:** `201`
-- **Errors:** 422 `validation_error` (neither email nor phone, non-international phone, password under 8, blank name) · 409 `account_exists` ("An account with this email exists" / "...phone number exists")
+- **Errors:** 422 `validation_error` (neither email nor phone, a phone that's neither `+…` nor a supported local `0…`, password under 8, blank name) · 409 `account_exists` ("An account with this email exists" / "...phone number exists")
 
 Request:
 
