@@ -35,7 +35,8 @@ def list_service_logs(vehicle_id: int, _: BearerToken, page: Paging) -> Page[Ser
 
 @router.post("/service-logs", status_code=status.HTTP_201_CREATED)
 def create_service_log(vehicle_id: int, body: ServiceLogIn, _: BearerToken) -> list[ServiceLogOut]:
-    """US-04. One row per service_key. 409 `odometer_lower_than_latest` unless confirm_lower."""
+    """US-04. One row per service_key. 409 `odometer_lower_than_latest` unless confirm_lower;
+    409 `odometer_jump_unusual` (over 1,000 km/day) unless confirm_jump."""
     return [_LOG]
 
 
@@ -46,5 +47,6 @@ def list_odometer_readings(vehicle_id: int, _: BearerToken, page: Paging) -> Pag
 
 @router.post("/odometer-readings", status_code=status.HTTP_201_CREATED)
 def create_odometer_reading(vehicle_id: int, body: OdometerIn, _: BearerToken) -> OdometerOut:
-    """409 `odometer_lower_than_latest` unless confirm_lower. 400 `future_reading`."""
+    """409 `odometer_lower_than_latest` unless confirm_lower; 409 `odometer_jump_unusual`
+    (over 1,000 km/day since the latest reading) unless confirm_jump. 400 `future_reading`."""
     return _READING

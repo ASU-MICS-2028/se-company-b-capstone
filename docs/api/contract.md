@@ -1,15 +1,15 @@
 # API contract v1
 
-**Status:** draft for team review (#11). Auth is implemented (#49). · **Base path:** `/api/v1` · **Live spec:** Swagger at http://localhost:8000/docs (OpenAPI at `/openapi.json`)
+**Status:** draft for team review (#11). Implemented: auth (#49), catalogue and vehicles (#50). · **Base path:** `/api/v1` · **Live spec:** Swagger at http://localhost:8000/docs (OpenAPI at `/openapi.json`)
 
-Apart from auth, every route below exists in the backend as a **stub** with real request/response schemas that returns example data. Real logic lands in the issue named per endpoint. Frontend work (#51) can build against the stubs now. The Pydantic schemas in `backend/app/modules/*/schemas.py` are the source of truth; if this page and Swagger disagree, Swagger wins and this page gets fixed.
+Apart from auth and vehicles, every route below exists in the backend as a **stub** with real request/response schemas that returns example data. Real logic lands in the issue named per endpoint. Frontend work (#51) can build against the stubs now. The Pydantic schemas in `backend/app/modules/*/schemas.py` are the source of truth; if this page and Swagger disagree, Swagger wins and this page gets fixed.
 
 ## Conventions
 
 - **JSON**, `snake_case` keys, UTF-8.
 - **Dates** ISO 8601: `date` = `YYYY-MM-DD`; `datetime` = UTC with offset (`2026-11-23T06:00:00Z`). Datetimes sent without an offset are rejected. The reminder engine evaluates calendar dates in `Africa/Accra`.
-- **Distance** in kilometres. Decimals are JSON numbers; exact thresholds keep their fraction (`16093.44`).
-- **Auth:** `Authorization: Bearer <token>` from `/auth/login` or `/auth/register`. Roles: `driver`, `mechanic`, `admin`. Auth endpoints are real (#49). The other routes are still stubs that accept the header without checking it, and each gets `CurrentUser` / `require_role(...)` when its logic lands.
+- **Distance** in kilometres. Decimals are JSON numbers; exact thresholds keep their fraction (`16093.44`). **Odometer inputs are whole km, 0–1,000,000** (Elise, #68).
+- **Auth:** `Authorization: Bearer <token>` from `/auth/login` or `/auth/register`. Roles: `driver`, `mechanic`, `admin`. Auth and vehicle endpoints are real (#49, #50). The other routes are still stubs that accept the header without checking it, and each gets `CurrentUser` / `require_role(...)` when its logic lands.
 - **Ownership:** a driver only ever sees their own vehicles. Another user's vehicle returns **404**, not 403, so IDs don't leak.
 - **Pagination** on growing lists: `?page=1&page_size=20` (max 100). Response:
 
@@ -88,23 +88,27 @@ Apart from auth, every route below exists in the backend as a **stub** with real
 | `lat`/`lng`, neighbourhood centroids | Not exposed; only `distance_km` |
 | `test_purpose`, `seed_reference_time` | Not exposed (fixture/test only) |
 
+## Decisions (Elise, #68 review)
+
+- **Lower odometer reading:** ask to confirm, don't reject (US-04): `409 odometer_lower_than_latest` unless `confirm_lower: true`. An **unusual jump** (more than about 1,000 km a day since the latest reading) is handled the same way, with `409 odometer_jump_unusual` unless `confirm_jump: true`. *Germain to confirm the 1,000 km/day threshold against the rule spec.*
+- **Phone:** a country picker defaulting to Ghana, stored as E.164. A local `0…` number is accepted for Ghana (#91).
+- **Snooze:** at most 30 days, and overdue reminders can't be snoozed (risk R-12). *Alice to add snooze to US-05/US-06.*
+- **Odometer update screen:** `POST /odometer-readings` has no story or screen yet. *Alice and Elise to add one.*
+
 ## Open questions
 
-- **Odometer rollback:** US-04 says "ask to confirm"; the rule spec says reject through the normal write path. The contract follows US-04 (`409` unless `confirm_lower: true`) and the engine treats confirmed-lower history as needing correction. *A&E + G&I to agree.*
 - **Air-filter search links:** R05, R08 and R10 have no `search_service` until a matching category exists. *Germain to confirm.*
-- **Snooze rules:** maximum length, and whether overdue cards can be snoozed. *A&E.*
-- ~~Phone format~~ **Decided (Elise, #68):** a country picker defaulting to Ghana, stored as E.164; a local `0…` number is accepted for Ghana. Done in #91.
 
 ## Auth
 
 ### POST `/api/v1/auth/register` — Register
 
-- **Purpose:** Create a **driver** account with email **or** phone, and log in. Phone is E.164 (`+233…`) or a local number with a leading 0 plus `phone_country` (default `GH`, from the sign-up country picker), e.g. `024 123 4567` → `+233241234567`. Spaces, dashes and brackets are ignored. A `role` in the body is ignored; admins and mechanics are created with `python -m app.modules.auth.cli`.
+- **Purpose:** Create a **driver** account with email **or** phone (spaces in the phone are ignored) and log in. A `role` in the body is ignored; admins and mechanics are created with `python -m app.modules.auth.cli`.
 - **Auth:** none
 - **Supports:** US-01 · Sign up
 - **Implemented in:** #49 (done)
 - **Success:** `201`
-- **Errors:** 422 `validation_error` (neither email nor phone, a phone that's neither `+…` nor a supported local `0…`, password under 8, blank name) · 409 `account_exists` ("An account with this email exists" / "...phone number exists")
+- **Errors:** 422 `validation_error` (neither email nor phone, non-international phone, password under 8, blank name) · 409 `account_exists` ("An account with this email exists" / "...phone number exists")
 
 Request:
 
@@ -112,7 +116,8 @@ Request:
 {
   "full_name": "Ama Mensah",
   "email": "ama@example.com",
-  "phone": "+233 20 123 4567",
+  "phone": "024 123 4567",
+  "phone_country": "GH",
   "password": "Demo-pass-2026"
 }
 ```
@@ -128,7 +133,7 @@ Response:
     "id": 1,
     "full_name": "Ama Mensah",
     "email": "ama@example.com",
-    "phone": "+233201234567",
+    "phone": "+233241234567",
     "role": "driver"
   }
 }
@@ -163,7 +168,7 @@ Response:
     "id": 1,
     "full_name": "Ama Mensah",
     "email": "ama@example.com",
-    "phone": "+233201234567",
+    "phone": "+233241234567",
     "role": "driver"
   }
 }
@@ -185,7 +190,7 @@ Response:
   "id": 1,
   "full_name": "Ama Mensah",
   "email": "ama@example.com",
-  "phone": "+233201234567",
+  "phone": "+233241234567",
   "role": "driver"
 }
 ```
@@ -195,10 +200,10 @@ Response:
 
 ### GET `/api/v1/vehicle-models` — List catalogue
 
-- **Purpose:** Picker for register-vehicle. Optional `make`, `model` filters. Not paginated (8 rows).
+- **Purpose:** Picker for register-vehicle. Optional case-insensitive `make`, `model` filters. Not paginated (8 rows).
 - **Auth:** none
 - **Supports:** US-02 · Register vehicle
-- **Implemented in:** #50
+- **Implemented in:** #50 (done)
 - **Success:** `200`
 - **Errors:** —
 
@@ -207,17 +212,16 @@ Response:
 ```json
 [
   {
-    "catalogue_id": "V03",
+    "catalogue_id": "V01",
     "make": "Toyota",
     "model": "Corolla",
-    "year_from": 2023,
-    "year_to": 2025,
+    "year_from": 2014,
+    "year_to": 2018,
     "powertrains": [
-      "petrol",
-      "hybrid"
+      "petrol"
     ],
-    "rules_supported": true,
-    "note": null
+    "rules_supported": false,
+    "note": "Catalogue entry only. Match an owner handbook before enabling a schedule."
   }
 ]
 ```
@@ -227,10 +231,10 @@ Response:
 
 ### GET `/api/v1/vehicles` — List my vehicles
 
-- **Purpose:** Caller's own vehicles only. Paginated.
+- **Purpose:** Caller's own vehicles only. Paginated. A new driver gets `items: []` (empty garage).
 - **Auth:** driver
 - **Supports:** US-01 (empty garage), US-02
-- **Implemented in:** #50
+- **Implemented in:** #50 (done)
 - **Success:** `200`
 - **Errors:** 401
 
@@ -255,7 +259,7 @@ Response:
       "nickname": null,
       "reminder_support": "supported",
       "latest_odometer_km": 48000.0,
-      "latest_odometer_at": "2026-11-21T09:00:00Z"
+      "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
     }
   ],
   "page": 1,
@@ -266,12 +270,12 @@ Response:
 
 ### POST `/api/v1/vehicles` — Register vehicle
 
-- **Purpose:** Create a vehicle and its first odometer reading. Omit `catalogue_id` for manual entry; response `reminder_support: limited` drives the "reminders may be limited" message.
+- **Purpose:** Create a vehicle and its first odometer reading. Without `catalogue_id`, the server matches make + model + year + powertrain against the catalogue (case-insensitive) and stores the catalogue spelling; no match = manual car (`catalogue_id: null`). `reminder_support` is `supported` only when a rule's applicability matches the exact market, year, powertrain and body style; otherwise `limited`, which drives the "reminders may be limited" message.
 - **Auth:** driver
 - **Supports:** US-02, US-03 · Register vehicle
-- **Implemented in:** #50
+- **Implemented in:** #50 (done)
 - **Success:** `201`
-- **Errors:** 422 (negative/blank odometer, bad enum) · 400 `unknown_catalogue_id`
+- **Errors:** 401 · 422 (odometer missing, fractional, negative or over 1,000,000; blank make/model; bad enum) · 400 `unknown_catalogue_id`, `catalogue_mismatch` (explicit `catalogue_id` doesn't cover the car)
 
 Request:
 
@@ -281,6 +285,11 @@ Request:
   "model": "Corolla",
   "model_year": 2025,
   "powertrain": "petrol",
+  "body_style": "sedan",
+  "source_market": "US",
+  "driving_condition": "normal",
+  "last_oil_meets_spec": true,
+  "handbook_confirmed": true,
   "odometer_km": 48000
 }
 ```
@@ -304,7 +313,7 @@ Response:
   "nickname": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
-  "latest_odometer_at": "2026-11-21T09:00:00Z"
+  "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
 }
 ```
 
@@ -313,9 +322,9 @@ Response:
 - **Purpose:** One vehicle.
 - **Auth:** owner
 - **Supports:** US-02
-- **Implemented in:** #50
+- **Implemented in:** #50 (done)
 - **Success:** `200`
-- **Errors:** 404 if missing **or** owned by someone else
+- **Errors:** 401 · 404 if missing **or** owned by someone else
 
 Response:
 
@@ -336,18 +345,18 @@ Response:
   "nickname": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
-  "latest_odometer_at": "2026-11-21T09:00:00Z"
+  "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
 }
 ```
 
 ### PATCH `/api/v1/vehicles/{vehicle_id}` — Update vehicle
 
-- **Purpose:** Change configuration fields used by rule matching. Odometer goes through odometer-readings.
+- **Purpose:** Change configuration fields used by rule matching; `reminder_support` is recomputed. `null` for a required field (e.g. `body_style`) is ignored. Odometer goes through odometer-readings.
 - **Auth:** owner
 - **Supports:** US-02
-- **Implemented in:** #50
+- **Implemented in:** #50 (done)
 - **Success:** `200`
-- **Errors:** 404 · 422
+- **Errors:** 401 · 404 · 422
 
 Request:
 
@@ -373,21 +382,21 @@ Response:
   "regular_dusty_gravel_or_visible_soot": null,
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
-  "nickname": null,
+  "nickname": "Blue",
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
-  "latest_odometer_at": "2026-11-21T09:00:00Z"
+  "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
 }
 ```
 
 ### DELETE `/api/v1/vehicles/{vehicle_id}` — Delete vehicle
 
-- **Purpose:** Deletes the vehicle with its readings, logs and snoozes.
+- **Purpose:** Deletes the vehicle with its readings, logs, snoozes and Minder prompts.
 - **Auth:** owner
 - **Supports:** AC-06
-- **Implemented in:** #50
+- **Implemented in:** #50 (done)
 - **Success:** `204`
-- **Errors:** 404
+- **Errors:** 401 · 404
 
 
 ## Service logs and odometer
@@ -431,7 +440,7 @@ Response:
 - **Supports:** US-04 · Log service
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_date` · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 404 · 422
+- **Errors:** 400 `future_date` · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` (over 1,000 km/day) unless `confirm_jump: true` · 404 · 422 (odometer not a whole km in 0–1,000,000)
 
 Request:
 
@@ -496,7 +505,7 @@ Response:
 - **Supports:** US-02, US-05
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_reading` · 409 `odometer_lower_than_latest` unless `confirm_lower` · 422 negative
+- **Errors:** 400 `future_reading` · 409 `odometer_lower_than_latest` unless `confirm_lower` · 409 `odometer_jump_unusual` (over 1,000 km/day since the latest reading) unless `confirm_jump` · 422 (not a whole km in 0–1,000,000)
 
 Request:
 
@@ -573,12 +582,12 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/snooze` — Snooze
 
-- **Purpose:** Hide a card until a date. Stored in `reminder_snoozes`.
+- **Purpose:** Hide a card until a date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
 - **Auth:** owner
 - **Supports:** Reminder view
 - **Implemented in:** #44
 - **Success:** `200`
-- **Errors:** 404 rule not applicable to this vehicle · 422
+- **Errors:** 409 `cannot_snooze_overdue` · 422 `snooze_too_long` · 404 rule not applicable to this vehicle
 
 Request:
 
