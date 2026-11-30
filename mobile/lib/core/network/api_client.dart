@@ -7,16 +7,18 @@ import 'package:http/http.dart' as http;
 import '../error/exceptions.dart';
 
 typedef TokenProvider = Future<String?> Function();
+typedef UnauthorizedHandler = Future<void> Function();
 
 /// Thin HTTP client shared across all feature remote data sources.
 ///
 /// Handles base URL resolution, optional Bearer token injection, JSON decoding,
-/// and AutoCare's standard `{"error": {"code", "message", "details"}}` envelope.
+/// 401 session-expiry notification, and AutoCare's standard error envelope.
 class ApiClient {
   ApiClient({
     required http.Client client,
     required String baseUrl,
     this.tokenProvider,
+    this.onUnauthorized,
     this.timeout = const Duration(seconds: 10),
   }) : _client = client,
        _baseUri = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/');
@@ -24,6 +26,7 @@ class ApiClient {
   final http.Client _client;
   final Uri _baseUri;
   final TokenProvider? tokenProvider;
+  final UnauthorizedHandler? onUnauthorized;
   final Duration timeout;
 
   Future<Map<String, dynamic>> getJson(
@@ -34,7 +37,7 @@ class ApiClient {
     final uri = _resolve(path, queryParameters);
     final headers = await _buildHeaders(authenticated: authenticated);
     final response = await _send(() => _client.get(uri, headers: headers));
-    return _decodeObject(response);
+    return _decodeObject(response, authenticated: authenticated);
   }
 
   Future<dynamic> postJson(
@@ -50,7 +53,7 @@ class ApiClient {
     final response = await _send(
       () => _client.post(uri, headers: headers, body: jsonEncode(body)),
     );
-    return _decodeDynamic(response);
+    return _decodeDynamic(response, authenticated: authenticated);
   }
 
   Future<Map<String, dynamic>> patchJson(
@@ -66,7 +69,7 @@ class ApiClient {
     final response = await _send(
       () => _client.patch(uri, headers: headers, body: jsonEncode(body)),
     );
-    return _decodeObject(response);
+    return _decodeObject(response, authenticated: authenticated);
   }
 
   Future<void> delete(String path, {bool authenticated = false}) async {
@@ -74,6 +77,7 @@ class ApiClient {
     final headers = await _buildHeaders(authenticated: authenticated);
     final response = await _send(() => _client.delete(uri, headers: headers));
     if (response.statusCode < 200 || response.statusCode >= 300) {
+      await _notifyIfUnauthorized(response, authenticated: authenticated);
       throw _parseApiError(response);
     }
   }
@@ -116,8 +120,11 @@ class ApiClient {
     }
   }
 
-  Map<String, dynamic> _decodeObject(http.Response response) {
-    final decoded = _decodeDynamic(response);
+  Future<Map<String, dynamic>> _decodeObject(
+    http.Response response, {
+    required bool authenticated,
+  }) async {
+    final decoded = await _decodeDynamic(response, authenticated: authenticated);
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
@@ -128,8 +135,12 @@ class ApiClient {
     );
   }
 
-  dynamic _decodeDynamic(http.Response response) {
+  Future<dynamic> _decodeDynamic(
+    http.Response response, {
+    required bool authenticated,
+  }) async {
     if (response.statusCode < 200 || response.statusCode >= 300) {
+      await _notifyIfUnauthorized(response, authenticated: authenticated);
       throw _parseApiError(response);
     }
     if (response.body.isEmpty) {
@@ -143,6 +154,17 @@ class ApiClient {
         code: 'invalid_json',
         message: 'Server returned malformed JSON',
       );
+    }
+  }
+
+  Future<void> _notifyIfUnauthorized(
+    http.Response response, {
+    required bool authenticated,
+  }) async {
+    if (authenticated &&
+        response.statusCode == HttpStatus.unauthorized &&
+        onUnauthorized != null) {
+      await onUnauthorized!();
     }
   }
 

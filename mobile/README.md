@@ -1,6 +1,6 @@
 # Nkenten AutoCare — Mobile (Flutter)
 
-Flutter mobile client (iOS & Android) for Nkenten AutoCare, built with **Clean Architecture** and **BLoC** (`flutter_bloc`), talking to the FastAPI backend in `../backend`.
+Flutter mobile client (iOS & Android) for Nkenten AutoCare, built with **Clean Architecture** and **BLoC** (`flutter_bloc`), aligned with ADR-006 and ADR-007 and talking to the FastAPI backend in `../backend`.
 
 ## Architecture
 
@@ -9,36 +9,46 @@ Feature-first Clean Architecture mirroring the backend's modules (`auth`, `vehic
 ```text
 lib/
   app/
-    app.dart                  # MaterialApp entry
-    di/injection.dart         # Dependency injection (get_it)
-    router/app_router.dart    # Route definitions and BlocProviders
-    theme/app_theme.dart      # Material 3 theme
+    app.dart                  # MaterialApp.router + global SessionCubit
+    di/injection.dart         # Root get_it setup calling per-feature di.dart hooks
+    router/
+      app_router.dart         # go_router routes + auth redirect guard
+      app_shell.dart          # Bottom navigation shell (Garage / Reminders / Mechanics)
+      router_refresh.dart     # Stream-to-Listenable adapter for GoRouter
+    theme/app_theme.dart      # Material 3 theme built from AppColors / AppRadii
   core/
     config/env.dart           # API_BASE_URL from --dart-define
     error/                    # ApiException, NetworkException, sealed Failure types
-    network/api_client.dart   # Shared HTTP client + backend error envelope parser
+    network/
+      api_client.dart         # Shared HTTP client, Bearer token hook, 401 expiry callback
+      network_info.dart       # Connectivity listener (connectivity_plus) for ADR-007
     result/result.dart        # Dart 3 sealed Result<T> (Success / Err)
+    session/                  # SessionCubit + SessionState (unknown/authenticated/unauthenticated)
+    storage/token_storage.dart # SecureTokenStorage (flutter_secure_storage)
+    sync/sync_status.dart     # SyncStatus enum (pending / synced / needsAttention)
+    theme/app_tokens.dart     # Single file for Figma color, spacing, and radius tokens
     usecase/usecase.dart      # UseCase<T, Params> & NoParams
+    widgets/                  # AppPrimaryButton, AppTextField, AppErrorBanner, AppEmptyState, AppLoadingIndicator
   features/
-    health/                   # Working reference vertical slice
+    health/                   # Working reference vertical slice (includes di.dart)
+      di.dart                 # registerHealthFeature(sl)
       data/                   # datasources, models (fromJson), repository impl
       domain/                 # entities, repository interface, usecases
       presentation/           # bloc (event/state/bloc), pages, widgets
-    auth/                     # US-01: register, login, token storage
-    vehicles/                 # US-02: catalogue + garage vehicles
-    service_logs/             # US-04: service history + odometer readings
+    auth/                     # US-01: register, login, session
+    vehicles/                 # US-02/03: catalogue + garage vehicles
+    service_logs/             # US-04: service history + odometer readings (offline-first)
     reminders/                # US-05..07: reminder cards + snooze
     mechanics/                # US-08..11: mechanic search + profile
   main.dart
 ```
 
-### Dependency direction
+### Dependency & collaboration conventions
 
-`presentation (BLoC / UI)` → `domain (usecases / entities / repository interfaces)` ← `data (datasources / models / repository impl)`
-
-- **Domain** has zero Flutter or HTTP imports.
-- **Data** catches transport/API exceptions and returns `Result<Entity>` (`Success` or `Err(Failure)`).
-- **Presentation** dispatches immutable `Event`s to a `Bloc`, which calls use cases and emits immutable `State`s (`equatable`).
+- **Dependency direction:** `presentation (Bloc/Cubit/UI)` → `domain (entities / repository interfaces / optional usecases)` ← `data (datasources / models / repository impl)`. Domain imports neither Flutter nor HTTP/storage packages.
+- **Cubits vs Blocs (ADR-006):** Use a `Cubit` for simple screens (lists, forms, toggles) and a `Bloc` for multi-step flows or multi-source state (e.g., logging a service with confirm dialogs, sync status).
+- **Per-feature DI:** Put `register<Feature>Feature(GetIt sl)` in `features/<name>/di.dart` and add a single call in `app/di/injection.dart` to avoid merge conflicts.
+- **Design tokens:** Update `core/theme/app_tokens.dart` once from Figma so all screens inherit consistent colors, radii, and spacing.
 
 ## Prerequisites
 
@@ -46,22 +56,24 @@ lib/
 
 ## Run locally
 
-Start the backend (`make dev-backend`), then run the mobile app:
+Start the backend (`make dev-backend`), or point directly at staging:
 
 ```bash
 cd mobile
 flutter pub get
+
+# Staging API (no local backend needed)
+flutter run --dart-define=API_BASE_URL=https://autocare.mesorablocks.online
+
+# Local backend on iOS simulator
 flutter run
-```
 
-By default the app calls `http://localhost:8000` (works on the iOS simulator). Override the API base URL with `--dart-define`:
-
-```bash
-# Android emulator (host machine loopback)
+# Local backend on Android emulator
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 
-# Staging API
-flutter run --dart-define=API_BASE_URL=https://autocare.mesorablocks.online
+# Physical Android device over USB
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=API_BASE_URL=http://localhost:8000
 ```
 
 ## Checks

@@ -84,5 +84,45 @@ void main() {
         throwsA(isA<NetworkException>()),
       );
     });
+
+    test(
+      'triggers onUnauthorized on 401 for authenticated requests only',
+      () async {
+        var unauthorizedCount = 0;
+        final mockClient = MockClient((_) async {
+          return http.Response(
+            jsonEncode({
+              'error': {
+                'code': 'unauthorized',
+                'message': 'Sign in to continue',
+              },
+            }),
+            401,
+          );
+        });
+
+        final api = ApiClient(
+          client: mockClient,
+          baseUrl: 'http://localhost:8000',
+          onUnauthorized: () async => unauthorizedCount++,
+        );
+
+        await expectLater(
+          () => api.postJson(
+            '/api/v1/auth/login',
+            body: {'login': 'a@b.com', 'password': 'wrong'},
+            authenticated: false,
+          ),
+          throwsA(isA<ApiException>()),
+        );
+        expect(unauthorizedCount, 0);
+
+        await expectLater(
+          () => api.getJson('/api/v1/auth/me', authenticated: true),
+          throwsA(isA<ApiException>()),
+        );
+        expect(unauthorizedCount, 1);
+      },
+    );
   });
 }
