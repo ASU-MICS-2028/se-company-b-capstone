@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Mechanic, MechanicService, ReminderRule, RuleApplicability
-from app.seed import SeedError, load, validate
+from app.seed import DEFAULT_DIR, SeedError, load, validate
 
 APPLIES = {
     "catalogue_id": "V03",
@@ -200,3 +200,26 @@ def test_turning_demo_mode_off_removes_demo_mechanics(seed_dir, engine):
     counts = load(seed_dir, engine, demo=False)
     assert counts["demo_mechanics_removed"] == 1
     assert count(engine, Mechanic) == count(engine, MechanicService) == 0
+
+
+# Matching spec, "Reminder to search mapping". None = no "Find a mechanic" action.
+SEARCH_BY_SERVICE_TYPE = {
+    "engine_oil_and_filter": "oil_service",
+    "engine_oil": "oil_service",
+    "tyre_rotation": "tyre_service",
+    "brake_inspection": "brake_service",
+    "brake_fluid": "brake_service",
+    "cabin_air_filter": None,
+    "engine_and_cabin_air_filter": None,
+}
+
+
+def test_real_seed_search_links_match_matching_spec(engine):
+    rules = json.loads((DEFAULT_DIR / "maintenance_rules.json").read_text(encoding="utf-8"))
+    for r in rules["rules"]:
+        assert "search_service" in r, f"{r['rule_id']}: search_service missing (use null)"
+        assert r["search_service"] == SEARCH_BY_SERVICE_TYPE[r["service_type"]], r["rule_id"]
+    load(DEFAULT_DIR, engine, demo=True)
+    with Session(engine) as s:
+        assert s.get(ReminderRule, "R01").search_service == "oil_service"
+        assert s.get(ReminderRule, "R05").search_service is None

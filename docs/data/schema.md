@@ -207,7 +207,7 @@ Checked by loading the Sprint 1 seed package into these models: every record and
 | `vehicles.json` `vehicles[]` | `vehicle_models.*` | `rule_ids` is **not stored**. It's derived from `rule_applicability`, and the loader checks the two agree. |
 | `vehicles.json` `*_values` lists | CHECK constraints on `vehicles` and `rule_applicability` | `POWERTRAINS`, `DRIVING_CONDITIONS`, `SOURCE_MARKETS`, `BODY_STYLES` in `vehicles/models.py` |
 | `vehicles.json` `condition_input_note` | `vehicles.regular_dusty_gravel_or_visible_soot` (R10, named after its condition), `vehicles.last_oil_meets_spec`, `service_logs.oil_meets_spec` | Confirmed by G&I (#67). Null = unknown, which never enables R10 or the normal oil rules. |
-| rule `search_service` (to be added to the seed) | `reminder_rules.search_service` | From the matching spec's "Reminder to search mapping". Null = no "Find a mechanic" link (air-filter rules R05, R08, R10). |
+| `maintenance_rules.json` `rules[].search_service` | `reminder_rules.search_service` | From the matching spec's "Reminder to search mapping". Null = no "Find a mechanic" link (air-filter rules R05, R08, R10). A unit test keeps the seed in step with the spec table (#72). |
 | `maintenance_rules.json` `rules[]` | `reminder_rules.*` | `interval_km` recalculated from `source_miles` when present |
 | `rules[].applicability[]` | `rule_applicability.*` | `source_ids` → `rule_applicability_sources` |
 | `sources{}` | `sources.*` | |
