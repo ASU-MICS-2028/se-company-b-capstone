@@ -1,0 +1,87 @@
+import re
+
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+
+PHONE = re.compile(r"^\+\d{8,15}$")  # E.164
+
+
+# Country picker codes the backend can turn a local number into E.164 for (Elise, #68).
+# Other countries must send the number with its + prefix.
+DIAL_CODES = {"GH": "233"}
+
+
+def normalise_phone(value: str, country: str = "GH") -> str:
+    """To E.164. Separators are ignored; Ghana leading 0 (local or after +233) is dropped.
+
+    '+233 20 000-0001' -> '+233200000001' · '024 123 4567' (GH) -> '+233241234567'
+    '+2330241234567' -> '+233241234567'
+    """
+    v = re.sub(r"[\s\-.()]", "", value)
+    if v.startswith("00"):
+        v = "+" + v[2:]
+    elif v.startswith("0") and country in DIAL_CODES:
+        return f"+{DIAL_CODES[country]}{v[1:]}"
+    if v.startswith("+2330"):
+        return "+233" + v[5:]
+    return v
+
+
+class RegisterRequest(BaseModel):
+    full_name: str = Field(min_length=1, max_length=120, examples=["Ama Mensah"])
+    email: EmailStr | None = Field(None, examples=["ama@example.com"])
+    phone: str | None = Field(
+        None,
+        examples=["024 123 4567"],
+        description="E.164 (+233...) or a local number with a leading 0 for `phone_country`",
+    )
+    phone_country: str = Field("GH", description="ISO country from the sign-up picker")
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("full_name")
+    @classmethod
+    def _strip_name(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("full_name is blank")
+        return v.strip()
+
+    @field_validator("email")
+    @classmethod
+    def _lower_email(cls, v: str | None) -> str | None:
+        return v.lower() if v else v
+
+    @field_validator("phone")
+    @classmethod
+    def _e164(cls, v: str | None) -> str | None:
+        if not v:
+            return None
+        return v  # normalised with phone_country in _email_or_phone
+
+    @model_validator(mode="after")
+    def _email_or_phone(self):
+        if self.phone:
+            self.phone = normalise_phone(self.phone, self.phone_country)
+            if not PHONE.match(self.phone):
+                raise ValueError("phone: use +233... or a local number starting with 0")
+        if not (self.email or self.phone):
+            raise ValueError("email or phone is required")
+        return self
+
+
+class LoginRequest(BaseModel):
+    login: str = Field(min_length=1, description="Email or phone", examples=["ama@example.com"])
+    password: str
+
+
+class UserOut(BaseModel):
+    id: int
+    full_name: str
+    email: EmailStr | None
+    phone: str | None
+    role: str = Field(examples=["driver"])
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int = Field(description="Seconds until the token expires")
+    user: UserOut

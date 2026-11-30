@@ -45,6 +45,12 @@ make seed   # create the SQLite DB and load data/seed (safe to re-run)
 
 Backend config comes from environment variables. See [backend/.env.example](backend/.env.example).
 
+Sign-up only creates drivers. To create an admin (or mechanic) account locally:
+
+```bash
+cd backend && .venv/bin/python -m app.modules.auth.cli --name "Nkenten Admin" --email admin@example.com --role admin
+```
+
 ## How we work
 
 Branching (`main` ← `staging` ← `dev` ← `feat/<issue>-...`), conventional commits, PR rules and review: see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
@@ -58,7 +64,7 @@ Branching (`main` ← `staging` ← `dev` ← `feat/<issue>-...`), conventional 
 | [Architecture decisions (ADRs)](docs/adr/) | ✅ |
 | [C4 diagrams and deployment view](docs/architecture/) | ✅ |
 | [Data schema (ER diagram)](docs/data/schema.md) | ✅ |
-| [API contract v1](docs/api/) | Sprint 1, in progress |
+| [API contract v1](docs/api/contract.md) (Swagger at `/docs`) | Draft for review |
 | [Testing strategy](docs/testing.md) | Sprint 1, in progress |
 | [Intelligence and quality package (index)](docs/README.md) | ✅ Sprint 1 |
 | [Reminder rule spec](docs/rules/01-reminder-rule-spec.md) | ✅ Sprint 1 |
