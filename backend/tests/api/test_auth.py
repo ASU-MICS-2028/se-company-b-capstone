@@ -121,14 +121,34 @@ def test_require_role_blocks_other_roles(client):
         app.router.routes[:] = [r for r in app.router.routes if r.path != "/_probe/admin"]
 
 
-@pytest.mark.parametrize("local", ["024 123 4567", "0241234567", "00233241234567"])
+@pytest.mark.parametrize(
+    "local", ["024 123 4567", "0241234567", "00233241234567", "+2330241234567", "+233 024 123 4567"]
+)
 def test_local_ghana_number_is_stored_as_e164(client, local):
-    """Elise on #68: country picker defaults to Ghana; accept the leading-0 local form."""
+    """Elise on #68/#91: country picker defaults to Ghana; strip leading 0 locally or after +233."""
     res = register(client, email=None, phone=local)
     assert res.status_code == 201, res.text
     assert res.json()["user"]["phone"] == "+233241234567"
-    login = client.post(f"{V}/login", json={"login": "024 123 4567", "password": AMA["password"]})
-    assert login.status_code == 200
+    for login_phone in ("024 123 4567", "+2330241234567", "+233 24 123 4567"):
+        login = client.post(f"{V}/login", json={"login": login_phone, "password": AMA["password"]})
+        assert login.status_code == 200
+
+
+def test_ghana_trunk_zero_after_prefix_matches_existing_account(client):
+    """+233024... and +23324... are the same account: duplicate sign-up 409s and login works."""
+    first = register(client, email=None, phone="+233 24 123 4567")
+    assert first.status_code == 201
+    dup = register(client, email=None, phone="+2330241234567")
+    assert dup.status_code == 409 and dup.json()["error"]["code"] == "account_exists"
+    login = client.post(f"{V}/login", json={"login": "+2330241234567", "password": AMA["password"]})
+    assert login.status_code == 200 and login.json()["user"]["id"] == first.json()["user"]["id"]
+
+
+def test_non_ghana_prefix_keeps_zero_after_country_code(client):
+    """Trunk-zero stripping stays Ghana-only for now (#91)."""
+    res = register(client, email=None, phone="+23408012345678", phone_country="NG")
+    assert res.status_code == 201
+    assert res.json()["user"]["phone"] == "+23408012345678"
 
 
 def test_local_number_for_unsupported_country_is_rejected(client):

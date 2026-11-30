@@ -48,7 +48,11 @@ def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenO
         repository.add(db, user)
     except IntegrityError:  # lost a race with a concurrent sign-up
         db.rollback()
-        raise ApiError(409, "account_exists", ACCOUNT_EXISTS["email"]) from None
+        if body.phone and (not body.email or repository.get_by_phone(db, body.phone)):
+            field = "phone"
+        else:
+            field = "email"
+        raise ApiError(409, "account_exists", ACCOUNT_EXISTS[field], {"field": field}) from None
     return issue_token(user)
 
 

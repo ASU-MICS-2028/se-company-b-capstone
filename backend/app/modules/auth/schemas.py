@@ -11,15 +11,18 @@ DIAL_CODES = {"GH": "233"}
 
 
 def normalise_phone(value: str, country: str = "GH") -> str:
-    """To E.164. Separators are ignored; a local number with a leading 0 uses the country code.
+    """To E.164. Separators are ignored; Ghana leading 0 (local or after +233) is dropped.
 
     '+233 20 000-0001' -> '+233200000001' · '024 123 4567' (GH) -> '+233241234567'
+    '+2330241234567' -> '+233241234567'
     """
     v = re.sub(r"[\s\-.()]", "", value)
     if v.startswith("00"):
-        return "+" + v[2:]
-    if v.startswith("0") and country in DIAL_CODES:
+        v = "+" + v[2:]
+    elif v.startswith("0") and country in DIAL_CODES:
         return f"+{DIAL_CODES[country]}{v[1:]}"
+    if v.startswith("+2330"):
+        return "+233" + v[5:]
     return v
 
 
