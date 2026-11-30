@@ -67,7 +67,8 @@ def list_reminders(vehicle_id: int, _: BearerToken) -> VehicleReminders:
 
 @router.post("/{rule_id}/snooze")
 def snooze_reminder(vehicle_id: int, rule_id: str, body: SnoozeIn, _: BearerToken) -> ReminderOut:
-    """404 if the rule does not apply to this vehicle. TODO(A&E): may overdue cards be snoozed?"""
+    """Snooze up to 30 days (422 `snooze_too_long`). 409 `cannot_snooze_overdue`: overdue cards
+    can't be snoozed (safety, risk R-12). 404 if the rule doesn't apply to this vehicle."""
     return _R01.model_copy(update={"snoozed_until": body.until})
 
 

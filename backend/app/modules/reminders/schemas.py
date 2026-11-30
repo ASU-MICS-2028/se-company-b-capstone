@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.core.types import Km
+from app.core.types import Km, OdometerKm
 
 State = Literal["ok", "approaching", "overdue", "unknown"]
 Trigger = Literal["time", "distance", "both", "dashboard", "n/a"]
@@ -60,7 +60,7 @@ class VehicleReminders(BaseModel):
 
 class SnoozeIn(BaseModel):
     service_key: str
-    until: date = Field(description="Max 30 days ahead (TODO confirm with A&E)")
+    until: date = Field(description="At most 30 days from today, Africa/Accra (Elise, #68)")
 
 
 class CompleteIn(BaseModel):
@@ -68,8 +68,9 @@ class CompleteIn(BaseModel):
 
     service_key: str
     service_date: date
-    odometer_km: Km | None = Field(None, ge=0)
+    odometer_km: OdometerKm | None = None
     confirm_lower: bool = False
+    confirm_jump: bool = False
     oil_meets_spec: bool | None = None
     minder_reset_on: date | None = None
 
