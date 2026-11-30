@@ -21,7 +21,7 @@ services:
     restart: unless-stopped
 
   web:
-    build: ./frontend
+    build: ./web
     depends_on:
       api:
         condition: service_healthy

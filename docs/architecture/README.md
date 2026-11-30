@@ -40,15 +40,18 @@ C4Container
   Person(admin, "Nkenten admin")
 
   System_Boundary(autocare, "Nkenten AutoCare") {
-    Container(spa, "Web app (SPA)", "React, Vite, TypeScript", "Five MVP screens plus admin tables. Mobile-first, accessible labels.")
+    Container(spa, "Web app (SPA)", "React, Vite, TypeScript", "MVP screens plus admin tables. Mobile-first, accessible labels.")
+    Container(mobile, "Mobile app", "Flutter (iOS / Android)", "Driver mobile client for vehicle registration, service logs, reminders, and mechanic search.")
     Container(api, "API", "Python 3.12, FastAPI, SQLAlchemy", "Modules: auth, vehicles, service_logs, reminders (rule engine), mechanics (matching engine), admin")
     ContainerDb(db, "Database", "SQLite file", "Users, vehicles, odometer readings, service logs, catalogue, rules, sources, mechanics, assessments")
     Container(seed, "Seed loader", "Python CLI (make seed)", "Validates and imports data/seed JSON")
   }
 
   Rel(driver, spa, "Uses", "HTTPS")
+  Rel(driver, mobile, "Uses", "iOS / Android")
   Rel(admin, spa, "Uses", "HTTPS")
   Rel(spa, api, "Calls /api/v1/*", "HTTPS, JSON, bearer token")
+  Rel(mobile, api, "Calls /api/v1/*", "HTTPS, JSON, bearer token")
   Rel(api, db, "Reads and writes", "SQLAlchemy, SQL")
   Rel(seed, db, "Inserts catalogue, rules, mechanics", "SQLAlchemy, SQL")
 ```

@@ -91,11 +91,11 @@ gh repo edit ASU-MICS-2028/se-company-b-capstone --default-branch dev
 
 ### Branch protection
 
-Required check names are the CI job names: `backend`, `frontend`, `branch-policy`.
+Required check names are the CI job names: `backend`, `web`, `mobile`, `branch-policy`.
 
 > **Applied 2026-11-24** (#40), with `enforce_admins: true`. Every member is a repo admin, so without it anyone could bypass the rules. Nobody, admins included, can push directly to `dev`, `staging` or `main`.
 
-> **Path-filter caveat:** CI only runs when `backend/**` or `frontend/**` changes. If a check is *required* but never runs (for example, a docs-only PR), the PR waits forever. So we don't mark `backend`/`frontend` as required, only "require branches to be up to date" plus review. Reviewers must confirm CI is green before merging. Revisit when CI becomes cheap enough to run on every PR.
+> **Path-filter caveat:** CI only runs when `backend/**`, `web/**`, or `mobile/**` changes. If a check is *required* but never runs (for example, a docs-only PR), the PR waits forever. So we don't mark `backend`/`web`/`mobile` as required, only "require branches to be up to date" plus review. Reviewers must confirm CI is green before merging. Revisit when CI becomes cheap enough to run on every PR.
 
 ```bash
 REPO=ASU-MICS-2028/se-company-b-capstone
