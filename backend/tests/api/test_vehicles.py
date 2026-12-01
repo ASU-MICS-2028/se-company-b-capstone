@@ -169,6 +169,26 @@ def test_bad_odometer_blocks_save(client, catalogue, odometer):
     assert garage(client, auth)["total"] == 0
 
 
+NEXT_YEAR = date.today().year + 1
+
+
+@pytest.mark.parametrize(
+    ("year", "ok"),
+    [(1980, True), (NEXT_YEAR, True), (1979, False), (NEXT_YEAR + 1, False), (2099, False)],
+    ids=["oldest", "next year", "too old", "two years ahead", "2099"],
+)
+def test_model_year_from_1980_to_next_year(client, catalogue, year, ok):
+    """#99: impossible future years are rejected; early-released models are allowed."""
+    auth = driver(client)
+    res = client.post(f"{V}/vehicles", json=ALMERA | {"model_year": year}, headers=auth)
+    if ok:
+        assert res.status_code == 201, res.text
+    else:
+        assert res.status_code == 422
+        assert any("model_year" in d["loc"] for d in res.json()["error"]["details"])
+        assert garage(client, auth)["total"] == 0
+
+
 @pytest.mark.parametrize(
     ("catalogue_id", "code"),
     [("V99", "unknown_catalogue_id"), ("V03", "catalogue_mismatch")],
