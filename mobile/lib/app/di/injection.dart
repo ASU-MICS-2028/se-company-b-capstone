@@ -1,0 +1,40 @@
+import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
+
+import '../../core/config/env.dart';
+import '../../core/network/api_client.dart';
+import '../../core/network/network_info.dart';
+import '../../core/session/session_cubit.dart';
+import '../../core/storage/token_storage.dart';
+import '../../features/health/di.dart';
+
+final GetIt sl = GetIt.instance;
+
+/// Registers core infrastructure and feature modules.
+///
+/// Each feature defines its own `register<Name>Feature(sl)` function inside
+/// `features/<name>/di.dart` to keep this file conflict-free across contributors.
+void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
+  if (sl.isRegistered<ApiClient>()) {
+    return;
+  }
+
+  // Core
+  sl.registerLazySingleton<http.Client>(http.Client.new);
+  sl.registerLazySingleton<TokenStorage>(SecureTokenStorage.new);
+  sl.registerLazySingleton<SessionCubit>(
+    () => SessionCubit(sl<TokenStorage>()),
+  );
+  sl.registerLazySingleton<NetworkInfo>(ConnectivityNetworkInfo.new);
+  sl.registerLazySingleton<ApiClient>(
+    () => ApiClient(
+      client: sl<http.Client>(),
+      baseUrl: baseUrl,
+      tokenProvider: () => sl<TokenStorage>().readToken(),
+      onUnauthorized: () => sl<SessionCubit>().signedOut(),
+    ),
+  );
+
+  // Features
+  registerHealthFeature(sl);
+}
