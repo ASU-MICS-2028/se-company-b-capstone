@@ -19,6 +19,11 @@ REAL = {
     ("get", "/vehicles/1"),
     ("patch", "/vehicles/1"),
     ("delete", "/vehicles/1"),
+    ("get", "/service-categories"),  # test_mechanics.py (#107)
+    ("get", "/neighbourhoods"),
+    ("get", "/mechanics/search"),
+    ("get", "/mechanics/M01"),
+    ("put", "/mechanics/M01/availability"),
 }
 
 ROUTES = [
@@ -47,11 +52,6 @@ ROUTES = [
     ("get", "/vehicles/1/minder-prompts", None, 200),
     ("post", "/vehicles/1/minder-prompts", {"code": "7"}, 201),
     ("post", "/vehicles/1/minder-prompts/1/clear", None, 200),
-    ("get", "/service-categories", None, 200),
-    ("get", "/neighbourhoods", None, 200),
-    ("get", "/mechanics/search?service=brake_service&neighbourhood=Osu", None, 200),
-    ("get", "/mechanics/M01", None, 200),
-    ("put", "/mechanics/M01/availability", {"status": "busy"}, 200),
     ("get", "/admin/mechanics", None, 200),
     ("get", "/admin/mechanics/M01", None, 200),
     (
@@ -86,7 +86,11 @@ def test_every_documented_route_is_covered(client):
 @pytest.mark.parametrize(
     ("path", "status", "code"),
     [
-        ("/mechanics/search?service=brake_service&radius_km=15", 422, "validation_error"),
+        (
+            "/mechanics/search?service=brake_service&neighbourhood=Osu&radius_km=15",
+            422,
+            "invalid_radius",
+        ),
         ("/does-not-exist", 404, "not_found"),
     ],
 )
