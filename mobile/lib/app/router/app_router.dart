@@ -17,8 +17,9 @@ class AppRoutes {
 
   static const String auth = '/auth';
   static const String garage = '/garage';
-  static const String reminders = '/reminders';
   static const String mechanics = '/mechanics';
+  static const String account = '/account';
+  static const String reminders = '/reminders';
 }
 
 class AppRouter {
@@ -82,12 +83,12 @@ class AppRouter {
             StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: AppRoutes.reminders,
+                  path: AppRoutes.mechanics,
                   builder: (context, state) => const _PlaceholderTabPage(
-                    title: 'Reminders',
-                    icon: Icons.notifications_outlined,
+                    title: 'Mechanics',
+                    icon: Icons.build_outlined,
                     subtitle:
-                        'Maintenance reminders (US-05 to US-07) will appear here.',
+                        'Assessed mechanic search (US-08 to US-11) will appear here.',
                   ),
                 ),
               ],
@@ -95,12 +96,12 @@ class AppRouter {
             StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: AppRoutes.mechanics,
+                  path: AppRoutes.account,
                   builder: (context, state) => const _PlaceholderTabPage(
-                    title: 'Mechanics',
-                    icon: Icons.build_outlined,
+                    title: 'Account',
+                    icon: Icons.person_outline,
                     subtitle:
-                        'Assessed mechanic search (US-08 to US-11) will appear here.',
+                        'Driver profile, comfort settings, and sign out will appear here.',
                   ),
                 ),
               ],
