@@ -72,7 +72,7 @@ class _AutoCareAppState extends State<AutoCareApp> {
       child: BlocBuilder<ComfortCubit, ComfortState>(
         builder: (context, comfort) {
           return MaterialApp.router(
-            title: 'Nkenten AutoCare',
+            title: 'AutoCare',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(highContrast: comfort.highContrast),
             darkTheme: AppTheme.dark(highContrast: comfort.highContrast),
