@@ -12,9 +12,10 @@ import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
-import 'package:autocare_mobile/features/health/domain/entities/health_entity.dart';
-import 'package:autocare_mobile/features/health/domain/usecases/get_health_status.dart';
-import 'package:autocare_mobile/features/health/presentation/bloc/health_bloc.dart';
+import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
+import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
+import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
+import 'package:autocare_mobile/features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -35,14 +36,14 @@ class _InMemoryTokenStorage implements TokenStorage {
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
-class _MockGetHealthStatus extends Mock implements GetHealthStatus {}
+class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
 
 void main() {
   late _InMemoryTokenStorage tokenStorage;
   late SessionCubit sessionCubit;
   late ComfortCubit comfortCubit;
   late _MockAuthRepository authRepository;
-  late _MockGetHealthStatus getHealthStatus;
+  late _MockVehiclesRepository vehiclesRepository;
 
   const ama = UserEntity(
     id: 1,
@@ -61,7 +62,6 @@ void main() {
     return AppRouter.create(
       sessionCubit: sessionCubit,
       requireAuth: requireAuth,
-      healthBlocFactory: () => HealthBloc(getHealthStatus: getHealthStatus),
       authBlocFactory: () => AuthBloc(
         authRepository: authRepository,
         sessionCubit: sessionCubit,
@@ -70,6 +70,9 @@ void main() {
         authRepository: authRepository,
         sessionCubit: sessionCubit,
       ),
+      garageCubitFactory: () => GarageCubit(vehiclesRepository),
+      vehicleDetailCubitFactory: () => VehicleDetailCubit(vehiclesRepository),
+      addVehicleBlocFactory: () => AddVehicleBloc(vehiclesRepository),
     );
   }
 
@@ -78,13 +81,11 @@ void main() {
     sessionCubit = SessionCubit(tokenStorage);
     comfortCubit = ComfortCubit(InMemoryComfortStorage());
     authRepository = _MockAuthRepository();
-    getHealthStatus = _MockGetHealthStatus();
+    vehiclesRepository = _MockVehiclesRepository();
 
-    when(() => getHealthStatus()).thenAnswer(
-      (_) async => const Success(
-        HealthEntity(status: 'ok', version: '0.1.0', db: 'ok'),
-      ),
-    );
+    when(
+      () => vehiclesRepository.listVehicles(),
+    ).thenAnswer((_) async => const Success([]));
     when(
       () => authRepository.getCurrentUser(),
     ).thenAnswer((_) async => const Success(ama));
@@ -193,7 +194,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AppShell), findsOneWidget);
-      expect(find.text('API: ok · DB: ok · v0.1.0'), findsOneWidget);
+      expect(find.text('Add your first car'), findsOneWidget);
     },
   );
 
