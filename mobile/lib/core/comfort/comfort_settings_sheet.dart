@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../widgets/design_system.dart';
@@ -48,7 +49,10 @@ class ComfortChipButton extends StatelessWidget {
       child: Tooltip(
         message: 'Comfort settings',
         child: InkWell(
-          onTap: onPressed,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onPressed();
+          },
           customBorder: const CircleBorder(),
           child: SizedBox(
             width: 44,
@@ -242,8 +246,13 @@ class _ComfortToggleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    void handleChange(bool next) {
+      HapticFeedback.selectionClick();
+      item.onChanged(next);
+    }
+
     return InkWell(
-      onTap: () => item.onChanged(!item.value),
+      onTap: () => handleChange(!item.value),
       borderRadius: BorderRadius.circular(AppRadii.banner),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -265,7 +274,7 @@ class _ComfortToggleRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Switch.adaptive(
               value: item.value,
-              onChanged: item.onChanged,
+              onChanged: handleChange,
               activeThumbColor: c.onAccent,
               activeTrackColor: c.accent,
             ),

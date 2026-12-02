@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
@@ -195,7 +196,10 @@ class _GetStartedPill extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         child: InkWell(
-          onTap: onPressed,
+          onTap: () {
+            HapticFeedback.mediumImpact();
+            onPressed();
+          },
           borderRadius: BorderRadius.circular(AppRadii.pill),
           child: SizedBox(
             height: 56,

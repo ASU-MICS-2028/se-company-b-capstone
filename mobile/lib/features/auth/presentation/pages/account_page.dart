@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/comfort/comfort_settings_sheet.dart';
@@ -59,7 +60,10 @@ class AccountPage extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xl),
                 Center(
                   child: TextButton(
-                    onPressed: () => context.read<AccountCubit>().logOut(),
+                    onPressed: () {
+                      HapticFeedback.mediumImpact();
+                      context.read<AccountCubit>().logOut();
+                    },
                     style: TextButton.styleFrom(
                       minimumSize: const Size(120, 48),
                     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
@@ -18,6 +19,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.isLoading = false,
     this.icon,
+    this.enableHaptics = true,
   });
 
   final String label;
@@ -25,6 +27,18 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final bool isLoading;
   final IconData? icon;
+  final bool enableHaptics;
+
+  void _handleTap() {
+    if (enableHaptics) {
+      if (variant == AppButtonVariant.primary) {
+        HapticFeedback.mediumImpact();
+      } else {
+        HapticFeedback.lightImpact();
+      }
+    }
+    onPressed?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +82,7 @@ class AppButton extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadii.lg),
         child: InkWell(
-          onTap: enabled ? onPressed : null,
+          onTap: enabled ? _handleTap : null,
           borderRadius: BorderRadius.circular(AppRadii.lg),
           child: SizedBox(
             height: 52,
