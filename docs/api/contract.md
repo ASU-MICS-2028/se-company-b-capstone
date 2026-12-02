@@ -801,12 +801,17 @@ Response:
 
 ### GET `/api/v1/mechanics/search` — Search
 
-- **Purpose:** Query: `service` (required), exactly one origin — `neighbourhood` **or** `lat`+`lng` — `radius_km` 10/20/40 (default 10), `include_unavailable` (default false). Filtering and ranking follow the matching spec (distance to 0.1 km, newest report, stable ID). `suggest_radius_km` set when `assessed` is empty below 40 km. `hidden_unavailable` counts unavailable matches left out, for the "include unavailable" control. Coordinates are never stored or logged.
+- **Purpose:** Query: `service` (required), exactly one origin — `neighbourhood` **or** `lat`+`lng` — `radius_km` 10/20/40 (default 10), `include_unavailable` (default false). Filtering and ranking follow the matching spec (distance to 0.1 km, newest report, stable ID). `hidden_unavailable` counts unavailable matches left out, for the "include unavailable" control. Coordinates are used for the request only: never stored, and redacted (`lat=***&lng=***`) from the server access log.
+- **Empty results (US-10, wording agreed on #33):** the screens show `message` as-is.
+  - No assessed match below 40 km: `"No assessed mechanics here yet"`, with `suggest_radius_km` set to the next step (20, then 40).
+  - No assessed match at 40 km: `"No assessed {service} mechanics within 40 km yet"` (service label in lower case), and `suggest_radius_km` is null. Not-assessed results are still returned separately.
+  - Assessed matches exist but are all unavailable: `"Mechanics nearby are currently unavailable"`, with `suggest_radius_km` null. The screen offers "Include unavailable" instead of widening.
+  - Results present: `message` and `suggest_radius_km` are null.
 - **Auth:** none
 - **Supports:** US-08, US-09, US-10 · Mechanic search
-- **Implemented in:** #45
+- **Implemented in:** #45 (engine), #107 (API)
 - **Success:** `200`
-- **Errors:** 422 malformed/both/no origin or bad radius · 400 `unsupported_service` (incl. `ev_high_voltage`) · 400 `unknown_neighbourhood` with `details.suggestions`
+- **Errors:** 422 `invalid_origin` (both, neither or half a `lat`/`lng` pair) · 422 `invalid_radius` (not 10, 20 or 40) · 422 `validation_error` (coordinates out of range) · 400 `unsupported_service` (incl. `ev_high_voltage`) · 400 `unknown_neighbourhood` with `details.suggestions`. A malformed request (422) is reported before a domain rejection (400).
 
 Response:
 
@@ -844,9 +849,9 @@ Response:
 - **Purpose:** Assessed vs other services listed separately; availability with `reported_at` for "updated X hours ago"; contact is a demo dialog for demo records.
 - **Auth:** none
 - **Supports:** US-11 · Mechanic profile
-- **Implemented in:** #45
+- **Implemented in:** #107
 - **Success:** `200`
-- **Errors:** 404 suspended, unpublished, or demo record outside demo mode
+- **Errors:** 404 `not_found` ("This mechanic isn't available") for a missing, suspended or unpublished listing, or a demo record outside demo mode, even from a saved link. `contact.phone` is always null until the live contact option is decided (`contact_mode` TODO(A&E)).
 
 Response:
 
@@ -892,12 +897,12 @@ Response:
 
 ### PUT `/api/v1/mechanics/{mechanic_id}/availability` — Report availability
 
-- **Purpose:** Server sets `reported_at`; change is logged.
-- **Auth:** mechanic (own) or admin
+- **Purpose:** Server sets `reported_at`; the change is logged in `mechanic_changes` with the old and new status and who made it (MT-14).
+- **Auth:** an admin, or a `mechanic` user linked to this listing (`mechanics.user_id`)
 - **Supports:** US-13
-- **Implemented in:** #45
+- **Implemented in:** #107
 - **Success:** `200`
-- **Errors:** 403 not own listing · 404
+- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 422 status not `available`, `busy` or `unavailable`
 
 Request:
 

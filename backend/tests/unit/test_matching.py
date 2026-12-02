@@ -231,12 +231,29 @@ def test_mt09_self_reported_service_of_assessed_mechanic_is_not_assessed(seed):
 
 
 def test_empty_assessed_suggests_next_radius_then_terminal_message(seed):
-    r10 = run(seed, "suspension_steering", "Osu")  # MT-06
+    """Wording agreed on #33 (US-10)."""
+    r10 = run(seed, "battery_electrical", "Osu")  # nobody within 10 km
     assert r10.assessed == () and r10.suggest_radius_km == 20
+    assert r10.message == "No assessed mechanics here yet"
     r40 = run(seed, "air_conditioning", "Adenta", radius=40)  # MT-05
     assert r40.assessed == () and r40.suggest_radius_km is None
     assert ids(r40.not_assessed) == ["M05"]
-    assert "Air conditioning" in r40.message
+    assert r40.message == "No assessed air conditioning mechanics within 40 km yet"
+
+
+def test_only_unavailable_assessed_offers_include_unavailable_not_wider_radius(seed):
+    """MT-06: M07 is the only assessed suspension mechanic near Osu, and it's unavailable."""
+    r = run(seed, "suspension_steering", "Osu")
+    assert r.assessed == () and r.hidden_unavailable == 1
+    assert r.suggest_radius_km is None
+    assert r.message == "Mechanics nearby are currently unavailable"
+    shown = run(seed, "suspension_steering", "Osu", include_unavailable=True)
+    assert ids(shown.assessed) == ["M07"] and shown.message is None
+
+
+def test_results_present_have_no_message(seed):
+    r = run(seed, "brake_service", "Osu")
+    assert r.message is None and r.suggest_radius_km is None
 
 
 @pytest.mark.parametrize("name", ["Osu", "  osu ", "OSU", "Ｏｓｕ"])  # incl. full-width
