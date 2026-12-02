@@ -8,5 +8,5 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initDependencies();
   await sl<SessionCubit>().restore();
-  runApp(const AutoCareApp());
+  runApp(const AutoCareApp(showIntro: true));
 }
