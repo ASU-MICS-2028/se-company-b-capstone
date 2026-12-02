@@ -28,25 +28,15 @@ REAL = {
     ("get", "/mechanics/search"),
     ("get", "/mechanics/M01"),
     ("put", "/mechanics/M01/availability"),
+    ("get", "/vehicles/1/reminders"),
+    ("post", "/vehicles/1/reminders/R01/snooze"),
+    ("post", "/vehicles/1/reminders/R01/complete"),
+    ("get", "/vehicles/1/minder-prompts"),
+    ("post", "/vehicles/1/minder-prompts"),
+    ("post", "/vehicles/1/minder-prompts/1/clear"),
 }
 
 ROUTES = [
-    ("get", "/vehicles/1/reminders", None, 200),
-    (
-        "post",
-        "/vehicles/1/reminders/R01/snooze",
-        {"service_key": "engine_oil_and_filter", "until": "2026-12-01"},
-        200,
-    ),
-    (
-        "post",
-        "/vehicles/1/reminders/R01/complete",
-        {"service_key": "engine_oil_and_filter", "service_date": "2026-11-20"},
-        201,
-    ),
-    ("get", "/vehicles/1/minder-prompts", None, 200),
-    ("post", "/vehicles/1/minder-prompts", {"code": "7"}, 201),
-    ("post", "/vehicles/1/minder-prompts/1/clear", None, 200),
     ("get", "/admin/mechanics", None, 200),
     ("get", "/admin/mechanics/M01", None, 200),
     (
