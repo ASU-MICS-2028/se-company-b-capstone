@@ -36,8 +36,8 @@ class AuthTopBar extends StatelessWidget {
                 onTap: onBack,
                 customBorder: const CircleBorder(),
                 child: Icon(
-                  Icons.arrow_back_rounded,
-                  size: 20,
+                  Icons.chevron_left_rounded,
+                  size: 24,
                   color: c.ink,
                 ),
               ),

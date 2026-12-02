@@ -39,7 +39,7 @@ class AccountPage extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xl),
                 const _SectionHeading('COMFORT'),
                 const SizedBox(height: AppSpacing.sm),
-                const ComfortSettingsCard(includeReadAloud: true),
+                const ComfortSettingsCard(includeReadAloud: false),
                 const SizedBox(height: AppSpacing.xl),
                 const _SectionHeading('YOUR DATA'),
                 const SizedBox(height: AppSpacing.sm),
@@ -69,7 +69,7 @@ class AccountPage extends StatelessWidget {
                     ),
                     child: Text(
                       'Log out',
-                      style: AppTypography.label(c.overdue),
+                      style: AppTypography.label(c.accent),
                     ),
                   ),
                 ),
@@ -256,6 +256,7 @@ class _YourDataCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(AppRadii.banner),
@@ -264,18 +265,13 @@ class _YourDataCard extends StatelessWidget {
       child: Column(
         children: [
           _DataActionRow(
+            icon: Icons.info_outline_rounded,
             title: 'What we store',
             subtitle: 'Your car records. Location only while searching.',
             onTap: onWhatWeStore,
           ),
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: c.line,
-            indent: AppSpacing.base,
-            endIndent: AppSpacing.base,
-          ),
           _DataActionRow(
+            icon: Icons.warning_amber_rounded,
             title: 'Ask us to delete your data',
             subtitle: 'Removes your account, photos and records',
             onTap: onDeleteRequest,
@@ -288,11 +284,13 @@ class _YourDataCard extends StatelessWidget {
 
 class _DataActionRow extends StatelessWidget {
   const _DataActionRow({
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
+  final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -310,6 +308,17 @@ class _DataActionRow extends StatelessWidget {
         ),
         child: Row(
           children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: c.card,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, size: 20, color: c.ink),
+            ),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -37,11 +37,11 @@ class ComfortChipButton extends StatelessWidget {
     final c = context.colors;
     final bg = onDarkOverlay
         ? Colors.white.withValues(alpha: 0.18)
-        : c.surface;
+        : Colors.transparent;
     final border = onDarkOverlay
         ? Colors.white.withValues(alpha: 0.50)
         : c.line;
-    final fg = onDarkOverlay ? Colors.white : c.ink;
+    final fg = onDarkOverlay ? Colors.white : c.muted;
 
     return Semantics(
       button: true,
@@ -136,6 +136,7 @@ class ComfortSettingsCard extends StatelessWidget {
         ];
 
         return Container(
+          padding: const EdgeInsets.symmetric(vertical: 4),
           decoration: BoxDecoration(
             color: c.surface,
             borderRadius: BorderRadius.circular(AppRadii.banner),
@@ -144,17 +145,7 @@ class ComfortSettingsCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (var i = 0; i < items.length; i++) ...[
-                _ComfortToggleRow(item: items[i]),
-                if (i < items.length - 1)
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: c.line,
-                    indent: AppSpacing.base,
-                    endIndent: AppSpacing.base,
-                  ),
-              ],
+              for (final item in items) _ComfortToggleRow(item: item),
             ],
           ),
         );

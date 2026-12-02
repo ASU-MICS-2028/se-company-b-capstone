@@ -73,6 +73,7 @@ class _AutoCareAppState extends State<AutoCareApp> {
         builder: (context, comfort) {
           return MaterialApp.router(
             title: 'Nkenten AutoCare',
+            debugShowCheckedModeBanner: false,
             theme: AppTheme.light(highContrast: comfort.highContrast),
             darkTheme: AppTheme.dark(highContrast: comfort.highContrast),
             themeMode: widget.themeMode ?? comfort.themeMode,

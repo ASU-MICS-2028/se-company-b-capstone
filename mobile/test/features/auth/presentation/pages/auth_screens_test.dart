@@ -292,7 +292,10 @@ void main() {
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
 
-      expect(find.text('GH +233'), findsOneWidget);
+      expect(
+        find.text('Phones start with +233, e.g. +233 24 123 4567'),
+        findsOneWidget,
+      );
 
       await tester.enterText(
         find.byKey(const Key('signup_name_field')),
