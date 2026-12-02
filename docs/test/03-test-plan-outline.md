@@ -22,7 +22,7 @@ Cover registration and manual entry, service logging, explainable reminders, mec
 | RT-11 | 2025 Camry hybrid vs 2025 Camry petrol. US Corolla sedan vs hatchback; Canada CR-V vs US CR-V | Only exact supported configuration and market activates |
 | RT-12 | Manual-entry Almera, unknown market, or catalogue-only Corolla or CR-V | Unknown with manual or mechanic link |
 | RT-13 | Missing service history, purchase date exists | Unknown. Purchase does not create a service |
-| RT-14 | Odometer rollback, negative value, future date, stale current odometer or a current reading taken before service | Reject invalid edits. Legacy invalid values prompt correction. A reading older than 30 days or taken before service leaves distance unknown |
+| RT-14 | Lower odometer, negative value, future date, stale current odometer or a current reading taken before service | Ask before saving a lower reading. Once confirmed, use it to recalculate distance. A qualifying decrease below the service mileage sets the new distance baseline and keeps the calendar due date. Reject invalid edits and prompt to correct inconsistent legacy values. A reading older than 30 days or taken before service leaves distance unknown. |
 | RT-15 | R11 active Minder item 7 before 36 months, then no prompt at month 36 | Dashboard triggers due first. Time fallback triggers with confirmed history |
 | RT-16 | Missing distance and 50%, 85%, then 100% time elapsed | Unknown, Approaching with missing field, Overdue |
 | RT-17 | Toyota mile-input/metric equivalent and minute around midnight Africa/Accra | Same result across units, correct local date |
