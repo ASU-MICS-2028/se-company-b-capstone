@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/comfort/comfort_cubit.dart';
+import '../core/comfort/comfort_state.dart';
+import '../core/comfort/comfort_storage.dart';
 import '../core/session/session_cubit.dart';
 import 'di/injection.dart';
 import 'router/app_router.dart';
@@ -12,12 +15,14 @@ class AutoCareApp extends StatefulWidget {
     super.key,
     this.router,
     this.sessionCubit,
-    this.themeMode = ThemeMode.system,
+    this.comfortCubit,
+    this.themeMode,
   });
 
   final GoRouter? router;
   final SessionCubit? sessionCubit;
-  final ThemeMode themeMode;
+  final ComfortCubit? comfortCubit;
+  final ThemeMode? themeMode;
 
   @override
   State<AutoCareApp> createState() => _AutoCareAppState();
@@ -25,12 +30,24 @@ class AutoCareApp extends StatefulWidget {
 
 class _AutoCareAppState extends State<AutoCareApp> {
   late final SessionCubit _sessionCubit;
+  late final ComfortCubit _comfortCubit;
+  late final bool _ownsComfortCubit;
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
     _sessionCubit = widget.sessionCubit ?? sl<SessionCubit>();
+    if (widget.comfortCubit != null) {
+      _comfortCubit = widget.comfortCubit!;
+      _ownsComfortCubit = false;
+    } else if (sl.isRegistered<ComfortCubit>()) {
+      _comfortCubit = sl<ComfortCubit>();
+      _ownsComfortCubit = false;
+    } else {
+      _comfortCubit = ComfortCubit(InMemoryComfortStorage());
+      _ownsComfortCubit = true;
+    }
     _router = widget.router ?? AppRouter.create(sessionCubit: _sessionCubit);
   }
 
@@ -39,19 +56,41 @@ class _AutoCareAppState extends State<AutoCareApp> {
     if (widget.router == null) {
       _router.dispose();
     }
+    if (_ownsComfortCubit) {
+      _comfortCubit.close();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SessionCubit>.value(
-      value: _sessionCubit,
-      child: MaterialApp.router(
-        title: 'Nkenten AutoCare',
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: widget.themeMode,
-        routerConfig: _router,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<SessionCubit>.value(value: _sessionCubit),
+        BlocProvider<ComfortCubit>.value(value: _comfortCubit),
+      ],
+      child: BlocBuilder<ComfortCubit, ComfortState>(
+        builder: (context, comfort) {
+          return MaterialApp.router(
+            title: 'Nkenten AutoCare',
+            theme: AppTheme.light(highContrast: comfort.highContrast),
+            darkTheme: AppTheme.dark(highContrast: comfort.highContrast),
+            themeMode: widget.themeMode ?? comfort.themeMode,
+            routerConfig: _router,
+            builder: (context, child) {
+              if (child == null) return const SizedBox.shrink();
+              final mediaQuery = MediaQuery.of(context);
+              return MediaQuery(
+                data: comfort.largerText
+                    ? mediaQuery.copyWith(
+                        textScaler: TextScaler.linear(comfort.textScaleFactor),
+                      )
+                    : mediaQuery,
+                child: child,
+              );
+            },
+          );
+        },
       ),
     );
   }

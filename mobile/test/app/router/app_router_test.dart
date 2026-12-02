@@ -4,6 +4,10 @@ import 'package:autocare_mobile/app/router/app_shell.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/storage/token_storage.dart';
+import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
+import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
 import 'package:autocare_mobile/features/health/domain/entities/health_entity.dart';
 import 'package:autocare_mobile/features/health/domain/usecases/get_health_status.dart';
 import 'package:autocare_mobile/features/health/presentation/bloc/health_bloc.dart';
@@ -25,18 +29,33 @@ class _InMemoryTokenStorage implements TokenStorage {
 
 class _MockGetHealthStatus extends Mock implements GetHealthStatus {}
 
+class _MockAuthRepository extends Mock implements AuthRepository {}
+
 void main() {
   late _InMemoryTokenStorage storage;
   late SessionCubit sessionCubit;
   late _MockGetHealthStatus getHealthStatus;
+  late _MockAuthRepository authRepository;
 
   setUp(() {
     storage = _InMemoryTokenStorage();
     sessionCubit = SessionCubit(storage);
     getHealthStatus = _MockGetHealthStatus();
+    authRepository = _MockAuthRepository();
+
     when(() => getHealthStatus()).thenAnswer(
       (_) async => const Success(
         HealthEntity(status: 'ok', version: '0.1.0', db: 'ok'),
+      ),
+    );
+    when(() => authRepository.getCurrentUser()).thenAnswer(
+      (_) async => const Success(
+        UserEntity(
+          id: 1,
+          fullName: 'Ama Mensah',
+          email: 'ama@example.com',
+          role: 'driver',
+        ),
       ),
     );
   });
@@ -47,10 +66,18 @@ void main() {
 
   testWidgets('bottom navigation switches between Garage, Mechanics, Account',
       (tester) async {
-    await sessionCubit.restore();
+    await sessionCubit.signedIn('valid-token');
     final router = AppRouter.create(
       sessionCubit: sessionCubit,
       healthBlocFactory: () => HealthBloc(getHealthStatus: getHealthStatus),
+      authBlocFactory: () => AuthBloc(
+        authRepository: authRepository,
+        sessionCubit: sessionCubit,
+      ),
+      accountCubitFactory: () => AccountCubit(
+        authRepository: authRepository,
+        sessionCubit: sessionCubit,
+      ),
     );
     addTearDown(router.dispose);
 
@@ -71,12 +98,8 @@ void main() {
 
     await tester.tap(find.text('Account'));
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Driver profile, comfort settings, and sign out will appear here.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Ama Mensah'), findsOneWidget);
+    expect(find.text('COMFORT'), findsOneWidget);
   });
 
   testWidgets(
@@ -87,6 +110,14 @@ void main() {
         sessionCubit: sessionCubit,
         requireAuth: true,
         healthBlocFactory: () => HealthBloc(getHealthStatus: getHealthStatus),
+        authBlocFactory: () => AuthBloc(
+          authRepository: authRepository,
+          sessionCubit: sessionCubit,
+        ),
+        accountCubitFactory: () => AccountCubit(
+          authRepository: authRepository,
+          sessionCubit: sessionCubit,
+        ),
       );
       addTearDown(router.dispose);
 
@@ -95,7 +126,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign in'), findsWidgets);
+      expect(find.text('Get started'), findsOneWidget);
       expect(find.byType(AppShell), findsNothing);
 
       await sessionCubit.signedIn('valid-token');
@@ -107,7 +138,7 @@ void main() {
       await sessionCubit.signedOut();
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign in'), findsWidgets);
+      expect(find.text('Get started'), findsOneWidget);
     },
   );
 }
