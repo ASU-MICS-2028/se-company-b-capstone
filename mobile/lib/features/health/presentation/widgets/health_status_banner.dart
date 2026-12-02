@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/app_banner.dart';
 import '../bloc/health_bloc.dart';
 import '../bloc/health_event.dart';
 import '../bloc/health_state.dart';
@@ -13,22 +14,22 @@ class HealthStatusBanner extends StatelessWidget {
     return BlocBuilder<HealthBloc, HealthState>(
       builder: (context, state) {
         return switch (state) {
-          HealthInitial() || HealthLoading() => const Text('API: checking…'),
-          HealthLoaded(:final health) => Text(
-            'API: ${health.status} · DB: ${health.db} · v${health.version}',
+          HealthInitial() || HealthLoading() => const AppBanner(
+            message: 'API: checking…',
+            type: AppBannerType.info,
           ),
-          HealthError() => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('API: unreachable'),
-              const SizedBox(width: 12),
-              TextButton(
-                onPressed: () {
-                  context.read<HealthBloc>().add(const HealthCheckRequested());
-                },
-                child: const Text('Retry'),
-              ),
-            ],
+          HealthLoaded(:final health) => AppBanner(
+            message:
+                'API: ${health.status} · DB: ${health.db} · v${health.version}',
+            type: AppBannerType.success,
+          ),
+          HealthError() => AppBanner(
+            message: 'API: unreachable',
+            type: AppBannerType.error,
+            actionLabel: 'Retry',
+            onAction: () {
+              context.read<HealthBloc>().add(const HealthCheckRequested());
+            },
           ),
         };
       },

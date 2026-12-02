@@ -13,9 +13,9 @@ lib/
     di/injection.dart         # Root get_it setup calling per-feature di.dart hooks
     router/
       app_router.dart         # go_router routes + auth redirect guard
-      app_shell.dart          # Bottom navigation shell (Garage / Reminders / Mechanics)
+      app_shell.dart          # Floating pill bottom tabs (Garage / Mechanics / Account)
       router_refresh.dart     # Stream-to-Listenable adapter for GoRouter
-    theme/app_theme.dart      # Material 3 theme built from AppColors / AppRadii
+    theme/app_theme.dart      # Material 3 light & dark themes (Marcellus + DM Sans)
   core/
     config/env.dart           # API_BASE_URL from --dart-define
     error/                    # ApiException, NetworkException, sealed Failure types
@@ -26,9 +26,21 @@ lib/
     session/                  # SessionCubit + SessionState (unknown/authenticated/unauthenticated)
     storage/token_storage.dart # SecureTokenStorage (flutter_secure_storage)
     sync/sync_status.dart     # SyncStatus enum (pending / synced / needsAttention)
-    theme/app_tokens.dart     # Single file for Figma color, spacing, and radius tokens
+    theme/
+      app_tokens.dart         # Figma v2 colors (light/dark AutoCareColors), spacing, radii, shadows
+      app_typography.dart     # Marcellus headings + DM Sans UI text scale
     usecase/usecase.dart      # UseCase<T, Params> & NoParams
-    widgets/                  # AppPrimaryButton, AppTextField, AppErrorBanner, AppEmptyState, AppLoadingIndicator
+    widgets/
+      design_system.dart      # Single barrel import for all shared v2 Figma components
+      app_button.dart         # Primary / Secondary / Ghost (52px, 16px radius)
+      app_text_field.dart     # Labeled field + helper/error text
+      app_status_chip.dart    # Accessible symbol + label chips (NFR-04)
+      app_tag.dart            # Solid Assessed vs dashed Self-reported/Pending, Demo, etc.
+      app_banner.dart         # Info / Warning / Error / Success / Offline banners
+      app_option_tile.dart    # Single-choice radio option card
+      app_checkbox.dart       # 24px checkbox row
+      app_reminder_row.dart   # Compact reminder card with status colour bar
+      app_feedback.dart       # Loading, empty state, skeleton block, woven band, snackbar
   features/
     health/                   # Working reference vertical slice (includes di.dart)
       di.dart                 # registerHealthFeature(sl)

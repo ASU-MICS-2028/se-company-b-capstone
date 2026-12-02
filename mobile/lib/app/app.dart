@@ -8,10 +8,16 @@ import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 
 class AutoCareApp extends StatefulWidget {
-  const AutoCareApp({super.key, this.router, this.sessionCubit});
+  const AutoCareApp({
+    super.key,
+    this.router,
+    this.sessionCubit,
+    this.themeMode = ThemeMode.system,
+  });
 
   final GoRouter? router;
   final SessionCubit? sessionCubit;
+  final ThemeMode themeMode;
 
   @override
   State<AutoCareApp> createState() => _AutoCareAppState();
@@ -43,6 +49,8 @@ class _AutoCareAppState extends State<AutoCareApp> {
       child: MaterialApp.router(
         title: 'Nkenten AutoCare',
         theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: widget.themeMode,
         routerConfig: _router,
       ),
     );

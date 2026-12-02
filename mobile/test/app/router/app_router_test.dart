@@ -1,12 +1,12 @@
 import 'package:autocare_mobile/app/app.dart';
 import 'package:autocare_mobile/app/router/app_router.dart';
+import 'package:autocare_mobile/app/router/app_shell.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/storage/token_storage.dart';
 import 'package:autocare_mobile/features/health/domain/entities/health_entity.dart';
 import 'package:autocare_mobile/features/health/domain/usecases/get_health_status.dart';
 import 'package:autocare_mobile/features/health/presentation/bloc/health_bloc.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -45,7 +45,7 @@ void main() {
     await sessionCubit.close();
   });
 
-  testWidgets('bottom navigation switches between Garage, Reminders, Mechanics',
+  testWidgets('bottom navigation switches between Garage, Mechanics, Account',
       (tester) async {
     await sessionCubit.restore();
     final router = AppRouter.create(
@@ -59,14 +59,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byType(AppShell), findsOneWidget);
     expect(find.text('API: ok · DB: ok · v0.1.0'), findsOneWidget);
-
-    await tester.tap(find.text('Reminders'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Maintenance reminders (US-05 to US-07) will appear here.'),
-      findsOneWidget,
-    );
 
     await tester.tap(find.text('Mechanics'));
     await tester.pumpAndSettle();
@@ -74,35 +68,46 @@ void main() {
       find.text('Assessed mechanic search (US-08 to US-11) will appear here.'),
       findsOneWidget,
     );
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Driver profile, comfort settings, and sign out will appear here.',
+      ),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('requireAuth redirects unauthenticated users to /auth and back on sign-in',
-      (tester) async {
-    await sessionCubit.restore();
-    final router = AppRouter.create(
-      sessionCubit: sessionCubit,
-      requireAuth: true,
-      healthBlocFactory: () => HealthBloc(getHealthStatus: getHealthStatus),
-    );
-    addTearDown(router.dispose);
+  testWidgets(
+    'requireAuth redirects unauthenticated users to /auth and back on sign-in',
+    (tester) async {
+      await sessionCubit.restore();
+      final router = AppRouter.create(
+        sessionCubit: sessionCubit,
+        requireAuth: true,
+        healthBlocFactory: () => HealthBloc(getHealthStatus: getHealthStatus),
+      );
+      addTearDown(router.dispose);
 
-    await tester.pumpWidget(
-      AutoCareApp(router: router, sessionCubit: sessionCubit),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        AutoCareApp(router: router, sessionCubit: sessionCubit),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Sign in'), findsWidgets);
-    expect(find.byType(NavigationBar), findsNothing);
+      expect(find.text('Sign in'), findsWidgets);
+      expect(find.byType(AppShell), findsNothing);
 
-    await sessionCubit.signedIn('valid-token');
-    await tester.pumpAndSettle();
+      await sessionCubit.signedIn('valid-token');
+      await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('API: ok · DB: ok · v0.1.0'), findsOneWidget);
+      expect(find.byType(AppShell), findsOneWidget);
+      expect(find.text('API: ok · DB: ok · v0.1.0'), findsOneWidget);
 
-    await sessionCubit.signedOut();
-    await tester.pumpAndSettle();
+      await sessionCubit.signedOut();
+      await tester.pumpAndSettle();
 
-    expect(find.text('Sign in'), findsWidgets);
-  });
+      expect(find.text('Sign in'), findsWidgets);
+    },
+  );
 }
