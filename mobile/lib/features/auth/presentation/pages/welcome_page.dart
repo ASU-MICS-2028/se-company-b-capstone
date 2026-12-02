@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
@@ -143,10 +142,11 @@ class _BrandLockup extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SvgPicture.asset(
-          'assets/images/logo_mark_colour.svg',
-          width: 32,
-          height: 32,
+        Image.asset(
+          'assets/images/autocare_mark_on_dark.png',
+          width: 34,
+          height: 34,
+          filterQuality: FilterQuality.medium,
         ),
         const SizedBox(width: 10),
         const Text(
