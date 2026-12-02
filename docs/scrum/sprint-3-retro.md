@@ -19,7 +19,7 @@ The goal was **not met**. **4 of 19 issues closed.** The backend half was delive
 Isaac ran the acceptance cases against the API on 30 November: **10 of 14 checks pass**. All sign-up (US-01) and register-vehicle (US-02) checks pass. All four failures are in the service-log API (#95).
 
 Not delivered:
-- The service-log API (#95): changes requested, and its PR still targets a merged branch.
+- The service-log API (#82) remained undelivered at the sprint cutoff. The original PR (#95) still targeted the vehicle API branch at the time. See the Sprint 4 retrospective for the replacement.
 - All frontend work: the mock API layer, the sign-up, register-vehicle and log-service screens, and the high-fidelity wireframes.
 - The browser end-to-end check (#85), because there are no screens to test.
 
@@ -32,7 +32,7 @@ Not delivered:
 - **The frontend fell behind.** The backend moved ahead while no screens were built, so nothing can be demoed in a browser.
 - **17 endpoints had no owner.** Reminders, mechanic search and admin weren't planned; Elise raised it on 30 November (#103).
 - **Work started outside the plan.** A Flutter mobile app (#101) and two architecture decisions for it (#104) were started without a team decision, using time the web screens needed.
-- **Stacked PRs went stale.** #95 still targets a branch that has already been merged, so its CI never ran.
+- **Stacked PRs went stale.** #95 still targeted the vehicle API branch after it merged, so Backend CI did not run on that PR.
 
 ## Actions
 
