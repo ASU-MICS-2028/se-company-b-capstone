@@ -30,7 +30,7 @@ The team merged 11 pull requests this sprint, but most of the work was outside t
 Not delivered:
 - **The reminders API (#106).** It wasn't started, and it's on the critical path for the reminder screens and the demo.
 - **The staging certificate (#109).** Staging still serves Traefik's self-signed certificate, so the release build of the app can't connect to it.
-- **The service-log API (#82, carried from Sprint 3).** Changes were requested again on 2 Dec. #95 has had no new commits since 29 Nov.
+- **The service-log API (#82, carried from Sprint 3).** It remained undelivered at the sprint cutoff. On 2 Dec, Germain pushed the replacement PR #133 against `dev`. Backend CI passed and #95 was closed as superseded. Review and Isaac's US-04 acceptance rerun were still pending.
 - The interviews (#28), the admin table view (#34), and matching the requirement targets to the test plan (#37).
 
 ## Decisions made
@@ -46,7 +46,7 @@ Not delivered:
 
 ## What didn't go well
 - **The plan and the work drifted apart.** Sprint 3 carry-over and the Flutter change took the time, and nobody re-planned when it happened.
-- **Critical-path work stalled without anyone saying so.** The reminders API wasn't started, and the service-log rework hasn't moved since 29 Nov.
+- **Critical-path work slipped.** The reminders API did not start during the sprint, and the service-log rework was still awaiting review on #133 at the end of 2 Dec.
 - **Reviews were the bottleneck** until the end of the sprint.
 - **Stacked PRs caused trouble again.** #128 was briefly closed when #116's branch was deleted after merging, and it now needs a rebase.
 - **The board needed hand-fixing.** Its auto-add and item-closed workflows fired unreliably.
@@ -69,7 +69,7 @@ Not delivered:
 
 | Issue | Task | Owner | Notes |
 |---|---|---|---|
-| #82 | Service-log API, rebuilt on `dev` | Germain | Carried from Sprint 3 |
+| #82 | Service-log API, rebuilt on `dev` | Germain | PR #133 passed Backend CI. Review and acceptance rerun pending. |
 | #106 | Reminders API | Elise, with Germain once #82 lands | Carried from Sprint 4 |
 | #108 | Admin API: listings and assessments | Isaac | Trimmed on 2 Dec |
 | #109 | Staging certificate | Eugene | Carried. The rest of #109 moves to Sprint 6 |
