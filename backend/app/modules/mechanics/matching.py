@@ -178,6 +178,30 @@ def _sort_key(m: Match) -> tuple:
     return (m.distance_km, newest_first, m.mechanic_id)
 
 
+# Empty-result wording agreed on #33 (US-10). The API sends it; the screens show it as-is.
+MSG_NONE_HERE = "No assessed mechanics here yet"
+MSG_NONE_WITHIN_MAX = "No assessed {service} mechanics within {radius} km yet"
+MSG_ALL_UNAVAILABLE = "Mechanics nearby are currently unavailable"
+
+
+def _empty_result(
+    category: ServiceCategory, radius_km: int, assessed: list, hidden_assessed: int
+) -> tuple[int | None, str | None]:
+    """(suggest_radius_km, message) when no assessed mechanic is shown, else (None, None).
+
+    If assessed matches exist but were all hidden for being unavailable, offer "Include
+    unavailable" (the screen uses ``hidden_unavailable``) rather than a wider radius.
+    """
+    if assessed:
+        return None, None
+    if hidden_assessed:
+        return None, MSG_ALL_UNAVAILABLE
+    step = RADIUS_STEPS_KM.index(radius_km)
+    if step + 1 < len(RADIUS_STEPS_KM):
+        return RADIUS_STEPS_KM[step + 1], MSG_NONE_HERE
+    return None, MSG_NONE_WITHIN_MAX.format(service=category.label.lower(), radius=radius_km)
+
+
 def search(
     listings: Iterable[Listing],
     categories: Mapping[str, ServiceCategory],
@@ -199,6 +223,7 @@ def search(
     assessed: list[Match] = []
     not_assessed: list[Match] = []
     hidden_unavailable = 0
+    hidden_assessed = 0  # drives the "currently unavailable" message only
 
     for li in listings:
         if not li.published or li.assessment_status == "suspended":
@@ -215,9 +240,11 @@ def search(
         if distance > radius_km or distance > li.service_radius_km:  # equality passes
             continue
 
+        is_assessed = li.assessment_status == "assessed" and verification == "assessed"
         availability, reported_at = effective_availability(li, now)
         if availability == "unavailable" and not include_unavailable:
             hidden_unavailable += 1
+            hidden_assessed += is_assessed
             continue
 
         match = Match(
@@ -233,7 +260,7 @@ def search(
             assessed_on=li.assessed_on,
             is_demo=li.is_demo,
         )
-        if li.assessment_status == "assessed" and verification == "assessed":
+        if is_assessed:
             assessed.append(match)
         else:
             not_assessed.append(match)
@@ -241,15 +268,7 @@ def search(
     assessed.sort(key=_sort_key)
     not_assessed.sort(key=_sort_key)
 
-    suggest = None
-    message = None
-    if not assessed:
-        message = f"No assessed mechanics for {category.label} within {radius_km} km."
-        step = RADIUS_STEPS_KM.index(radius_km)
-        if step + 1 < len(RADIUS_STEPS_KM):
-            suggest = RADIUS_STEPS_KM[step + 1]
-        elif not_assessed:
-            message += " Self-reported and pending listings are shown separately."
+    suggest, message = _empty_result(category, radius_km, assessed, hidden_assessed)
 
     return SearchResult(
         service=service,

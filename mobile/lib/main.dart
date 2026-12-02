@@ -12,5 +12,5 @@ Future<void> main() async {
     sl<SessionCubit>().restore(),
     sl<ComfortCubit>().load(),
   ]);
-  runApp(const AutoCareApp());
+  runApp(const AutoCareApp(showIntro: true));
 }
