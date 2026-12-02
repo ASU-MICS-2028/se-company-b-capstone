@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
@@ -90,13 +91,10 @@ class _SignupPageState extends State<SignupPage> {
                           children: [
                             AuthTopBar(onBack: _onBack),
                             const SizedBox(height: AppSpacing.xl),
-                            Image.asset(
-                              Theme.of(context).brightness == Brightness.dark
-                                  ? 'assets/images/autocare_mark_on_dark.png'
-                                  : 'assets/images/autocare_mark.png',
-                              width: 44,
-                              height: 44,
-                              filterQuality: FilterQuality.medium,
+                            SvgPicture.asset(
+                              'assets/images/logo_mark_colour.svg',
+                              width: 40,
+                              height: 40,
                             ),
                             const SizedBox(height: 14),
                             Text(
