@@ -8,7 +8,7 @@ Alice Iris Kare Acquah and Elise Kennedy-Angbo · First draft for review
 
 # Scope and assumptions
 
-This first draft of the Sprint 1 UX and requirements is built from the Nkenten AutoCare proposal (14 November). It covers the MVP only: register a vehicle, log a service, see an explained reminder, search for a mechanic and view a profile, plus the admin review that makes "assessed" mean something. Payments, live dispatch, guaranteed arrival times and national coverage are out of scope, as in the proposal.
+This first draft of the Sprint 1 UX and requirements is built from the Nkenten AutoCare proposal (14 November). It started with the MVP only: register a vehicle, log a service, see an explained reminder, search for a mechanic and view a profile, plus the admin review that makes "assessed" mean something. Payments, live dispatch, guaranteed arrival times and national coverage are out of scope, as in the proposal. The Figma designs have since added more screens. Where this document and the designs differ, the designs are correct, and this document was updated to match them on 3 December 2026.
 
 Assumptions to confirm at the check-in:
 
@@ -16,7 +16,7 @@ Assumptions to confirm at the check-in:
 
 * The admin is a Nkenten staff member, not an outside assessor. A training-body partner stays a future option, as the proposal says.
 
-* Ama uses an Android smartphone with costly, patchy data, so screens must be light and work in a mobile browser.
+* Ama uses an Android smartphone with costly, patchy data, so the app must be light on data and keep working when the signal drops.
 
 * The personas are assumptions until we interview two drivers and one mechanic.
 
@@ -30,7 +30,7 @@ Three people use the MVP: a driver who needs a mechanic and a record of her serv
 | Device and data | Android smartphone, buys data in small bundles, signal drops | Android smartphone, uses WhatsApp daily, rarely installs apps | Laptop and phone, reliable internet |
 | Goals | Know when her Corolla is due for an oil change, tyre rotation, brake inspection or cabin air filter, and why. Find a nearby mechanic she can trust for a specific job. | Get new customers beyond referrals. Have a profile that shows what he can really do. | Approve only mechanics whose skills were checked. Resolve complaints quickly and fairly. |
 | Frustrations | Paper receipts get lost. She has no idea which nearby workshops are good. | Platforms that demand certificates he never got. One angry customer spreading his name. | Unverified claims mixed with checked ones. No record of why a mechanic was approved. |
-| Success looks like | She enters her last service once and sees each reminder as OK, Approaching or Overdue, with the reason. She contacts an assessed mechanic in under 2 minutes. | His profile shows "Assessed: brakes, servicing" and new customers call about those jobs. | Every approved mechanic has a dated assessment record she can point to. |
+| Success looks like | She enters her last service once and sees each reminder as Up to date, Approaching or Overdue, with the reason. She contacts an assessed mechanic in under 2 minutes. | His profile shows "Assessed: brakes, servicing" and new customers call about those jobs. | Every approved mechanic has a dated assessment record she can point to. |
 | In their words (assumed) | "I just need someone near me who won't cheat me." | "I have fixed cars for twenty years. Paper doesn't fix cars." | "If we say assessed, it has to mean something." |
 
 *Ama and Kojo come from the proposal. Efua and every quote are assumptions until the interviews.*
@@ -43,17 +43,17 @@ Three workflows cover the MVP, one per persona. Each names the screens it passes
 
 Register vehicle → Log service → Reminder view
 
-1. Ama signs up and adds her car: 2025 Toyota Corolla, source market US, body style sedan, powertrain petrol, her driving condition (normal or dirt and dusty roads), whether her last oil met the recommended spec, and her current odometer reading. The form shows where to find the odometer reading.
+1. Ama signs up, can turn on comfort settings (larger text, high contrast, read aloud, reduced motion, dark mode), and adds her car in four steps: make, model and year (2025 Toyota Corolla); where it was first sold and its engine and body (United States, petrol sedan); the odometer reading, with help finding it; and an optional photo.
 
-2. Her car is in the catalogue (V03), so the app links its maintenance rules: R01 engine oil and filter, normal conditions (10,000 mi / 16,093 km or 12 months; only when her last oil met the spec), R02 engine oil and filter, dirt or dusty roads (5,000 mi / 8,047 km or 6 months), R03 tyre rotation and R04 brake inspection (5,000 mi or 6 months each), and R05 cabin air filter (30,000 mi or 36 months). A car that is not in the catalogue is stored as manual, and the driver is told reminders may be limited.
+2. Her car is in the catalogue (V03), so the app links its maintenance rules: R01 engine oil and filter (10,000 mi / 16,093 km or 12 months), R03 tyre rotation and R04 brake inspection (5,000 mi or 6 months each), and R05 cabin air filter (30,000 mi or 36 months). R02 (dusty roads, 5,000 mi or 6 months) is in the catalogue, but the app does not ask about driving conditions, so it is not used. A car that is not in the catalogue is stored as manual, and the driver is told reminders may be limited.
 
-3. She logs her last service: date, mileage, service type and optional notes.
+3. She logs her last service: what was done, the date, the odometer reading (optional) and whether the oil was the grade in her owner's manual. If it was not, or she is not sure, the normal oil interval is not used.
 
-4. The reminder view shows each of her services as OK, Approaching or Overdue, with the time and distance threshold and the source of the rule.
+4. The reminder view shows each of her services as Up to date, Approaching or Overdue, with the time and distance threshold and the source of the rule.
 
-5. Where a service has no logged history yet, for example the cabin air filter, the app says the schedule is unknown for that service and points her to the manual or a mechanic. It never guesses.
+5. If her odometer reading is more than 30 days old, distance-based reminders show "Schedule unknown until you update" and ask her to update the reading. A car with no verified schedule shows "Schedule unknown" and points to the manual or a mechanic. The app never guesses.
 
-6. After the next service she logs it, and the reminder resets.
+6. She can snooze a reminder that is not overdue, update her odometer, or mark a service as done. After the next service she logs it, and the reminder resets.
 
 ## W2. Ama finds and contacts a nearby assessed mechanic
 
@@ -61,27 +61,27 @@ Mechanic search → Mechanic profile
 
 1. Ama picks a service, for example brake inspection, and types her neighbourhood or chooses to share her location.
 
-2. The app shows mechanics assessed for that service in her area, nearest first, with approximate distance and when availability was last updated.
+2. The app shows the best match first, then other checked mechanics by distance, each with approximate distance and when availability was last reported. Mechanics who only self-report the service are grouped separately and marked not checked.
 
-3. If nobody matches, she widens the area.
+3. If nobody checked matches, she widens the area, up to 40 km. At 40 km, unchecked mechanics are shown, labelled, so she is not stuck.
 
 4. She opens a profile: services, assessment details and date, location, availability update time and contact.
 
-5. She calls or messages the mechanic outside the app.
+5. She calls or messages the mechanic outside the app. For a demo garage, a dialog says no call or message is sent (D-007). Offline, the app gives a USSD code to request help from any phone.
 
 ## W3. Efua assesses and lists Kojo
 
 Admin screens and Kojo's profile
 
-1. Kojo is registered with his identity, contact, workshop location, service area, services offered and references. In the prototype Efua enters this for him.
+1. Efua adds Kojo's listing: garage, owner, phone, neighbourhood, range, services he says he offers and references. Every service starts as self-reported. Nkenten texts Kojo a link to set his password.
 
 2. Efua checks identity and references and records the practical assessment per service, with assessor and date.
 
 3. She sets each service to Assessed, Pending or Not assessed. Only assessed services make Kojo appear in matching searches.
 
-4. Kojo, or Efua for him, updates his availability. The profile shows when it was last updated.
+4. Kojo, or Efua for him, updates his availability. The profile shows when it was last updated, and after 24 hours it shows as unknown. Kojo also sees job requests from drivers and from Nkenten, and accepts or declines each one.
 
-5. If a complaint arrives, Efua records it, lets Kojo respond, and can suspend the listing.
+5. If a complaint arrives, Efua records it, lets Kojo respond, and can suspend the listing. While it is suspended, Kojo cannot change his availability and drivers cannot find him.
 
 # User stories
 
@@ -89,16 +89,16 @@ Fourteen stories cover the three workflows. Ten are Must for the 10 December dem
 
 | ID | Story | Acceptance criteria | Screen | Priority |
 | :---- | :---- | :---- | :---- | :---- |
-| US-01 | As a driver, I want to create an account with my phone number or email, so that my records are kept. | Given valid details, when I sign up, then I am logged in and see an empty garage. Given an email already in use, then I see "An account with this email exists," and no second account is made. | Sign up | Must |
-| US-02 | As a driver, I want to add my car's make, model, year, powertrain and odometer reading, so that reminders fit my car. | Given a model year in the catalogue, when I save, then the car is linked to its rules. Given a car not in the catalogue, when I save, then it is stored as manual and I am told reminders may be limited. Given a negative or blank odometer, then save is blocked with a message. | Register vehicle | Must |
+| US-01 | As a driver, I want to create an account with my phone number or email, so that my records are kept. | Given valid details, when I sign up, then I am logged in and see an empty garage. Given an email already in use, then I see "An account with this email already exists," and no second account is made. | Sign up | Must |
+| US-02 | As a driver, I want to add my car's make, model, year, where it was first sold, engine and body, odometer reading and an optional photo, so that reminders fit my car. | Given a model year in the catalogue, when I save, then the car is linked to its rules. Given a car not in the catalogue, when I save, then it is stored as manual and I am told reminders may be limited. Given a negative or blank odometer, then save is blocked with a message. | Register vehicle | Must |
 | US-03 | As a driver, I want help finding my odometer reading, so that I enter it correctly. | Given the odometer field, when I tap "Where do I find this?", then a short explanation appears without leaving the form. | Register vehicle | Must |
-| US-04 | As a driver, I want to log a service with date, mileage, type and notes, so that I have a history. | Given a saved car, when I log a service, then it appears in the history, newest first. Given a mileage lower than the last logged one, then I am asked to confirm before saving. Given a future date, then save is blocked. | Log service | Must |
+| US-04 | As a driver, I want to log a service with what was done, the date, the odometer reading and the oil grade, so that I have a history. | Given a saved car, when I log a service, then it appears in the history, newest first. Given a mileage lower than the last logged one, then I am asked to confirm before saving. Given a future date, then save is blocked. The odometer reading is optional. | Log service | Must |
 | US-05 | As a driver, I want to see which services are up to date, approaching or overdue, so that I know what to do. | Given a catalogue car with a logged service, when I open reminders, then each service shows one status, in words as well as colour. | Reminder view | Must |
 | US-06 | As a driver, I want each reminder to explain its threshold and source, so that I can trust it. | Given a reminder, when I open it, then I see the time and distance threshold, my last service date and mileage, and the rule's named source. | Reminder view | Should |
 | US-07 | As a driver, I want the app to say when it cannot tell my schedule, so that it never guesses. | Given a manual car or no logged service, when I open reminders, then I see "Schedule unknown" and a pointer to my manual or a mechanic, and no status is invented. | Reminder view | Must |
-| US-08 | As a driver, I want to search for mechanics by service and neighbourhood, so that I find help near me. | Given a service and an area, when I search, then only mechanics assessed for that service and serving that area appear, nearest first, with approximate distance. | Mechanic search | Must |
-| US-09 | As a driver, I want to share my location only when I choose, so that my privacy is kept. | Given I have not chosen to share, when I search, then the app uses the typed neighbourhood and never requests location. Given I tap "Use my location", then the browser asks permission first. | Mechanic search | Should |
-| US-10 | As a driver, I want to widen my search when nobody matches, so that I am not stuck. | Given no matches, when results load, then I see "No assessed mechanics here yet" and a button to widen the area. | Mechanic search | Must |
+| US-08 | As a driver, I want to search for mechanics by service and neighbourhood, so that I find help near me. | Given a service and an area, when I search, then mechanics assessed for that service and serving that area appear first, best match first and then by distance, with approximate distance. Mechanics who only self-report the service appear in a separate group marked not checked. | Mechanic search | Must |
+| US-09 | As a driver, I want to share my location only when I choose, so that my privacy is kept. | Given I have not chosen to share, when I search, then the app uses the typed neighbourhood and never requests location. Given I tap "Use my location", then the app says why it needs it and the phone asks permission first. | Mechanic search | Should |
+| US-10 | As a driver, I want to widen my search when nobody matches, so that I am not stuck. | Given no matches, when results load, then I see "No checked mechanics here yet" and a button to widen the area, up to 40 km. | Mechanic search | Must |
 | US-11 | As a driver, I want to see a mechanic's assessed services, assessment date, location, availability update time and contact, so that I choose with evidence. | Given a profile, when I open it, then assessed and self-reported skills are visibly separate, and availability shows "updated X hours ago", not a promised time. | Mechanic profile | Must |
 | US-12 | As an admin, I want to record an assessment per service with assessor and date, so that "assessed" is traceable. | Given a mechanic, when I mark a service Assessed, then assessor name and date are required, and the change is logged. | Admin: review | Must |
 | US-13 | As a mechanic, I want my availability shown with when it was last updated, so that drivers don't expect the impossible. | Given an availability change, when it is saved, then the profile shows the new status and its timestamp. | Mechanic profile | Should |
@@ -111,13 +111,13 @@ Twelve functional requirements. Each traces to the stories that test it.
 | ID | The system shall | Stories |
 | :---- | :---- | :---- |
 | FR-01 | Let users register and log in with email or phone and a password, with roles driver, mechanic and admin. | US-01 |
-| FR-02 | Store vehicles with make, model, year, powertrain and odometer reading, and validate each field. | US-02, US-03 |
+| FR-02 | Store vehicles with make, model, year, first-sold market, powertrain, body style, odometer reading and an optional photo, and validate each field. | US-02, US-03 |
 | FR-03 | Link a vehicle to catalogue maintenance rules when its model year is listed (selected Corolla, Camry, CR-V), and mark it manual otherwise. | US-02 |
-| FR-04 | Store service records with date, mileage, service type and optional notes, and list them newest first. | US-04 |
+| FR-04 | Store service records with service types, date, optional odometer reading and oil grade, and list them newest first. | US-04 |
 | FR-05 | Compute each service's status (up to date, approaching, overdue) by comparing the current date and latest mileage with the rule's time and distance thresholds. | US-05 |
 | FR-06 | Show, for every reminder, the threshold applied, the last service used and the rule's source. | US-06 |
 | FR-07 | Report "schedule unknown" when a rule or service history is missing, and never infer a status. | US-07 |
-| FR-08 | Filter mechanics by assessed service, assessment status, service area and availability, and rank results by approximate distance. | US-08, US-10 |
+| FR-08 | Filter mechanics by assessed service, assessment status, service area and availability, rank the best match first and then by approximate distance, and show self-reported mechanics separately, labelled as not checked. | US-08, US-10 |
 | FR-09 | Accept a typed neighbourhood, and use device location only after an explicit user action. | US-09 |
 | FR-10 | Show mechanic profiles that separate assessed services from self-reported claims, with assessment date and availability timestamp. | US-11, US-13 |
 | FR-11 | Let admins record assessments per service with assessor and date, and log every status change. | US-12 |
@@ -130,15 +130,55 @@ Each has a target the test plan can measure. The numbers are first proposals for
 | ID | Quality | Requirement | Proposed target |
 | :---- | :---- | :---- | :---- |
 | NFR-01 | Performance | Search and reminder requests respond quickly on the prototype server. | 95% of API responses under 500 ms with the demo data, under stated test conditions |
-| NFR-02 | Light on data | Pages load on a slow connection and a small data bundle. | Each MVP screen under 500 KB on first load |
+| NFR-02 | Light on data | Screens load on a slow connection and a small data bundle. | Each MVP screen under 500 KB on first load |
 | NFR-03 | Usability | A new driver completes W1 without help. | At least 4 of 5 test users register a car and read a reminder unaided |
 | NFR-04 | Accessibility | Screens are usable on small phones and by people with low vision. | Touch targets at least 44 px; text contrast at least 4.5:1; no status shown by colour alone |
-| NFR-05 | Mobile | The app works in mobile browsers without an install. | Works in current Chrome for Android at 360 px width |
+| NFR-05 | Mobile | The driver and mechanic app runs on Android phones. The admin site runs in a desktop browser. | Works on Android at 360 px width; admin works in current Chrome at 1280 px width |
 | NFR-06 | Privacy | Only necessary personal data is collected; location only on user action; users can request deletion. | Assessed before launch against Ghana's Data Protection Act and DPC guidance |
 | NFR-07 | Security | Accounts and roles are protected. | Passwords hashed (bcrypt or argon2); role-based access on every admin endpoint; HTTPS on any deployed service |
 | NFR-08 | Explainability | Every reminder and every "assessed" label can be traced. | 100% of rules carry a source; 100% of assessments carry assessor and date |
 | NFR-09 | Availability | Selected components stay up during the observation period. | Uptime / (uptime + downtime) over a stated period; target set in the test plan |
 | NFR-10 | Maintainability | Any team member can build and test the code. | README build steps work on a fresh machine; core modules covered by unit tests |
+
+# Added from the designs
+
+The Figma designs include screens that the Sprint 1 stories did not cover. The stories and requirements below describe them so the test plan can cover them too. The priorities are proposals for the team to agree.
+
+## New user stories
+
+| ID | Story | Acceptance criteria | Screen | Priority |
+| :---- | :---- | :---- | :---- | :---- |
+| US-15 | As a driver, I want to snooze a reminder that is not overdue, so that it stops nagging me until I can act. | Given an approaching reminder, when I snooze it, then I can pick 1 week, 2 weeks or 1 month, and it returns on that date or as soon as it becomes overdue. Given an overdue reminder, then Snooze is disabled with a reason. A snooze can be undone. | E5, E5s, E5d, E5x | To agree |
+| US-16 | As a driver, I want to mark a reminder as done, so that I can record a service I already had. | Given a reminder, when I tap Mark as done, then the service is recorded and the reminder resets. | E1, E2 | To agree |
+| US-17 | As a driver, I want to update my odometer, so that distance-based reminders stay right. | Given a reading more than 30 days old, when I open reminders, then I see a prompt to update it and distance-based reminders show "Schedule unknown until you update". A saved reading can be undone. | E3, E6, E1s | To agree |
+| US-18 | As a driver of a car with a maintenance minder, I want to report the code on my dashboard, so that the app follows it. | Given a supported car, when I report a code, then the matching reminder becomes due now. Given an unknown code, then it is noted and I am told to check my manual. | E7, E8 | To agree |
+| US-19 | As a driver, I want to keep more than one car and add a photo, so that I can tell my cars apart. | Given two cars, when I open my garage, then each shows its own status. Given no photo, then an illustration of a similar car is shown. | B4, C5, G7 | To agree |
+| US-20 | As a driver, I want comfort settings, so that the app is easy for me to read and use. | Given a new account, when sign-up finishes, then I am offered larger text, high contrast, read aloud, reduced motion and dark mode, and can skip. Given Account, then I can change them at any time. | A5, A6, G4 | To agree |
+| US-21 | As a driver with patchy data, I want the app to keep working offline, so that I do not lose what I log. | Given no connection, when I log a service, then it is saved on my phone and syncs when I am back online. Given no connection, when I search for a mechanic, then I am told search needs internet and shown the USSD code. | G3, G8, G9 | To agree |
+| US-22 | As a driver without data, I want to request a mechanic by USSD, so that I can get help in an emergency. | Given any phone, when I dial *920*55# and choose a problem and area, then a checked mechanic near me is sent the request by SMS and I get a text with their name. Given nobody accepts, then I am told and offered a call back. | U1 to U9 | To agree |
+| US-23 | As a mechanic, I want Nkenten to set up my account, so that I do not have to fill in a long form. | Given an admin has added my listing, when I open the link in the text message, then I set a password and land on My listing. | M0, H6 | To agree |
+| US-24 | As a mechanic, I want to see job requests from drivers and from Nkenten, so that I can take work. | Given new requests, when I open Requests, then each shows the job, area, distance and age, and admin jobs say "Assigned by Nkenten". The driver's number stays hidden until I accept. | M4, M4e, M7 | To agree |
+| US-25 | As a mechanic, I want to accept a request, so that the driver knows I am coming. | Given a request, when I accept, then the driver is told and I see their number and a Call button. | M5 | To agree |
+| US-26 | As a mechanic, I want to decline a request, so that it goes to someone else. | Given a request, when I decline, then I can give an optional reason, and the driver is never shown it. | M6 | To agree |
+| US-27 | As a mechanic, I want to know when my listing is paused, so that I understand why no jobs come. | Given a suspended listing, when I open My listing, then I see why and cannot change my availability. | M3 | To agree |
+| US-28 | As an admin, I want to add a mechanic's listing, so that mechanics who rarely install apps can still join. | Given the add form, when I save, then every service starts as self-reported, the listing is not in driver searches yet, and a sign-in link is texted to the owner. | H6, H6s | To agree |
+| US-29 | As an admin, I want the admin site to be for staff only, so that drivers and mechanics cannot change listings. | Given a staff account, when I log in, then I see the listings. Given a driver or mechanic account, then I see that the page is for staff only. | H0, H0e, H00 | To agree |
+| US-30 | As a driver, I want demo garages to be clearly marked, so that I never try to reach a garage that does not exist. | Given a demo garage, when it appears anywhere, then it carries a DEMO label, and Contact opens a dialog that sends nothing (D-007). | F3, F5, F7, F8, F10, H1, M1 | To agree |
+
+## New functional requirements
+
+| ID | The system shall | Stories |
+| :---- | :---- | :---- |
+| FR-13 | Let drivers snooze reminders that are not overdue for up to one month (D-005), and bring them back early if they become overdue. | US-15 |
+| FR-14 | Treat an odometer reading older than 30 days as out of date and stop computing distance-based status until it is updated. | US-17 |
+| FR-15 | Support maintenance-minder codes for cars that use them, and make the matching reminder due now. | US-18 |
+| FR-16 | Save drivers' records on the phone first and sync them when a connection returns (ADR-007). | US-21 |
+| FR-17 | Accept emergency requests by USSD, send them to checked mechanics by SMS, and let mechanics reply to accept or decline. | US-22, US-24 |
+| FR-18 | Show mechanics job requests from drivers and admins, share the driver's number only after acceptance, and keep decline reasons from drivers. | US-24, US-25, US-26 |
+| FR-19 | Let admins create mechanic listings and send the mechanic a sign-in link by SMS. | US-23, US-28 |
+| FR-20 | Restrict the admin site to staff accounts. | US-29 |
+| FR-21 | Mark every demo record and never show a real phone number for one (D-007). | US-30 |
+| FR-22 | Store comfort settings per user and apply them on every screen. | US-20 |
 
 # Wireframes: the five MVP screens
 
@@ -164,7 +204,7 @@ Shows. Service picker, typed neighbourhood, and "Use my location" as a separate 
 
 Shows. Assessed services, each with date and assessor, kept apart from self-reported skills. Availability with its update time and a note that it is not a promised arrival. Call and WhatsApp. Stories. US-11, US-13
 
-*Admin screens (review and complaints) are not among the five MVP wireframes. A simple table view is enough for the prototype.*
+*Admin screens (staff log in, listings, assessment, add a mechanic, complaints) are designed in Figma as a desktop web app.*
 
 # Next steps before Monday
 
