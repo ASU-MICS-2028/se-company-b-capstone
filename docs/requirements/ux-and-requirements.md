@@ -47,7 +47,7 @@ Register vehicle → Log service → Reminder view
 
 2. Her car is in the catalogue (V03), so the app links its maintenance rules: R01 engine oil and filter (10,000 mi / 16,093 km or 12 months), R03 tyre rotation and R04 brake inspection (5,000 mi or 6 months each), and R05 cabin air filter (30,000 mi or 36 months). If a driver says the car mostly drives on dirt or dusty roads, R02 replaces R01: oil and filter every 5,000 mi (8,047 km) or 6 months. A car that is not in the catalogue is stored as manual, and the driver is told reminders may be limited.
 
-3. She logs her last service: what was done, the date, the odometer reading (optional) and whether the oil was the grade in her owner's manual. If it was not, or she is not sure, the normal oil interval is not used.
+3. She logs her last service: what was done, the date, the odometer reading (optional) and whether the oil was the grade in her owner's manual. If it was not, or she is not sure, the normal oil interval is not used. She can add a short note, such as who did the work.
 
 4. The reminder view shows each of her services as Up to date, Approaching or Overdue, with the time and distance threshold and the source of the rule.
 
@@ -91,8 +91,8 @@ Fourteen stories cover the three workflows. Ten are Must for the 10 December dem
 | :---- | :---- | :---- | :---- | :---- |
 | US-01 | As a driver, I want to create an account with my phone number or email, so that my records are kept. | Given valid details, when I sign up, then I am logged in and see an empty garage. Given an email already in use, then I see "An account with this email already exists," and no second account is made. | Sign up | Must |
 | US-02 | As a driver, I want to add my car's make, model, year, where it was first sold, engine and body, the roads it mostly drives on, odometer reading and an optional photo, so that reminders fit my car. | Given a model year in the catalogue, when I save, then the car is linked to its rules. Given a car not in the catalogue, when I save, then it is stored as manual and I am told reminders may be limited. Given a negative or blank odometer, then save is blocked with a message. | Register vehicle | Must |
-| US-03 | As a driver, I want help finding my odometer reading, so that I enter it correctly. | Given the odometer field, when I tap "Where do I find this?", then a short explanation appears without leaving the form. | Register vehicle | Must |
-| US-04 | As a driver, I want to log a service with what was done, the date, the odometer reading and the oil grade, so that I have a history. | Given a saved car, when I log a service, then it appears in the history, newest first. Given a mileage lower than the last logged one, then I am asked to confirm before saving. Given a future date, then save is blocked. The odometer reading is optional. | Log service | Must |
+| US-03 | As a driver, I want help finding my odometer reading, so that I enter it correctly. | Given the odometer field, when I tap "Where do I find this?", then a short explanation appears without leaving the form, and "Hide help" closes it (C3h, E6h). | Register vehicle | Must |
+| US-04 | As a driver, I want to log a service with what was done, the date, the odometer reading, the oil grade and optional notes, so that I have a history. | Given a saved car, when I log a service, then it appears in the history, newest first. Given a mileage lower than the last logged one, then I am asked to confirm before saving. Given a future date, then save is blocked. The odometer reading and notes are optional. | Log service | Must |
 | US-05 | As a driver, I want to see which services are up to date, approaching or overdue, so that I know what to do. | Given a catalogue car with a logged service, when I open reminders, then each service shows one status, in words as well as colour. | Reminder view | Must |
 | US-06 | As a driver, I want each reminder to explain its threshold and source, so that I can trust it. | Given a reminder, when I open it, then I see the time and distance threshold, my last service date and mileage, and the rule's named source. | Reminder view | Should |
 | US-07 | As a driver, I want the app to say when it cannot tell my schedule, so that it never guesses. | Given a manual car or no logged service, when I open reminders, then I see "Schedule unknown" and a pointer to my manual or a mechanic, and no status is invented. | Reminder view | Must |
@@ -113,7 +113,7 @@ Twelve functional requirements. Each traces to the stories that test it.
 | FR-01 | Let users register and log in with email or phone and a password, with roles driver, mechanic and admin. | US-01 |
 | FR-02 | Store vehicles with make, model, year, first-sold market, powertrain, body style, driving condition, odometer reading and an optional photo, and validate each field. | US-02, US-03 |
 | FR-03 | Link a vehicle to catalogue maintenance rules when its model year is listed (selected Corolla, Camry, CR-V), and mark it manual otherwise. | US-02 |
-| FR-04 | Store service records with service types, date, optional odometer reading and oil grade, and list them newest first. | US-04 |
+| FR-04 | Store service records with service types, date, optional odometer reading, oil grade and optional notes, and list them newest first. | US-04 |
 | FR-05 | Compute each service's status (up to date, approaching, overdue) by comparing the current date and latest mileage with the rule's time and distance thresholds. | US-05 |
 | FR-06 | Show, for every reminder, the threshold applied, the last service used and the rule's source. | US-06 |
 | FR-07 | Report "schedule unknown" when a rule or service history is missing, and never infer a status. | US-07 |
@@ -134,7 +134,7 @@ Each has a target the test plan can measure. The numbers are first proposals for
 | NFR-03 | Usability | A new driver completes W1 without help. | At least 4 of 5 test users register a car and read a reminder unaided |
 | NFR-04 | Accessibility | Screens are usable on small phones and by people with low vision. | Touch targets at least 44 px; text contrast at least 4.5:1; no status shown by colour alone |
 | NFR-05 | Mobile | The driver and mechanic app runs on Android phones. The admin site runs in a desktop browser. | Works on Android at 360 px width; admin works in current Chrome at 1280 px width |
-| NFR-06 | Privacy | Only necessary personal data is collected; location only on user action; users can request deletion. | Assessed before launch against Ghana's Data Protection Act and DPC guidance |
+| NFR-06 | Privacy | Only necessary personal data is collected; location only on user action; users can request deletion. | Assessed before launch against Ghana's Data Protection Act and DPC guidance; a driver can request deletion from Account and gets a confirmation (G4, G4d, G4x) |
 | NFR-07 | Security | Accounts and roles are protected. | Passwords hashed (bcrypt or argon2); role-based access on every admin endpoint; HTTPS on any deployed service |
 | NFR-08 | Explainability | Every reminder and every "assessed" label can be traced. | 100% of rules carry a source; 100% of assessments carry assessor and date |
 | NFR-09 | Availability | Selected components stay up during the observation period. | Uptime / (uptime + downtime) over a stated period; target set in the test plan |
