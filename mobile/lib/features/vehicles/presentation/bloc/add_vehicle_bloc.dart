@@ -63,10 +63,8 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
           return;
         }
         // Pre-populate first catalogue entry if nothing chosen yet.
-        final defaultEntry = value.firstWhere(
-          (m) => m.rulesSupported,
-          orElse: () => value.first,
-        );
+        final defaultEntry =
+            value.where((m) => m.rulesSupported).firstOrNull ?? value.first;
         emit(
           state.copyWith(
             loadingCatalogue: false,
