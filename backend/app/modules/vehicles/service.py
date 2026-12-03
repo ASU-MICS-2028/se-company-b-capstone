@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
 from app.core.pagination import Page, PageParams
+from app.modules.reminders import service as reminders
 from app.modules.service_logs import service as odometer
 from app.modules.vehicles import repository
 from app.modules.vehicles.models import Vehicle, VehicleModel
@@ -46,9 +47,11 @@ def _resolve_catalogue(db: Session, body: VehicleIn) -> VehicleModel | None:
 
 def to_out(db: Session, v: Vehicle) -> VehicleOut:
     latest = odometer.latest_reading(db, v.id)
+    # Ask the reminders module (ADR-001), so registration and GET /reminders always agree.
+    supported = bool(reminders.applicable_rules(db, v))
     return VehicleOut(
         **{f: getattr(v, f) for f in VehicleOut.model_fields if hasattr(v, f)},
-        reminder_support="supported" if repository.has_exact_rule(db, v) else "limited",
+        reminder_support="supported" if supported else "limited",
         latest_odometer_km=latest.odometer_km if latest else None,
         latest_odometer_at=latest.read_at if latest else None,
     )

@@ -123,6 +123,54 @@ def test_engine_states_and_explanations_reach_the_api(client, garage, elapsed, e
         assert result.json()["error"]["code"] == "cannot_snooze_overdue"
 
 
+def test_confirmed_decrease_restarts_distance_but_keeps_calendar_due_date(client, garage):
+    """D-010 (#106): oil at 40,000 km, then a confirmed 5,000 km reading (e.g. a replaced
+    odometer). Distance counts from 5,000 km; the due date still follows the service date."""
+    add, headers, today = garage
+    car = add()
+    service_date = str(today - timedelta(days=30))
+    logged = client.post(
+        f"{car}/service-logs",
+        headers=headers,
+        json={"service_keys": [OIL], "service_date": service_date, "odometer_km": 40000},
+    )
+    assert logged.status_code == 201, logged.text
+    (before,) = client.get(f"{car}/reminders", headers=headers).json()["reminders"]
+    assert before["due_odometer_km"] == 56093.44
+
+    lower = {"odometer_km": 5000}
+    response = client.post(f"{car}/odometer-readings", headers=headers, json=lower)
+    assert response.json()["error"]["code"] == "odometer_lower_than_latest"
+    response = client.post(
+        f"{car}/odometer-readings", headers=headers, json={**lower, "confirm_lower": True}
+    )
+    assert response.status_code == 201, response.text
+
+    (after,) = client.get(f"{car}/reminders", headers=headers).json()["reminders"]
+    assert after["current_odometer_km"] == 5000
+    assert after["due_odometer_km"] == 21093.44  # 5,000 + 16,093.44
+    assert after["due_date"] == before["due_date"]
+    assert after["last_service"]["service_date"] == service_date
+    assert after["state"] == "ok"
+
+
+@pytest.mark.parametrize(
+    ("config", "support", "schedule"),
+    [
+        ({}, "supported", "supported"),
+        ({"handbook_confirmed": False}, "limited", "unknown"),
+        ({"make": "Nissan", "model": "Almera"}, "limited", "unknown"),
+    ],
+    ids=["confirmed", "handbook not confirmed", "manual"],
+)
+def test_registration_and_reminders_agree(client, garage, config, support, schedule):
+    """#134 review: POST /vehicles reminder_support matches GET /reminders schedule."""
+    add, headers, _ = garage
+    car = add(**config)
+    assert client.get(car, headers=headers).json()["reminder_support"] == support
+    assert client.get(f"{car}/reminders", headers=headers).json()["schedule"] == schedule
+
+
 def test_snooze_and_complete_persist_with_service_validation(client, garage):
     add, headers, today = garage
     car = add()
