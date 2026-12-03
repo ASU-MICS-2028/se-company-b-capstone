@@ -1,10 +1,10 @@
 # ADR-006: Flutter app with Clean Architecture and BLoC
 
-**Status:** Proposed · **Date:** 2026-11-30 · **Owner:** Alice
+**Status:** Accepted (2 Dec, D-009) · **Date:** 2026-11-30 · **Owner:** Alice
 
 ## Context
 
-The driver and mechanic app is written in Flutter. The repo's `frontend/` currently holds a React + Vite scaffold, and issues #51, #78, #79 and #80 were written against it, so this ADR also needs the team to confirm that Flutter replaces it.
+The driver and mechanic app is written in Flutter, in `mobile/`. The team confirmed this on 2 Dec ([D-009](../requirements/decisions.md)): the React + Vite app in `web/` stays, as the admin console only.
 
 The app has to work on patchy, costly mobile data (proposal §5, 30 Nov meeting), so readings and service logs must save without internet and sync later (ADR-007). Screens are being built by one developer (Alice) in the time left before the 10 December demo, and the logic behind them (offline saving, validation, reminder display) needs tests that don't build widgets.
 
