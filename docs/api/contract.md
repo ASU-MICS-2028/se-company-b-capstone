@@ -29,7 +29,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden` | wrong role |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual` | duplicate account or mileage requires confirmation |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later` | duplicate account or mileage requires confirmation |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -90,7 +90,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
 ## Decisions (Elise, #68 review)
 
-- **Mileage confirmation (D-001, D-002, D-006, D-010):** `409 odometer_lower_than_latest` asks the driver to confirm with `confirm_lower: true`. A confirmed reading becomes current when it is the newest. An increase of more than 1,000 km per elapsed Africa/Accra calendar day returns `409 odometer_jump_unusual` unless `confirm_jump: true`. Same-day readings use one day. Both checks use the previous reading for that point in the vehicle's history. Both errors include `details.latest_odometer_km` for the comparison reading.
+- **Mileage confirmation (D-001, D-002, D-006, D-010):** `409 odometer_lower_than_latest` asks the driver to confirm with `confirm_lower: true`. A confirmed reading becomes current when it is the newest. An increase of more than 1,000 km per elapsed Africa/Accra calendar day returns `409 odometer_jump_unusual` unless `confirm_jump: true`. Same-day readings use one day. Both checks use the previous reading for that point in the vehicle's history. Both errors include `details.latest_odometer_km` for the comparison reading. A backdated reading higher than the next later reading returns `409 odometer_higher_than_later` (with `details.later_odometer_km`) unless `confirm_jump: true` (#144).
 - **Phone:** a country picker defaulting to Ghana, stored as E.164. A local `0…` number is accepted for Ghana (#91).
 - **Snooze:** at most 30 days, and overdue reminders can't be snoozed (risk R-12). *Alice to add snooze to US-05/US-06.*
 - **Odometer update screen:** `POST /odometer-readings` has no story or screen yet. *Alice and Elise to add one.*
@@ -440,7 +440,7 @@ Response:
 - **Supports:** US-04 · Log service
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_date` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` unless `confirm_jump: true` · 422 (invalid input)
+- **Errors:** 400 `future_date` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` or `odometer_higher_than_later` unless `confirm_jump: true` · 422 (invalid input)
 
 Request:
 
@@ -508,7 +508,7 @@ Response:
 - **Supports:** US-02, US-05
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_reading` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` unless `confirm_jump: true` · 422 (invalid input)
+- **Errors:** 400 `future_reading` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` or `odometer_higher_than_later` unless `confirm_jump: true` · 422 (invalid input)
 
 Request:
 
