@@ -1,8 +1,8 @@
 import 'package:autocare_mobile/core/result/result.dart';
+import 'package:autocare_mobile/features/vehicles/data/models/vehicle_model_dto.dart';
 import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_entity.dart';
 import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_enums.dart';
 import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_inputs.dart';
-import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_model_entity.dart';
 import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_event.dart';
@@ -16,7 +16,7 @@ class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
 void main() {
   late _MockVehiclesRepository repository;
 
-  const v03 = VehicleModelEntity(
+  const v03 = VehicleModelDto(
     catalogueId: 'V03',
     make: 'Toyota',
     model: 'Corolla',

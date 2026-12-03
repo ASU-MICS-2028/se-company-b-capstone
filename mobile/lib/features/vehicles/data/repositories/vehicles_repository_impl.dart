@@ -17,11 +17,16 @@ class VehiclesRepositoryImpl implements VehiclesRepository {
   Future<Result<List<VehicleModelEntity>>> listVehicleModels({
     String? make,
     String? model,
-  }) => _guard(() => _remote.listVehicleModels(make: make, model: model));
+  }) => _guard(
+    () async => List<VehicleModelEntity>.unmodifiable(
+      await _remote.listVehicleModels(make: make, model: model),
+    ),
+  );
 
   @override
-  Future<Result<List<VehicleEntity>>> listVehicles() =>
-      _guard(_remote.listVehicles);
+  Future<Result<List<VehicleEntity>>> listVehicles() => _guard(
+    () async => List<VehicleEntity>.unmodifiable(await _remote.listVehicles()),
+  );
 
   @override
   Future<Result<VehicleEntity>> getVehicle(int id) =>
@@ -44,7 +49,11 @@ class VehiclesRepositoryImpl implements VehiclesRepository {
   @override
   Future<Result<List<VehicleReminderItemEntity>>> listVehicleReminders(
     int vehicleId,
-  ) => _guard(() => _remote.listVehicleReminders(vehicleId));
+  ) => _guard(
+    () async => List<VehicleReminderItemEntity>.unmodifiable(
+      await _remote.listVehicleReminders(vehicleId),
+    ),
+  );
 
   Future<Result<T>> _guard<T>(Future<T> Function() action) async {
     try {
