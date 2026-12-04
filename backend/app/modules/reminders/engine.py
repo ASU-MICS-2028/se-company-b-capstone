@@ -56,18 +56,51 @@ class Reminder:
     explanation: str = ""
 
 
-def _calendar_due(start: date, months: int) -> date:
+def calendar_due(start: date, months: int) -> date:
     year_offset, month_index = divmod(start.month - 1 + months, 12)
     year, month = start.year + year_offset, month_index + 1
     return date(year, month, min(start.day, monthrange(year, month)[1]))
 
 
-def _reading_date(reading: OdometerReading | None) -> date | None:
+def _reading_timestamp(reading: OdometerReading | None) -> datetime | None:
     if reading is None or reading.read_at is None:
         return None
     stamp = reading.read_at
     # Accra observes UTC year-round. SQLite can return a naive UTC timestamp.
-    return (stamp.astimezone(UTC) if stamp.tzinfo else stamp).date()
+    return stamp.astimezone(UTC) if stamp.tzinfo else stamp.replace(tzinfo=UTC)
+
+
+def _reading_date(reading: OdometerReading | None) -> date | None:
+    stamp = _reading_timestamp(reading)
+    return stamp.date() if stamp is not None else None
+
+
+def _distance_baseline(
+    service: ServiceEvent,
+    current_reading: OdometerReading | None,
+    confirmed_decreases: Iterable[OdometerReading],
+) -> Decimal | int | None:
+    baseline = service.odometer_km
+    current_at = _reading_timestamp(current_reading)
+    if (
+        baseline is None
+        or not Decimal(baseline).is_finite()
+        or service.service_date is None
+        or current_at is None
+    ):
+        return baseline
+
+    candidates = (
+        (stamp, reading.odometer_km)
+        for reading in confirmed_decreases
+        if (stamp := _reading_timestamp(reading)) is not None
+        and service.service_date <= stamp.date()
+        and stamp <= current_at
+        and Decimal(reading.odometer_km).is_finite()
+        and 0 <= reading.odometer_km < baseline
+    )
+    latest = max(candidates, key=lambda candidate: candidate[0], default=None)
+    return latest[1] if latest is not None else baseline
 
 
 def validate_service_readings(
@@ -122,6 +155,8 @@ def evaluate_corolla_oil(
     history: Iterable[ServiceEvent],
     current_reading: OdometerReading | None,
     evaluated_on: date,
+    *,
+    confirmed_decreases: Iterable[OdometerReading] = (),
 ) -> Reminder:
     """Evaluate one vehicle's history using the rules array from maintenance_rules.json.
 
@@ -193,12 +228,14 @@ def evaluate_corolla_oil(
         return replace(
             result, explanation="Confirm the odometer replacement and corrected mileage."
         )
+    baseline = _distance_baseline(service, current_reading, confirmed_decreases)
     try:
-        validate_service_readings(service, current_reading, evaluated_on)
+        validate_service_readings(
+            replace(service, odometer_km=baseline), current_reading, evaluated_on
+        )
     except ValueError as error:
         return replace(result, explanation=str(error))
     start = service.service_date
-    baseline = service.odometer_km
 
     missing = []
     ratios = {}
@@ -206,7 +243,7 @@ def evaluate_corolla_oil(
     if start is None:
         missing.append("service_date")
     else:
-        due_date = _calendar_due(start, rule["interval_months"])
+        due_date = calendar_due(start, rule["interval_months"])
         ratios["time"] = Decimal((evaluated_on - start).days) / (due_date - start).days
 
     due_km = None

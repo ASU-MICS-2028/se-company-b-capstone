@@ -29,7 +29,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden` | wrong role |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest` | conflicts with stored state |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual` | duplicate account or mileage requires confirmation |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -90,7 +90,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
 ## Decisions (Elise, #68 review)
 
-- **Lower odometer reading:** ask to confirm, don't reject (US-04): `409 odometer_lower_than_latest` unless `confirm_lower: true`. An **unusual jump** (more than about 1,000 km a day since the latest reading) is handled the same way, with `409 odometer_jump_unusual` unless `confirm_jump: true`. *Germain to confirm the 1,000 km/day threshold against the rule spec.*
+- **Mileage confirmation (D-001, D-002, D-006, D-010):** `409 odometer_lower_than_latest` asks the driver to confirm with `confirm_lower: true`. A confirmed reading becomes current when it is the newest. An increase of more than 1,000 km per elapsed Africa/Accra calendar day returns `409 odometer_jump_unusual` unless `confirm_jump: true`. Same-day readings use one day. Both checks use the previous reading for that point in the vehicle's history. Both errors include `details.latest_odometer_km` for the comparison reading.
 - **Phone:** a country picker defaulting to Ghana, stored as E.164. A local `0…` number is accepted for Ghana (#91).
 - **Snooze:** at most 30 days, and overdue reminders can't be snoozed (risk R-12). *Alice to add snooze to US-05/US-06.*
 - **Odometer update screen:** `POST /odometer-readings` has no story or screen yet. *Alice and Elise to add one.*
@@ -408,7 +408,7 @@ Response:
 - **Supports:** US-04 · Log service
 - **Implemented in:** #82
 - **Success:** `200`
-- **Errors:** 404
+- **Errors:** 401 · 404 · 422 (invalid pagination)
 
 Response:
 
@@ -435,12 +435,12 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/service-logs` — Log service
 
-- **Purpose:** One row per `service_keys` entry (a combined engine+cabin filter job is two keys). Also records the odometer reading if given.
+- **Purpose:** One row per `service_keys` entry (a combined engine+cabin filter job is two keys). Also records one odometer reading if given. For a backdated service, store it at the start of the service date in Africa/Accra and use the most recent existing reading on or before that calendar date for mileage checks. A service dated today uses the current time.
 - **Auth:** owner
 - **Supports:** US-04 · Log service
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_date` · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` (over 1,000 km/day) unless `confirm_jump: true` · 404 · 422 (odometer not a whole km in 0–1,000,000)
+- **Errors:** 400 `future_date` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` unless `confirm_jump: true` · 422 (invalid input)
 
 Request:
 
@@ -449,7 +449,10 @@ Request:
   "service_keys": [
     "engine_oil_and_filter"
   ],
-  "service_date": "2026-06-01"
+  "service_date": "2026-06-01",
+  "odometer_km": 40000,
+  "oil_meets_spec": true,
+  "notes": "0W-16 synthetic"
 }
 ```
 
@@ -478,7 +481,7 @@ Response:
 - **Supports:** US-02
 - **Implemented in:** #82
 - **Success:** `200`
-- **Errors:** 404
+- **Errors:** 401 · 404 · 422 (invalid pagination)
 
 Response:
 
@@ -500,12 +503,12 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/odometer-readings` — Record odometer
 
-- **Purpose:** Add a reading (`source: manual`). `read_at` defaults to now.
+- **Purpose:** Add a reading (`source: manual`). `read_at` defaults to now, and timestamps without an offset are interpreted as UTC. The checks use the most recent existing reading at or before `read_at`.
 - **Auth:** owner
 - **Supports:** US-02, US-05
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_reading` · 409 `odometer_lower_than_latest` unless `confirm_lower` · 409 `odometer_jump_unusual` (over 1,000 km/day since the latest reading) unless `confirm_jump` · 422 (not a whole km in 0–1,000,000)
+- **Errors:** 400 `future_reading` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` unless `confirm_jump: true` · 422 (invalid input)
 
 Request:
 
@@ -520,8 +523,8 @@ Response:
 ```json
 {
   "id": 1,
-  "odometer_km": 48000.0,
-  "read_at": "2026-11-21T09:00:00Z",
+  "odometer_km": 53000.0,
+  "read_at": "2026-11-27T09:00:00Z",
   "source": "manual"
 }
 ```
@@ -531,10 +534,10 @@ Response:
 
 ### GET `/api/v1/vehicles/{vehicle_id}/reminders` — Reminder view
 
-- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields.
+- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields. This implementation evaluates Corolla oil (R01/R02), the Canadian CR-V brake-fluid fallback (R11), and individual reported Minder codes A, 0, 2 and 7 for eligible vehicles. Other fixed intervals are outside this implementation.
 - **Auth:** owner
 - **Supports:** US-05, US-06, US-07 · Reminder view
-- **Implemented in:** #44 (engine), #50
+- **Implemented in:** #90 (Corolla engine), #106 (API)
 - **Success:** `200`
 - **Errors:** 404
 
@@ -582,10 +585,10 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/snooze` — Snooze
 
-- **Purpose:** Hide a card until a date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
+- **Purpose:** Hide a card until a future date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
 - **Auth:** owner
 - **Supports:** Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 409 `cannot_snooze_overdue` · 422 `snooze_too_long` · 404 rule not applicable to this vehicle
 
@@ -635,10 +638,10 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/complete` — Mark done
 
-- **Purpose:** Shortcut for logging that service; returns the re-evaluated card.
+- **Purpose:** Logs the service and clears its snooze in the same transaction. Returns the re-evaluated card. Use the separate clear endpoint once a dashboard prompt is gone.
 - **Auth:** owner
 - **Supports:** US-04, US-05
-- **Implemented in:** #44, #50
+- **Implemented in:** #106
 - **Success:** `201`
 - **Errors:** Same as POST service-logs
 
@@ -691,7 +694,7 @@ Response:
 - **Purpose:** Driver-reported Honda Maintenance Minder codes, active and cleared, newest first.
 - **Auth:** owner
 - **Supports:** RT-15 · Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 404
 
@@ -713,7 +716,7 @@ Response:
 - **Purpose:** The dashboard is authoritative: the matching reminder card becomes due now with `trigger: dashboard`. Server sets `reported_at`.
 - **Auth:** owner
 - **Supports:** RT-15 · Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `201`
 - **Errors:** 400 `not_a_minder_vehicle` · 404 · 422
 
@@ -741,7 +744,7 @@ Response:
 - **Purpose:** The prompt is gone from the dashboard (for example after the service and a Minder reset).
 - **Auth:** owner
 - **Supports:** RT-15
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 404
 
