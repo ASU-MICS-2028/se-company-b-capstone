@@ -7,6 +7,8 @@ import 'package:autocare_mobile/core/storage/token_storage.dart';
 import 'package:autocare_mobile/features/health/domain/entities/health_entity.dart';
 import 'package:autocare_mobile/features/health/domain/usecases/get_health_status.dart';
 import 'package:autocare_mobile/features/health/presentation/bloc/health_bloc.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
+import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -25,19 +27,26 @@ class _InMemoryTokenStorage implements TokenStorage {
 
 class _MockGetHealthStatus extends Mock implements GetHealthStatus {}
 
+class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
+
 void main() {
   late _InMemoryTokenStorage storage;
   late SessionCubit sessionCubit;
   late _MockGetHealthStatus getHealthStatus;
+  late _MockGetSearchOptions getSearchOptions;
 
   setUp(() {
     storage = _InMemoryTokenStorage();
     sessionCubit = SessionCubit(storage);
     getHealthStatus = _MockGetHealthStatus();
+    getSearchOptions = _MockGetSearchOptions();
+    when(() => getSearchOptions()).thenAnswer(
+      (_) async =>
+          const Success(SearchOptions(services: [], neighbourhoods: [])),
+    );
     when(() => getHealthStatus()).thenAnswer(
-      (_) async => const Success(
-        HealthEntity(status: 'ok', version: '0.1.0', db: 'ok'),
-      ),
+      (_) async =>
+          const Success(HealthEntity(status: 'ok', version: '0.1.0', db: 'ok')),
     );
   });
 
@@ -45,12 +54,15 @@ void main() {
     await sessionCubit.close();
   });
 
-  testWidgets('bottom navigation switches between Garage, Mechanics, Account',
-      (tester) async {
+  testWidgets('bottom navigation switches between Garage, Mechanics, Account', (
+    tester,
+  ) async {
     await sessionCubit.restore();
     final router = AppRouter.create(
       sessionCubit: sessionCubit,
       healthBlocFactory: () => HealthBloc(getHealthStatus: getHealthStatus),
+      findMechanicCubitFactory: () =>
+          FindMechanicCubit(getSearchOptions: getSearchOptions),
     );
     addTearDown(router.dispose);
 
@@ -64,10 +76,7 @@ void main() {
 
     await tester.tap(find.text('Mechanics'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Assessed mechanic search (US-08 to US-11) will appear here.'),
-      findsOneWidget,
-    );
+    expect(find.text('Find a mechanic'), findsOneWidget);
 
     await tester.tap(find.text('Account'));
     await tester.pumpAndSettle();

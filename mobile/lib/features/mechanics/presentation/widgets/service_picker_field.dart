@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/widgets/design_system.dart';
+import '../../domain/entities/service_category.dart';
+
+/// "What do you need?" field from F1. Opens a sheet of services; services
+/// that cannot be searched yet (EV high-voltage) are listed but disabled.
+class ServicePickerField extends StatelessWidget {
+  const ServicePickerField({
+    super.key,
+    required this.services,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<ServiceCategory> services;
+  final ServiceCategory? selected;
+  final ValueChanged<String> onSelected;
+
+  Future<void> _openSheet(BuildContext context) async {
+    final c = context.colors;
+    final id = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: c.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.75,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.md,
+              AppSpacing.xl,
+              AppSpacing.xxl,
+            ),
+            children: [
+              Text('What do you need?', style: AppTypography.h2(c.ink)),
+              const SizedBox(height: AppSpacing.md),
+              for (final s in services) ...[
+                Opacity(
+                  opacity: s.searchable ? 1 : 0.5,
+                  child: AppOptionTile(
+                    label: s.label,
+                    hint: s.searchable ? null : 'Not available to search yet',
+                    selected: s.id == selected?.id,
+                    onTap: () {
+                      if (s.searchable) Navigator.of(sheetContext).pop(s.id);
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (id != null) onSelected(id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('What do you need?', style: AppTypography.label(c.ink)),
+        const SizedBox(height: 6),
+        Semantics(
+          button: true,
+          label: 'What do you need? ${selected?.label ?? 'Choose a service'}',
+          excludeSemantics: true,
+          child: InkWell(
+            key: const Key('service-picker'),
+            borderRadius: BorderRadius.circular(AppRadii.field),
+            onTap: () => _openSheet(context),
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(AppRadii.field),
+                border: Border.all(color: c.line, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      selected?.label ?? 'Choose a service',
+                      style: AppTypography.body(
+                        selected == null ? c.muted : c.ink,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(Icons.arrow_drop_down, color: c.ink),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
