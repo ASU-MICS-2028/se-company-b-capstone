@@ -24,7 +24,6 @@ class SearchResultsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<SearchResultsCubit, SearchResultsState>(
