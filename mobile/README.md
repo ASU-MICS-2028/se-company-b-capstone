@@ -60,6 +60,7 @@ lib/
 - **Dependency direction:** `presentation (Bloc/Cubit/UI)` → `domain (entities / repository interfaces / optional usecases)` ← `data (datasources / models / repository impl)`. Domain imports neither Flutter nor HTTP/storage packages.
 - **Cubits vs Blocs (ADR-006):** Use a `Cubit` for simple screens (lists, forms, toggles) and a `Bloc` for multi-step flows or multi-source state (e.g., logging a service with confirm dialogs, sync status).
 - **Per-feature DI:** Put `register<Feature>Feature(GetIt sl)` in `features/<name>/di.dart` and add a single call in `app/di/injection.dart` to avoid merge conflicts.
+- **Designs:** Screens and components live in the [Nkenten AutoCare Figma file](https://www.figma.com/design/JnVicS805fFgcOiNPTDPW6/Nkenten-AutoCare?node-id=48-60). Issues refer to frames by code (for example `E1`, `F7`, `G9`).
 - **Design tokens:** Update `core/theme/app_tokens.dart` once from Figma so all screens inherit consistent colors, radii, and spacing.
 
 ## Prerequisites
