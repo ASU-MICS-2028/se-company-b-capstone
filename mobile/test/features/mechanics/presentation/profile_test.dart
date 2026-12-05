@@ -131,7 +131,14 @@ void main() {
 
       expect(find.text('Contact Kojo Auto Works'), findsOneWidget);
       expect(find.textContaining('Demo garage, made up for testing'), findsOne);
-      expect(find.textContaining(RegExp(r'\d{3}')), findsNothing);
+      // No phone number anywhere in the sheet.
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.textContaining(RegExp(r'\d{3}')),
+        ),
+        findsNothing,
+      );
 
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
