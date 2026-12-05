@@ -9,11 +9,13 @@ import { clearSession } from './session'
 const json = (status: number, body: unknown) =>
   Promise.resolve({ ok: status < 300, status, json: () => Promise.resolve(body) } as Response)
 
-/** Fake API: the log-in answer is given per test; /api/health always answers ok. */
+/** Fake API: the log-in answer is given per test; health and listings always answer. */
 function stubApi(login: () => Promise<Response>) {
-  const fetchMock = vi.fn((url: string) =>
-    url === '/api/health' ? json(200, { status: 'ok', version: 'test', db: 'ok' }) : login(),
-  )
+  const fetchMock = vi.fn((url: string) => {
+    if (url === '/api/v1/auth/login') return login()
+    if (url === '/api/health') return json(200, { status: 'ok', version: 'test', db: 'ok' })
+    return json(200, { items: [], page: 1, page_size: 20, total: 0 })
+  })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
