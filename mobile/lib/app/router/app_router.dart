@@ -41,14 +41,15 @@ class AppRouter {
     String initialLocation = AppRoutes.garage,
     HealthBloc Function()? healthBlocFactory,
     FindMechanicCubit Function()? findMechanicCubitFactory,
-    SearchResultsCubit Function()? searchResultsCubitFactory,
+    SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createHealthBloc = healthBlocFactory ?? () => sl<HealthBloc>();
     final createFindMechanicCubit =
         findMechanicCubitFactory ?? () => sl<FindMechanicCubit>();
     final createSearchResultsCubit =
-        searchResultsCubitFactory ?? () => sl<SearchResultsCubit>();
+        searchResultsCubitFactory ??
+        (query) => sl<SearchResultsCubit>(param1: query);
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -124,11 +125,9 @@ class AppRouter {
                         );
                         return BlocProvider<SearchResultsCubit>(
                           create: (_) =>
-                              createSearchResultsCubit()..search(query),
+                              createSearchResultsCubit(query)..search(query),
                           child: SearchResultsPage(
                             serviceLabel: params['label'] ?? 'Mechanics',
-                            neighbourhood: query.neighbourhood,
-                            radiusKm: query.radiusKm,
                             onBack: () => context.pop(),
                           ),
                         );

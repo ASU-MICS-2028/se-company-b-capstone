@@ -93,6 +93,47 @@ void main() {
     );
   });
 
+  group('FindMechanicCubit.submit', () {
+    late FindMechanicCubit cubit;
+
+    setUp(() async {
+      final getSearchOptions = _MockGetSearchOptions();
+      when(() => getSearchOptions()).thenAnswer(
+        (_) async => const Success(
+          SearchOptions(
+            services: [brakes],
+            neighbourhoods: ['Osu', 'Labone', 'Madina'],
+          ),
+        ),
+      );
+      cubit = FindMechanicCubit(getSearchOptions: getSearchOptions);
+      await cubit.load();
+      cubit.selectService('brake_service');
+    });
+
+    tearDown(() => cubit.close());
+
+    test('sends the supported spelling of a known neighbourhood', () {
+      cubit.setNeighbourhood('osu');
+      expect(
+        cubit.submit(),
+        const SearchQuery(serviceId: 'brake_service', neighbourhood: 'Osu'),
+      );
+    });
+
+    test('shows F6 with suggestions for a neighbourhood we do not cover', () {
+      cubit.setNeighbourhood('Nkawkaw');
+
+      expect(cubit.submit(), isNull);
+      expect(cubit.state.unknownNeighbourhood, 'Nkawkaw');
+      expect(cubit.state.neighbourhoodSuggestions, ['Osu', 'Labone', 'Madina']);
+
+      cubit.setNeighbourhood('Labone'); // tapping a chip clears the message
+      expect(cubit.state.unknownNeighbourhood, isNull);
+      expect(cubit.state.neighbourhoodSuggestions, isEmpty);
+    });
+  });
+
   group('SearchResultsCubit', () {
     late _MockSearchMechanics searchMechanics;
     final results = SearchResults(
@@ -103,41 +144,75 @@ void main() {
 
     setUp(() => searchMechanics = _MockSearchMechanics());
 
+    SearchResultsCubit build() =>
+        SearchResultsCubit(searchMechanics: searchMechanics, query: query);
+
     blocTest<SearchResultsCubit, SearchResultsState>(
       'emits the results for the query',
       build: () {
         when(
           () => searchMechanics(any()),
         ).thenAnswer((_) async => Success(results));
-        return SearchResultsCubit(searchMechanics: searchMechanics);
+        return build();
       },
       act: (cubit) => cubit.search(query),
       expect: () => [
-        const SearchResultsLoading(),
+        const SearchResultsLoading(query),
         SearchResultsLoaded(query, results),
       ],
     );
 
     blocTest<SearchResultsCubit, SearchResultsState>(
-      'keeps the failure code so screens can react to it',
+      'widens the same search to the suggested radius (F4)',
+      build: () {
+        when(
+          () => searchMechanics(any()),
+        ).thenAnswer((_) async => Success(results));
+        return build();
+      },
+      act: (cubit) => cubit.widenTo(20),
+      verify: (_) =>
+          verify(() => searchMechanics(query.copyWith(radiusKm: 20))).called(1),
+    );
+
+    blocTest<SearchResultsCubit, SearchResultsState>(
+      'can include unavailable mechanics',
+      build: () {
+        when(
+          () => searchMechanics(any()),
+        ).thenAnswer((_) async => Success(results));
+        return build();
+      },
+      act: (cubit) => cubit.includeUnavailable(),
+      verify: (_) => verify(
+        () => searchMechanics(query.copyWith(includeUnavailable: true)),
+      ).called(1),
+    );
+
+    blocTest<SearchResultsCubit, SearchResultsState>(
+      'keeps the code and the suggestions for an unknown neighbourhood',
       build: () {
         when(() => searchMechanics(any())).thenAnswer(
           (_) async => const Err(
             ValidationFailure(
-              'Neighbourhood not supported',
+              'Unknown neighbourhood',
               code: 'unknown_neighbourhood',
+              details: {
+                'suggestions': ['Osu', 'Labone'],
+              },
             ),
           ),
         );
-        return SearchResultsCubit(searchMechanics: searchMechanics);
+        return build();
       },
       act: (cubit) => cubit.search(query),
       expect: () => const [
-        SearchResultsLoading(),
+        SearchResultsLoading(query),
         SearchResultsError(
           query,
-          'Neighbourhood not supported',
+          'Unknown neighbourhood',
           code: 'unknown_neighbourhood',
+          suggestions: ['Osu', 'Labone'],
         ),
       ],
     );

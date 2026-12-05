@@ -41,6 +41,7 @@ class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
         'service': query.serviceId,
         'neighbourhood': query.neighbourhood,
         'radius_km': '${query.radiusKm}',
+        if (query.includeUnavailable) 'include_unavailable': 'true',
       },
     );
     return searchResultsFromJson(json);
