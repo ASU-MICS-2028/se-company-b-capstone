@@ -118,6 +118,7 @@ def test_detail_opens_a_suspended_listing(client, db, admin):
 
 def test_suspending_removes_the_listing_from_search_and_profile_at_once(client, db, admin):
     assert brake_osu(client) == ["M01", "M02"]
+    before = client.get(f"{V}/admin/mechanics/M01", headers=admin[1]).json()
     res = client.put(
         ASSESS.format("M01"),
         json={"assessment_status": "suspended", "suspension_reason": "Complaint upheld"},
@@ -127,11 +128,15 @@ def test_suspending_removes_the_listing_from_search_and_profile_at_once(client, 
     body = res.json()
     assert body["assessment_status"] == "suspended" and body["published"] is False
     assert body["suspension_reason"] == "Complaint upheld"
+    # Suspending keeps the assessment record (US-12, #157 review): only the status changes.
+    for field in ("assessor", "assessed_on", "assessment_basis"):
+        assert body[field] == before[field] and body[field] is not None
     assert brake_osu(client) == ["M02"]
     assert client.get(f"{V}/mechanics/M01").status_code == 404
     logged = changes(db, "M01")
     assert ("assessment_status", "assessed", "suspended") in logged
-    assert ("published", "True", "False") in logged
+    assert ("published", "true", "false") in logged  # JSON-style, shown as-is in the console
+    assert not {f for f, _, _ in logged} & {"assessor", "assessed_on", "assessment_basis"}
     assert ("suspension_reason", None, "Complaint upheld") in logged
     actor = db.scalar(select(MechanicChange.actor_id).where(MechanicChange.mechanic_id == "M01"))
     assert actor == admin[0]
@@ -155,7 +160,43 @@ def test_reinstating_republishes_and_clears_the_reason(client, db, admin):
     assert res.status_code == 200, res.text
     assert res.json()["published"] is True and res.json()["suspension_reason"] is None
     assert client.get(f"{V}/mechanics/M08").status_code == 200
-    assert ("published", "False", "True") in changes(db, "M08")
+    assert ("published", "false", "true") in changes(db, "M08")
+
+
+def test_suspend_then_reinstate_with_just_status_assessor_and_date(client, db, admin):
+    """#157 review: reinstating M01 needs only what the schema asks for; the basis survives."""
+    basis = client.get(f"{V}/admin/mechanics/M01", headers=admin[1]).json()["assessment_basis"]
+    client.put(
+        ASSESS.format("M01"),
+        json={"assessment_status": "suspended", "suspension_reason": "Complaint upheld"},
+        headers=admin[1],
+    )
+    res = client.put(
+        ASSESS.format("M01"),
+        json={
+            "assessment_status": "assessed",
+            "assessor": "Nkenten assessor",
+            "assessed_on": "2026-11-20",
+        },
+        headers=admin[1],
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["published"] is True and body["suspension_reason"] is None
+    assert body["assessment_basis"] == basis and body["assessed_on"] == "2026-11-20"
+    assert brake_osu(client) == ["M01", "M02"]
+
+
+def test_explicit_null_clears_a_field(client, db, admin):
+    res = client.put(
+        ASSESS.format("M01"),
+        json={"assessment_status": "pending", "assessment_basis": None},
+        headers=admin[1],
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["assessment_basis"] is None and body["assessor"]  # omitted -> kept
+    assert any(f == "assessment_basis" and new is None for f, _, new in changes(db, "M01"))
 
 
 def test_suspension_needs_a_reason(client, db, admin):

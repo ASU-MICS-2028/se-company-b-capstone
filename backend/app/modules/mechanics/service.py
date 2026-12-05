@@ -287,6 +287,7 @@ def update_assessment(
     db: Session, mechanic_id: str, body: AssessmentIn, admin: User, *, now: datetime
 ) -> AdminMechanicOut:
     """US-12, US-14. Every changed field is logged with old and new value and who changed it.
+    Overall fields left out of the request keep their current value; null clears them.
 
     Suspending unpublishes the listing, so it leaves search and profile at once (the matching
     engine and the profile gate skip it). Moving out of `suspended` republishes it and clears
@@ -305,11 +306,18 @@ def update_assessment(
         )
 
     suspended = body.assessment_status == "suspended"
+    # Omitted fields keep their value, so suspending doesn't erase who assessed the garage and
+    # when (US-12); an explicit null clears a field. Review of #157.
+    sent = body.model_fields_set
+
+    def keep(field: str):
+        return getattr(body, field) if field in sent else getattr(m, field)
+
     changes = {
         "assessment_status": body.assessment_status,
-        "assessed_on": body.assessed_on,
-        "assessor": body.assessor,
-        "assessment_basis": body.assessment_basis,
+        "assessed_on": keep("assessed_on"),
+        "assessor": keep("assessor"),
+        "assessment_basis": keep("assessment_basis"),
         "suspension_reason": body.suspension_reason if suspended else None,
         "published": False
         if suspended

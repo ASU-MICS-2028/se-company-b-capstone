@@ -1045,10 +1045,10 @@ Response:
 
 ### PUT `/api/v1/admin/mechanics/{mechanic_id}/assessment` — Update assessment
 
-- **Purpose:** Replaces the overall assessment and updates the listed services (US-12, US-14). Services not in `services` are left unchanged. Every changed field is written to the change history (field names like `assessment_status`, `published`, `services.brake_service.verification`); unchanged values write nothing.
+- **Purpose:** Updates the overall assessment and the listed services (US-12, US-14). Overall fields left out of the request (`assessed_on`, `assessor`, `assessment_basis`) keep their current value, and an explicit `null` clears one, so suspending with just a status and a reason keeps who assessed the garage and when. Services not in `services` are left unchanged. Every changed field is written to the change history (field names like `assessment_status`, `published`, `services.brake_service.verification`); unchanged values write nothing.
   - `assessed` (overall, or a service's `verification`) requires `assessor` and `assessed_on`.
   - `suspended` requires `suspension_reason` and **unpublishes** the listing, so it leaves search and its public profile returns 404 at once.
-  - Moving out of `suspended` **republishes** the listing and clears the reason.
+  - Moving out of `suspended` **republishes** the listing and clears the reason. A listing that was already unpublished before it was suspended also comes back published, because the contract has no separate publish control yet.
 - **Auth:** admin
 - **Supports:** US-12, US-14 · Admin: review
 - **Implemented in:** #108

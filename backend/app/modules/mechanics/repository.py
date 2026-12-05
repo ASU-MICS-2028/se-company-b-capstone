@@ -97,7 +97,9 @@ def log_change(
     """One audit row; values stored as text (dates as ISO). Caller commits."""
 
     def text(v):
-        return None if v is None else v.isoformat() if hasattr(v, "isoformat") else str(v)
+        if v is None or isinstance(v, bool):  # booleans as JSON-style "true"/"false"
+            return None if v is None else str(v).lower()
+        return v.isoformat() if hasattr(v, "isoformat") else str(v)
 
     db.add(
         MechanicChange(

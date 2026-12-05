@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 Verification = Literal["assessed", "self_reported", "pending"]
 Availability = Literal["available", "busy", "unavailable", "unknown"]
@@ -86,8 +86,10 @@ class MechanicProfile(BaseModel):
 # ---- admin ----
 
 
-def _blank_to_none(*values: str | None) -> list[str | None]:
-    return [v.strip() or None if isinstance(v, str) else v for v in values]
+def _blank_to_none(v):
+    """Blank text counts as missing. Runs before assignment, so it doesn't mark a field as
+    sent (model_fields_set drives "omitted keeps its value" in the admin update)."""
+    return v.strip() or None if isinstance(v, str) else v
 
 
 class ServiceAssessmentIn(BaseModel):
@@ -98,9 +100,10 @@ class ServiceAssessmentIn(BaseModel):
     assessor: str | None = Field(None, max_length=120)
     assessed_on: date | None = None
 
+    _blank = field_validator("assessor", mode="before")(_blank_to_none)
+
     @model_validator(mode="after")
     def _assessed_needs_who_and_when(self):
-        (self.assessor,) = _blank_to_none(self.assessor)
         if self.verification == "assessed" and not (self.assessor and self.assessed_on):
             raise ValueError(
                 f"{self.category}: assessor and assessed_on are required when assessed"
@@ -121,11 +124,12 @@ class AssessmentIn(BaseModel):
     )
     services: list[ServiceAssessmentIn] | None = None
 
+    _blank = field_validator("assessor", "assessment_basis", "suspension_reason", mode="before")(
+        _blank_to_none
+    )
+
     @model_validator(mode="after")
     def _status_rules(self):
-        self.assessor, self.assessment_basis, self.suspension_reason = _blank_to_none(
-            self.assessor, self.assessment_basis, self.suspension_reason
-        )
         if self.assessment_status == "assessed" and not (self.assessor and self.assessed_on):
             raise ValueError("assessor and assessed_on are required when assessed")
         if self.assessment_status == "suspended" and not self.suspension_reason:
