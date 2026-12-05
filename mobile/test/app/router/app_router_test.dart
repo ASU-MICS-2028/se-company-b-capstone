@@ -8,14 +8,18 @@ import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/get_mechanic_profile.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
+import 'package:autocare_mobile/features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../features/mechanics/fixtures.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? _token;
@@ -35,6 +39,8 @@ class _MockAuthRepository extends Mock implements AuthRepository {}
 class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
 
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
+
+class _MockGetMechanicProfile extends Mock implements GetMechanicProfile {}
 
 void main() {
   late _InMemoryTokenStorage storage;
@@ -153,4 +159,31 @@ void main() {
       expect(find.text('Get started'), findsOneWidget);
     },
   );
+
+  testWidgets('a saved profile link opens F7; Back goes to Find a mechanic', (
+    tester,
+  ) async {
+    final getProfile = _MockGetMechanicProfile();
+    when(() => getProfile('M01')).thenAnswer((_) async => Success(profile()));
+    await sessionCubit.signedIn('valid-token');
+    final router = AppRouter.create(
+      sessionCubit: sessionCubit,
+      initialLocation: AppRoutes.mechanicProfile('M01'),
+      findMechanicCubitFactory: () =>
+          FindMechanicCubit(getSearchOptions: getSearchOptions),
+      mechanicProfileCubitFactory: (id) =>
+          MechanicProfileCubit(getMechanicProfile: getProfile, mechanicId: id),
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      AutoCareApp(router: router, sessionCubit: sessionCubit),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kojo Auto Works'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Find a mechanic'), findsOneWidget);
+  });
 }

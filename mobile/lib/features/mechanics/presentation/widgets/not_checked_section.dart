@@ -19,10 +19,14 @@ class NotCheckedSection extends StatefulWidget {
     super.key,
     required this.matches,
     required this.serviceLabel,
+    this.onOpenMechanic,
   });
 
   final List<MechanicMatch> matches;
   final String serviceLabel;
+
+  /// Opens a mechanic's profile (F7) by id.
+  final ValueChanged<String>? onOpenMechanic;
 
   @override
   State<NotCheckedSection> createState() => _NotCheckedSectionState();
@@ -87,7 +91,12 @@ class _NotCheckedSectionState extends State<NotCheckedSection> {
               child: AppTag(kind: verificationTag(m.verification)),
             ),
             const SizedBox(height: AppSpacing.xs),
-            MechanicResultCard(match: m),
+            MechanicResultCard(
+              match: m,
+              onTap: widget.onOpenMechanic == null
+                  ? null
+                  : () => widget.onOpenMechanic!(m.id),
+            ),
           ],
       ],
     );
