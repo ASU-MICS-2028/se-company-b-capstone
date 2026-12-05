@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/widgets/design_system.dart';
+import '../../domain/entities/search_results.dart';
+import '../../domain/mechanic_display.dart';
+import 'mechanic_result_card.dart';
+
+/// Collapsed list of mechanics not checked for this service (matching spec rule 4).
+/// Kept apart from assessed results so the two never look alike.
+class NotCheckedSection extends StatefulWidget {
+  const NotCheckedSection({
+    super.key,
+    required this.matches,
+    required this.serviceLabel,
+  });
+
+  final List<MechanicMatch> matches;
+  final String serviceLabel;
+
+  @override
+  State<NotCheckedSection> createState() => _NotCheckedSectionState();
+}
+
+class _NotCheckedSectionState extends State<NotCheckedSection> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(AppRadii.banner),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadii.banner),
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.base,
+                vertical: 14,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          notCheckedLabel(
+                            widget.matches.length,
+                            widget.serviceLabel,
+                          ),
+                          style: AppTypography.label(c.ink),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Self-reported skills only',
+                          style: AppTypography.caption(c.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    color: c.ink,
+                    semanticLabel: _expanded ? 'Hide' : 'Show',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_expanded)
+          for (final m in widget.matches) ...[
+            const SizedBox(height: AppSpacing.md),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: AppTag(kind: AppTagKind.selfReported),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            MechanicResultCard(match: m),
+          ],
+      ],
+    );
+  }
+}

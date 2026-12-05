@@ -7,6 +7,7 @@ import '../../core/network/network_info.dart';
 import '../../core/session/session_cubit.dart';
 import '../../core/storage/token_storage.dart';
 import '../../features/health/di.dart';
+import '../../features/mechanics/di.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -37,4 +38,5 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
 
   // Features
   registerHealthFeature(sl);
+  registerMechanicsFeature(sl);
 }
