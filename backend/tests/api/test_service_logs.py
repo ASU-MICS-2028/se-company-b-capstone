@@ -125,14 +125,49 @@ def test_backdated_service_does_not_replace_current_mileage(client, vehicle):
     assert response.status_code == 201, response.text
     assert response.json()[0]["service_date"] == body["service_date"]
 
-    # The later registration reading does not participate in historical validation.
-    older = client.post(url, headers=headers, json=service_body(-181, odometer_km=145000))
+    # Higher than the later 135,000 km reading: asks to confirm first (#144).
+    older_body = service_body(-181, odometer_km=145000)
+    older = client.post(url, headers=headers, json=older_body)
+    assert older.status_code == 409, older.text
+    assert older.json()["error"]["code"] == "odometer_higher_than_later"
+    older = client.post(url, headers=headers, json={**older_body, "confirm_jump": True})
     assert older.status_code == 201, older.text
     rows = client.get(f"{car}/odometer-readings", headers=headers).json()["items"]
     assert [row["odometer_km"] for row in rows] == [142000, 135000, 145000]
     assert datetime.fromisoformat(rows[1]["read_at"]) == datetime.fromisoformat(
         body["service_date"]
     ).replace(tzinfo=UTC)
+    assert client.get(car, headers=headers).json()["latest_odometer_km"] == 142000
+
+
+@pytest.mark.parametrize("resource", ["service-logs", "odometer-readings"])
+def test_backdated_reading_higher_than_a_later_one_needs_confirmation(client, vehicle, resource):
+    """#144: registered at 142,000 km today; 150,000 km 90 days ago is almost certainly a typo."""
+    car, headers = vehicle
+    url = f"{car}/{resource}"
+
+    def body(km, days_ago=90):
+        if resource == "service-logs":
+            return service_body(-days_ago, odometer_km=km)
+        return {
+            "odometer_km": km,
+            "read_at": f"{service_body(-days_ago)['service_date']}T09:00:00Z",
+        }
+
+    # Equal to the later reading is fine. 100 days back keeps the next step under the
+    # 1,000 km/day jump limit (+8,000 km over 10 days), so only the new check fires.
+    equal = client.post(url, headers=headers, json=body(142000, days_ago=100))
+    assert equal.status_code == 201, equal.text
+
+    response = client.post(url, headers=headers, json=body(150000))
+    assert response.status_code == 409, response.text
+    assert response.json()["error"]["code"] == "odometer_higher_than_later"
+    assert response.json()["error"]["details"] == {"later_odometer_km": 142000}
+    assert client.get(f"{car}/odometer-readings", headers=headers).json()["total"] == 2
+
+    confirmed = client.post(url, headers=headers, json={**body(150000), "confirm_jump": True})
+    assert confirmed.status_code == 201, confirmed.text
+    # A confirmed backdated reading never replaces the current one.
     assert client.get(car, headers=headers).json()["latest_odometer_km"] == 142000
 
 
