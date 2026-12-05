@@ -78,8 +78,24 @@ void main() {
     bodyStyle: BodyStyle.sedan,
     sourceMarket: SourceMarket.unknown,
     drivingCondition: DrivingCondition.unknown,
+    handbookConfirmed: true,
     reminderSupport: ReminderSupport.limited,
     latestOdometerKm: 142000,
+  );
+
+  const corolla2025Unconfirmed = VehicleEntity(
+    id: 4,
+    catalogueId: 'V03',
+    make: 'Toyota',
+    model: 'Corolla',
+    modelYear: 2025,
+    powertrain: Powertrain.petrol,
+    bodyStyle: BodyStyle.sedan,
+    sourceMarket: SourceMarket.us,
+    drivingCondition: DrivingCondition.normal,
+    handbookConfirmed: false,
+    reminderSupport: ReminderSupport.limited,
+    latestOdometerKm: 48000,
   );
 
   const manualAlmera = VehicleEntity(
@@ -144,6 +160,7 @@ void main() {
         odometerKm: 48000,
       ),
     );
+    registerFallbackValue(const UpdateVehicleInput());
   });
 
   setUp(() {
@@ -396,6 +413,98 @@ void main() {
       await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();
       expect(find.text('Catalogue V01'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Unconfirmed catalogue car explains handbook confirmation on C7 and can be confirmed in Car details',
+    (tester) async {
+      when(
+        () => vehiclesRepository.listVehicles(),
+      ).thenAnswer((_) async => const Success([corolla2025Unconfirmed]));
+      when(
+        () => vehiclesRepository.createVehicle(any()),
+      ).thenAnswer((_) async => const Success(corolla2025Unconfirmed));
+      when(
+        () => vehiclesRepository.getVehicle(4),
+      ).thenAnswer((_) async => const Success(corolla2025Unconfirmed));
+      when(
+        () => vehiclesRepository.updateVehicle(4, any()),
+      ).thenAnswer((_) async => const Success(corolla2025));
+
+      await sessionCubit.signedIn('tok', firstName: 'Ama');
+      final router = buildRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        AutoCareApp(router: router, sessionCubit: sessionCubit),
+      );
+      await tester.pumpAndSettle();
+
+      // Add a catalogue car without ticking the handbook confirmation checkbox
+      await tester.scrollUntilVisible(find.text('Add another car'), 200);
+      await tester.tap(find.text('Add another car'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('add_vehicle_odometer_field')),
+        '48000',
+      );
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Skip for now'));
+      await tester.tap(find.text('Skip for now'));
+      await tester.pumpAndSettle();
+
+      // C7 explains that confirming the owner's manual turns reminders on
+      expect(find.text('Reminders limited'), findsOneWidget);
+      expect(
+        find.text(
+          "Confirm your details match your owner's manual to turn on reminders.",
+        ),
+        findsOneWidget,
+      );
+
+      await tester.ensureVisible(find.text('Go to garage'));
+      await tester.tap(find.text('Go to garage'));
+      await tester.pumpAndSettle();
+
+      // Open Car details -> Confirm owner's manual -> Edit sheet -> PATCH handbookConfirmed: true
+      await tester.tap(find.text('Toyota Corolla 2025'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Confirm owner's manual"), findsOneWidget);
+      await tester.tap(find.text("Confirm owner's manual"));
+      await tester.pumpAndSettle();
+
+      final checkbox = find.byKey(
+        const Key('edit_handbook_confirmed_checkbox'),
+      );
+      await tester.ensureVisible(checkbox);
+      await tester.tap(checkbox);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+
+      final capturedPatch =
+          verify(() => vehiclesRepository.updateVehicle(4, captureAny()))
+                  .captured
+                  .single
+              as UpdateVehicleInput;
+      expect(capturedPatch.handbookConfirmed, isTrue);
+      expect(find.text('Schedule supported'), findsOneWidget);
     },
   );
 }

@@ -52,9 +52,19 @@ class VehicleDetailCubit extends Cubit<VehicleDetailState> {
     final result = await _repository.updateVehicle(current.id, input);
     switch (result) {
       case Success(:final value):
+        List<VehicleReminderItemEntity> reminders = state.reminders;
+        if (value.isRemindersSupported) {
+          final remRes = await _repository.listVehicleReminders(value.id);
+          if (remRes is Success<List<VehicleReminderItemEntity>>) {
+            reminders = remRes.value;
+          }
+        } else {
+          reminders = const [];
+        }
         emit(
           state.copyWith(
             vehicle: value,
+            reminders: reminders,
             isSaving: false,
             clearError: true,
           ),
