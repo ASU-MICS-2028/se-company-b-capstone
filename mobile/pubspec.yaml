@@ -41,7 +41,11 @@ dependencies:
   go_router: ^18.1.5
   flutter_secure_storage: ^11.2.0
   connectivity_plus: ^7.3.2
-  geolocator: ^14.0.2
+  # Location for F2 (US-09). The platform parts only: the geolocator wrapper
+  # adds Linux support, whose dbus clashes with connectivity_plus.
+  geolocator_android: ^5.2.1
+  geolocator_apple: ^2.4.4
+  geolocator_platform_interface: ^4.4.1
 
 dev_dependencies:
   flutter_test:
