@@ -2,7 +2,7 @@
 
 **Sprint:** 27–29 November 2026 · **Goal:** auth, vehicle and service-log API; high-fidelity wireframes; first frontend screens · **Scrum Master:** Henry
 
-> Draft written on 1 December from the board and GitHub history. To be confirmed with the team.
+> Written on 1 December from the board and GitHub history. Delivery metrics added on 3 December in place of the team's own points.
 
 ## Result
 
@@ -22,6 +22,34 @@ Not delivered:
 - The service-log API (#82) remained undelivered at the sprint cutoff. The original PR (#95) still targeted the vehicle API branch at the time. See the Sprint 4 retrospective for the replacement.
 - All frontend work: the mock API layer, the sign-up, register-vehicle and log-service screens, and the high-fidelity wireframes.
 - The browser end-to-end check (#85), because there are no screens to test.
+
+## Delivery metrics (from the board)
+
+> Added 3 December. The team's own retrospective points weren't collected, so this section estimates the retrospective from the Scrum board instead: how many tasks closed, and how long they took. User-story issues are left out, because they close when their screens ship. Each task counts once for every owner, so the per-owner rows can add up to more than the total. There is no story-point field on the board, so tasks are counted, not sized.
+
+| Measure | Value |
+|---|---|
+| Planned tasks | 15 |
+| Completed | 8 (53%) |
+| Completed by the sprint end | 0 on time, 8 late, a median of 2.5 days late (max 3) |
+| Dropped (closed as not planned) | 5 |
+| Still open on 3 Dec | 2 |
+| By priority (done of planned) | high 5 of 10, medium 3 of 4 |
+
+| Owner | Tasks | Done on time | Done late | Still open |
+|---|---|---|---|---|
+| Alice | 4 | 0 | 1 | 0 |
+| Elise | 5 | 0 | 3 | 0 |
+| Eugene | 2 | 0 | 1 | 0 |
+| Germain | 1 | 0 | 1 | 0 |
+| Isaac | 4 | 0 | 3 | 1 |
+| Henry | 1 | 0 | 0 | 1 |
+
+**What the numbers suggest**
+
+- **Nothing finished inside the sprint.** 8 of 15 tasks were completed, all after it ended (a median of 2.5 days late). The backend (#49, #50, #43) landed on 30 Nov and 1 Dec.
+- **A third of the plan was dropped.** 5 tasks were closed as not planned: the React screens (#51, #78, #79, #80) after the move to Flutter (D-009), and #93.
+- **Three days is short for this scope.** With 15 tasks across six people, each person had about 2.5 tasks to finish in three days, alongside reviews.
 
 ## What went well
 - **Reviews got better.** Elise's review of #91 caught a phone-number bug (#96), which was fixed before merging.
@@ -60,4 +88,4 @@ Not delivered:
 
 The demo car was decided on 1 December: a 2025 US petrol Corolla sedan (#32).
 
-*Board screenshot: to be added.*
+*Board snapshot: the delivery metrics above, taken from the Scrum board on 3 December.*
