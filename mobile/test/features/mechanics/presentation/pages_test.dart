@@ -126,6 +126,56 @@ void main() {
     });
   });
 
+  group('F6 · Unknown neighbourhood', () {
+    testWidgets('shows suggestions under the field and fills one in', (
+      tester,
+    ) async {
+      final getSearchOptions = _MockGetSearchOptions();
+      when(() => getSearchOptions()).thenAnswer(
+        (_) async => const Success(
+          SearchOptions(services: [brakes], neighbourhoods: ['Osu', 'Labone']),
+        ),
+      );
+      final searches = <SearchQuery>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: BlocProvider(
+            create: (_) =>
+                FindMechanicCubit(getSearchOptions: getSearchOptions)..load(),
+            child: FindMechanicPage(onSearch: (q, _) => searches.add(q)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('service-picker')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Brake service'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('neighbourhood-field')),
+        'Nkawkaw',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+
+      expect(searches, isEmpty);
+      expect(
+        find.text("We don't cover Nkawkaw yet. Did you mean one of these?"),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(ActionChip, 'Labone'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("We don't cover"), findsNothing);
+
+      await tester.tap(find.text('Search'));
+      expect(searches.single.neighbourhood, 'Labone');
+    });
+  });
+
   group('F3 · Results', () {
     late _MockSearchMechanics searchMechanics;
 
@@ -136,14 +186,11 @@ void main() {
         MaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
-            create: (_) =>
-                SearchResultsCubit(searchMechanics: searchMechanics)
-                  ..search(query),
-            child: const SearchResultsPage(
-              serviceLabel: 'Brake service',
-              neighbourhood: 'Osu',
-              radiusKm: 10,
-            ),
+            create: (_) => SearchResultsCubit(
+              searchMechanics: searchMechanics,
+              query: query,
+            )..search(query),
+            child: const SearchResultsPage(serviceLabel: 'Brake service'),
           ),
         ),
       );
@@ -228,25 +275,156 @@ void main() {
       },
     );
 
-    testWidgets('shows the agreed wording when nothing assessed is found', (
+    testWidgets('F4: offers the next radius and searches wider', (
+      tester,
+    ) async {
+      when(() => searchMechanics(any())).thenAnswer((invocation) async {
+        final q = invocation.positionalArguments.first as SearchQuery;
+        return q.radiusKm == 10
+            ? const Success(
+                SearchResults(
+                  radiusKm: 10,
+                  assessed: [],
+                  notAssessed: [],
+                  suggestRadiusKm: 20,
+                  message: 'No assessed mechanics here yet',
+                ),
+              )
+            : Success(
+                SearchResults(
+                  radiusKm: 20,
+                  assessed: [match(distanceKm: 12.4)],
+                  notAssessed: const [],
+                ),
+              );
+      });
+
+      await pumpResults(tester);
+
+      expect(find.text('No assessed mechanics here yet'), findsOneWidget);
+      expect(
+        find.text('No checked mechanic within 10 km of Osu.'),
+        findsOneWidget,
+      );
+      expect(find.text('Change service or area'), findsOneWidget);
+
+      await tester.tap(find.text('Search within 20 km'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Near Osu · within 20 km'), findsOneWidget);
+      expect(find.text('BEST MATCH'), findsOneWidget);
+      expect(find.text('Osu · about 12.4 km'), findsOneWidget);
+    });
+
+    testWidgets('F5: at 40 km, says so and lists the not-checked mechanics', (
       tester,
     ) async {
       when(() => searchMechanics(any())).thenAnswer(
-        (_) async => const Success(
+        (_) async => Success(
           SearchResults(
-            radiusKm: 10,
-            assessed: [],
-            notAssessed: [],
-            suggestRadiusKm: 20,
-            message: 'No assessed mechanics here yet',
+            radiusKm: 40,
+            assessed: const [],
+            notAssessed: [
+              match(
+                name: 'DEMO - Adenta Auto Electricals',
+                serviceAssessed: false,
+              ),
+            ],
+            message: 'No assessed brake service mechanics within 40 km yet',
           ),
         ),
       );
 
       await pumpResults(tester);
 
-      expect(find.text('No assessed mechanics here yet'), findsOneWidget);
-      expect(find.text('BEST MATCH'), findsNothing);
+      expect(
+        find.text('No assessed brake service mechanics within 40 km yet'),
+        findsOneWidget,
+      );
+      expect(find.text('40 km is the widest search.'), findsOneWidget);
+      expect(find.text('NOT CHECKED FOR BRAKE SERVICE'), findsOneWidget);
+      expect(find.text('Adenta Auto Electricals'), findsOneWidget);
+      expect(find.textContaining('Search within'), findsNothing);
+    });
+
+    testWidgets(
+      'offers Include unavailable when everyone nearby is unavailable',
+      (tester) async {
+        when(() => searchMechanics(any())).thenAnswer((invocation) async {
+          final q = invocation.positionalArguments.first as SearchQuery;
+          return q.includeUnavailable
+              ? Success(
+                  SearchResults(
+                    radiusKm: 10,
+                    assessed: [match(status: AvailabilityStatus.unavailable)],
+                    notAssessed: const [],
+                  ),
+                )
+              : const Success(
+                  SearchResults(
+                    radiusKm: 10,
+                    assessed: [],
+                    notAssessed: [],
+                    hiddenUnavailable: 2,
+                    message: 'Mechanics nearby are currently unavailable',
+                  ),
+                );
+        });
+
+        await pumpResults(tester);
+
+        expect(
+          find.text('Mechanics nearby are currently unavailable'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            '2 checked mechanics nearby reported they are unavailable.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Include unavailable'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Unavailable'), findsOneWidget);
+      },
+    );
+
+    testWidgets('F6 fallback: suggests neighbourhoods the server knows', (
+      tester,
+    ) async {
+      when(() => searchMechanics(any())).thenAnswer((invocation) async {
+        final q = invocation.positionalArguments.first as SearchQuery;
+        return q.neighbourhood == 'Labone'
+            ? Success(
+                SearchResults(
+                  radiusKm: 10,
+                  assessed: [match(neighbourhood: 'Labone')],
+                  notAssessed: const [],
+                ),
+              )
+            : const Err(
+                ValidationFailure(
+                  'Unknown neighbourhood',
+                  code: 'unknown_neighbourhood',
+                  details: {
+                    'suggestions': ['Osu', 'Labone'],
+                  },
+                ),
+              );
+      });
+
+      await pumpResults(tester);
+      expect(
+        find.text("We don't cover Osu yet. Did you mean one of these?"),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(ActionChip, 'Labone'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Near Labone · within 10 km'), findsOneWidget);
+      expect(find.text('Labone · about 0.0 km'), findsOneWidget);
     });
 
     testWidgets('shows an error and searches again on Retry', (tester) async {

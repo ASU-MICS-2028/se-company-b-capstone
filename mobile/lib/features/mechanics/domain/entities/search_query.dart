@@ -9,18 +9,32 @@ class SearchQuery extends Equatable {
     required this.serviceId,
     required this.neighbourhood,
     this.radiusKm = 10,
+    this.includeUnavailable = false,
   });
 
   final String serviceId;
   final String neighbourhood;
   final int radiusKm;
 
-  SearchQuery copyWith({int? radiusKm}) => SearchQuery(
+  /// Also list mechanics who reported they are unavailable.
+  final bool includeUnavailable;
+
+  SearchQuery copyWith({
+    String? neighbourhood,
+    int? radiusKm,
+    bool? includeUnavailable,
+  }) => SearchQuery(
     serviceId: serviceId,
-    neighbourhood: neighbourhood,
+    neighbourhood: neighbourhood ?? this.neighbourhood,
     radiusKm: radiusKm ?? this.radiusKm,
+    includeUnavailable: includeUnavailable ?? this.includeUnavailable,
   );
 
   @override
-  List<Object?> get props => [serviceId, neighbourhood, radiusKm];
+  List<Object?> get props => [
+    serviceId,
+    neighbourhood,
+    radiusKm,
+    includeUnavailable,
+  ];
 }

@@ -56,8 +56,10 @@ class FindMechanicPage extends StatelessWidget {
                 const SizedBox(height: 14),
                 NeighbourhoodField(
                   neighbourhoods: state.neighbourhoods,
-                  initialValue: state.neighbourhood,
+                  value: state.neighbourhood,
                   onChanged: context.read<FindMechanicCubit>().setNeighbourhood,
+                  unknownName: state.unknownNeighbourhood,
+                  suggestions: state.neighbourhoodSuggestions,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text('Search within', style: AppTypography.label(c.ink)),
@@ -71,10 +73,14 @@ class FindMechanicPage extends StatelessWidget {
                   label: 'Search',
                   onPressed: state.query == null
                       ? null
-                      : () => onSearch(
-                          state.query!,
-                          state.selectedService!.label,
-                        ),
+                      : () {
+                          final query = context
+                              .read<FindMechanicCubit>()
+                              .submit();
+                          if (query != null) {
+                            onSearch(query, state.selectedService!.label);
+                          }
+                        },
                 ),
               ],
             ),
