@@ -10,13 +10,17 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
+from app.core.pagination import Page, PageParams
 from app.modules.auth.models import User
 from app.modules.mechanics import matching, repository
 from app.modules.mechanics.models import Mechanic
 from app.modules.mechanics.schemas import (
+    AdminMechanicOut,
+    AssessmentIn,
     AvailabilityIn,
     AvailabilityOut,
     ContactOut,
+    MechanicChangeOut,
     MechanicProfile,
     MechanicServiceOut,
     NeighbourhoodOut,
@@ -182,7 +186,15 @@ def profile(db: Session, mechanic_id: str, *, now: datetime, demo_mode: bool) ->
         # One 404 for missing, suspended, unpublished and demo-off: IDs known earlier
         # (saved links) reveal nothing (matching spec, US-11).
         raise ApiError(404, "not_found", "This mechanic isn't available")
-    labels = {c.id: c.label for c in repository.list_categories(db)}
+    return _profile_out(m, _labels(db), now)
+
+
+def _labels(db: Session) -> dict[str, str]:
+    return {c.id: c.label for c in repository.list_categories(db)}
+
+
+def _profile_out(m: Mechanic, labels: dict[str, str], now: datetime) -> MechanicProfile:
+    """The shared profile shape (US-11), also the base of the admin view."""
     services = [
         MechanicServiceOut(
             category=s.category_id,
@@ -230,3 +242,100 @@ def report_availability(
     repository.set_availability(db, m, body.status, now, user.id)
     db.commit()
     return _availability(body.status, now, body.status)
+
+
+# --- Admin (#108; US-12, US-14) ---------------------------------------------------------
+
+
+def _admin_out(
+    m: Mechanic, labels: dict[str, str], history: list, now: datetime
+) -> AdminMechanicOut:
+    return AdminMechanicOut(
+        **_profile_out(m, labels, now).model_dump(),
+        published=m.published,
+        suspension_reason=m.suspension_reason,
+        history=[MechanicChangeOut.model_validate(c, from_attributes=True) for c in history],
+    )
+
+
+def admin_list(
+    db: Session, status: str | None, page: PageParams, *, now: datetime
+) -> Page[AdminMechanicOut]:
+    """Every listing, including suspended, unpublished and demo records in any mode."""
+    rows, total = repository.list_admin(
+        db, status, (page.page - 1) * page.page_size, page.page_size
+    )
+    labels, logs = _labels(db), repository.history(db, [m.id for m in rows])
+    items = [_admin_out(m, labels, logs[m.id], now) for m in rows]
+    return Page(items=items, page=page.page, page_size=page.page_size, total=total)
+
+
+def _get_any(db: Session, mechanic_id: str) -> Mechanic:
+    m = repository.get(db, mechanic_id)
+    if m is None:
+        raise ApiError(404, "not_found", "Mechanic not found")
+    return m
+
+
+def admin_get(db: Session, mechanic_id: str, *, now: datetime) -> AdminMechanicOut:
+    """MT-14: admins can open suspended and unpublished listings, with the change history."""
+    m = _get_any(db, mechanic_id)
+    return _admin_out(m, _labels(db), repository.history(db, [m.id])[m.id], now)
+
+
+def update_assessment(
+    db: Session, mechanic_id: str, body: AssessmentIn, admin: User, *, now: datetime
+) -> AdminMechanicOut:
+    """US-12, US-14. Every changed field is logged with old and new value and who changed it.
+
+    Suspending unpublishes the listing, so it leaves search and profile at once (the matching
+    engine and the profile gate skip it). Moving out of `suspended` republishes it and clears
+    the reason. Services not listed in the request are left unchanged.
+    """
+    m = _get_any(db, mechanic_id)
+    today = now.date()
+    dates = [body.assessed_on, *(s.assessed_on for s in body.services or [])]
+    if any(d and d > today for d in dates):
+        raise ApiError(400, "future_date", "Assessment dates cannot be in the future")
+    known = repository.category_ids(db)
+    unknown = sorted({s.category for s in body.services or []} - known)
+    if unknown:
+        raise ApiError(
+            400, "unknown_category", f"Unknown service category: {', '.join(unknown)}", unknown
+        )
+
+    suspended = body.assessment_status == "suspended"
+    changes = {
+        "assessment_status": body.assessment_status,
+        "assessed_on": body.assessed_on,
+        "assessor": body.assessor,
+        "assessment_basis": body.assessment_basis,
+        "suspension_reason": body.suspension_reason if suspended else None,
+        "published": False
+        if suspended
+        else (True if m.assessment_status == "suspended" else m.published),
+    }
+
+    def apply(target, prefix: str, values: dict, new_row: bool = False) -> None:
+        for field, new in values.items():
+            old = None if new_row else getattr(target, field)
+            if old != new:
+                repository.log_change(db, m.id, prefix + field, old, new, admin.id, now)
+            setattr(target, field, new)
+
+    apply(m, "", changes)
+    for s in body.services or []:
+        row, new_row = repository.upsert_service(db, m, s.category)
+        assessed = s.verification == "assessed"
+        apply(
+            row,
+            f"services.{s.category}.",
+            {
+                "verification": s.verification,
+                "assessor": s.assessor if assessed else None,
+                "assessed_on": s.assessed_on if assessed else None,
+            },
+            new_row,
+        )
+    db.commit()
+    return admin_get(db, m.id, now=now)

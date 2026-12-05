@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Verification = Literal["assessed", "self_reported", "pending"]
 Availability = Literal["available", "busy", "unavailable", "unknown"]
@@ -86,22 +86,54 @@ class MechanicProfile(BaseModel):
 # ---- admin ----
 
 
+def _blank_to_none(*values: str | None) -> list[str | None]:
+    return [v.strip() or None if isinstance(v, str) else v for v in values]
+
+
 class ServiceAssessmentIn(BaseModel):
     """US-12: assessor and assessed_on required when verification is `assessed` (else 422)."""
 
     category: str
     verification: Verification
-    assessor: str | None = None
+    assessor: str | None = Field(None, max_length=120)
     assessed_on: date | None = None
+
+    @model_validator(mode="after")
+    def _assessed_needs_who_and_when(self):
+        (self.assessor,) = _blank_to_none(self.assessor)
+        if self.verification == "assessed" and not (self.assessor and self.assessed_on):
+            raise ValueError(
+                f"{self.category}: assessor and assessed_on are required when assessed"
+            )
+        return self
 
 
 class AssessmentIn(BaseModel):
+    """US-12, US-14. Replaces the overall assessment. `services` lists only the categories to
+    add or change; services not listed are left as they are."""
+
     assessment_status: AssessmentStatus
     assessed_on: date | None = None
-    assessor: str | None = None
-    assessment_basis: str | None = None
-    suspension_reason: str | None = Field(None, description="Required when suspended")
+    assessor: str | None = Field(None, max_length=120)
+    assessment_basis: str | None = Field(None, max_length=500)
+    suspension_reason: str | None = Field(
+        None, max_length=300, description="Required when suspended"
+    )
     services: list[ServiceAssessmentIn] | None = None
+
+    @model_validator(mode="after")
+    def _status_rules(self):
+        self.assessor, self.assessment_basis, self.suspension_reason = _blank_to_none(
+            self.assessor, self.assessment_basis, self.suspension_reason
+        )
+        if self.assessment_status == "assessed" and not (self.assessor and self.assessed_on):
+            raise ValueError("assessor and assessed_on are required when assessed")
+        if self.assessment_status == "suspended" and not self.suspension_reason:
+            raise ValueError("suspension_reason is required when suspended")
+        categories = [s.category for s in self.services or []]
+        if len(categories) != len(set(categories)):
+            raise ValueError("each service category may appear only once")
+        return self
 
 
 class AvailabilityIn(BaseModel):
