@@ -1,0 +1,98 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AppRoutes } from '../../app/AppRoutes'
+import type { Role } from '../../domain/types'
+import { AuthProvider } from './AuthProvider'
+import { clearSession } from './session'
+
+const json = (status: number, body: unknown) =>
+  Promise.resolve({ ok: status < 300, status, json: () => Promise.resolve(body) } as Response)
+
+/** Fake API: the log-in answer is given per test; /api/health always answers ok. */
+function stubApi(login: () => Promise<Response>) {
+  const fetchMock = vi.fn((url: string) =>
+    url === '/api/health' ? json(200, { status: 'ok', version: 'test', db: 'ok' }) : login(),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+const loginAs = (role: Role) => () =>
+  json(200, {
+    access_token: 'token-123',
+    token_type: 'bearer',
+    expires_in: 43200,
+    user: { id: 1, full_name: 'Kofi Admin', email: 'kofi@example.com', phone: null, role },
+  })
+
+function renderApp(path = '/') {
+  render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </AuthProvider>,
+  )
+}
+
+function submit(loginId = 'kofi@example.com', password = 'Demo-pass-2026') {
+  fireEvent.change(screen.getByLabelText('Email or phone'), { target: { value: loginId } })
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } })
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  clearSession()
+})
+
+describe('admin log-in', () => {
+  it('sends a signed-out visitor to the log-in page', () => {
+    stubApi(loginAs('admin'))
+    renderApp('/')
+    expect(screen.getByRole('heading', { name: 'AutoCare Admin' })).toBeInTheDocument()
+  })
+
+  it('lets an admin in and shows the listings page', async () => {
+    const fetchMock = stubApi(loginAs('admin'))
+    renderApp('/login')
+
+    submit()
+
+    expect(await screen.findByRole('heading', { name: 'Mechanic listings' })).toBeInTheDocument()
+    expect(screen.getByText('Kofi Admin')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/auth/login', expect.objectContaining({ method: 'POST' }))
+  })
+
+  it('refuses a driver with a clear message and stores nothing', async () => {
+    stubApi(loginAs('driver'))
+    renderApp('/login')
+
+    submit('ama@example.com')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('for AutoCare admins only')
+    expect(sessionStorage.length).toBe(0)
+  })
+
+  it('explains a wrong password', async () => {
+    stubApi(() => json(401, { error: { code: 'invalid_credentials', message: 'Invalid credentials' } }))
+    renderApp('/login')
+
+    submit('kofi@example.com', 'wrong')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('password is not right')
+  })
+
+  it('signs out and returns to the log-in page', async () => {
+    stubApi(loginAs('admin'))
+    renderApp('/login')
+    submit()
+    await screen.findByRole('heading', { name: 'Mechanic listings' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(sessionStorage.length).toBe(0)
+  })
+})

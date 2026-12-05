@@ -1,11 +1,13 @@
-import { HealthStatus } from './HealthStatus'
+import { BrowserRouter } from 'react-router'
+import { AppRoutes } from './app/AppRoutes'
+import { AuthProvider } from './features/auth/AuthProvider'
 
 export default function App() {
   return (
-    <main>
-      <h1>Nkenten AutoCare</h1>
-      <p>Track servicing, get maintenance reminders, find assessed mechanics.</p>
-      <HealthStatus />
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
