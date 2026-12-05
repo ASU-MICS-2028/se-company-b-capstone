@@ -80,7 +80,7 @@ class AppRouter {
     ServiceHistoryCubit Function()? serviceHistoryCubitFactory,
     RemindersCubit Function()? remindersCubitFactory,
     FindMechanicCubit Function()? findMechanicCubitFactory,
-    SearchResultsCubit Function()? searchResultsCubitFactory,
+    SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -105,7 +105,8 @@ class AppRouter {
     final createFindMechanicCubit =
         findMechanicCubitFactory ?? () => sl<FindMechanicCubit>();
     final createSearchResultsCubit =
-        searchResultsCubitFactory ?? () => sl<SearchResultsCubit>();
+        searchResultsCubitFactory ??
+        (query) => sl<SearchResultsCubit>(param1: query);
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -272,11 +273,9 @@ class AppRouter {
                         );
                         return BlocProvider<SearchResultsCubit>(
                           create: (_) =>
-                              createSearchResultsCubit()..search(query),
+                              createSearchResultsCubit(query)..search(query),
                           child: SearchResultsPage(
                             serviceLabel: params['label'] ?? 'Mechanics',
-                            neighbourhood: query.neighbourhood,
-                            radiusKm: query.radiusKm,
                             onBack: () => context.pop(),
                           ),
                         );

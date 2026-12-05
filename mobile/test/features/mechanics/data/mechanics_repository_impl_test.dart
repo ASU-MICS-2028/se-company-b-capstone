@@ -131,6 +131,26 @@ void main() {
     },
   );
 
+  test(
+    'asks for unavailable mechanics only when the driver chose to',
+    () async {
+      final requested = <Uri>[];
+      final repo = repositoryFor((request) async {
+        requested.add(request.url);
+        return http.Response(jsonEncode(searchJson), 200);
+      });
+
+      await repo.search(query);
+      await repo.search(query.copyWith(includeUnavailable: true));
+
+      expect(
+        requested[0].queryParameters.containsKey('include_unavailable'),
+        isFalse,
+      );
+      expect(requested[1].queryParameters['include_unavailable'], 'true');
+    },
+  );
+
   test('no connection becomes a NetworkFailure', () async {
     final repo = repositoryFor(
       (_) async => throw http.ClientException('offline'),
