@@ -886,6 +886,8 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
     final c = context.colors;
     final vehicle = widget.vehicle;
     final supported = vehicle.isRemindersSupported;
+    final needsHandbookConfirmation =
+        !supported && !vehicle.isManual && !vehicle.handbookConfirmed;
     final reduceMotion = context.select(
       (ComfortCubit cubit) => cubit.state.reduceMotion,
     );
@@ -1011,6 +1013,8 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                                   Text(
                                     supported
                                         ? "Following ${vehicle.make}'s guide for this car."
+                                        : needsHandbookConfirmation
+                                        ? "Confirm your details match your owner's manual to turn on reminders."
                                         : 'No verified schedule, so reminders are limited.',
                                     style: AppTypography.small(c.muted),
                                   ),
@@ -1050,6 +1054,8 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                           Text(
                             supported
                                 ? 'We use the official ${vehicle.make} ${vehicle.model} maintenance schedule (catalogue ${vehicle.catalogueId ?? "verified"}) and show the exact source on every reminder.'
+                                : needsHandbookConfirmation
+                                ? "Open Car details → Edit any time to confirm your owner's manual and enable reminders. Until then, you can still log services and find mechanics Nkenten has assessed."
                                 : 'You can still record every service, keep your odometer history in one place, and find mechanics Nkenten has assessed.',
                             style: AppTypography.small(c.muted),
                           ),

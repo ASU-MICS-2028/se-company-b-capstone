@@ -27,7 +27,7 @@ class VehicleReminderItemDto extends VehicleReminderItemEntity {
       serviceKey: (json['service_key'] as String?) ?? '',
       label: (json['label'] as String?) ?? '',
       status: _parseStatus(json['state'] as String?),
-      stateLabel: (json['state_label'] as String?) ?? 'Schedule unknown',
+      stateLabel: (json['state_label'] as String?) ?? 'Unknown',
       dueDate: json['due_date'] is String
           ? DateTime.tryParse(json['due_date'] as String)
           : null,

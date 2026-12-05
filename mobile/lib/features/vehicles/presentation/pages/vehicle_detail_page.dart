@@ -173,6 +173,7 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
                   VehicleDetailTab.reminders => _RemindersTabBody(
                     vehicle: vehicle,
                     reminders: state.reminders,
+                    onEditCar: () => _openEditSheet(vehicle),
                     onFindMechanic: () => context.go(AppRoutes.mechanics),
                     onLogService: () {
                       showAppSnackbar(
@@ -343,12 +344,14 @@ class _RemindersTabBody extends StatelessWidget {
   const _RemindersTabBody({
     required this.vehicle,
     required this.reminders,
+    required this.onEditCar,
     required this.onFindMechanic,
     required this.onLogService,
   });
 
   final VehicleEntity vehicle;
   final List<VehicleReminderItemEntity> reminders;
+  final VoidCallback onEditCar;
   final VoidCallback onFindMechanic;
   final VoidCallback onLogService;
 
@@ -357,6 +360,8 @@ class _RemindersTabBody extends StatelessWidget {
     final c = context.colors;
 
     if (!vehicle.isRemindersSupported) {
+      final needsManualConfirm =
+          !vehicle.isManual && !vehicle.handbookConfirmed;
       return Column(
         children: [
           Container(
@@ -384,12 +389,16 @@ class _RemindersTabBody extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Schedule unknown',
+                            needsManualConfirm
+                                ? 'Reminders limited'
+                                : 'Schedule unknown',
                             style: AppTypography.label(c.ink),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            "We don't have a verified maintenance schedule for this car yet, so we won't guess intervals. Check your owner's manual or ask a mechanic.",
+                            needsManualConfirm
+                                ? "Confirm your details match your owner's manual to turn on reminders for this car."
+                                : "We don't have a verified maintenance schedule for this car yet, so we won't guess intervals. Check your owner's manual or ask a mechanic.",
                             style: AppTypography.small(c.muted),
                           ),
                         ],
@@ -398,11 +407,18 @@ class _RemindersTabBody extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.base),
-                AppButton(
-                  label: 'Find a mechanic',
-                  variant: AppButtonVariant.secondary,
-                  onPressed: onFindMechanic,
-                ),
+                if (needsManualConfirm)
+                  AppButton(
+                    label: "Confirm owner's manual",
+                    variant: AppButtonVariant.secondary,
+                    onPressed: onEditCar,
+                  )
+                else
+                  AppButton(
+                    label: 'Find a mechanic',
+                    variant: AppButtonVariant.secondary,
+                    onPressed: onFindMechanic,
+                  ),
               ],
             ),
           ),
@@ -597,6 +613,10 @@ class _OverviewTabBody extends StatelessWidget {
             ? 'Manual entry (reminders limited)'
             : 'Catalogue ${vehicle.catalogueId}',
       ),
+      (
+        "Owner's manual confirmed",
+        vehicle.handbookConfirmed ? 'Yes' : 'Not yet',
+      ),
     ];
 
     return Column(
@@ -700,6 +720,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
   late SourceMarket _sourceMarket;
   late BodyStyle _bodyStyle;
   late DrivingCondition _drivingCondition;
+  late bool _handbookConfirmed;
 
   @override
   void initState() {
@@ -710,6 +731,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
     _sourceMarket = widget.vehicle.sourceMarket;
     _bodyStyle = widget.vehicle.bodyStyle;
     _drivingCondition = widget.vehicle.drivingCondition;
+    _handbookConfirmed = widget.vehicle.handbookConfirmed;
   }
 
   @override
@@ -725,6 +747,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
         sourceMarket: _sourceMarket,
         bodyStyle: _bodyStyle,
         drivingCondition: _drivingCondition,
+        handbookConfirmed: _handbookConfirmed,
       ),
     );
     if (ok && mounted) {
@@ -814,6 +837,13 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
                   onChanged: (v) {
                     if (v != null) setState(() => _drivingCondition = v);
                   },
+                ),
+                const SizedBox(height: AppSpacing.base),
+                AppCheckbox(
+                  key: const Key('edit_handbook_confirmed_checkbox'),
+                  checked: _handbookConfirmed,
+                  label: "I've checked these details match my owner's manual",
+                  onChanged: (v) => setState(() => _handbookConfirmed = v),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppButton(
