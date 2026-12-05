@@ -9,6 +9,7 @@
 | Tests from rule boundaries to end-to-end workflows | [Test plan](test/03-test-plan-outline.md) |
 | Thirteen scored risks with triggers, owners and responses | [Risk register](risk/04-risk-register-v1.md) · [Editable CSV](risk/risk-register-v1.csv) |
 | Availability and reliability formulas, probe method and simulated example | [Quality calculations](test/05-availability-reliability.md) |
+| Usability sessions with 5–8 drivers: script, tasks and observation sheet | [Usability sessions](test/08-usability-sessions.md) |
 | Steps, source decisions and package verification | [Work log](test/06-steps-and-verification.md) |
 
 The vehicle catalogue retains the eight starter rows from the sprint draft. A catalogue hit can be used for data entry. An active reminder also requires an exact rule applicability match and confirmed history. Other vehicles can be entered manually. The README and verification log record how the expanded research can inform later coverage.
