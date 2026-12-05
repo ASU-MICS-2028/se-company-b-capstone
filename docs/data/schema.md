@@ -10,6 +10,7 @@ erDiagram
   users |o--o| mechanics : "future login"
   vehicle_models |o--o{ vehicles : "catalogue hit (optional)"
   vehicles ||--o{ odometer_readings : has
+  odometer_readings ||--o| confirmed_odometer_decreases : "explicitly confirmed"
   vehicles ||--o{ service_logs : has
   vehicles ||--o{ reminder_snoozes : has
   vehicles ||--o{ minder_prompts : reports
@@ -64,6 +65,9 @@ erDiagram
     decimal odometer_km
     datetime read_at "UTC"
     string source "manual|obd"
+  }
+  confirmed_odometer_decreases {
+    int reading_id PK, FK
   }
   service_logs {
     int id PK
@@ -184,7 +188,8 @@ erDiagram
 | `users` | auth | Accounts with role `driver`, `mechanic` or `admin` (#49). Sign up with email **or** phone (US-01): both are unique, and a CHECK requires at least one. Passwords are stored only as a hash. |
 | `vehicle_models` | vehicles | Curated catalogue (`vehicles.json`). A catalogue hit helps data entry. It does **not** enable reminders by itself. |
 | `vehicles` | vehicles | An owner's car. `catalogue_id` is optional so unlisted cars (for example an Almera) can be entered manually. `source_market`, `body_style`, `powertrain` and `model_year` are what rule applicability matches on. Unknowns are stored explicitly, never guessed. |
-| `odometer_readings` | service_logs | Timestamped readings. The engine treats a reading older than 30 days, or taken before the anchor service, as unknown distance. Rollback is rejected on write. `source` allows OBD-II later. |
+| `odometer_readings` | service_logs | Timestamped readings. Backdated services store mileage at the start of the service date. An older reading leaves the newest reading in place. A lower reading requires driver confirmation (D-001, D-006, D-010). The engine treats stale readings and readings before the anchor service as unknown distance. `source` allows OBD-II later. |
+| `confirmed_odometer_decreases` | service_logs | Records an explicitly confirmed decrease alongside its reading in the same transaction. The foreign key cascades on deletion. The seed/startup path creates this table for existing SQLite databases. |
 | `service_logs` | service_logs | One row per completed service, keyed by `service_key`. A combined engine and cabin filter job is two rows, so R10's two cards age independently. Only `confirmed` rows anchor a rule. `oil_meets_spec` drives the Toyota normal-oil guard. `minder_reset_on` links a Honda Maintenance Minder reset (R09). |
 | `reminder_rules` | reminders | One row per active rule (R06 is retired). `interval_km` is the **exact** threshold: Toyota rules store `source_miles × 1.609344` (16,093.44 km), not the rounded display value. A null interval means that dimension isn't used, which is different from "unknown". |
 | `rule_applicability` | reminders | Exact configurations a rule covers (market, year range, powertrain, body style, catalogue row). A rule fires only on an exact match. |

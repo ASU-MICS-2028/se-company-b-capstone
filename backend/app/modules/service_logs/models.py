@@ -39,6 +39,15 @@ class OdometerReading(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, server_default=func.now())
 
 
+class ConfirmedOdometerDecrease(Base):
+    """Marks a reading whose decrease the driver explicitly confirmed."""
+
+    __tablename__ = "confirmed_odometer_decreases"
+    reading_id: Mapped[int] = mapped_column(
+        ForeignKey("odometer_readings.id", ondelete="CASCADE"), primary_key=True
+    )
+
+
 class ServiceLog(Base):
     """One completed service. A combined filter job is two rows (engine + cabin)."""
 

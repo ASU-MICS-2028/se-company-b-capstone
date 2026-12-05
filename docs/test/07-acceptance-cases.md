@@ -36,14 +36,14 @@ One case per acceptance criterion, taken word for word from the story issues (#5
 
 ## US-04 · Log service (#55)
 
-Before these cases, register the main car (2025 Corolla, `V03`) at 48,000 km and log one earlier service: oil and filter, 1 Jun 2026, 40,000 km. This back-dated service must save without a lower-mileage prompt, because it is only compared with readings on or before 1 Jun 2026 (D-006). **Known defect:** #95 currently rejects it by comparing with today's 48,000 km reading; the fix is raised on #95.
+Before these cases, register the main car (2025 Corolla, `V03`) at 48,000 km and log one earlier service: oil and filter, 1 Jun 2026, 40,000 km. This back-dated service must save without a lower-mileage prompt, because it is only compared with readings on or before 1 Jun 2026 (D-006). The car's current mileage remains 48,000 km.
 
 | ID | Given | When | Then (pass if all hold) |
 |---|---|---|---|
 | AT-US04-1 | I have a saved car with one logged service | I log an oil and filter service dated today at 48,000 km, with a note | Both services appear in the history, **newest first** · the new entry shows date, mileage, type and note as entered |
 | AT-US04-2 | The car's latest logged mileage is 48,000 km | I log a service dated today at 46,000 km | Before saving, I'm asked to confirm the lower mileage, not blocked (D-001) · **cancel:** nothing is saved · **confirm:** the service is saved (the API returned `409 odometer_lower_than_latest`, then accepted with `confirm_lower: true`) |
 | AT-US04-3 | I have a saved car | I log a service dated tomorrow | Save is blocked with a message · nothing is saved (the API returned `400 future_date`) · *boundary:* a service dated today is accepted |
-| AT-US04-4 | The car's latest reading is 48,000 km, dated yesterday | I log a service dated today at 98,000 km (+50,000 km in one day, well over about 1,000 km per day) | Before saving, I'm asked to confirm the large jump, the same way as for lower mileage · **cancel:** nothing is saved · **confirm:** the service is saved (D-002; threshold proposed, Germain to confirm) |
+| AT-US04-4 | The car's latest reading is 48,000 km, dated yesterday | I log a service dated today at 98,000 km (+50,000 km in one day, above 1,000 km per day) | Before saving, I'm asked to confirm the large jump, the same way as for lower mileage · **cancel:** nothing is saved · **confirm:** the service is saved (D-002) |
 
 ## Decisions applied
 

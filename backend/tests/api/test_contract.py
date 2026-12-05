@@ -19,6 +19,10 @@ REAL = {
     ("get", "/vehicles/1"),
     ("patch", "/vehicles/1"),
     ("delete", "/vehicles/1"),
+    ("get", "/vehicles/1/service-logs"),
+    ("post", "/vehicles/1/service-logs"),
+    ("get", "/vehicles/1/odometer-readings"),
+    ("post", "/vehicles/1/odometer-readings"),
     ("get", "/service-categories"),  # test_mechanics.py (#107)
     ("get", "/neighbourhoods"),
     ("get", "/mechanics/search"),
@@ -27,15 +31,6 @@ REAL = {
 }
 
 ROUTES = [
-    ("get", "/vehicles/1/service-logs", None, 200),
-    (
-        "post",
-        "/vehicles/1/service-logs",
-        {"service_keys": ["engine_oil_and_filter"], "service_date": "2026-06-01"},
-        201,
-    ),
-    ("get", "/vehicles/1/odometer-readings", None, 200),
-    ("post", "/vehicles/1/odometer-readings", {"odometer_km": 53000}, 201),
     ("get", "/vehicles/1/reminders", None, 200),
     (
         "post",
