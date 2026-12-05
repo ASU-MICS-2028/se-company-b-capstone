@@ -2,9 +2,12 @@ import 'package:get_it/get_it.dart';
 
 import '../../core/network/api_client.dart';
 import 'data/datasources/mechanics_remote_datasource.dart';
+import 'data/repositories/geolocator_device_location.dart';
 import 'data/repositories/mechanics_repository_impl.dart';
 import 'domain/entities/search_query.dart';
+import 'domain/repositories/device_location.dart';
 import 'domain/repositories/mechanics_repository.dart';
+import 'domain/usecases/get_current_location.dart';
 import 'domain/usecases/get_mechanic_profile.dart';
 import 'domain/usecases/get_search_options.dart';
 import 'domain/usecases/search_mechanics.dart';
@@ -29,8 +32,17 @@ void registerMechanicsFeature(GetIt sl) {
   sl.registerLazySingleton<GetMechanicProfile>(
     () => GetMechanicProfile(sl<MechanicsRepository>()),
   );
+  sl.registerLazySingleton<DeviceLocation>(
+    () => const GeolocatorDeviceLocation(),
+  );
+  sl.registerLazySingleton<GetCurrentLocation>(
+    () => GetCurrentLocation(sl<DeviceLocation>()),
+  );
   sl.registerFactory<FindMechanicCubit>(
-    () => FindMechanicCubit(getSearchOptions: sl<GetSearchOptions>()),
+    () => FindMechanicCubit(
+      getSearchOptions: sl<GetSearchOptions>(),
+      getCurrentLocation: sl<GetCurrentLocation>(),
+    ),
   );
   // Created per search: `sl<SearchResultsCubit>(param1: query)`.
   sl.registerFactoryParam<SearchResultsCubit, SearchQuery, void>(

@@ -6,6 +6,7 @@ import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/mechanics/data/datasources/mechanics_remote_datasource.dart';
 import 'package:autocare_mobile/features/mechanics/data/repositories/mechanics_repository_impl.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/availability.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/geo_point.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/mechanic_profile.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_query.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_results.dart';
@@ -202,4 +203,30 @@ void main() {
     expect((failure as ServerFailure).statusCode, 404);
     expect(failure.code, 'not_found');
   });
+
+  test(
+    'a location search sends rounded lat/lng and no neighbourhood',
+    () async {
+      late Uri requested;
+      final repo = repositoryFor((request) async {
+        requested = request.url;
+        return http.Response(jsonEncode(searchJson), 200);
+      });
+
+      await repo.search(
+        const SearchQuery(
+          serviceId: 'brake_service',
+          neighbourhood: '',
+          location: GeoPoint(5.55612345, -0.18234567),
+        ),
+      );
+
+      expect(requested.queryParameters, {
+        'service': 'brake_service',
+        'lat': '5.556',
+        'lng': '-0.182',
+        'radius_km': '10',
+      });
+    },
+  );
 }

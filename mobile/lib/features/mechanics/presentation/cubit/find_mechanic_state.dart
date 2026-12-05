@@ -17,6 +17,8 @@ class FindMechanicState extends Equatable {
     this.radiusKm = 10,
     this.unknownNeighbourhood,
     this.neighbourhoodSuggestions = const [],
+    this.locating = false,
+    this.locationMessage,
   });
 
   final OptionsStatus optionsStatus;
@@ -30,6 +32,15 @@ class FindMechanicState extends Equatable {
   /// F6: the name we don't cover, shown with [neighbourhoodSuggestions].
   final String? unknownNeighbourhood;
   final List<String> neighbourhoodSuggestions;
+
+  /// F2: waiting for the phone's position.
+  final bool locating;
+
+  /// F2: why the location couldn't be used, e.g. permission denied.
+  final String? locationMessage;
+
+  /// "Use my location" needs a searchable service, like Search does.
+  bool get canUseLocation => selectedService?.searchable == true && !locating;
 
   ServiceCategory? get selectedService {
     for (final s in services) {
@@ -60,6 +71,8 @@ class FindMechanicState extends Equatable {
     int? radiusKm,
     String? Function()? unknownNeighbourhood,
     List<String>? neighbourhoodSuggestions,
+    bool? locating,
+    String? Function()? locationMessage,
   }) => FindMechanicState(
     optionsStatus: optionsStatus ?? this.optionsStatus,
     services: services ?? this.services,
@@ -74,6 +87,10 @@ class FindMechanicState extends Equatable {
         : this.unknownNeighbourhood,
     neighbourhoodSuggestions:
         neighbourhoodSuggestions ?? this.neighbourhoodSuggestions,
+    locating: locating ?? this.locating,
+    locationMessage: locationMessage != null
+        ? locationMessage()
+        : this.locationMessage,
   );
 
   @override
@@ -87,5 +104,7 @@ class FindMechanicState extends Equatable {
     radiusKm,
     unknownNeighbourhood,
     neighbourhoodSuggestions,
+    locating,
+    locationMessage,
   ];
 }

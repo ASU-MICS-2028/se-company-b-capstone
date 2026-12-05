@@ -8,6 +8,7 @@ import '../../core/widgets/app_feedback.dart';
 import '../../features/health/presentation/bloc/health_bloc.dart';
 import '../../features/health/presentation/bloc/health_event.dart';
 import '../../features/health/presentation/pages/home_page.dart';
+import '../../features/mechanics/domain/entities/geo_point.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
 import '../../features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
@@ -117,22 +118,39 @@ class AppRouter {
                           queryParameters: {
                             'service': query.serviceId,
                             'label': serviceLabel,
-                            'neighbourhood': query.neighbourhood,
+                            // US-09: coordinates travel in `extra`, never
+                            // in the route URL.
+                            if (query.location == null)
+                              'neighbourhood': query.neighbourhood
+                            else
+                              'near': 'me',
                             'radius': '${query.radiusKm}',
                           },
                         ).toString(),
+                        extra: query.location,
                       ),
                     ),
                   ),
                   routes: [
                     GoRoute(
                       path: 'results',
+                      // A "near me" link without a position (e.g. restored
+                      // after the app was killed) starts again at F1.
+                      redirect: (context, state) =>
+                          state.uri.queryParameters['near'] == 'me' &&
+                              state.extra is! GeoPoint
+                          ? AppRoutes.mechanics
+                          : null,
                       builder: (context, state) {
                         final params = state.uri.queryParameters;
+                        final location = state.extra is GeoPoint
+                            ? state.extra! as GeoPoint
+                            : null;
                         final query = SearchQuery(
                           serviceId: params['service'] ?? '',
                           neighbourhood: params['neighbourhood'] ?? '',
                           radiusKm: int.tryParse(params['radius'] ?? '') ?? 10,
+                          location: location,
                         );
                         return BlocProvider<SearchResultsCubit>(
                           create: (_) =>
@@ -172,8 +190,7 @@ class AppRouter {
                   builder: (context, state) => const _PlaceholderTabPage(
                     title: 'Account',
                     icon: Icons.person_outline,
-                    subtitle:
-                        'Driver profile, comfort settings, and sign out will appear here.',
+                    subtitle: 'Driver profile, comfort settings, and sign out will appear here.',
                   ),
                 ),
               ],
