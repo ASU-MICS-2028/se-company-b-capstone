@@ -12,9 +12,13 @@ import '../../features/auth/presentation/pages/account_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
-import '../../features/health/presentation/bloc/health_bloc.dart';
-import '../../features/health/presentation/bloc/health_event.dart';
-import '../../features/health/presentation/pages/home_page.dart';
+import '../../features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
+import '../../features/vehicles/presentation/bloc/add_vehicle_event.dart';
+import '../../features/vehicles/presentation/cubit/garage_cubit.dart';
+import '../../features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
+import '../../features/vehicles/presentation/pages/add_vehicle_page.dart';
+import '../../features/vehicles/presentation/pages/garage_page.dart';
+import '../../features/vehicles/presentation/pages/vehicle_detail_page.dart';
 import '../di/injection.dart';
 import 'app_shell.dart';
 import 'router_refresh.dart';
@@ -27,6 +31,8 @@ class AppRoutes {
   static const String signup = '/signup';
   static const String accountCreated = '/account-created';
   static const String garage = '/garage';
+  static const String addVehicle = '/vehicles/add';
+  static const String vehicleDetail = '/vehicles/:id';
   static const String mechanics = '/mechanics';
   static const String account = '/account';
   static const String reminders = '/reminders';
@@ -39,14 +45,20 @@ class AppRouter {
     required SessionCubit sessionCubit,
     bool requireAuth = true,
     String initialLocation = AppRoutes.garage,
-    HealthBloc Function()? healthBlocFactory,
     AuthBloc Function()? authBlocFactory,
     AccountCubit Function()? accountCubitFactory,
+    GarageCubit Function()? garageCubitFactory,
+    VehicleDetailCubit Function()? vehicleDetailCubitFactory,
+    AddVehicleBloc Function()? addVehicleBlocFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
-    final createHealthBloc = healthBlocFactory ?? () => sl<HealthBloc>();
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
     final createAccountCubit = accountCubitFactory ?? () => sl<AccountCubit>();
+    final createGarageCubit = garageCubitFactory ?? () => sl<GarageCubit>();
+    final createVehicleDetailCubit =
+        vehicleDetailCubitFactory ?? () => sl<VehicleDetailCubit>();
+    final createAddVehicleBloc =
+        addVehicleBlocFactory ?? () => sl<AddVehicleBloc>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -101,6 +113,25 @@ class AppRouter {
           path: AppRoutes.accountCreated,
           builder: (context, state) => const AccountCreatedPage(),
         ),
+        GoRoute(
+          path: AppRoutes.addVehicle,
+          builder: (context, state) => BlocProvider<AddVehicleBloc>(
+            create: (_) =>
+                createAddVehicleBloc()
+                  ..add(const AddVehicleCatalogueRequested()),
+            child: const AddVehiclePage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.vehicleDetail,
+          builder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+            return BlocProvider<VehicleDetailCubit>(
+              create: (_) => createVehicleDetailCubit()..loadVehicle(id),
+              child: VehicleDetailPage(vehicleId: id),
+            );
+          },
+        ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) =>
               AppShell(navigationShell: navigationShell),
@@ -109,10 +140,9 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.garage,
-                  builder: (context, state) => BlocProvider<HealthBloc>(
-                    create: (_) =>
-                        createHealthBloc()..add(const HealthCheckRequested()),
-                    child: const HomePage(),
+                  builder: (context, state) => BlocProvider<GarageCubit>(
+                    create: (_) => createGarageCubit()..loadGarage(),
+                    child: const GaragePage(),
                   ),
                 ),
               ],
