@@ -5,6 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../core/session/session_cubit.dart';
 import '../../core/session/session_state.dart';
 import '../../core/widgets/app_feedback.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/cubit/account_cubit.dart';
+import '../../features/auth/presentation/pages/account_created_page.dart';
+import '../../features/auth/presentation/pages/account_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/signup_page.dart';
+import '../../features/auth/presentation/pages/welcome_page.dart';
 import '../../features/health/presentation/bloc/health_bloc.dart';
 import '../../features/health/presentation/bloc/health_event.dart';
 import '../../features/health/presentation/pages/home_page.dart';
@@ -16,6 +23,9 @@ class AppRoutes {
   const AppRoutes._();
 
   static const String auth = '/auth';
+  static const String login = '/login';
+  static const String signup = '/signup';
+  static const String accountCreated = '/account-created';
   static const String garage = '/garage';
   static const String mechanics = '/mechanics';
   static const String account = '/account';
@@ -25,18 +35,18 @@ class AppRoutes {
 class AppRouter {
   const AppRouter._();
 
-  /// Builds the app's [GoRouter].
-  ///
-  /// Set [requireAuth] to `true` once the US-01 sign-up/login screens replace
-  /// the placeholder at [AppRoutes.auth].
   static GoRouter create({
     required SessionCubit sessionCubit,
-    bool requireAuth = false,
+    bool requireAuth = true,
     String initialLocation = AppRoutes.garage,
     HealthBloc Function()? healthBlocFactory,
+    AuthBloc Function()? authBlocFactory,
+    AccountCubit Function()? accountCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createHealthBloc = healthBlocFactory ?? () => sl<HealthBloc>();
+    final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
+    final createAccountCubit = accountCubitFactory ?? () => sl<AccountCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -46,23 +56,50 @@ class AppRouter {
         final session = sessionCubit.state;
         if (session.status == SessionStatus.unknown) return null;
 
-        final onAuthRoute = state.matchedLocation == AppRoutes.auth;
-        if (!session.isAuthenticated && !onAuthRoute) {
-          return AppRoutes.auth;
+        final location = state.matchedLocation;
+        final isPublicAuthRoute =
+            location == AppRoutes.auth ||
+            location == AppRoutes.login ||
+            location == AppRoutes.signup;
+
+        if (!session.isAuthenticated) {
+          return isPublicAuthRoute ? null : AppRoutes.auth;
         }
-        if (session.isAuthenticated && onAuthRoute) {
+
+        if (session.justRegistered) {
+          return location == AppRoutes.accountCreated
+              ? null
+              : AppRoutes.accountCreated;
+        }
+
+        if (isPublicAuthRoute || location == AppRoutes.accountCreated) {
           return AppRoutes.garage;
         }
+
         return null;
       },
       routes: [
         GoRoute(
           path: AppRoutes.auth,
-          builder: (context, state) => const _PlaceholderTabPage(
-            title: 'Sign in',
-            icon: Icons.lock_outline,
-            subtitle: 'US-01 sign-up and login screens will live here.',
+          builder: (context, state) => const WelcomePage(),
+        ),
+        GoRoute(
+          path: AppRoutes.login,
+          builder: (context, state) => BlocProvider<AuthBloc>(
+            create: (_) => createAuthBloc(),
+            child: const LoginPage(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.signup,
+          builder: (context, state) => BlocProvider<AuthBloc>(
+            create: (_) => createAuthBloc(),
+            child: const SignupPage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.accountCreated,
+          builder: (context, state) => const AccountCreatedPage(),
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) =>
@@ -97,11 +134,9 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.account,
-                  builder: (context, state) => const _PlaceholderTabPage(
-                    title: 'Account',
-                    icon: Icons.person_outline,
-                    subtitle:
-                        'Driver profile, comfort settings, and sign out will appear here.',
+                  builder: (context, state) => BlocProvider<AccountCubit>(
+                    create: (_) => createAccountCubit()..loadProfile(),
+                    child: const AccountPage(),
                   ),
                 ),
               ],
