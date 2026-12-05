@@ -84,11 +84,16 @@ class AppButton extends StatelessWidget {
         child: InkWell(
           onTap: enabled ? _handleTap : null,
           borderRadius: BorderRadius.circular(AppRadii.lg),
-          child: SizedBox(
-            height: 52,
-            width: double.infinity,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: 52,
+              minWidth: double.infinity,
+            ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: 14,
+              ),
               child: Center(
                 child: isLoading
                     ? SizedBox(
@@ -109,8 +114,7 @@ class AppButton extends StatelessWidget {
                           Flexible(
                             child: Text(
                               label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
                               style: AppTypography.label(fg),
                             ),
                           ),

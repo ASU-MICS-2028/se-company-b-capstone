@@ -201,7 +201,7 @@ class ComfortSettingsSheet extends StatelessWidget {
                 style: AppTypography.small(c.muted),
               ),
               const SizedBox(height: AppSpacing.base),
-              const ComfortSettingsCard(includeReadAloud: true),
+              const ComfortSettingsCard(includeReadAloud: false),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: 'Done',
