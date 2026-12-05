@@ -141,8 +141,7 @@ class _SignupPageState extends State<SignupPage> {
                               label: 'Email or phone number',
                               controller: _contactController,
                               hintText: 'ama@example.com',
-                              helperText:
-                                  'Phones start with +233, e.g. +233 24 123 4567',
+                              helperText: 'e.g. 024 123 4567 or +233 24 123 4567',
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
                               enabled: !isSubmitting,

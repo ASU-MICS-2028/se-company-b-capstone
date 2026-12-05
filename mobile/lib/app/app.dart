@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -84,10 +86,15 @@ class _AutoCareAppState extends State<AutoCareApp> {
         : content;
 
     final mediaQuery = MediaQuery.of(context);
+    final systemScale = mediaQuery.textScaler.scale(1.0);
+    final effectiveScaler = comfort.largerText
+        ? (systemScale >= comfort.textScaleFactor
+            ? mediaQuery.textScaler
+            : TextScaler.linear(math.max(systemScale, comfort.textScaleFactor)))
+        : mediaQuery.textScaler;
+
     final updatedMediaQuery = mediaQuery.copyWith(
-      textScaler: comfort.largerText
-          ? TextScaler.linear(comfort.textScaleFactor)
-          : mediaQuery.textScaler,
+      textScaler: effectiveScaler,
       disableAnimations: comfort.reduceMotion || mediaQuery.disableAnimations,
     );
 

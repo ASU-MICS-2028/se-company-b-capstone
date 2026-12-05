@@ -124,6 +124,7 @@ void main() {
     expect(find.text('Make the app comfortable'), findsOneWidget);
     expect(find.text('Larger text'), findsOneWidget);
     expect(find.text('Dark mode'), findsOneWidget);
+    expect(find.text('Read screens aloud'), findsNothing);
 
     await tester.tap(find.text('Dark mode'));
     await tester.pumpAndSettle();
@@ -294,7 +295,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Phones start with +233, e.g. +233 24 123 4567'),
+        find.text('e.g. 024 123 4567 or +233 24 123 4567'),
         findsOneWidget,
       );
 
@@ -433,4 +434,41 @@ void main() {
     expect(sessionCubit.state.isAuthenticated, isFalse);
     expect(find.text('Get started'), findsOneWidget);
   });
+
+  testWidgets(
+    'Larger text scales 1.0x up to 1.2x and never shrinks a 1.5x system text scale',
+    (tester) async {
+      await sessionCubit.restore();
+      await comfortCubit.setLargerText(true);
+      final router = buildRouter();
+      addTearDown(router.dispose);
+
+      // 1.0x system scale -> bumped to 1.2x
+      tester.platformDispatcher.textScaleFactorTestValue = 1.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(
+        AutoCareApp(
+          router: router,
+          sessionCubit: sessionCubit,
+          comfortCubit: comfortCubit,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final scaledAtDefault = MediaQuery.textScalerOf(
+        tester.element(find.text('Get started')),
+      ).scale(1.0);
+      expect(scaledAtDefault, closeTo(1.2, 0.001));
+
+      // 1.5x system scale -> stays at 1.5x (never shrunk down to 1.2x)
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      await tester.pumpAndSettle();
+
+      final scaledAtHighSystem = MediaQuery.textScalerOf(
+        tester.element(find.text('Get started')),
+      ).scale(1.0);
+      expect(scaledAtHighSystem, greaterThanOrEqualTo(1.5));
+    },
+  );
 }
