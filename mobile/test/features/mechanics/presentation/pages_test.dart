@@ -492,4 +492,50 @@ void main() {
       expect(calls, 2);
     });
   });
+
+  group('F3 → F7, F8', () {
+    testWidgets('a card opens the profile; Contact shows the demo dialog', (
+      tester,
+    ) async {
+      final searchMechanics = _MockSearchMechanics();
+      when(() => searchMechanics(any())).thenAnswer(
+        (_) async => Success(
+          SearchResults(
+            radiusKm: 10,
+            assessed: [
+              match(),
+              match(id: 'M02', name: 'DEMO - Labone Brake & Tyre'),
+            ],
+            notAssessed: const [],
+          ),
+        ),
+      );
+      final opened = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: BlocProvider(
+            create: (_) => SearchResultsCubit(
+              searchMechanics: searchMechanics,
+              query: query,
+            )..search(query),
+            child: SearchResultsPage(
+              serviceLabel: 'Brake service',
+              onOpenMechanic: opened.add,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Labone Brake & Tyre'));
+      expect(opened, ['M02']);
+
+      expect(find.text('Contact this garage'), findsOneWidget);
+      await tester.tap(find.text('Contact this garage'));
+      await tester.pumpAndSettle();
+      expect(find.text('Contact Kojo Auto Works'), findsOneWidget);
+      expect(opened, ['M02'], reason: 'contact does not open the profile');
+    });
+  });
 }

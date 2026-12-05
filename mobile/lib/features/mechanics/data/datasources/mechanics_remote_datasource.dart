@@ -1,4 +1,5 @@
 import '../../../../core/network/api_client.dart';
+import '../../domain/entities/mechanic_profile.dart';
 import '../../domain/entities/search_query.dart';
 import '../../domain/entities/search_results.dart';
 import '../../domain/entities/service_category.dart';
@@ -10,6 +11,8 @@ abstract interface class MechanicsRemoteDataSource {
   Future<List<String>> fetchNeighbourhoods();
 
   Future<SearchResults> search(SearchQuery query);
+
+  Future<MechanicProfile> fetchProfile(String mechanicId);
 }
 
 class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
@@ -45,5 +48,13 @@ class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
       },
     );
     return searchResultsFromJson(json);
+  }
+
+  @override
+  Future<MechanicProfile> fetchProfile(String mechanicId) async {
+    final json = await _apiClient.getJson(
+      '/api/v1/mechanics/${Uri.encodeComponent(mechanicId)}',
+    );
+    return mechanicProfileFromJson(json);
   }
 }
