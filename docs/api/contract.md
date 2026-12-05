@@ -930,12 +930,12 @@ Response:
 
 ### GET `/api/v1/admin/mechanics` — List listings
 
-- **Purpose:** All listings incl. suspended, unpublished, demo. `?status=` filter. Paginated.
-- **Auth:** admin
+- **Purpose:** All listings, including suspended, unpublished and demo records (in any mode), ordered by ID. `?status=` filters by assessment status. Paginated. Each item carries its change `history`, newest first.
+- **Auth:** admin (every `/admin` route, complaint stubs included)
 - **Supports:** Admin: review
-- **Implemented in:** #49
+- **Implemented in:** #108
 - **Success:** `200`
-- **Errors:** 401 · 403
+- **Errors:** 401 not signed in · 403 driver or mechanic · 422 unknown `status`
 
 Response:
 
@@ -991,12 +991,12 @@ Response:
 
 ### GET `/api/v1/admin/mechanics/{mechanic_id}` — Listing detail
 
-- **Purpose:** Includes `history` (audit log).
+- **Purpose:** One listing, including suspended and unpublished ones (MT-14), with `history`: every change as field, old value, new value, who and when, newest first.
 - **Auth:** admin
 - **Supports:** MT-14
-- **Implemented in:** #49
+- **Implemented in:** #108
 - **Success:** `200`
-- **Errors:** 403 · 404
+- **Errors:** 401 · 403 · 404
 
 Response:
 
@@ -1045,12 +1045,15 @@ Response:
 
 ### PUT `/api/v1/admin/mechanics/{mechanic_id}/assessment` — Update assessment
 
-- **Purpose:** Overall status and per-service verification. Marking a service `assessed` requires `assessor` and `assessed_on`; `suspended` requires `suspension_reason` and removes the listing from search at once. Every change is logged.
+- **Purpose:** Replaces the overall assessment and updates the listed services (US-12, US-14). Services not in `services` are left unchanged. Every changed field is written to the change history (field names like `assessment_status`, `published`, `services.brake_service.verification`); unchanged values write nothing.
+  - `assessed` (overall, or a service's `verification`) requires `assessor` and `assessed_on`.
+  - `suspended` requires `suspension_reason` and **unpublishes** the listing, so it leaves search and its public profile returns 404 at once.
+  - Moving out of `suspended` **republishes** the listing and clears the reason.
 - **Auth:** admin
 - **Supports:** US-12, US-14 · Admin: review
-- **Implemented in:** #49
-- **Success:** `200`
-- **Errors:** 422 missing assessor/date/reason · 403 · 404
+- **Implemented in:** #108
+- **Success:** `200` with the updated listing (as in the detail view)
+- **Errors:** 401 · 403 · 404 · 422 missing assessor/date/reason, blank reason, or a category listed twice · 400 `future_date` (an assessment date after today) · 400 `unknown_category` (`details` lists them)
 
 Request:
 
