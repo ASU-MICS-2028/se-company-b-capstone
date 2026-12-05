@@ -124,5 +124,39 @@ void main() {
         expect(unauthorizedCount, 1);
       },
     );
-  });
+  
+    test('getJsonList returns a top-level JSON array', () async {
+      final api = ApiClient(
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode([
+              {'name': 'Osu'},
+            ]),
+            200,
+          ),
+        ),
+        baseUrl: 'http://localhost:8000',
+      );
+
+      expect(await api.getJsonList('/api/v1/neighbourhoods'), [
+        {'name': 'Osu'},
+      ]);
+    });
+
+    test('getJsonList rejects an object response', () async {
+      final api = ApiClient(
+        client: MockClient(
+          (_) async => http.Response(jsonEncode({'a': 1}), 200),
+        ),
+        baseUrl: 'http://localhost:8000',
+      );
+
+      expect(
+        () => api.getJsonList('/api/v1/neighbourhoods'),
+        throwsA(
+          isA<ApiException>().having((e) => e.code, 'code', 'invalid_response'),
+        ),
+      );
+    });
+});
 }
