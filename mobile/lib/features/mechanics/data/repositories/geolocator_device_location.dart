@@ -1,25 +1,28 @@
 import 'dart:async';
 
-import 'package:geolocator/geolocator.dart';
+import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/geo_point.dart';
 import '../../domain/repositories/device_location.dart';
 
-/// [DeviceLocation] on the phone, via the geolocator plugin.
+/// [DeviceLocation] on the phone, via the geolocator plugin (Android and
+/// iOS implementations register themselves).
 ///
 /// Asks for "approximate" location only: matching needs about a kilometre,
 /// not the driver's exact spot.
 class GeolocatorDeviceLocation implements DeviceLocation {
   const GeolocatorDeviceLocation();
 
+  static GeolocatorPlatform get _geo => GeolocatorPlatform.instance;
+
   static const _typeInstead = 'Type your neighbourhood instead.';
 
   @override
   Future<Result<GeoPoint>> current() async {
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
+      if (!await _geo.isLocationServiceEnabled()) {
         return const Err(
           LocationFailure(
             'Location is turned off on your phone. $_typeInstead',
@@ -27,9 +30,9 @@ class GeolocatorDeviceLocation implements DeviceLocation {
           ),
         );
       }
-      var permission = await Geolocator.checkPermission();
+      var permission = await _geo.checkPermission();
       if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
+        permission = await _geo.requestPermission();
       }
       switch (permission) {
         case LocationPermission.denied:
@@ -52,7 +55,7 @@ class GeolocatorDeviceLocation implements DeviceLocation {
             LocationPermission.unableToDetermine:
           break;
       }
-      final position = await Geolocator.getCurrentPosition(
+      final position = await _geo.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.low,
           timeLimit: Duration(seconds: 15),
