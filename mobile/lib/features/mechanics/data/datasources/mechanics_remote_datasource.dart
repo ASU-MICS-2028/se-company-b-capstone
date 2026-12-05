@@ -42,7 +42,13 @@ class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
       '/api/v1/mechanics/search',
       queryParameters: {
         'service': query.serviceId,
-        'neighbourhood': query.neighbourhood,
+        // Exactly one origin. Three decimals (about 100 m) is plenty for
+        // matching by the kilometre, and shares less.
+        if (query.location case final at?) ...{
+          'lat': at.lat.toStringAsFixed(3),
+          'lng': at.lng.toStringAsFixed(3),
+        } else
+          'neighbourhood': query.neighbourhood,
         'radius_km': '${query.radiusKm}',
         if (query.includeUnavailable) 'include_unavailable': 'true',
       },
