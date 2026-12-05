@@ -6,6 +6,7 @@ import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/mechanics/data/datasources/mechanics_remote_datasource.dart';
 import 'package:autocare_mobile/features/mechanics/data/repositories/mechanics_repository_impl.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/availability.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/mechanic_profile.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_query.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_results.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/service_category.dart';
@@ -152,5 +153,53 @@ void main() {
     final result = await repo.search(query);
 
     expect((result as Err<SearchResults>).failure, isA<NetworkFailure>());
+  });
+
+  test(
+    'fetches a profile and keeps assessed and self-reported apart',
+    () async {
+      late Uri requested;
+      final repo = repositoryFor((request) async {
+        requested = request.url;
+        return http.Response(jsonEncode(profileJson), 200);
+      });
+
+      final result = await repo.getProfile('M01');
+
+      expect(requested.path, '/api/v1/mechanics/M01');
+      final p = (result as Success<MechanicProfile>).value;
+      expect(p.name, 'DEMO - Kojo Auto Works');
+      expect(p.serviceRadiusKm, 10);
+      expect(p.assessedOn, DateTime.parse('2026-11-15'));
+      expect(p.assessedServices.map((s) => s.label), ['Brake service']);
+      expect(p.otherServices.single.label, 'Diagnostics');
+      expect(p.otherServices.single.assessedOn, isNull);
+      expect(p.availability.reportedAt, DateTime.utc(2026, 11, 23, 6));
+      expect(p.contactMode, ContactMode.demoDialog);
+      expect(p.isDemo, isTrue);
+      expect(p.usesDemoContact, isTrue);
+    },
+  );
+
+  test('a hidden or missing listing (404) is a ServerFailure 404', () async {
+    final repo = repositoryFor(
+      (_) async => http.Response(
+        jsonEncode({
+          'error': {
+            'code': 'not_found',
+            'message': "This mechanic isn't available",
+            'details': null,
+          },
+        }),
+        404,
+      ),
+    );
+
+    final result = await repo.getProfile('M99');
+
+    final failure = (result as Err<MechanicProfile>).failure;
+    expect(failure, isA<ServerFailure>());
+    expect((failure as ServerFailure).statusCode, 404);
+    expect(failure.code, 'not_found');
   });
 }

@@ -10,8 +10,10 @@ import '../../features/health/presentation/bloc/health_event.dart';
 import '../../features/health/presentation/pages/home_page.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
+import '../../features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
 import '../../features/mechanics/presentation/cubit/search_results_cubit.dart';
 import '../../features/mechanics/presentation/pages/find_mechanic_page.dart';
+import '../../features/mechanics/presentation/pages/mechanic_profile_page.dart';
 import '../../features/mechanics/presentation/pages/search_results_page.dart';
 import '../di/injection.dart';
 import 'app_shell.dart';
@@ -24,6 +26,10 @@ class AppRoutes {
   static const String garage = '/garage';
   static const String mechanics = '/mechanics';
   static const String mechanicResults = '/mechanics/results';
+
+  /// F7 · Mechanic profile, e.g. `/mechanics/M01`.
+  static String mechanicProfile(String id) =>
+      '$mechanics/${Uri.encodeComponent(id)}';
   static const String account = '/account';
   static const String reminders = '/reminders';
 }
@@ -42,6 +48,8 @@ class AppRouter {
     HealthBloc Function()? healthBlocFactory,
     FindMechanicCubit Function()? findMechanicCubitFactory,
     SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
+    MechanicProfileCubit Function(String mechanicId)?
+    mechanicProfileCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createHealthBloc = healthBlocFactory ?? () => sl<HealthBloc>();
@@ -50,6 +58,9 @@ class AppRouter {
     final createSearchResultsCubit =
         searchResultsCubitFactory ??
         (query) => sl<SearchResultsCubit>(param1: query);
+    final createMechanicProfileCubit =
+        mechanicProfileCubitFactory ??
+        (id) => sl<MechanicProfileCubit>(param1: id);
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -129,6 +140,23 @@ class AppRouter {
                           child: SearchResultsPage(
                             serviceLabel: params['label'] ?? 'Mechanics',
                             onBack: () => context.pop(),
+                            onOpenMechanic: (id) =>
+                                context.push(AppRoutes.mechanicProfile(id)),
+                          ),
+                        );
+                      },
+                    ),
+                    // After 'results', so "results" is never read as an id.
+                    GoRoute(
+                      path: ':mechanicId',
+                      builder: (context, state) {
+                        final id = state.pathParameters['mechanicId']!;
+                        return BlocProvider<MechanicProfileCubit>(
+                          create: (_) => createMechanicProfileCubit(id)..load(),
+                          child: MechanicProfilePage(
+                            onBack: () => context.canPop()
+                                ? context.pop()
+                                : context.go(AppRoutes.mechanics),
                           ),
                         );
                       },

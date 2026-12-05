@@ -5,15 +5,24 @@ import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/search_results.dart';
 import '../cubit/search_results_cubit.dart';
 import '../cubit/search_results_state.dart';
+import '../widgets/contact_sheet.dart';
 import '../widgets/mechanic_result_card.dart';
 import '../widgets/no_results_card.dart';
 import '../widgets/not_checked_section.dart';
 
 /// F3 · Results (US-08), with the empty states F4 and F5 (US-10).
 class SearchResultsPage extends StatelessWidget {
-  const SearchResultsPage({super.key, required this.serviceLabel, this.onBack});
+  const SearchResultsPage({
+    super.key,
+    required this.serviceLabel,
+    this.onBack,
+    this.onOpenMechanic,
+  });
 
   final String serviceLabel;
+
+  /// Opens a mechanic's profile (F7) by id.
+  final ValueChanged<String>? onOpenMechanic;
 
   /// Back to F1 (also "Change service or area").
   final VoidCallback? onBack;
@@ -63,7 +72,7 @@ class SearchResultsPage extends StatelessWidget {
                   SearchResultsLoaded(:final results) =>
                     results.assessed.isEmpty
                         ? _empty(context, state, results, back)
-                        : _found(results),
+                        : _found(context, results),
                 },
               ],
             );
@@ -73,26 +82,41 @@ class SearchResultsPage extends StatelessWidget {
     );
   }
 
-  List<Widget> _found(SearchResults results) => [
-    const _Overline('BEST MATCH'),
-    const SizedBox(height: AppSpacing.md),
-    MechanicResultCard(match: results.assessed.first),
-    if (results.assessed.length > 1) ...[
+  VoidCallback? _open(MechanicMatch m) =>
+      onOpenMechanic == null ? null : () => onOpenMechanic!(m.id);
+
+  List<Widget> _found(BuildContext context, SearchResults results) {
+    final best = results.assessed.first;
+    return [
+      const _Overline('BEST MATCH'),
       const SizedBox(height: AppSpacing.md),
-      const _Overline('OTHER OPTIONS'),
-      for (final m in results.assessed.skip(1)) ...[
-        const SizedBox(height: AppSpacing.md),
-        MechanicResultCard(match: m),
-      ],
-    ],
-    if (results.notAssessed.isNotEmpty) ...[
-      const SizedBox(height: AppSpacing.md),
-      NotCheckedSection(
-        matches: results.notAssessed,
-        serviceLabel: serviceLabel,
+      MechanicResultCard(
+        match: best,
+        onTap: _open(best),
+        // F8: demo garages get the demo dialog (D-007); others open the
+        // profile until live contact is decided.
+        onContact: best.isDemo
+            ? () => showContactSheet(context, name: best.name, isDemo: true)
+            : _open(best),
       ),
-    ],
-  ];
+      if (results.assessed.length > 1) ...[
+        const SizedBox(height: AppSpacing.md),
+        const _Overline('OTHER OPTIONS'),
+        for (final m in results.assessed.skip(1)) ...[
+          const SizedBox(height: AppSpacing.md),
+          MechanicResultCard(match: m, onTap: _open(m)),
+        ],
+      ],
+      if (results.notAssessed.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.md),
+        NotCheckedSection(
+          matches: results.notAssessed,
+          serviceLabel: serviceLabel,
+          onOpenMechanic: onOpenMechanic,
+        ),
+      ],
+    ];
+  }
 
   /// F4 (can widen), F5 (40 km, nothing checked) or "all unavailable".
   /// The title is the server's agreed wording (#33), shown as-is.
@@ -137,6 +161,7 @@ class SearchResultsPage extends StatelessWidget {
           NotCheckedSection(
             matches: results.notAssessed,
             serviceLabel: serviceLabel,
+            onOpenMechanic: onOpenMechanic,
           ),
         ],
       ];
@@ -174,7 +199,7 @@ class SearchResultsPage extends StatelessWidget {
         ),
         for (final m in results.notAssessed) ...[
           const SizedBox(height: AppSpacing.md),
-          MechanicResultCard(match: m),
+          MechanicResultCard(match: m, onTap: _open(m)),
         ],
       ],
       const SizedBox(height: AppSpacing.sm),

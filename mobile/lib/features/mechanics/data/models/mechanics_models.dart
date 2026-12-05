@@ -1,4 +1,5 @@
 import '../../domain/entities/availability.dart';
+import '../../domain/entities/mechanic_profile.dart';
 import '../../domain/entities/search_results.dart';
 import '../../domain/entities/service_category.dart';
 
@@ -47,5 +48,40 @@ SearchResults searchResultsFromJson(Map<String, dynamic> json) {
     suggestRadiusKm: (json['suggest_radius_km'] as num?)?.toInt(),
     hiddenUnavailable: (json['hidden_unavailable'] as num?)?.toInt() ?? 0,
     message: json['message'] as String?,
+  );
+}
+
+DateTime? _date(Object? value) =>
+    value is String ? DateTime.parse(value) : null;
+
+ProfileService profileServiceFromJson(Map<String, dynamic> json) =>
+    ProfileService(
+      category: json['category'] as String,
+      label: json['label'] as String,
+      assessedOn: _date(json['assessed_on']),
+    );
+
+MechanicProfile mechanicProfileFromJson(Map<String, dynamic> json) {
+  List<ProfileService> list(String key) => (json[key] as List<dynamic>? ?? [])
+      .map((e) => profileServiceFromJson(e as Map<String, dynamic>))
+      .toList();
+  final contact = json['contact'] as Map<String, dynamic>? ?? const {};
+  // contact.phone is deliberately ignored: always null for now, and never
+  // shown for demo records (D-007).
+  return MechanicProfile(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    neighbourhood: json['neighbourhood'] as String,
+    serviceRadiusKm: (json['service_radius_km'] as num).toDouble(),
+    assessedOn: _date(json['assessed_on']),
+    assessedServices: list('assessed_services'),
+    otherServices: list('other_services'),
+    availability: availabilityFromJson(
+      json['availability'] as Map<String, dynamic>,
+    ),
+    contactMode: contact['mode'] == 'phone'
+        ? ContactMode.phone
+        : ContactMode.demoDialog,
+    isDemo: json['is_demo'] as bool? ?? false,
   );
 }
