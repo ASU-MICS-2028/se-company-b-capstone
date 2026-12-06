@@ -1,13 +1,16 @@
+import logging
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import DateTime, Engine, TypeDecorator, create_engine, event
+from sqlalchemy import DateTime, Engine, TypeDecorator, create_engine, event, inspect
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
+
+log = logging.getLogger(__name__)
 
 
 class Base(DeclarativeBase):
@@ -42,6 +45,31 @@ def create_all(bind: Engine = engine) -> None:
     import app.models  # noqa: F401
 
     Base.metadata.create_all(bind)
+    _add_missing_columns(bind)
+
+
+def _add_missing_columns(bind: Engine) -> None:
+    """Add new nullable columns to tables that already exist.
+
+    create_all() only creates missing tables, and the hosted SQLite file lives on a volume
+    that survives redeploys (docs/devops.md). Until we adopt real migrations (ADR-003), new
+    columns must be nullable without a server default, and this adds them on start.
+    Anything else (renames, type or constraint changes) still needs a manual step.
+    """
+    existing = inspect(bind)
+    with bind.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            if not existing.has_table(table.name):
+                continue
+            have = {c["name"] for c in existing.get_columns(table.name)}
+            for col in table.columns:
+                if col.name in have:
+                    continue
+                if not col.nullable or col.primary_key:
+                    log.warning("%s.%s is new and NOT NULL; add it by hand", table.name, col.name)
+                    continue
+                ddl = col.type.compile(dialect=bind.dialect)
+                conn.exec_driver_sql(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {ddl}')
 
 
 def choice(name: str, *values: str) -> SAEnum:
