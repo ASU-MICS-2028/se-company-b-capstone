@@ -15,8 +15,11 @@ function stubApi(listings: (url: string) => Promise<Response>) {
   return fetchMock
 }
 
+// The page's own requests; the chip counts ask for page_size=1 and are left out.
 const listingCalls = (fetchMock: ReturnType<typeof stubApi>) =>
-  fetchMock.mock.calls.map(([url]) => url).filter((url) => url.startsWith('/api/v1/admin/mechanics'))
+  fetchMock.mock.calls
+    .map(([url]) => url)
+    .filter((url) => url.startsWith('/api/v1/admin/mechanics') && !url.includes('page_size=1&') && !url.endsWith('page_size=1'))
 
 function renderSignedIn() {
   render(
@@ -97,7 +100,8 @@ describe('mechanic listings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     await screen.findByText('Page 2 of 3')
 
-    fireEvent.change(screen.getByLabelText('Assessment'), { target: { value: 'pending' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Pending/ }))
+    expect(screen.getByRole('button', { name: /^Pending/ })).toHaveAttribute('aria-pressed', 'true')
     await screen.findByText('Page 1 of 3')
 
     expect(listingCalls(fetchMock)).toEqual([
@@ -131,6 +135,18 @@ describe('mechanic listings', () => {
   it('signs the admin out when the token has expired', async () => {
     stubApi(() => json(401, { error: { code: 'unauthorized', message: 'Token expired' } }))
     renderSignedIn()
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Log in' })).toBeInTheDocument()
+  })
+
+  it('shows a count on each filter chip (Figma H1)', async () => {
+    stubApi((url) => {
+      const status = new URL(url, 'http://x').searchParams.get('status')
+      const totals: Record<string, number> = { assessed: 7, pending: 1, self_reported: 1, suspended: 1 }
+      return json(200, page([mechanic()], status ? totals[status] : 10))
+    })
+    renderSignedIn()
+    expect(await screen.findByRole('button', { name: 'All (10)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Assessed (7)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Self-reported (1)' })).toBeInTheDocument()
   })
 })

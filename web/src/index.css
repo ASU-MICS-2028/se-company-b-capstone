@@ -181,34 +181,124 @@ button.link {
   color: var(--overdue);
 }
 
-/* ---- Log-in (H0) ---- */
+/* ---- Log-in (H0, H0e) and no access (H00) ---- */
 
-main.login {
-  max-width: 400px;
-  margin: 12vh auto 0;
-  padding: 32px;
+.login-split {
+  display: grid;
+  grid-template-columns: 520px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--stage);
+}
+
+.brand-panel {
+  position: relative;
+  overflow: hidden;
+  background: #2b3133;
+}
+
+.brand-panel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top; /* keeps the logo in view */
+}
+
+.login-side {
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 36px;
   background: var(--surface);
-  border-radius: 16px;
+  border-radius: 20px;
   box-shadow: var(--shadow-card);
 }
 
-.login > p {
-  margin-top: 4px;
-  color: var(--muted);
+.login-card > p {
+  margin-top: 10px;
 }
 
-.login form {
+.login-card form {
   display: grid;
   gap: 8px;
   margin-top: 20px;
 }
 
-.login label {
+.login-card label {
   margin-top: 8px;
 }
 
-.login button[type='submit'] {
+.login-card button[type='submit'] {
   margin-top: 16px;
+  border-radius: 14px;
+}
+
+.login-card .error {
+  margin-top: 16px;
+}
+
+.center {
+  margin-top: 20px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .login-split {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-panel {
+    display: none;
+  }
+}
+
+.no-access {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  background: var(--stage);
+}
+
+.no-access-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(480px, 100%);
+  padding: 36px 40px;
+  text-align: center;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.no-access-card button {
+  width: 100%;
+  margin-top: 8px;
+  border-radius: 14px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--stage);
+  color: var(--muted);
+}
+
+.avatar svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 /* ---- Signed-in shell: sidebar + content (H1, H2) ---- */
@@ -372,6 +462,31 @@ main.login {
 }
 
 .page-head p {
+  margin-top: 4px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.filter-chip {
+  min-height: 36px;
+  padding: 0 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.filter-chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.table-note {
   margin-top: 4px;
 }
 
