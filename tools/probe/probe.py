@@ -117,12 +117,13 @@ class Prober:
         return status, body, ms, err, ok, "" if ok else f"{self.a.rule_id} state={state}"
 
     def check_search(self):
-        params = {"service": self.a.search_service, "neighbourhood": self.a.search_area}
-        if self.a.search_radius != 10:
-            # Sending the default is rejected today: the API declares radius_km as
-            # Literal[10, 20, 40] and Pydantic v2 won't coerce the query string "10" (422).
-            params["radius_km"] = self.a.search_radius
-        q = urllib.parse.urlencode(params)
+        q = urllib.parse.urlencode(
+            {
+                "service": self.a.search_service,
+                "neighbourhood": self.a.search_area,
+                "radius_km": self.a.search_radius,  # accepted since #115
+            }
+        )
         status, body, ms, err = request(
             "GET", f"{self.base}/api/v1/mechanics/search?{q}", self.a.timeout
         )
@@ -221,7 +222,8 @@ def main(argv=None):
         else datetime.now(UTC).replace(second=0, microsecond=0) + timedelta(minutes=1)
     )
     end = start + timedelta(hours=a.hours)
-    new_file = not os.path.exists(a.out)
+    # Empty counts as new: a run that crashed right after opening the file wrote no header.
+    new_file = not os.path.exists(a.out) or os.path.getsize(a.out) == 0
     with open(a.out, "a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         if new_file:
