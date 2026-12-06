@@ -23,6 +23,9 @@ class MechanicServiceOut(BaseModel):
     label: str
     verification: Verification
     assessed_on: date | None
+    basis: str | None = Field(
+        None, description="What this service's assessment was based on; null unless assessed"
+    )
 
 
 class AvailabilityOut(BaseModel):
@@ -99,8 +102,14 @@ class ServiceAssessmentIn(BaseModel):
     verification: Verification
     assessor: str | None = Field(None, max_length=120)
     assessed_on: date | None = None
+    basis: str | None = Field(
+        None,
+        max_length=500,
+        description="Optional. Left out keeps the current basis; null clears it",
+        examples=["Practical check: diagnosed and fixed a charging fault on a test car"],
+    )
 
-    _blank = field_validator("assessor", mode="before")(_blank_to_none)
+    _blank = field_validator("assessor", "basis", mode="before")(_blank_to_none)
 
     @model_validator(mode="after")
     def _assessed_needs_who_and_when(self):

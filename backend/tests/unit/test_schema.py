@@ -106,3 +106,20 @@ def test_service_radius_reads_back_as_float(session):
     session.expire_all()
     radius = session.get(Mechanic, "M01").service_radius_km
     assert isinstance(radius, float) and radius + 0.5 == 10.5
+
+
+def test_create_all_adds_new_nullable_columns_to_an_existing_db(tmp_path):
+    """Hosted SQLite survives redeploys, so a new nullable column must appear on start (#157)."""
+    from sqlalchemy import inspect
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'old.db'}")
+    create_all(engine)
+    with engine.begin() as conn:
+        conn.exec_driver_sql("ALTER TABLE mechanic_services DROP COLUMN basis")
+    assert "basis" not in {c["name"] for c in inspect(engine).get_columns("mechanic_services")}
+
+    create_all(engine)
+    create_all(engine)  # idempotent
+
+    assert "basis" in {c["name"] for c in inspect(engine).get_columns("mechanic_services")}
+    engine.dispose()

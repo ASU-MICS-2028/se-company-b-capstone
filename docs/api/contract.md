@@ -83,6 +83,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `service_radius_km` | `MechanicProfile.service_radius_km` (filtering happens server-side) |
 | `availability_status`, `availability_updated_at` | `AvailabilityOut` (`status` effective after the 24 h rule, `reported_status`, `reported_at`) |
 | `assessment_status`, `assessed_on`, `assessor`, `assessment_basis` | Profile and admin listing |
+| (no seed field; set by admins) per-service `basis` | `services[].basis` on profile and admin listing; seeded as `null` |
 | `suspension_reason`, `published` | Admin listing only; drivers get 404 |
 | `is_demo`, `contact_mode` | `SearchResult.is_demo`, `MechanicProfile.contact` (demo dialog, never a phone number) |
 | `lat`/`lng`, neighbourhood centroids | Not exposed; only `distance_km` |
@@ -873,7 +874,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -881,7 +883,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {
@@ -956,7 +959,8 @@ Response:
           "category": "brake_service",
           "label": "Brake service",
           "verification": "assessed",
-          "assessed_on": "2026-11-15"
+          "assessed_on": "2026-11-15",
+          "basis": null
         }
       ],
       "other_services": [
@@ -964,7 +968,8 @@ Response:
           "category": "diagnostics",
           "label": "Diagnostics",
           "verification": "self_reported",
-          "assessed_on": null
+          "assessed_on": null,
+          "basis": null
         }
       ],
       "availability": {
@@ -1015,7 +1020,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -1023,7 +1029,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {
@@ -1047,6 +1054,7 @@ Response:
 
 - **Purpose:** Updates the overall assessment and the listed services (US-12, US-14). Overall fields left out of the request (`assessed_on`, `assessor`, `assessment_basis`) keep their current value, and an explicit `null` clears one, so suspending with just a status and a reason keeps who assessed the garage and when. Services not in `services` are left unchanged. Every changed field is written to the change history (field names like `assessment_status`, `published`, `services.brake_service.verification`); unchanged values write nothing.
   - `assessed` (overall, or a service's `verification`) requires `assessor` and `assessed_on`.
+  - Each service may carry an optional `basis` (what its assessment was based on, up to 500 characters; admin Figma H2). As with the overall fields, a `basis` left out keeps its current value and `null` (or blank) clears it. Only an `assessed` service keeps a basis; setting a service to `self_reported` or `pending` clears it, as it does the service's assessor and date. Changes are logged as `services.<category>.basis`.
   - `suspended` requires `suspension_reason` and **unpublishes** the listing, so it leaves search and its public profile returns 404 at once.
   - Moving out of `suspended` **republishes** the listing and clears the reason. A listing that was already unpublished before it was suspended also comes back published, because the contract has no separate publish control yet.
 - **Auth:** admin
@@ -1081,7 +1089,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -1089,7 +1098,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {

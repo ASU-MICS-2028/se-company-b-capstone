@@ -265,6 +265,67 @@ def test_assessing_a_service_moves_the_mechanic_into_assessed_results(client, db
     assert {s.category_id: s.verification for s in m06.services}["oil_service"] == "self_reported"
 
 
+BRAKES = {
+    "category": "brake_service",
+    "verification": "assessed",
+    "assessor": "Nkenten assessor",
+    "assessed_on": "2026-11-22",
+}
+OVERALL = {
+    "assessment_status": "assessed",
+    "assessor": "Nkenten assessor",
+    "assessed_on": "2026-11-22",
+}
+CHARGING = "Practical check: diagnosed and fixed a charging fault on a test car"
+
+
+def service(body, category):
+    return next(
+        s for s in body["assessed_services"] + body["other_services"] if s["category"] == category
+    )
+
+
+def test_service_basis_is_saved_logged_and_shown(client, db, admin):
+    """Admin Figma H2: each service records what its assessment was based on (#157)."""
+    res = client.put(
+        ASSESS.format("M01"),
+        json=OVERALL | {"services": [BRAKES | {"basis": CHARGING}]},
+        headers=admin[1],
+    )
+    assert res.status_code == 200, res.text
+    assert service(res.json(), "brake_service")["basis"] == CHARGING
+    assert ("services.brake_service.basis", None, CHARGING) in changes(db, "M01")
+    detail = client.get(f"{V}/admin/mechanics/M01", headers=admin[1]).json()
+    assert service(detail, "brake_service")["basis"] == CHARGING
+
+
+def test_service_basis_omitted_keeps_null_clears_and_unassessing_drops_it(client, db, admin):
+    def put(svc):
+        res = client.put(
+            ASSESS.format("M01"),
+            json=OVERALL | {"services": [svc]},
+            headers=admin[1],
+        )
+        assert res.status_code == 200, res.text
+        return service(res.json(), "brake_service")["basis"]
+
+    assert put(BRAKES | {"basis": CHARGING}) == CHARGING
+    assert put(BRAKES | {"assessed_on": "2026-11-23"}) == CHARGING  # omitted -> kept
+    assert put(BRAKES | {"basis": "   "}) is None  # blank counts as null -> cleared
+    put(BRAKES | {"basis": CHARGING})
+    unassessed = put({"category": "brake_service", "verification": "self_reported"})
+    assert unassessed is None  # like assessor and date, only an assessed service has a basis
+
+
+def test_service_basis_is_at_most_500_characters(client, db, admin):
+    res = client.put(
+        ASSESS.format("M01"),
+        json=OVERALL | {"services": [BRAKES | {"basis": "x" * 501}]},
+        headers=admin[1],
+    )
+    assert res.status_code == 422
+
+
 def test_adding_a_new_service_logs_it_from_empty(client, db, admin):
     res = client.put(
         ASSESS.format("M02"),

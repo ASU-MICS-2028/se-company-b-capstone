@@ -80,6 +80,8 @@ class MechanicService(Base):
     # US-12: required when verification == "assessed" (enforced in the admin service)
     assessor: Mapped[str | None] = mapped_column(String(120))
     assessed_on: Mapped[date | None]
+    # What the assessment of this service was based on (admin Figma H2, #157)
+    basis: Mapped[str | None] = mapped_column(String(500))
 
 
 class MechanicChange(Base):

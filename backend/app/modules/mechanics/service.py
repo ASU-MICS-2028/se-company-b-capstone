@@ -201,6 +201,7 @@ def _profile_out(m: Mechanic, labels: dict[str, str], now: datetime) -> Mechanic
             label=labels.get(s.category_id, s.category_id),
             verification=s.verification,
             assessed_on=s.assessed_on,
+            basis=s.basis,
         )
         for s in sorted(m.services, key=lambda s: labels.get(s.category_id, s.category_id))
     ]
@@ -335,6 +336,8 @@ def update_assessment(
     for s in body.services or []:
         row, new_row = repository.upsert_service(db, m, s.category)
         assessed = s.verification == "assessed"
+        # Same rule as the overall fields: an omitted basis keeps its value, null clears it.
+        basis = s.basis if "basis" in s.model_fields_set else row.basis
         apply(
             row,
             f"services.{s.category}.",
@@ -342,6 +345,7 @@ def update_assessment(
                 "verification": s.verification,
                 "assessor": s.assessor if assessed else None,
                 "assessed_on": s.assessed_on if assessed else None,
+                "basis": basis if assessed else None,
             },
             new_row,
         )
