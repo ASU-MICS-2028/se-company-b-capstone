@@ -69,6 +69,7 @@ Branching (`main` ← `staging` ← `dev` ← `feat/<issue>-...`), conventional 
 | [Architecture decisions (ADRs)](docs/adr/) | ✅ |
 | [Product and requirements decisions](docs/requirements/decisions.md) | ✅ Living log |
 | [C4 diagrams and deployment view](docs/architecture/) | ✅ |
+| [UI designs in Figma (Nkenten AutoCare)](https://www.figma.com/design/JnVicS805fFgcOiNPTDPW6/Nkenten-AutoCare?node-id=48-60): mobile screens A to G and the v2 components | ✅ Source of truth for screens |
 | [Data schema (ER diagram)](docs/data/schema.md) | ✅ |
 | [API contract v1](docs/api/contract.md) (Swagger at `/docs`) | Draft for review |
 | [Testing strategy](docs/testing.md) | Sprint 1, in progress |
