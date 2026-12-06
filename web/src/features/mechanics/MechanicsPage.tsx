@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ASSESSMENT_LABELS, availabilityLabel, formatDate, listingState } from '../../domain/mechanics'
+import { Link } from 'react-router'
+import { ASSESSMENT_LABELS, availabilityLabel, displayName, formatDate, listingState } from '../../domain/mechanics'
 import type { AssessmentStatus } from '../../domain/types'
 import { AssessmentChip, DemoTag, ListingChip } from './StatusChips'
 import { useMechanics } from './useMechanics'
@@ -67,12 +68,15 @@ export function MechanicsPage() {
             <caption className="visually-hidden">Mechanic listings</caption>
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Neighbourhood</th>
+                <th scope="col">Garage</th>
+                <th scope="col">Area</th>
                 <th scope="col">Assessment</th>
                 <th scope="col">Assessed on</th>
                 <th scope="col">Availability</th>
-                <th scope="col">Listing</th>
+                <th scope="col">In search</th>
+                <th scope="col">
+                  <span className="visually-hidden">Open</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -80,7 +84,10 @@ export function MechanicsPage() {
               {state.page.items.map((m) => (
                 <tr key={m.id}>
                   <th scope="row">
-                    {m.name} {m.is_demo && <DemoTag />}
+                    <Link className="row-link" to={`/mechanics/${encodeURIComponent(m.id)}`}>
+                      {displayName(m)}
+                    </Link>{' '}
+                    {m.is_demo && <DemoTag />}
                     <div className="muted small">{m.id}</div>
                   </th>
                   <td>{m.neighbourhood}</td>
@@ -94,6 +101,9 @@ export function MechanicsPage() {
                   <td>{availabilityLabel(m.availability)}</td>
                   <td>
                     <ListingChip state={listingState(m)} />
+                  </td>
+                  <td className="chevron" aria-hidden="true">
+                    ›
                   </td>
                 </tr>
               ))}

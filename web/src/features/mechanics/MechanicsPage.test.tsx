@@ -82,7 +82,7 @@ describe('mechanic listings', () => {
   it('sends the admin token', async () => {
     const fetchMock = stubApi(() => json(200, page([mechanic()])))
     renderSignedIn()
-    await screen.findByText('DEMO - Kojo Auto Works')
+    await screen.findByText('Kojo Auto Works')
 
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/admin/mechanics?page=1&page_size=20',
@@ -125,7 +125,7 @@ describe('mechanic listings', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Server error')
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByText('DEMO - Kojo Auto Works')).toBeInTheDocument()
+    expect(await screen.findByText('Kojo Auto Works')).toBeInTheDocument()
   })
 
   it('signs the admin out when the token has expired', async () => {
