@@ -31,25 +31,15 @@ REAL = {
     ("get", "/admin/mechanics"),  # test_admin_mechanics.py (#108)
     ("get", "/admin/mechanics/M01"),
     ("put", "/admin/mechanics/M01/assessment"),
+    ("get", "/vehicles/1/reminders"),  # reminders API (#106, #134)
+    ("post", "/vehicles/1/reminders/R01/snooze"),
+    ("post", "/vehicles/1/reminders/R01/complete"),
+    ("get", "/vehicles/1/minder-prompts"),
+    ("post", "/vehicles/1/minder-prompts"),
+    ("post", "/vehicles/1/minder-prompts/1/clear"),
 }
 
 ROUTES = [
-    ("get", "/vehicles/1/reminders", None, 200),
-    (
-        "post",
-        "/vehicles/1/reminders/R01/snooze",
-        {"service_key": "engine_oil_and_filter", "until": "2026-12-01"},
-        200,
-    ),
-    (
-        "post",
-        "/vehicles/1/reminders/R01/complete",
-        {"service_key": "engine_oil_and_filter", "service_date": "2026-11-20"},
-        201,
-    ),
-    ("get", "/vehicles/1/minder-prompts", None, 200),
-    ("post", "/vehicles/1/minder-prompts", {"code": "7"}, 201),
-    ("post", "/vehicles/1/minder-prompts/1/clear", None, 200),
     # Complaint stubs (#126) are admin-only since #108: no token -> 401, never public.
     ("get", "/admin/mechanics/M08/complaints", None, 401),
     ("post", "/admin/mechanics/M08/complaints", {"description": "No-show"}, 401),

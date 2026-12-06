@@ -20,9 +20,27 @@ class SessionCubit extends Cubit<SessionState> {
     }
   }
 
-  Future<void> signedIn(String token) async {
+  Future<void> signedIn(
+    String token, {
+    bool justRegistered = false,
+    String? firstName,
+  }) async {
     await _tokenStorage.saveToken(token);
-    emit(SessionState.authenticated(token));
+    emit(
+      SessionState.authenticated(
+        token,
+        justRegistered: justRegistered,
+        firstName: firstName,
+      ),
+    );
+  }
+
+  /// Clears the one-time post-registration flag after the driver taps Continue on A7.
+  void acknowledgeAccountCreated() {
+    final token = state.token;
+    if (state.isAuthenticated && token != null && state.justRegistered) {
+      emit(SessionState.authenticated(token));
+    }
   }
 
   Future<void> signedOut() async {

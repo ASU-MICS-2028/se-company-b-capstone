@@ -535,10 +535,10 @@ Response:
 
 ### GET `/api/v1/vehicles/{vehicle_id}/reminders` — Reminder view
 
-- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields.
+- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields. This implementation evaluates Corolla oil (R01/R02), the Canadian CR-V brake-fluid fallback (R11), and individual reported Minder codes A, 0, 2 and 7 for eligible vehicles. Other fixed intervals are outside this implementation.
 - **Auth:** owner
 - **Supports:** US-05, US-06, US-07 · Reminder view
-- **Implemented in:** #44 (engine), #50
+- **Implemented in:** #90 (Corolla engine), #106 (API)
 - **Success:** `200`
 - **Errors:** 404
 
@@ -586,10 +586,10 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/snooze` — Snooze
 
-- **Purpose:** Hide a card until a date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
+- **Purpose:** Hide a card until a future date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
 - **Auth:** owner
 - **Supports:** Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 409 `cannot_snooze_overdue` · 422 `snooze_too_long` · 404 rule not applicable to this vehicle
 
@@ -639,10 +639,10 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/complete` — Mark done
 
-- **Purpose:** Shortcut for logging that service; returns the re-evaluated card.
+- **Purpose:** Logs the service and clears its snooze in the same transaction. Returns the re-evaluated card. Use the separate clear endpoint once a dashboard prompt is gone.
 - **Auth:** owner
 - **Supports:** US-04, US-05
-- **Implemented in:** #44, #50
+- **Implemented in:** #106
 - **Success:** `201`
 - **Errors:** Same as POST service-logs
 
@@ -695,7 +695,7 @@ Response:
 - **Purpose:** Driver-reported Honda Maintenance Minder codes, active and cleared, newest first.
 - **Auth:** owner
 - **Supports:** RT-15 · Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 404
 
@@ -717,7 +717,7 @@ Response:
 - **Purpose:** The dashboard is authoritative: the matching reminder card becomes due now with `trigger: dashboard`. Server sets `reported_at`.
 - **Auth:** owner
 - **Supports:** RT-15 · Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `201`
 - **Errors:** 400 `not_a_minder_vehicle` · 404 · 422
 
@@ -745,7 +745,7 @@ Response:
 - **Purpose:** The prompt is gone from the dashboard (for example after the service and a Minder reset).
 - **Auth:** owner
 - **Supports:** RT-15
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 404
 

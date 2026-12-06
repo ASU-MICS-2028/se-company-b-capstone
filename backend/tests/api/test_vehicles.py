@@ -32,6 +32,7 @@ COROLLA_2025_US = {
     "powertrain": "petrol",
     "body_style": "sedan",
     "source_market": "US",
+    "handbook_confirmed": True,
     "odometer_km": 48000,
 }
 
@@ -132,6 +133,16 @@ def test_exact_rule_configuration_is_supported(client, catalogue):
     assert car["catalogue_id"] == "V03"
     assert (car["make"], car["model"]) == ("Toyota", "Corolla")  # catalogue spelling
     assert car["reminder_support"] == "supported"
+
+
+def test_unconfirmed_handbook_is_limited_until_confirmed(client, catalogue):
+    """#134: registration agrees with GET /reminders, which needs the handbook confirmed."""
+    auth = driver(client)
+    body = COROLLA_2025_US | {"handbook_confirmed": False}
+    car = client.post(f"{V}/vehicles", json=body, headers=auth).json()
+    assert (car["catalogue_id"], car["reminder_support"]) == ("V03", "limited")
+    res = client.patch(f"{V}/vehicles/{car['id']}", json={"handbook_confirmed": True}, headers=auth)
+    assert res.json()["reminder_support"] == "supported"
 
 
 def test_unknown_market_is_not_supported(client, catalogue):

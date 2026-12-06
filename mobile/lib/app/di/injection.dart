@@ -1,11 +1,14 @@
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/comfort/comfort_cubit.dart';
+import '../../core/comfort/comfort_storage.dart';
 import '../../core/config/env.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/network_info.dart';
 import '../../core/session/session_cubit.dart';
 import '../../core/storage/token_storage.dart';
+import '../../features/auth/di.dart';
 import '../../features/health/di.dart';
 
 final GetIt sl = GetIt.instance;
@@ -25,6 +28,10 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
   sl.registerLazySingleton<SessionCubit>(
     () => SessionCubit(sl<TokenStorage>()),
   );
+  sl.registerLazySingleton<ComfortStorage>(PrefsComfortStorage.new);
+  sl.registerLazySingleton<ComfortCubit>(
+    () => ComfortCubit(sl<ComfortStorage>()),
+  );
   sl.registerLazySingleton<NetworkInfo>(ConnectivityNetworkInfo.new);
   sl.registerLazySingleton<ApiClient>(
     () => ApiClient(
@@ -36,5 +43,6 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
   );
 
   // Features
+  registerAuthFeature(sl);
   registerHealthFeature(sl);
 }
