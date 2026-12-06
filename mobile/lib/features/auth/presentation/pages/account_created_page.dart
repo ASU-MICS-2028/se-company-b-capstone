@@ -1,0 +1,106 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../../core/comfort/comfort_cubit.dart';
+import '../../../../core/session/session_cubit.dart';
+import '../../../../core/widgets/design_system.dart';
+
+/// A7 · Account created celebration screen (Figma `101:683`).
+class AccountCreatedPage extends StatefulWidget {
+  const AccountCreatedPage({super.key});
+
+  @override
+  State<AccountCreatedPage> createState() => _AccountCreatedPageState();
+}
+
+class _AccountCreatedPageState extends State<AccountCreatedPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _scale = Tween<double>(
+      begin: 0.6,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    final reduceMotion = context.read<ComfortCubit>().state.reduceMotion;
+    if (reduceMotion) {
+      _controller.value = 1.0;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final firstName = context.select(
+      (SessionCubit cubit) => cubit.state.firstName ?? 'there',
+    );
+    final reduceMotion = context.select(
+      (ComfortCubit cubit) => cubit.state.reduceMotion,
+    );
+
+    final burst = SvgPicture.asset(
+      'assets/images/success_burst.svg',
+      width: 168,
+      height: 168,
+    );
+
+    return Scaffold(
+      backgroundColor: c.stage,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            children: [
+              const Spacer(),
+              if (reduceMotion)
+                burst
+              else
+                ScaleTransition(scale: _scale, child: burst),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                "You're in, $firstName",
+                textAlign: TextAlign.center,
+                style: AppTypography.h1(c.ink),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                "Your account is ready. Next, add your car and we'll tell you what's due and why.",
+                textAlign: TextAlign.center,
+                style: AppTypography.body(c.muted),
+              ),
+              const Spacer(),
+              AppButton(
+                label: 'Continue',
+                onPressed: () {
+                  context.read<SessionCubit>().acknowledgeAccountCreated();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
