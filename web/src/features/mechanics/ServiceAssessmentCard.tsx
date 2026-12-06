@@ -1,0 +1,87 @@
+import { PROBLEM_TEXT, problemOf, today, VERIFICATION_LABELS, withVerification, type ServiceDraft } from '../../domain/assessment'
+import type { Verification } from '../../domain/types'
+import { AssessmentChip } from './StatusChips'
+
+const OPTIONS: Verification[] = ['assessed', 'pending', 'self_reported']
+
+type Props = {
+  draft: ServiceDraft
+  onChange: (next: ServiceDraft) => void
+  disabled?: boolean
+}
+
+/** One service on the H2 screen: Assessed / Pending / Self-reported, and who, when and how. */
+export function ServiceAssessmentCard({ draft, onChange, disabled }: Props) {
+  const problem = problemOf(draft)
+  const id = `svc-${draft.category}`
+  const errorId = `${id}-error`
+
+  return (
+    <fieldset className="service-card" disabled={disabled}>
+      {/* The legend must be the fieldset's first child so screen readers name the group. */}
+      <legend>{draft.label}</legend>
+      <div className="service-card-chip">
+        <AssessmentChip status={draft.verification} />
+      </div>
+
+      <div className="segmented" role="radiogroup" aria-label={`${draft.label} assessment`}>
+        {OPTIONS.map((option) => (
+          <label key={option} className={draft.verification === option ? 'selected' : undefined}>
+            <input
+              type="radio"
+              name={id}
+              value={option}
+              checked={draft.verification === option}
+              onChange={() => onChange(withVerification(draft, option))}
+            />
+            {VERIFICATION_LABELS[option]}
+          </label>
+        ))}
+      </div>
+
+      {draft.verification === 'assessed' && (
+        <div className="service-fields">
+          <div className="field">
+            <label htmlFor={`${id}-assessor`}>Assessor</label>
+            <input
+              id={`${id}-assessor`}
+              value={draft.assessor}
+              maxLength={120}
+              aria-invalid={problem === 'missing' && !draft.assessor.trim()}
+              aria-describedby={problem ? errorId : undefined}
+              onChange={(e) => onChange({ ...draft, assessor: e.target.value })}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor={`${id}-date`}>Date</label>
+            <input
+              id={`${id}-date`}
+              type="date"
+              max={today()}
+              value={draft.assessedOn}
+              aria-invalid={problem !== null && (problem === 'future' || !draft.assessedOn)}
+              aria-describedby={problem ? errorId : undefined}
+              onChange={(e) => onChange({ ...draft, assessedOn: e.target.value })}
+            />
+          </div>
+          {problem && (
+            <p id={errorId} className="field-error">
+              <span aria-hidden="true">⚠ </span>
+              {PROBLEM_TEXT[problem]}
+            </p>
+          )}
+          <div className="field wide">
+            <label htmlFor={`${id}-basis`}>Basis</label>
+            <input
+              id={`${id}-basis`}
+              value={draft.basis}
+              maxLength={500}
+              placeholder="What was checked, e.g. diagnosed and fixed a charging fault on a test car"
+              onChange={(e) => onChange({ ...draft, basis: e.target.value })}
+            />
+          </div>
+        </div>
+      )}
+    </fieldset>
+  )
+}
