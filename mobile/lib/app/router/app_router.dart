@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/network/network_info.dart';
+import '../../core/result/result.dart';
 import '../../core/session/session_cubit.dart';
 import '../../core/session/session_state.dart';
+import '../../core/sync/local_sync_database.dart';
+import '../../core/sync/sync_queue_service.dart';
 import '../../core/widgets/app_feedback.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/cubit/account_cubit.dart';
@@ -12,6 +16,14 @@ import '../../features/auth/presentation/pages/account_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
+import '../../features/service_logs/domain/entities/odometer_reading_entity.dart';
+import '../../features/service_logs/domain/entities/service_log_entity.dart';
+import '../../features/service_logs/domain/entities/service_log_inputs.dart';
+import '../../features/service_logs/domain/repositories/service_logs_repository.dart';
+import '../../features/service_logs/presentation/bloc/log_service_bloc.dart';
+import '../../features/service_logs/presentation/bloc/log_service_event.dart';
+import '../../features/service_logs/presentation/cubit/service_history_cubit.dart';
+import '../../features/service_logs/presentation/pages/log_service_page.dart';
 import '../../features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
 import '../../features/vehicles/presentation/bloc/add_vehicle_event.dart';
 import '../../features/vehicles/presentation/cubit/garage_cubit.dart';
@@ -33,9 +45,13 @@ class AppRoutes {
   static const String garage = '/garage';
   static const String addVehicle = '/vehicles/add';
   static const String vehicleDetail = '/vehicles/:id';
+  static const String logService = '/vehicles/:id/log-service';
   static const String mechanics = '/mechanics';
   static const String account = '/account';
   static const String reminders = '/reminders';
+
+  static String logServicePath(int vehicleId) =>
+      '/vehicles/$vehicleId/log-service';
 }
 
 class AppRouter {
@@ -50,6 +66,8 @@ class AppRouter {
     GarageCubit Function()? garageCubitFactory,
     VehicleDetailCubit Function()? vehicleDetailCubitFactory,
     AddVehicleBloc Function()? addVehicleBlocFactory,
+    LogServiceBloc Function()? logServiceBlocFactory,
+    ServiceHistoryCubit Function()? serviceHistoryCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -59,6 +77,13 @@ class AppRouter {
         vehicleDetailCubitFactory ?? () => sl<VehicleDetailCubit>();
     final createAddVehicleBloc =
         addVehicleBlocFactory ?? () => sl<AddVehicleBloc>();
+    final createLogServiceBloc =
+        logServiceBlocFactory ?? () => sl<LogServiceBloc>();
+    final createServiceHistoryCubit =
+        serviceHistoryCubitFactory ??
+        () => sl.isRegistered<ServiceHistoryCubit>()
+            ? sl<ServiceHistoryCubit>()
+            : _fallbackServiceHistoryCubit();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -123,11 +148,39 @@ class AppRouter {
           ),
         ),
         GoRoute(
+          path: AppRoutes.logService,
+          builder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+            final args = state.extra is LogServiceRouteArgs
+                ? state.extra! as LogServiceRouteArgs
+                : null;
+            return BlocProvider<LogServiceBloc>(
+              create: (_) => createLogServiceBloc()
+                ..add(
+                  LogServiceInitialized(
+                    vehicleId: id,
+                    vehicleTitle: args?.vehicleTitle ?? '',
+                    latestOdometerKm: args?.latestOdometerKm,
+                    latestOdometerDate: args?.latestOdometerDate,
+                  ),
+                ),
+              child: const LogServicePage(),
+            );
+          },
+        ),
+        GoRoute(
           path: AppRoutes.vehicleDetail,
           builder: (context, state) {
             final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-            return BlocProvider<VehicleDetailCubit>(
-              create: (_) => createVehicleDetailCubit()..loadVehicle(id),
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider<VehicleDetailCubit>(
+                  create: (_) => createVehicleDetailCubit()..loadVehicle(id),
+                ),
+                BlocProvider<ServiceHistoryCubit>(
+                  create: (_) => createServiceHistoryCubit()..loadHistory(id),
+                ),
+              ],
               child: VehicleDetailPage(vehicleId: id),
             );
           },
@@ -196,4 +249,44 @@ class _PlaceholderTabPage extends StatelessWidget {
       body: AppEmptyState(icon: icon, title: title, subtitle: subtitle),
     );
   }
+}
+
+ServiceHistoryCubit _fallbackServiceHistoryCubit() {
+  final syncQueue = SyncQueueService(
+    store: InMemoryLocalSyncStore(),
+    networkInfo: _StaticOfflineNetworkInfo(),
+    startConnectivityListener: false,
+  );
+  return ServiceHistoryCubit(_EmptyServiceLogsRepository(), syncQueue);
+}
+
+class _StaticOfflineNetworkInfo implements NetworkInfo {
+  @override
+  Future<bool> get isConnected async => false;
+
+  @override
+  Stream<bool> get onStatusChanged => const Stream<bool>.empty();
+}
+
+class _EmptyServiceLogsRepository implements ServiceLogsRepository {
+  @override
+  Future<Result<List<ServiceLogEntity>>> listServiceLogs(int vehicleId) async =>
+      const Success<List<ServiceLogEntity>>([]);
+
+  @override
+  Future<Result<SaveServiceLogOutcome>> saveServiceLog(
+    int vehicleId,
+    CreateServiceLogInput input,
+  ) async => const Success(SaveServiceLogOutcome());
+
+  @override
+  Future<Result<List<OdometerReadingEntity>>> listOdometerReadings(
+    int vehicleId,
+  ) async => const Success<List<OdometerReadingEntity>>([]);
+
+  @override
+  Future<Result<SaveOdometerReadingOutcome>> saveOdometerReading(
+    int vehicleId,
+    CreateOdometerReadingInput input,
+  ) async => const Success(SaveOdometerReadingOutcome());
 }

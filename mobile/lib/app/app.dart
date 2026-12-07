@@ -7,8 +7,12 @@ import 'package:go_router/go_router.dart';
 import '../core/comfort/comfort_cubit.dart';
 import '../core/comfort/comfort_state.dart';
 import '../core/comfort/comfort_storage.dart';
+import '../core/network/network_info.dart';
 import '../core/session/session_cubit.dart';
 import '../core/session/session_state.dart';
+import '../core/sync/local_sync_database.dart';
+import '../core/sync/sync_cubit.dart';
+import '../core/sync/sync_queue_service.dart';
 import '../features/splash/presentation/widgets/splash_intro.dart';
 import 'di/injection.dart';
 import 'router/app_router.dart';
@@ -20,6 +24,7 @@ class AutoCareApp extends StatefulWidget {
     this.router,
     this.sessionCubit,
     this.comfortCubit,
+    this.syncCubit,
     this.themeMode,
     this.showIntro = false,
   });
@@ -27,6 +32,7 @@ class AutoCareApp extends StatefulWidget {
   final GoRouter? router;
   final SessionCubit? sessionCubit;
   final ComfortCubit? comfortCubit;
+  final SyncCubit? syncCubit;
   final ThemeMode? themeMode;
 
   /// Plays the animated launch intro over the first screen (#130).
@@ -37,15 +43,19 @@ class AutoCareApp extends StatefulWidget {
   State<AutoCareApp> createState() => _AutoCareAppState();
 }
 
-class _AutoCareAppState extends State<AutoCareApp> {
+class _AutoCareAppState extends State<AutoCareApp>
+    with WidgetsBindingObserver {
   late final SessionCubit _sessionCubit;
   late final ComfortCubit _comfortCubit;
   late final bool _ownsComfortCubit;
+  late final SyncCubit _syncCubit;
+  late final bool _ownsSyncCubit;
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _sessionCubit = widget.sessionCubit ?? sl<SessionCubit>();
     if (widget.comfortCubit != null) {
       _comfortCubit = widget.comfortCubit!;
@@ -57,16 +67,42 @@ class _AutoCareAppState extends State<AutoCareApp> {
       _comfortCubit = ComfortCubit(InMemoryComfortStorage());
       _ownsComfortCubit = true;
     }
+    if (widget.syncCubit != null) {
+      _syncCubit = widget.syncCubit!;
+      _ownsSyncCubit = false;
+    } else if (sl.isRegistered<SyncCubit>()) {
+      _syncCubit = sl<SyncCubit>();
+      _ownsSyncCubit = false;
+    } else {
+      final fallbackService = SyncQueueService(
+        store: InMemoryLocalSyncStore(),
+        networkInfo: _OfflineFallbackNetworkInfo(),
+        startConnectivityListener: false,
+      );
+      _syncCubit = SyncCubit(fallbackService);
+      _ownsSyncCubit = true;
+    }
     _router = widget.router ?? AppRouter.create(sessionCubit: _sessionCubit);
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncCubit.onAppResumed();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (widget.router == null) {
       _router.dispose();
     }
     if (_ownsComfortCubit) {
       _comfortCubit.close();
+    }
+    if (_ownsSyncCubit) {
+      _syncCubit.close();
     }
     super.dispose();
   }
@@ -107,6 +143,7 @@ class _AutoCareAppState extends State<AutoCareApp> {
       providers: [
         BlocProvider<SessionCubit>.value(value: _sessionCubit),
         BlocProvider<ComfortCubit>.value(value: _comfortCubit),
+        BlocProvider<SyncCubit>.value(value: _syncCubit),
       ],
       child: BlocBuilder<ComfortCubit, ComfortState>(
         builder: (context, comfort) {
@@ -123,4 +160,12 @@ class _AutoCareAppState extends State<AutoCareApp> {
       ),
     );
   }
+}
+
+class _OfflineFallbackNetworkInfo implements NetworkInfo {
+  @override
+  Future<bool> get isConnected async => false;
+
+  @override
+  Stream<bool> get onStatusChanged => const Stream<bool>.empty();
 }

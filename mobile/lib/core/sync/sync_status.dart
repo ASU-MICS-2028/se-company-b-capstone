@@ -1,11 +1,34 @@
-/// Sync state for offline-first local records (ADR-007).
+/// Sync lifecycle state for offline-first records (ADR-007).
 enum SyncStatus {
-  /// Saved locally on the phone; waiting to upload to the API.
-  pending,
+  pending('pending'),
+  synced('synced'),
+  needsAttention('needs_attention');
 
-  /// Confirmed stored on the server.
-  synced,
+  const SyncStatus(this.wire);
 
-  /// Rejected by the server (e.g. 409 lower mileage) and needs user confirmation.
-  needsAttention,
+  final String wire;
+
+  static SyncStatus fromWire(String? value) {
+    return SyncStatus.values.firstWhere(
+      (status) => status.wire == value,
+      orElse: () => SyncStatus.pending,
+    );
+  }
+}
+
+/// Supported offline-first write operations stored in the SQLite sync queue.
+enum SyncOperationType {
+  serviceLog('service_log'),
+  odometerReading('odometer_reading');
+
+  const SyncOperationType(this.wire);
+
+  final String wire;
+
+  static SyncOperationType fromWire(String? value) {
+    return SyncOperationType.values.firstWhere(
+      (type) => type.wire == value,
+      orElse: () => SyncOperationType.serviceLog,
+    );
+  }
 }

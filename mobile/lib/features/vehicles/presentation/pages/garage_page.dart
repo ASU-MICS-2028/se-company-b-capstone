@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/session/session_cubit.dart';
 import '../../../../core/widgets/design_system.dart';
+import '../../../service_logs/presentation/widgets/sync_status_banner.dart';
 import '../../domain/entities/vehicle_entity.dart';
 import '../../domain/entities/vehicle_reminder_summary.dart';
 import '../cubit/garage_cubit.dart';
@@ -88,6 +89,9 @@ class GaragePage extends StatelessWidget {
                       style: AppTypography.h1(c.ink),
                     ),
                     const SizedBox(height: AppSpacing.base),
+                    SyncStatusBanner(
+                      onOpenVehicle: (id) => _openVehicleDetail(context, id),
+                    ),
                     _SingleCarGarageView(
                       vehicle: state.vehicles.first,
                       reminders:
@@ -106,6 +110,9 @@ class GaragePage extends StatelessWidget {
                   ] else ...[
                     Text('Your garage', style: AppTypography.h1(c.ink)),
                     const SizedBox(height: AppSpacing.base),
+                    SyncStatusBanner(
+                      onOpenVehicle: (id) => _openVehicleDetail(context, id),
+                    ),
                     for (final vehicle in state.vehicles) ...[
                       _MultiCarCard(
                         vehicle: vehicle,

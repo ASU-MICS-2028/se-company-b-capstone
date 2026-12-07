@@ -8,8 +8,12 @@ import '../../core/network/api_client.dart';
 import '../../core/network/network_info.dart';
 import '../../core/session/session_cubit.dart';
 import '../../core/storage/token_storage.dart';
+import '../../core/sync/local_sync_database.dart';
+import '../../core/sync/sync_cubit.dart';
+import '../../core/sync/sync_queue_service.dart';
 import '../../features/auth/di.dart';
 import '../../features/health/di.dart';
+import '../../features/service_logs/di.dart';
 import '../../features/vehicles/di.dart';
 
 final GetIt sl = GetIt.instance;
@@ -34,6 +38,16 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
     () => ComfortCubit(sl<ComfortStorage>()),
   );
   sl.registerLazySingleton<NetworkInfo>(ConnectivityNetworkInfo.new);
+  sl.registerLazySingleton<LocalSyncStore>(SqliteLocalSyncStore.new);
+  sl.registerLazySingleton<SyncQueueService>(
+    () => SyncQueueService(
+      store: sl<LocalSyncStore>(),
+      networkInfo: sl<NetworkInfo>(),
+    ),
+  );
+  sl.registerLazySingleton<SyncCubit>(
+    () => SyncCubit(sl<SyncQueueService>()),
+  );
   sl.registerLazySingleton<ApiClient>(
     () => ApiClient(
       client: sl<http.Client>(),
@@ -46,5 +60,6 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
   // Features
   registerAuthFeature(sl);
   registerVehiclesFeature(sl);
+  registerServiceLogsFeature(sl);
   registerHealthFeature(sl);
 }

@@ -7,6 +7,14 @@ class AppTypography {
   static const String displayFont = 'Marcellus';
   static const String bodyFont = 'DMSans';
 
+  static TextStyle display(Color color) => TextStyle(
+    fontFamily: displayFont,
+    fontSize: 28,
+    height: 34 / 28,
+    fontWeight: FontWeight.w400,
+    color: color,
+  );
+
   static TextStyle h1(Color color) => TextStyle(
     fontFamily: displayFont,
     fontSize: 24,
@@ -60,6 +68,15 @@ class AppTypography {
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w700,
+    color: color,
+  );
+
+  static TextStyle overline(Color color) => TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 12,
+    height: 16 / 12,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.92,
     color: color,
   );
 
