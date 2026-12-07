@@ -47,6 +47,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
   OdometerConfirmationReason? _confirmationReason;
   int? _confirmationLatestKm;
   String? _confirmationMessage;
+  int _shakeTrigger = 0;
 
   @override
   void dispose() {
@@ -62,16 +63,20 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
 
     final raw = _controller.text.trim();
     if (raw.isEmpty) {
-      setState(() => _fieldError = 'Enter your current odometer reading.');
+      setState(() {
+        _fieldError = 'Enter your current odometer reading.';
+        _shakeTrigger++;
+      });
       return;
     }
 
     final parsed = ServiceLogValidator.parseOptionalOdometer(raw);
     if (parsed.error != null || parsed.value == null) {
-      setState(
-        () => _fieldError =
-            parsed.error ?? 'Enter a whole number in kilometres.',
-      );
+      setState(() {
+        _fieldError =
+            parsed.error ?? 'Enter a whole number in kilometres.';
+        _shakeTrigger++;
+      });
       return;
     }
 
@@ -97,6 +102,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
             _confirmationLatestKm =
                 value.latestOdometerKm ?? widget.latestOdometerKm;
             _confirmationMessage = value.confirmationMessage;
+            _shakeTrigger++;
           });
           return;
         }
@@ -110,6 +116,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
         setState(() {
           _saving = false;
           _fieldError = failure.message;
+          _shakeTrigger++;
         });
     }
   }
@@ -310,6 +317,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
             AppButton(
               label: 'Save reading',
               isLoading: _saving,
+              shakeTrigger: _shakeTrigger,
               onPressed: () => _submit(),
             ),
           ],

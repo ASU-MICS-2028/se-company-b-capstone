@@ -28,6 +28,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
   final _modelController = TextEditingController();
   final _yearController = TextEditingController();
   final _odometerController = TextEditingController();
+  int _shakeTrigger = 0;
 
   @override
   void dispose() {
@@ -55,7 +56,14 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
     return Scaffold(
       backgroundColor: c.stage,
       body: SafeArea(
-        child: BlocBuilder<AddVehicleBloc, AddVehicleState>(
+        child: BlocConsumer<AddVehicleBloc, AddVehicleState>(
+          listenWhen: (prev, next) =>
+              (next.stepError != null && next.stepError != prev.stepError) ||
+              (next.odometerError != null &&
+                  next.odometerError != prev.odometerError) ||
+              (next.submitError != null &&
+                  next.submitError != prev.submitError),
+          listener: (context, state) => setState(() => _shakeTrigger++),
           builder: (context, state) {
             if (state.createdVehicle != null) {
               return _VehicleAddedResultView(
@@ -232,7 +240,13 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       const SizedBox(height: AppSpacing.xl),
       AppButton(
         label: 'Continue',
-        onPressed: () => bloc.add(const AddVehicleStepContinued()),
+        shakeTrigger: _shakeTrigger,
+        onPressed: () {
+          if (state.stepError != null) {
+            setState(() => _shakeTrigger++);
+          }
+          bloc.add(const AddVehicleStepContinued());
+        },
       ),
       const SizedBox(height: AppSpacing.sm),
       Center(
@@ -298,7 +312,13 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       const SizedBox(height: AppSpacing.xl),
       AppButton(
         label: 'Continue',
-        onPressed: () => bloc.add(const AddVehicleStepContinued()),
+        shakeTrigger: _shakeTrigger,
+        onPressed: () {
+          if (state.stepError != null) {
+            setState(() => _shakeTrigger++);
+          }
+          bloc.add(const AddVehicleStepContinued());
+        },
       ),
     ];
   }
@@ -344,7 +364,13 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       const SizedBox(height: AppSpacing.xl),
       AppButton(
         label: 'Continue',
-        onPressed: () => bloc.add(const AddVehicleStepContinued()),
+        shakeTrigger: _shakeTrigger,
+        onPressed: () {
+          if (state.stepError != null) {
+            setState(() => _shakeTrigger++);
+          }
+          bloc.add(const AddVehicleStepContinued());
+        },
       ),
     ];
   }
@@ -381,6 +407,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       AppButton(
         label: 'Take or choose a photo',
         isLoading: state.isSubmitting,
+        shakeTrigger: _shakeTrigger,
         onPressed: () {
           showAppSnackbar(
             context,

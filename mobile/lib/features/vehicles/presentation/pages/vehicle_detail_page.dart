@@ -775,6 +775,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
   late BodyStyle _bodyStyle;
   late DrivingCondition _drivingCondition;
   late bool _handbookConfirmed;
+  int _shakeTrigger = 0;
 
   @override
   void initState() {
@@ -806,6 +807,8 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
     );
     if (ok && mounted) {
       Navigator.of(context).pop(true);
+    } else if (mounted) {
+      setState(() => _shakeTrigger++);
     }
   }
 
@@ -903,6 +906,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
                 AppButton(
                   label: 'Save changes',
                   isLoading: state.isSaving,
+                  shakeTrigger: _shakeTrigger,
                   onPressed: _save,
                 ),
               ],

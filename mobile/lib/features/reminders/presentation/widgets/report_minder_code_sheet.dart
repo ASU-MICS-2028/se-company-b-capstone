@@ -18,6 +18,7 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
   final TextEditingController _customController = TextEditingController();
   bool _submitting = false;
   String? _error;
+  int _shakeTrigger = 0;
 
   @override
   void dispose() {
@@ -44,7 +45,10 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
     if (_submitting) return;
     final code = _effectiveCode;
     if (code.isEmpty) {
-      setState(() => _error = 'Enter the dashboard code shown on your car.');
+      setState(() {
+        _error = 'Enter the dashboard code shown on your car.';
+        _shakeTrigger++;
+      });
       return;
     }
 
@@ -58,6 +62,7 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
       setState(() {
         _submitting = false;
         _error = error;
+        _shakeTrigger++;
       });
     } else {
       Navigator.of(context).pop(code);
@@ -181,6 +186,7 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
             AppButton(
               label: _buttonLabel,
               isLoading: _submitting,
+              shakeTrigger: _shakeTrigger,
               onPressed: _submit,
             ),
           ],

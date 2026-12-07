@@ -23,6 +23,7 @@ class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
   int _selectedDays = 7;
   bool _submitting = false;
   String? _error;
+  int _shakeTrigger = 0;
 
   DateTime get _today {
     final ref = widget.now ?? DateTime.now();
@@ -44,6 +45,7 @@ class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
       setState(() {
         _submitting = false;
         _error = error;
+        _shakeTrigger++;
       });
     } else {
       Navigator.of(context).pop(target);
@@ -124,6 +126,7 @@ class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
             AppButton(
               label: 'Snooze',
               isLoading: _submitting,
+              shakeTrigger: _shakeTrigger,
               onPressed: _submit,
             ),
           ],
