@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../core/widgets/design_system.dart';
+import '../../../service_logs/domain/validators/service_log_validator.dart';
+
+/// E5 · Snooze a reminder bottom sheet (Figma `52:428`, D-005 max 30 days).
+class SnoozeReminderSheet extends StatefulWidget {
+  const SnoozeReminderSheet({
+    super.key,
+    required this.onConfirm,
+    this.now,
+  });
+
+  final Future<String?> Function(DateTime until) onConfirm;
+  final DateTime? now;
+
+  @override
+  State<SnoozeReminderSheet> createState() => _SnoozeReminderSheetState();
+}
+
+class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
+  int _selectedDays = 7;
+  bool _submitting = false;
+  String? _error;
+
+  DateTime get _today {
+    final ref = widget.now ?? DateTime.now();
+    return DateTime(ref.year, ref.month, ref.day);
+  }
+
+  DateTime _dateForDays(int days) => _today.add(Duration(days: days));
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    final target = _dateForDays(_selectedDays);
+    final error = await widget.onConfirm(target);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() {
+        _submitting = false;
+        _error = error;
+      });
+    } else {
+      Navigator.of(context).pop(target);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final bottomInset =
+        MediaQuery.viewInsetsOf(context).bottom +
+        MediaQuery.viewPaddingOf(context).bottom;
+
+    const presets = <(String, int)>[
+      ('For 1 week', 7),
+      ('For 2 weeks', 14),
+      ('For 1 month', 30),
+    ];
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+      ),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadii.navPill),
+        ),
+        boxShadow: AppShadows.float,
+      ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.xl + bottomInset,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: c.line,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Snooze this reminder',
+              style: AppTypography.label(c.ink).copyWith(fontSize: 18),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'It comes back on the date you pick. If it becomes overdue first, it comes back straight away.',
+              style: AppTypography.small(c.muted),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppBanner(type: AppBannerType.error, message: _error!),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            for (final preset in presets) ...[
+              AppOptionTile(
+                label: preset.$1,
+                hint:
+                    'Until ${ServiceLogValidator.formatDisplayDate(_dateForDays(preset.$2))}',
+                selected: _selectedDays == preset.$2,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _selectedDays = preset.$2);
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            AppButton(
+              label: 'Snooze',
+              isLoading: _submitting,
+              onPressed: _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
