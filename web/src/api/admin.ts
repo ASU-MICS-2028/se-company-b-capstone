@@ -1,4 +1,13 @@
-import type { AdminMechanic, AssessmentInput, AssessmentStatus, Page } from '../domain/types'
+import type {
+  AdminMechanic,
+  AssessmentInput,
+  AssessmentStatus,
+  Complaint,
+  Neighbourhood,
+  NewMechanicInput,
+  Page,
+  ServiceCategory,
+} from '../domain/types'
 import { apiFetch } from './client'
 
 /** GET /admin/mechanics/{id}: one listing with its change history (newest first). */
@@ -35,4 +44,40 @@ export function listMechanics(token: string, { page, pageSize, status }: ListMec
   const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
   if (status) params.set('status', status)
   return apiFetch<Page<AdminMechanic>>(`/admin/mechanics?${params}`, { token })
+}
+
+// ---- Complaints (US-14). Sample data until #126 implements them. ----
+
+export function listComplaints(token: string, mechanicId: string): Promise<Complaint[]> {
+  return apiFetch<Complaint[]>(`/admin/mechanics/${encodeURIComponent(mechanicId)}/complaints`, { token })
+}
+
+export function recordComplaint(token: string, mechanicId: string, description: string): Promise<Complaint> {
+  return apiFetch<Complaint>(`/admin/mechanics/${encodeURIComponent(mechanicId)}/complaints`, {
+    method: 'POST',
+    body: { description },
+    token,
+  })
+}
+
+export function updateComplaint(
+  token: string,
+  complaintId: number,
+  body: { mechanic_response?: string; status?: 'dismissed' | 'upheld' },
+): Promise<Complaint> {
+  return apiFetch<Complaint>(`/admin/complaints/${complaintId}`, { method: 'PATCH', body, token })
+}
+
+// ---- Add a mechanic (#162). The endpoint is proposed; the backend doesn't have it yet. ----
+
+export function createMechanic(token: string, body: NewMechanicInput): Promise<AdminMechanic> {
+  return apiFetch<AdminMechanic>('/admin/mechanics', { method: 'POST', body, token })
+}
+
+export function listServiceCategories(): Promise<ServiceCategory[]> {
+  return apiFetch<ServiceCategory[]>('/service-categories')
+}
+
+export function listNeighbourhoods(): Promise<Neighbourhood[]> {
+  return apiFetch<Neighbourhood[]>('/neighbourhoods')
 }

@@ -96,3 +96,32 @@ export type Page<T> = {
   page_size: number
   total: number
 }
+
+// ---- Complaints (US-14, contract: admin complaints) ----
+
+export type ComplaintStatus = 'open' | 'dismissed' | 'upheld'
+
+export type Complaint = {
+  id: number
+  mechanic_id: string
+  description: string
+  mechanic_response: string | null
+  status: ComplaintStatus
+  created_at: string
+  resolved_at: string | null
+}
+
+// ---- Add a mechanic (#162). Proposed request: POST /admin/mechanics does not exist yet. ----
+
+export type NewMechanicInput = {
+  name: string
+  owner_name: string
+  owner_phone: string // E.164, e.g. +233241234567 (D-003)
+  neighbourhood: string
+  service_radius_km: number
+  services: string[] // service category ids, all start self-reported
+  references: string | null
+}
+
+export type ServiceCategory = { id: string; label: string; searchable: boolean }
+export type Neighbourhood = { name: string }
