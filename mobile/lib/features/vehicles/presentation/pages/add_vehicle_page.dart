@@ -919,6 +919,12 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
   bool _expanded = false;
 
   @override
+  void initState() {
+    super.initState();
+    AppHaptics.celebrateStep(1);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final vehicle = widget.vehicle;

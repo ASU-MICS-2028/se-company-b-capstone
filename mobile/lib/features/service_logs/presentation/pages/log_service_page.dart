@@ -941,30 +941,46 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scale;
+  int _celebrationBeat = 0;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
+      duration: const Duration(milliseconds: 360),
+    )..addListener(_onBurstTick);
     _scale = Tween<double>(
       begin: 0.6,
       end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     final reduceMotion = context.read<ComfortCubit>().state.reduceMotion;
     if (reduceMotion) {
       _controller.value = 1.0;
+      AppHaptics.celebrateStep(2);
     } else {
+      AppHaptics.celebrateStep(0);
+      _celebrationBeat = 1;
       _controller.forward();
+    }
+  }
+
+  void _onBurstTick() {
+    if (_celebrationBeat == 1 && _controller.value >= 0.42) {
+      _celebrationBeat = 2;
+      AppHaptics.celebrateStep(1);
+    } else if (_celebrationBeat == 2 && _controller.value >= 0.85) {
+      _celebrationBeat = 3;
+      AppHaptics.celebrateStep(2);
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller
+      ..removeListener(_onBurstTick)
+      ..dispose();
     super.dispose();
   }
 
