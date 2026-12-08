@@ -28,7 +28,10 @@ REAL = {
     ("get", "/mechanics/search"),
     ("get", "/mechanics/M01"),
     ("put", "/mechanics/M01/availability"),
-    ("get", "/vehicles/1/reminders"),
+    ("get", "/admin/mechanics"),  # test_admin_mechanics.py (#108)
+    ("get", "/admin/mechanics/M01"),
+    ("put", "/admin/mechanics/M01/assessment"),
+    ("get", "/vehicles/1/reminders"),  # reminders API (#106, #134)
     ("post", "/vehicles/1/reminders/R01/snooze"),
     ("post", "/vehicles/1/reminders/R01/complete"),
     ("get", "/vehicles/1/minder-prompts"),
@@ -37,17 +40,10 @@ REAL = {
 }
 
 ROUTES = [
-    ("get", "/admin/mechanics", None, 200),
-    ("get", "/admin/mechanics/M01", None, 200),
-    (
-        "put",
-        "/admin/mechanics/M01/assessment",
-        {"assessment_status": "suspended", "suspension_reason": "Complaint upheld"},
-        200,
-    ),
-    ("get", "/admin/mechanics/M08/complaints", None, 200),
-    ("post", "/admin/mechanics/M08/complaints", {"description": "No-show"}, 201),
-    ("patch", "/admin/complaints/1", {"status": "upheld"}, 200),
+    # Complaint stubs (#126) are admin-only since #108: no token -> 401, never public.
+    ("get", "/admin/mechanics/M08/complaints", None, 401),
+    ("post", "/admin/mechanics/M08/complaints", {"description": "No-show"}, 401),
+    ("patch", "/admin/complaints/1", {"status": "upheld"}, 401),
 ]
 
 
