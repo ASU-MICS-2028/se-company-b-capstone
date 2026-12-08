@@ -40,6 +40,28 @@ class ApiClient {
     return _decodeObject(response, authenticated: authenticated);
   }
 
+  Future<List<dynamic>> getList(
+    String path, {
+    Map<String, String>? queryParameters,
+    bool authenticated = false,
+  }) async {
+    final uri = _resolve(path, queryParameters);
+    final headers = await _buildHeaders(authenticated: authenticated);
+    final response = await _send(() => _client.get(uri, headers: headers));
+    final decoded = await _decodeDynamic(
+      response,
+      authenticated: authenticated,
+    );
+    if (decoded is List<dynamic>) {
+      return decoded;
+    }
+    throw ApiException(
+      statusCode: response.statusCode,
+      code: 'invalid_response',
+      message: 'Expected a JSON array response',
+    );
+  }
+
   Future<dynamic> postJson(
     String path, {
     required Map<String, dynamic> body,

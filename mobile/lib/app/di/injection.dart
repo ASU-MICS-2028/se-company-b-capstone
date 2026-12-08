@@ -10,6 +10,7 @@ import '../../core/session/session_cubit.dart';
 import '../../core/storage/token_storage.dart';
 import '../../features/auth/di.dart';
 import '../../features/health/di.dart';
+import '../../features/vehicles/di.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -44,5 +45,6 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
 
   // Features
   registerAuthFeature(sl);
+  registerVehiclesFeature(sl);
   registerHealthFeature(sl);
 }
