@@ -54,6 +54,7 @@ class _LogServicePageState extends State<LogServicePage> {
   final TextEditingController _notesController = TextEditingController();
   final FocusNode _odometerFocusNode = FocusNode();
   bool _showMoreServices = false;
+  int _shakeTrigger = 0;
 
   @override
   void dispose() {
@@ -107,8 +108,20 @@ class _LogServicePageState extends State<LogServicePage> {
     return BlocConsumer<LogServiceBloc, LogServiceState>(
       listenWhen: (prev, next) =>
           prev.status != next.status ||
-          prev.odometerText != next.odometerText,
+          prev.odometerText != next.odometerText ||
+          (next.errorMessage != null &&
+              next.errorMessage != prev.errorMessage) ||
+          (next.dateError != null && next.dateError != prev.dateError) ||
+          (next.odometerError != null &&
+              next.odometerError != prev.odometerError) ||
+          (next.needsConfirmation && !prev.needsConfirmation),
       listener: (context, state) {
+        if (state.errorMessage != null ||
+            state.dateError != null ||
+            state.odometerError != null ||
+            state.needsConfirmation) {
+          setState(() => _shakeTrigger++);
+        }
         if (_odometerController.text != state.odometerText) {
           _odometerController.text = state.odometerText;
         }
@@ -268,7 +281,11 @@ class _LogServicePageState extends State<LogServicePage> {
         const Spacer(),
         AppButton(
           label: 'Next',
+          shakeTrigger: _shakeTrigger,
           onPressed: () {
+            if (state.selectedServices.isEmpty && state.errorMessage != null) {
+              setState(() => _shakeTrigger++);
+            }
             context.read<LogServiceBloc>().add(
               const LogServiceStep1Submitted(),
             );
@@ -337,7 +354,11 @@ class _LogServicePageState extends State<LogServicePage> {
         const Spacer(),
         AppButton(
           label: 'Next',
+          shakeTrigger: _shakeTrigger,
           onPressed: () {
+            if (state.dateError != null) {
+              setState(() => _shakeTrigger++);
+            }
             context.read<LogServiceBloc>().add(
               const LogServiceStep2Submitted(),
             );
@@ -456,6 +477,7 @@ class _LogServicePageState extends State<LogServicePage> {
         if (confirming)
           AppButton(
             label: 'Change the reading',
+            shakeTrigger: _shakeTrigger,
             onPressed: () {
               context.read<LogServiceBloc>().add(
                 const LogServiceOdometerConfirmationCleared(),
@@ -466,7 +488,11 @@ class _LogServicePageState extends State<LogServicePage> {
         else ...[
           AppButton(
             label: 'Next',
+            shakeTrigger: _shakeTrigger,
             onPressed: () {
+              if (state.odometerError != null) {
+                setState(() => _shakeTrigger++);
+              }
               context.read<LogServiceBloc>().add(
                 const LogServiceStep3Submitted(),
               );
@@ -583,6 +609,7 @@ class _LogServicePageState extends State<LogServicePage> {
         AppButton(
           label: 'Save service',
           isLoading: state.isSubmitting,
+          shakeTrigger: _shakeTrigger,
           onPressed: () {
             context.read<LogServiceBloc>().add(const LogServiceSubmitted());
           },
@@ -914,30 +941,46 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scale;
+  int _celebrationBeat = 0;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
+      duration: const Duration(milliseconds: 360),
+    )..addListener(_onBurstTick);
     _scale = Tween<double>(
       begin: 0.6,
       end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     final reduceMotion = context.read<ComfortCubit>().state.reduceMotion;
     if (reduceMotion) {
       _controller.value = 1.0;
+      AppHaptics.celebrateStep(2);
     } else {
+      AppHaptics.celebrateStep(0);
+      _celebrationBeat = 1;
       _controller.forward();
+    }
+  }
+
+  void _onBurstTick() {
+    if (_celebrationBeat == 1 && _controller.value >= 0.42) {
+      _celebrationBeat = 2;
+      AppHaptics.celebrateStep(1);
+    } else if (_celebrationBeat == 2 && _controller.value >= 0.85) {
+      _celebrationBeat = 3;
+      AppHaptics.celebrateStep(2);
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller
+      ..removeListener(_onBurstTick)
+      ..dispose();
     super.dispose();
   }
 

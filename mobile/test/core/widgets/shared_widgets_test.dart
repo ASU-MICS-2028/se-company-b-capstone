@@ -182,4 +182,69 @@ void main() {
     expect(resolved.accent, AppColors.darkAccent);
     expect(resolved.ink, AppColors.darkInk);
   });
+
+  testWidgets('AppButton shakes horizontally when shakeTrigger increments', (
+    tester,
+  ) async {
+    var trigger = 0;
+    late StateSetter setLocalState;
+
+    await tester.pumpWidget(
+      _wrap(
+        StatefulBuilder(
+          builder: (context, setState) {
+            setLocalState = setState;
+            return AppButton(
+              label: 'Submit',
+              shakeTrigger: trigger,
+              onPressed: () {},
+            );
+          },
+        ),
+      ),
+    );
+
+    final initialLeft = tester.getTopLeft(find.text('Submit')).dx;
+    setLocalState(() => trigger = 1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+
+    final shakenLeft = tester.getTopLeft(find.text('Submit')).dx;
+    expect(shakenLeft, isNot(closeTo(initialLeft, 0.5)));
+
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Submit')).dx, closeTo(initialLeft, 0.1));
+  });
+
+  testWidgets('AppButton skips shake motion when Reduce motion is enabled', (
+    tester,
+  ) async {
+    var trigger = 0;
+    late StateSetter setLocalState;
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: _wrap(
+          StatefulBuilder(
+            builder: (context, setState) {
+              setLocalState = setState;
+              return AppButton(
+                label: 'Submit',
+                shakeTrigger: trigger,
+                onPressed: () {},
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    final initialLeft = tester.getTopLeft(find.text('Submit')).dx;
+    setLocalState(() => trigger = 1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+
+    expect(tester.getTopLeft(find.text('Submit')).dx, closeTo(initialLeft, 0.1));
+  });
 }

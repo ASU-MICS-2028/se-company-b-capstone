@@ -16,6 +16,8 @@ import '../../features/auth/presentation/pages/account_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
+import '../../features/reminders/presentation/cubit/reminders_cubit.dart';
+import '../../features/reminders/presentation/pages/reminders_page.dart';
 import '../../features/service_logs/domain/entities/odometer_reading_entity.dart';
 import '../../features/service_logs/domain/entities/service_log_entity.dart';
 import '../../features/service_logs/domain/entities/service_log_inputs.dart';
@@ -46,12 +48,16 @@ class AppRoutes {
   static const String addVehicle = '/vehicles/add';
   static const String vehicleDetail = '/vehicles/:id';
   static const String logService = '/vehicles/:id/log-service';
+  static const String vehicleReminders = '/vehicles/:id/reminders';
   static const String mechanics = '/mechanics';
   static const String account = '/account';
   static const String reminders = '/reminders';
 
   static String logServicePath(int vehicleId) =>
       '/vehicles/$vehicleId/log-service';
+
+  static String vehicleRemindersPath(int vehicleId) =>
+      '/vehicles/$vehicleId/reminders';
 }
 
 class AppRouter {
@@ -68,6 +74,7 @@ class AppRouter {
     AddVehicleBloc Function()? addVehicleBlocFactory,
     LogServiceBloc Function()? logServiceBlocFactory,
     ServiceHistoryCubit Function()? serviceHistoryCubitFactory,
+    RemindersCubit Function()? remindersCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -84,6 +91,11 @@ class AppRouter {
         () => sl.isRegistered<ServiceHistoryCubit>()
             ? sl<ServiceHistoryCubit>()
             : _fallbackServiceHistoryCubit();
+    final RemindersCubit Function()? createRemindersCubit =
+        remindersCubitFactory ??
+        (sl.isRegistered<RemindersCubit>()
+            ? () => sl<RemindersCubit>()
+            : null);
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -169,6 +181,20 @@ class AppRouter {
           },
         ),
         GoRoute(
+          path: AppRoutes.vehicleReminders,
+          builder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+            final args = state.extra is RemindersRouteArgs
+                ? state.extra! as RemindersRouteArgs
+                : const RemindersRouteArgs(vehicleTitle: '');
+            return BlocProvider<RemindersCubit>(
+              create: (_) => (createRemindersCubit ?? () => sl<RemindersCubit>())()
+                ..loadReminders(id, isMinderVehicle: args.isMinderVehicle),
+              child: RemindersPage(vehicleId: id, args: args),
+            );
+          },
+        ),
+        GoRoute(
           path: AppRoutes.vehicleDetail,
           builder: (context, state) {
             final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
@@ -180,6 +206,10 @@ class AppRouter {
                 BlocProvider<ServiceHistoryCubit>(
                   create: (_) => createServiceHistoryCubit()..loadHistory(id),
                 ),
+                if (createRemindersCubit != null)
+                  BlocProvider<RemindersCubit>(
+                    create: (_) => createRemindersCubit(),
+                  ),
               ],
               child: VehicleDetailPage(vehicleId: id),
             );

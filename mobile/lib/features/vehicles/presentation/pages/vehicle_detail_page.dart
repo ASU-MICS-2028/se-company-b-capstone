@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/widgets/design_system.dart';
+import '../../../reminders/presentation/cubit/reminders_cubit.dart';
+import '../../../reminders/presentation/pages/reminders_page.dart';
 import '../../../service_logs/presentation/cubit/service_history_cubit.dart';
 import '../../../service_logs/presentation/pages/log_service_page.dart';
 import '../../../service_logs/presentation/widgets/service_history_section.dart';
@@ -28,6 +30,26 @@ class VehicleDetailPage extends StatefulWidget {
 
 class _VehicleDetailPageState extends State<VehicleDetailPage> {
   bool _hasChanges = false;
+  int? _loadedRemindersForVehicleId;
+
+  RemindersCubit? _maybeRemindersCubit(BuildContext context) {
+    try {
+      return context.read<RemindersCubit>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  void _syncRemindersIfPresent(BuildContext context, VehicleEntity vehicle) {
+    final cubit = _maybeRemindersCubit(context);
+    if (cubit == null) return;
+    if (_loadedRemindersForVehicleId == vehicle.id) return;
+    _loadedRemindersForVehicleId = vehicle.id;
+    cubit.loadReminders(
+      vehicle.id,
+      isMinderVehicle: vehicle.make.toLowerCase() == 'honda',
+    );
+  }
 
   void _goBack() {
     if (context.canPop()) {
@@ -51,6 +73,15 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
     );
     if (updated == true) {
       _hasChanges = true;
+      if (mounted) {
+        final remCubit = _maybeRemindersCubit(context);
+        if (remCubit != null) {
+          await remCubit.loadReminders(
+            widget.vehicleId,
+            isMinderVehicle: vehicle.make.toLowerCase() == 'honda',
+          );
+        }
+      }
     }
   }
 
@@ -65,9 +96,11 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
     );
     if (result != null && mounted) {
       _hasChanges = true;
+      final remCubit = _maybeRemindersCubit(context);
       await Future.wait([
         context.read<VehicleDetailCubit>().loadVehicle(widget.vehicleId),
         context.read<ServiceHistoryCubit>().loadHistory(widget.vehicleId),
+        if (remCubit != null) remCubit.refresh(),
       ]);
       if (mounted) {
         showAppSnackbar(context, result.snackbarMessage);
@@ -113,9 +146,17 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
     return Scaffold(
       backgroundColor: c.stage,
       body: SafeArea(
-        child: BlocBuilder<VehicleDetailCubit, VehicleDetailState>(
+        child: BlocConsumer<VehicleDetailCubit, VehicleDetailState>(
+          listener: (context, state) {
+            if (state.vehicle != null) {
+              _syncRemindersIfPresent(context, state.vehicle!);
+            }
+          },
           builder: (context, state) {
             final vehicle = state.vehicle;
+            if (vehicle != null) {
+              _syncRemindersIfPresent(context, vehicle);
+            }
 
             if (state.status == VehicleDetailStatus.loading &&
                 vehicle == null) {
@@ -194,13 +235,36 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
                 ),
                 const SizedBox(height: AppSpacing.base),
                 switch (state.activeTab) {
-                  VehicleDetailTab.reminders => _RemindersTabBody(
-                    vehicle: vehicle,
-                    reminders: state.reminders,
-                    onEditCar: () => _openEditSheet(vehicle),
-                    onFindMechanic: () => context.go(AppRoutes.mechanics),
-                    onLogService: () => _openLogService(vehicle),
-                  ),
+                  VehicleDetailTab.reminders =>
+                    _maybeRemindersCubit(context) != null
+                        ? RemindersSectionView(
+                            vehicleId: vehicle.id,
+                            vehicleTitle: vehicle.displayTitle,
+                            isMinderVehicle:
+                                vehicle.make.toLowerCase() == 'honda',
+                            isManualVehicle: vehicle.isManual,
+                            handbookConfirmed: vehicle.handbookConfirmed,
+                            latestOdometerKm: vehicle.latestOdometerKm,
+                            latestOdometerDate: vehicle.latestOdometerAt,
+                            onConfirmManual: () => _openEditSheet(vehicle),
+                            onFindMechanic: () =>
+                                context.go(AppRoutes.mechanics),
+                            onLogService: () => _openLogService(vehicle),
+                            onDataChanged: () {
+                              _hasChanges = true;
+                              context.read<VehicleDetailCubit>().loadVehicle(
+                                widget.vehicleId,
+                              );
+                            },
+                          )
+                        : _RemindersTabBody(
+                            vehicle: vehicle,
+                            reminders: state.reminders,
+                            onEditCar: () => _openEditSheet(vehicle),
+                            onFindMechanic: () =>
+                                context.go(AppRoutes.mechanics),
+                            onLogService: () => _openLogService(vehicle),
+                          ),
                   VehicleDetailTab.overview => _OverviewTabBody(
                     vehicle: vehicle,
                     onEdit: () => _openEditSheet(vehicle),
@@ -711,6 +775,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
   late BodyStyle _bodyStyle;
   late DrivingCondition _drivingCondition;
   late bool _handbookConfirmed;
+  int _shakeTrigger = 0;
 
   @override
   void initState() {
@@ -742,6 +807,8 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
     );
     if (ok && mounted) {
       Navigator.of(context).pop(true);
+    } else if (mounted) {
+      setState(() => _shakeTrigger++);
     }
   }
 
@@ -839,6 +906,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
                 AppButton(
                   label: 'Save changes',
                   isLoading: state.isSaving,
+                  shakeTrigger: _shakeTrigger,
                   onPressed: _save,
                 ),
               ],
