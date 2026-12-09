@@ -12,7 +12,7 @@ from app.modules.reminders.engine import (
     ServiceEvent,
     Vehicle,
     evaluate_corolla_oil,
-    evaluate_time_and_distance,
+    evaluate_interval,
     validate_service_readings,
 )
 
@@ -46,12 +46,26 @@ def evaluate(km, *, car=CAR, service=SERVICE, read_at=NOW, today=TODAY):
         ("R03", Decimal("8046.72"), date(2026, 7, 1)),
         ("R04", Decimal("8046.72"), date(2026, 7, 1)),
         ("R05", Decimal("48280.32"), date(2029, 1, 1)),
+        ("R07", Decimal("16093.44"), date(2027, 1, 1)),
+        ("R08", Decimal("16093.44"), date(2027, 1, 1)),
     ],
 )
-def test_corolla_service_interval_boundaries(rule_id, interval, due):
+def test_toyota_service_interval_boundaries(rule_id, interval, due):
     rule = next(rule for rule in RULES if rule["rule_id"] == rule_id)
     start = date(2026, 1, 1)
     service = ServiceEvent(1, rule["service_type"], start, 40_000, confirmed=True)
+
+    def evaluate_service(reading, today):
+        return evaluate_interval(
+            service.service_key,
+            [service],
+            reading,
+            today,
+            rule_id=rule_id,
+            interval_months=rule["interval_months"],
+            interval_km=Decimal(rule["source_miles"]) * Decimal("1.609344"),
+        )
+
     approaching_elapsed = ((due - start).days * 4 + 4) // 5
     approaching_date = start + timedelta(days=approaching_elapsed)
     cases = [
@@ -67,19 +81,19 @@ def test_corolla_service_interval_boundaries(rule_id, interval, due):
     ]
     for today, distance, state, trigger in cases:
         reading = OdometerReading(40_000 + distance, datetime.combine(today, time(), tzinfo=UTC))
-        result = evaluate_time_and_distance(rule, [service], reading, today)
+        result = evaluate_service(reading, today)
         assert (result.state, result.trigger) == (state, trigger)
         assert result.due_date == due
         assert result.due_odometer_km == 40_000 + interval
 
     # A stale reading alone cannot trigger distance, but a known calendar deadline still can.
     stale = OdometerReading(40_000 + interval, datetime.combine(start, time(), tzinfo=UTC))
-    fresh_limit = evaluate_time_and_distance(rule, [service], stale, start + timedelta(days=30))
+    fresh_limit = evaluate_service(stale, start + timedelta(days=30))
     assert (fresh_limit.state, fresh_limit.trigger) == ("overdue", "distance")
-    stale_result = evaluate_time_and_distance(rule, [service], stale, start + timedelta(days=31))
+    stale_result = evaluate_service(stale, start + timedelta(days=31))
     assert stale_result.state == "unknown"
     assert stale_result.missing_fields == ("current_odometer",)
-    calendar_result = evaluate_time_and_distance(rule, [service], stale, due)
+    calendar_result = evaluate_service(stale, due)
     assert (calendar_result.state, calendar_result.trigger) == ("overdue", "time")
 
 

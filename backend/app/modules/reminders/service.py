@@ -1,5 +1,6 @@
 """Evaluate owned-vehicle reminders against persisted service and dashboard history."""
 
+from dataclasses import replace
 from datetime import date, datetime
 from decimal import Decimal
 from typing import cast
@@ -34,11 +35,15 @@ STATE_LABELS: dict[str, str] = {
     "unknown": "Unknown",
 }
 COROLLA_SERVICE_RULES = ("R03", "R04", "R05")
+CAMRY_SERVICE_RULES = ("R07", "R08")
+MINDER_GUIDANCE = "Check the Maintenance Minder for earlier service."
+MINDER_OIL_SERVICES = ("engine_oil", engine.OIL_SERVICE)
+MINDER_FILTERS = ("engine_air_filter", "cabin_air_filter")
 # Only codes with a corresponding verified rule in the current catalogue.
 MINDER_SERVICES = {
     "A": ("R09", ("engine_oil",)),
     "0": ("R09", ("engine_oil",)),
-    "2": ("R10", ("engine_air_filter", "cabin_air_filter")),
+    "2": ("R10", MINDER_FILTERS),
     "7": ("R11", ("brake_fluid",)),
 }
 
@@ -112,6 +117,13 @@ def _sources(config: RuleApplicability | None) -> list[SourceOut]:
     ]
 
 
+def _last_oil_meets_spec(vehicle: Vehicle, history: list[ServiceLog]) -> bool | None:
+    last_oil = next((row for row in history if row.service_key == engine.OIL_SERVICE), None)
+    if last_oil is not None and last_oil.oil_meets_spec is not None:
+        return last_oil.oil_meets_spec
+    return vehicle.last_oil_meets_spec
+
+
 def _oil_card(
     vehicle: Vehicle,
     rules: dict[str, RuleApplicability],
@@ -121,10 +133,6 @@ def _oil_card(
     today: date,
 ) -> ReminderOut:
     oil_history = [row for row in history if row.service_key == engine.OIL_SERVICE]
-    last_oil = oil_history[0] if oil_history else None
-    oil_meets_spec = vehicle.last_oil_meets_spec
-    if last_oil is not None and last_oil.oil_meets_spec is not None:
-        oil_meets_spec = last_oil.oil_meets_spec
     snapshot = engine.Vehicle(
         vehicle.catalogue_id,
         vehicle.make,
@@ -135,7 +143,7 @@ def _oil_card(
         vehicle.body_style,
         vehicle.driving_condition,
         vehicle.handbook_confirmed,
-        oil_meets_spec,
+        _last_oil_meets_spec(vehicle, oil_history),
     )
     inputs = [
         {
@@ -174,41 +182,44 @@ def _oil_card(
     )
 
 
-def _corolla_service_card(
+def _toyota_interval_card(
     config: RuleApplicability,
-    driving_condition: str,
+    vehicle: Vehicle,
     history: list[engine.ServiceEvent],
     reading: OdometerReading | None,
     decreases: list[engine.OdometerReading],
     today: date,
+    *,
+    oil_meets_spec: bool | None = None,
 ) -> ReminderOut:
     rule = config.rule
-    condition_matches = driving_condition != "unknown" and rule.condition in (
-        "base_schedule",
-        driving_condition,
-    )
-    if not condition_matches:
-        result = engine.Reminder(
-            rule_id=config.rule_id,
-            missing_fields=("driving_condition",) if driving_condition == "unknown" else (),
-            explanation="Check the handbook for the service interval for your driving conditions.",
-        )
-    else:
-        result = engine.evaluate_time_and_distance(
-            {
-                "rule_id": config.rule_id,
-                "service_type": rule.service_type,
-                "interval_months": rule.interval_months,
-                "source_miles": rule.source_miles,
-            },
+    condition = vehicle.driving_condition
+    service_key = rule.service_type
+    explanation = "Check the handbook for the service interval for your driving conditions."
+    missing_fields = ("driving_condition",) if condition == "unknown" else ()
+    applicable = condition != "unknown" and rule.condition in ("base_schedule", condition)
+    if rule.condition == "normal_recommended_oil" and condition == "normal":
+        applicable = oil_meets_spec is True
+        explanation = "The normal schedule requires confirmed use of the specified oil."
+        missing_fields = ("last_oil_meets_spec",) if oil_meets_spec is None else ()
+    if applicable:
+        result = engine.evaluate_interval(
+            service_key,
             history,
             _reading(reading) if reading else None,
             today,
+            rule_id=config.rule_id,
+            interval_months=rule.interval_months,
+            interval_km=rule.interval_km,
             confirmed_decreases=decreases,
         )
-    return _interval_card(
-        rule.service_type, config, result, reading, today, show_interval=condition_matches
-    )
+    else:
+        result = engine.Reminder(
+            rule_id=config.rule_id,
+            missing_fields=missing_fields,
+            explanation=explanation,
+        )
+    return _interval_card(service_key, config, result, reading, today, show_interval=applicable)
 
 
 def _interval_card(
@@ -219,22 +230,21 @@ def _interval_card(
     today: date,
     *,
     show_interval: bool = True,
+    label: str | None = None,
 ) -> ReminderOut:
     rule = config.rule if config else None
     last = result.last_service
     return ReminderOut(
         rule_id=result.rule_id,
         service_key=service_key,
-        label=rule.label if rule else "Engine oil and filter",
+        label=label or (rule.label if rule else "Engine oil and filter"),
         state=cast(State, result.state),
         state_label=STATE_LABELS[result.state],
         trigger=cast(Trigger, result.trigger),
         due_date=result.due_date,
         due_odometer_km=result.due_odometer_km,
         interval_months=rule.interval_months if rule and show_interval else None,
-        interval_km=engine.MILES_TO_KM * rule.source_miles
-        if rule and show_interval and rule.source_miles
-        else None,
+        interval_km=rule.interval_km if rule and show_interval else None,
         last_service=LastService(service_date=last.service_date, odometer_km=last.odometer_km)
         if last and last.service_date
         else None,
@@ -264,7 +274,8 @@ def _dashboard_cards(
         for key in services:
             if key in cards:
                 continue
-            last = next((row for row in history if row.service_key == key), None)
+            service_keys = MINDER_OIL_SERVICES if key == "engine_oil" else (key,)
+            last = next((row for row in history if row.service_key in service_keys), None)
             cards[key] = ReminderOut(
                 rule_id=rule_id,
                 service_key=key,
@@ -333,12 +344,109 @@ def _brake_fluid_card(
         current_odometer_km=None,
         odometer_stale=False,
         missing_fields=[] if last else ["last_service"],
-        explanation=f"{message} Check the Maintenance Minder for earlier service.",
+        explanation=f"{message} {MINDER_GUIDANCE}",
         sources=_sources(config),
         snoozed_until=None,
         search_service=rule.search_service,
         help_link="manual" if state == "unknown" else None,
     )
+
+
+def _minder_oil_card(
+    config: RuleApplicability, history: list[ServiceLog], today: date
+) -> ReminderOut:
+    service_key = config.rule.service_type
+    last = next((row for row in history if row.service_key in MINDER_OIL_SERVICES), None)
+    service = replace(_service_event(last), service_key=service_key) if last else None
+    if last is None:
+        result = engine.Reminder(
+            rule_id=config.rule_id,
+            missing_fields=("last_service",),
+            explanation="Log the last oil service and its Maintenance Minder reset date.",
+        )
+    elif last.minder_reset_on is None or last.minder_reset_on > today:
+        result = engine.Reminder(
+            rule_id=config.rule_id,
+            last_service=service,
+            missing_fields=("minder_reset_on",),
+            explanation="Confirm the Maintenance Minder reset date for the last oil service.",
+        )
+    else:
+        result = engine.evaluate_interval(
+            service_key,
+            [service],
+            None,
+            today,
+            rule_id=config.rule_id,
+            interval_months=config.rule.interval_months,
+            interval_km=None,
+            anchor_date=min(last.service_date, last.minder_reset_on),
+        )
+    result = replace(result, explanation=f"{result.explanation} {MINDER_GUIDANCE}")
+    return _interval_card(service_key, config, result, None, today)
+
+
+def _minder_filter_card(
+    config: RuleApplicability,
+    service_key: str,
+    exposure_confirmed: bool,
+    history: list[engine.ServiceEvent],
+    reading: OdometerReading | None,
+    decreases: list[engine.OdometerReading],
+    today: date,
+) -> ReminderOut:
+    if exposure_confirmed:
+        result = engine.evaluate_interval(
+            service_key,
+            history,
+            _reading(reading) if reading else None,
+            today,
+            rule_id=config.rule_id,
+            interval_months=None,
+            interval_km=config.rule.interval_km,
+            confirmed_decreases=decreases,
+        )
+    else:
+        result = engine.Reminder(
+            rule_id=config.rule_id,
+            missing_fields=("regular_dusty_gravel_or_visible_soot",),
+            explanation="Confirm whether you regularly drive on dusty gravel or in visible soot.",
+        )
+    result = replace(result, explanation=f"{result.explanation} {MINDER_GUIDANCE}")
+    return _interval_card(
+        service_key,
+        config,
+        result,
+        reading,
+        today,
+        show_interval=exposure_confirmed,
+        label=service_key.replace("_", " ").capitalize(),
+    )
+
+
+def _minder_cards(
+    db: Session,
+    vehicle: Vehicle,
+    rules: dict[str, RuleApplicability],
+    history: list[ServiceLog],
+    reading: OdometerReading | None,
+    today: date,
+) -> list[ReminderOut]:
+    cards = {card.service_key: card for card in _dashboard_cards(db, vehicle, rules, history)}
+    if "R09" in rules and "engine_oil" not in cards:
+        cards["engine_oil"] = _minder_oil_card(rules["R09"], history, today)
+    exposure = vehicle.regular_dusty_gravel_or_visible_soot
+    if "R10" in rules and exposure is not False and not all(key in cards for key in MINDER_FILTERS):
+        events = [_service_event(row) for row in history]
+        decreases = [_reading(row) for row in logs.confirmed_decreases(db, vehicle.id)]
+        for key in MINDER_FILTERS:
+            if key not in cards:
+                cards[key] = _minder_filter_card(
+                    rules["R10"], key, exposure is True, events, reading, decreases, today
+                )
+    if "R11" in rules and "brake_fluid" not in cards:
+        cards["brake_fluid"] = _brake_fluid_card(rules["R11"], history, today)
+    return list(cards.values())
 
 
 def evaluate(db: Session, vehicle: Vehicle, now: datetime) -> VehicleReminders:
@@ -357,21 +465,29 @@ def evaluate(db: Session, vehicle: Vehicle, now: datetime) -> VehicleReminders:
     )
     reading = logs.latest_reading(db, vehicle.id)
     cards = []
-    if (vehicle.make, vehicle.model) == ("Toyota", "Corolla"):
+    if vehicle.make == "Toyota" and vehicle.model in ("Corolla", "Camry"):
         decreases = [_reading(row) for row in logs.confirmed_decreases(db, vehicle.id)]
-        cards.append(_oil_card(vehicle, rules, history, reading, decreases, today))
+        is_corolla = vehicle.model == "Corolla"
+        if is_corolla:
+            cards.append(_oil_card(vehicle, rules, history, reading, decreases, today))
+        rule_ids = COROLLA_SERVICE_RULES if is_corolla else CAMRY_SERVICE_RULES
         service_events = [_service_event(row) for row in history]
+        oil_meets_spec = _last_oil_meets_spec(vehicle, history)
         cards.extend(
-            _corolla_service_card(
-                rules[rule_id], vehicle.driving_condition, service_events, reading, decreases, today
+            _toyota_interval_card(
+                rules[rule_id],
+                vehicle,
+                service_events,
+                reading,
+                decreases,
+                today,
+                oil_meets_spec=oil_meets_spec,
             )
-            for rule_id in COROLLA_SERVICE_RULES
+            for rule_id in rule_ids
             if rule_id in rules
         )
     if vehicle.make == "Honda" and rules:
-        cards.extend(_dashboard_cards(db, vehicle, rules, history))
-        if "R11" in rules and not any(card.rule_id == "R11" for card in cards):
-            cards.append(_brake_fluid_card(rules["R11"], history, today))
+        cards.extend(_minder_cards(db, vehicle, rules, history, reading, today))
     supported = any(card.rule_id is not None for card in cards)
     if not cards:
         cards.append(
