@@ -327,7 +327,7 @@ void main() {
             notAssessed: [
               match(
                 name: 'DEMO - Adenta Auto Electricals',
-                serviceAssessed: false,
+                verification: ServiceVerification.pending,
               ),
             ],
             message: 'No assessed brake service mechanics within 40 km yet',
@@ -344,8 +344,49 @@ void main() {
       expect(find.text('40 km is the widest search.'), findsOneWidget);
       expect(find.text('NOT CHECKED FOR BRAKE SERVICE'), findsOneWidget);
       expect(find.text('Adenta Auto Electricals'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AppTag && w.kind == AppTagKind.pending,
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('Search within'), findsNothing);
     });
+
+    testWidgets(
+      'F5, not all-unavailable, when only an unchecked mechanic is unavailable',
+      (tester) async {
+        // Backend at 40 km: no checked mechanic, one self-reported one hidden
+        // for being unavailable. hidden_unavailable is 1, but the message is F5.
+        when(() => searchMechanics(any())).thenAnswer(
+          (_) async => Success(
+            SearchResults(
+              radiusKm: 40,
+              assessed: const [],
+              notAssessed: [
+                match(
+                  name: 'Cantonments Car Care',
+                  isDemo: false,
+                  verification: ServiceVerification.selfReported,
+                ),
+              ],
+              hiddenUnavailable: 1,
+              message: 'No assessed brake service mechanics within 40 km yet',
+            ),
+          ),
+        );
+
+        await pumpResults(tester);
+
+        expect(find.text('40 km is the widest search.'), findsOneWidget);
+        expect(find.text('Cantonments Car Care'), findsOneWidget);
+        expect(find.text('Include unavailable'), findsNothing);
+        expect(
+          find.textContaining('reported they are unavailable'),
+          findsNothing,
+        );
+      },
+    );
 
     testWidgets(
       'offers Include unavailable when everyone nearby is unavailable',
@@ -378,10 +419,9 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text(
-            '2 checked mechanics nearby reported they are unavailable.',
-          ),
+          find.text('Checked mechanics nearby reported they are unavailable.'),
           findsOneWidget,
+          reason: 'no count: hidden_unavailable includes unchecked mechanics',
         );
         await tester.tap(find.text('Include unavailable'));
         await tester.pumpAndSettle();
