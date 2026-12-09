@@ -60,24 +60,24 @@ Hand over one card at a time. The details on each card are made up and match the
 
 ### Task 1: Register a car (NFR-03)
 
-> *"You drive a 2025 Toyota Corolla. It's a petrol saloon car that was first sold in the USA. You drive it normally, mostly on paved roads, and the last oil you used met the specification in your handbook. It has 48,000 km on the clock. Add it to the app."*
+> *"You drive a 2025 Toyota Corolla. It's a petrol saloon car that was first sold in the USA. You drive it normally, mostly on paved roads. You've checked these details against your owner's manual. It has 48,000 km on the clock. Add it to the app."*
 
-- **Success:** the car is in the garage with the right make, model, year, market, body style and odometer, and was added without help.
-- **Watch for:** confusion over "market", "body style" or the oil question; going back to fix an entry; any error messages.
+- **Success:** the car is in the garage with the right make, model, year, market, body style and odometer, the box confirming the details match the owner's manual is ticked, and it was added without help. Without that tick, the car shows "Reminders limited" and Task 3 can't succeed (#134, #136).
+- **Watch for:** confusion over "market", "body style" or the owner's manual check; going back to fix an entry; any error messages.
 
 ### Task 2: Log a service
 
-> *"Your last oil and filter change was on 1 June 2026, at 40,000 km. Record it."*
+> *"Your last oil and filter change was on 1 June 2026, at 40,000 km. The oil you used met the specification in your handbook. Record it."*
 
-- **Success:** the service is saved against the Corolla with the right date and odometer.
-- **Watch for:** the date picker; km or miles; finding where to log a service.
+- **Success:** the service is saved against the Corolla with the right date and odometer, and they answered that the oil met the manual's recommendation. The oil question is asked when logging an oil service, not at registration (W1, M-04). Without that answer, R01 reads "Unknown" in Task 3.
+- **Watch for:** the date picker; km or miles; finding where to log a service; the oil question.
 
 ### Task 3: Read a reminder and say why it's due (NFR-03)
 
 > *"Look at your oil reminder. Tell me in your own words whether you need to do anything, and when the next oil change is due."*
 
 - **Success:** they say the oil is **up to date** and next due **around 1 June 2027 or 56,093 km**, whichever comes first, and they can point to the reason or source. A matching paraphrase counts as success.
-- **Also note:** what they think "Unknown" means on the other reminders (R03–R05). This feeds #143's two kinds of unknown.
+- **Also note:** what they think "Unknown" means on the other reminders (R03–R05). Their rules now ship (#170), but no service is logged for them, so they show "Unknown" with a prompt to log the last service. This feeds #143's two kinds of unknown.
 
 ### Task 4: Find an assessed mechanic (median time to a suitable mechanic)
 
