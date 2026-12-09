@@ -1,6 +1,6 @@
 import json
 from dataclasses import replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -12,6 +12,7 @@ from app.modules.reminders.engine import (
     ServiceEvent,
     Vehicle,
     evaluate_corolla_oil,
+    evaluate_time_and_distance,
     validate_service_readings,
 )
 
@@ -37,6 +38,49 @@ TODAY = NOW.date()
 def evaluate(km, *, car=CAR, service=SERVICE, read_at=NOW, today=TODAY):
     reading = OdometerReading(km, read_at)
     return evaluate_corolla_oil(car, RULES, [service], reading, today)
+
+
+@pytest.mark.parametrize(
+    ("rule_id", "interval", "due"),
+    [
+        ("R03", Decimal("8046.72"), date(2026, 7, 1)),
+        ("R04", Decimal("8046.72"), date(2026, 7, 1)),
+        ("R05", Decimal("48280.32"), date(2029, 1, 1)),
+    ],
+)
+def test_corolla_service_interval_boundaries(rule_id, interval, due):
+    rule = next(rule for rule in RULES if rule["rule_id"] == rule_id)
+    start = date(2026, 1, 1)
+    service = ServiceEvent(1, rule["service_type"], start, 40_000, confirmed=True)
+    approaching_elapsed = ((due - start).days * 4 + 4) // 5
+    approaching_date = start + timedelta(days=approaching_elapsed)
+    cases = [
+        (start, interval * Decimal("0.8") - Decimal("0.001"), "ok", "n/a"),
+        (start, interval * Decimal("0.8"), "approaching", "distance"),
+        (start, interval - Decimal("0.001"), "approaching", "distance"),
+        (start, interval, "overdue", "distance"),
+        (approaching_date - timedelta(days=1), 0, "ok", "n/a"),
+        (approaching_date, 0, "approaching", "time"),
+        (due - timedelta(days=1), 0, "approaching", "time"),
+        (due, 0, "overdue", "time"),
+        (due, interval, "overdue", "both"),
+    ]
+    for today, distance, state, trigger in cases:
+        reading = OdometerReading(40_000 + distance, datetime.combine(today, time(), tzinfo=UTC))
+        result = evaluate_time_and_distance(rule, [service], reading, today)
+        assert (result.state, result.trigger) == (state, trigger)
+        assert result.due_date == due
+        assert result.due_odometer_km == 40_000 + interval
+
+    # A stale reading alone cannot trigger distance, but a known calendar deadline still can.
+    stale = OdometerReading(40_000 + interval, datetime.combine(start, time(), tzinfo=UTC))
+    fresh_limit = evaluate_time_and_distance(rule, [service], stale, start + timedelta(days=30))
+    assert (fresh_limit.state, fresh_limit.trigger) == ("overdue", "distance")
+    stale_result = evaluate_time_and_distance(rule, [service], stale, start + timedelta(days=31))
+    assert stale_result.state == "unknown"
+    assert stale_result.missing_fields == ("current_odometer",)
+    calendar_result = evaluate_time_and_distance(rule, [service], stale, due)
+    assert (calendar_result.state, calendar_result.trigger) == ("overdue", "time")
 
 
 @pytest.mark.parametrize(

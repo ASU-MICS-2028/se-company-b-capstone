@@ -1,4 +1,4 @@
-"""Evaluate Corolla oil-and-filter reminders from an in-memory vehicle snapshot."""
+"""Evaluate maintenance intervals from an in-memory vehicle snapshot."""
 
 from calendar import monthrange
 from collections.abc import Iterable, Mapping
@@ -115,7 +115,7 @@ def validate_service_readings(
         if value is not None and (not Decimal(value).is_finite() or value < 0):
             raise ValueError("Correct the invalid odometer value.")
     if service.service_date and service.service_date > evaluated_on:
-        raise ValueError("Correct the future oil-change date.")
+        raise ValueError("Correct the future service date.")
     read_on = _reading_date(current_reading)
     if read_on is None:
         return
@@ -124,7 +124,7 @@ def validate_service_readings(
     if service.service_date and read_on < service.service_date:
         return  # An earlier reading is not evidence of rollback after the service.
     if baseline is not None and current is not None and current < baseline:
-        raise ValueError("Check the odometer rollback against the oil-change record.")
+        raise ValueError("Check the odometer rollback against the service record.")
 
 
 def _matching_rules(vehicle: Vehicle, rules: Iterable[Mapping[str, Any]], condition: str):
@@ -209,22 +209,46 @@ def evaluate_corolla_oil(
     if len(matches) != 1:
         raise ValueError("Overlapping Corolla oil rules for this configuration")
     rule, sources = matches[0]
-    result = replace(result, rule_id=rule["rule_id"], source_ids=sources)
+    return evaluate_time_and_distance(
+        rule,
+        history,
+        current_reading,
+        evaluated_on,
+        source_ids=sources,
+        confirmed_decreases=confirmed_decreases,
+        odometer_replacement_unverified=vehicle.odometer_replacement_unverified,
+    )
 
-    events = [event for event in history if event.confirmed and event.service_key == OIL_SERVICE]
+
+def evaluate_time_and_distance(
+    rule: Mapping[str, Any],
+    history: Iterable[ServiceEvent],
+    current_reading: OdometerReading | None,
+    evaluated_on: date,
+    *,
+    source_ids: tuple[str, ...] = (),
+    confirmed_decreases: Iterable[OdometerReading] = (),
+    odometer_replacement_unverified: bool = False,
+) -> Reminder:
+    """Evaluate an applicable rule with both a calendar interval and a Toyota mileage interval."""
+    result = Reminder(
+        rule_id=rule["rule_id"], source_ids=source_ids, current_reading=current_reading
+    )
+    service_key = rule["service_type"]
+    events = [event for event in history if event.confirmed and event.service_key == service_key]
     if not events:
-        return replace(
-            result, missing_fields=("last_service",), explanation="Confirm an oil change."
-        )
+        prompt = "Confirm an oil change." if service_key == OIL_SERVICE else "Log the last service."
+        return replace(result, missing_fields=("last_service",), explanation=prompt)
     if len(events) > 1 and any(event.service_date is None for event in events):
+        service_name = "oil change" if service_key == OIL_SERVICE else "service"
         return replace(
             result,
             missing_fields=("service_date",),
-            explanation="Confirm which oil change was last.",
+            explanation=f"Confirm which {service_name} was last.",
         )
     service = max(events, key=lambda event: (event.service_date or date.min, event.id))
     result = replace(result, last_service=service)
-    if vehicle.odometer_replacement_unverified:
+    if odometer_replacement_unverified:
         return replace(
             result, explanation="Confirm the odometer replacement and corrected mileage."
         )
@@ -270,7 +294,8 @@ def evaluate_corolla_oil(
         triggers = [dimension for dimension, ratio in ratios.items() if ratio >= threshold]
         if triggers:
             trigger = "both" if len(triggers) == 2 else triggers[0]
-            message = f"Oil change {state} by {' and '.join(triggers)}."
+            service_name = "Oil change" if service_key == OIL_SERVICE else "Service"
+            message = f"{service_name} {state} by {' and '.join(triggers)}."
             if due_date == evaluated_on:
                 message += " Due today."
             if ratios.get("distance") == 1:
