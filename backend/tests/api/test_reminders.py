@@ -10,6 +10,11 @@ from app.seed import load
 
 V = "/api/v1"
 OIL = "engine_oil_and_filter"
+COROLLA_SERVICES = {
+    "R03": ("tyre_rotation", 6, 8046.72, "tyre_service"),
+    "R04": ("brake_inspection", 6, 8046.72, "brake_service"),
+    "R05": ("cabin_air_filter", 36, 48280.32, None),
+}
 
 
 def auth(client, email):
@@ -104,7 +109,8 @@ def test_engine_states_and_explanations_reach_the_api(client, garage, elapsed, e
     )
     assert logged.status_code == 201, logged.text
     result = client.get(f"{car}/reminders", headers=headers).json()
-    (card,) = result["reminders"]
+    card = result["reminders"][0]
+    assert card["rule_id"] == "R01"
     assert result["schedule"] == "supported"
     assert card["state"] == expected
     assert card["interval_km"] == 16093.44
@@ -123,20 +129,86 @@ def test_engine_states_and_explanations_reach_the_api(client, garage, elapsed, e
         assert result.json()["error"]["code"] == "cannot_snooze_overdue"
 
 
+def test_corolla_demo_schedule_and_independent_service_history(client, garage):
+    add, headers, today = garage
+    car = add(odometer_km=48000)
+    logged = client.post(
+        f"{car}/service-logs",
+        headers=headers,
+        json={
+            "service_keys": [OIL],
+            "service_date": str(today - timedelta(days=180)),
+            "odometer_km": 40000,
+        },
+    )
+    assert logged.status_code == 201, logged.text
+    result = client.get(f"{car}/reminders", headers=headers).json()
+    assert result["schedule"] == "supported"
+    cards = {card["rule_id"]: card for card in result["reminders"]}
+    assert set(cards) == {"R01", *COROLLA_SERVICES}
+    assert cards["R01"]["state_label"] == "Up to date"
+    for rule_id, (service_key, months, km, category) in COROLLA_SERVICES.items():
+        card = cards[rule_id]
+        assert card["service_key"] == service_key
+        assert card["state_label"] == "Unknown"
+        assert card["missing_fields"] == ["last_service"]
+        assert card["explanation"] == "Log the last service."
+        assert card["last_service"] is None
+        assert card["interval_months"] == months
+        assert card["interval_km"] == km
+        assert card["search_service"] == category
+        assert card["sources"][0]["source_id"] == "S1"
+        assert "Toyota 2025 Corolla" in card["sources"][0]["title"]
+
+    completed = client.post(
+        f"{car}/reminders/R03/complete",
+        headers=headers,
+        json={"service_key": "tyre_rotation", "service_date": str(today), "odometer_km": 48000},
+    )
+    assert completed.status_code == 201, completed.text
+    assert completed.json()["state_label"] == "Up to date"
+    cards = {
+        card["rule_id"]: card
+        for card in client.get(f"{car}/reminders", headers=headers).json()["reminders"]
+    }
+    assert cards["R03"]["last_service"]["service_date"] == str(today)
+    assert cards["R04"]["last_service"] is None
+    assert cards["R05"]["last_service"] is None
+    assert cards["R01"]["last_service"]["odometer_km"] == 40000
+
+
+def test_corolla_dusty_use_keeps_base_rules_and_disables_normal_filter_interval(client, garage):
+    add, headers, _ = garage
+    car = add(driving_condition="primarily_dirt_or_dusty")
+    result = client.get(f"{car}/reminders", headers=headers).json()
+    cards = {card["rule_id"]: card for card in result["reminders"]}
+    assert set(cards) == {"R02", *COROLLA_SERVICES}
+    assert cards["R03"]["interval_months"] == cards["R04"]["interval_months"] == 6
+    assert cards["R05"]["state_label"] == "Unknown"
+    assert cards["R05"]["interval_months"] is None
+    assert cards["R05"]["interval_km"] is None
+    assert cards["R05"]["help_link"] == "manual"
+
+
 def test_confirmed_decrease_restarts_distance_but_keeps_calendar_due_date(client, garage):
-    """D-010 (#106): oil at 40,000 km, then a confirmed 5,000 km reading (e.g. a replaced
-    odometer). Distance counts from 5,000 km; the due date still follows the service date."""
+    """D-010: all four intervals use the confirmed decrease as the new distance baseline."""
     add, headers, today = garage
     car = add()
     service_date = str(today - timedelta(days=30))
     logged = client.post(
         f"{car}/service-logs",
         headers=headers,
-        json={"service_keys": [OIL], "service_date": service_date, "odometer_km": 40000},
+        json={
+            "service_keys": [OIL, *(entry[0] for entry in COROLLA_SERVICES.values())],
+            "service_date": service_date,
+            "odometer_km": 40000,
+        },
     )
     assert logged.status_code == 201, logged.text
-    (before,) = client.get(f"{car}/reminders", headers=headers).json()["reminders"]
-    assert before["due_odometer_km"] == 56093.44
+    before = {
+        card["rule_id"]: card
+        for card in client.get(f"{car}/reminders", headers=headers).json()["reminders"]
+    }
 
     lower = {"odometer_km": 5000}
     response = client.post(f"{car}/odometer-readings", headers=headers, json=lower)
@@ -146,12 +218,16 @@ def test_confirmed_decrease_restarts_distance_but_keeps_calendar_due_date(client
     )
     assert response.status_code == 201, response.text
 
-    (after,) = client.get(f"{car}/reminders", headers=headers).json()["reminders"]
-    assert after["current_odometer_km"] == 5000
-    assert after["due_odometer_km"] == 21093.44  # 5,000 + 16,093.44
-    assert after["due_date"] == before["due_date"]
-    assert after["last_service"]["service_date"] == service_date
-    assert after["state"] == "ok"
+    after = client.get(f"{car}/reminders", headers=headers).json()["reminders"]
+    assert len(after) == 4
+    for card in after:
+        previous = before[card["rule_id"]]
+        assert previous["due_odometer_km"] == pytest.approx(40000 + card["interval_km"])
+        assert card["current_odometer_km"] == 5000
+        assert card["due_odometer_km"] == pytest.approx(5000 + card["interval_km"])
+        assert card["due_date"] == previous["due_date"]
+        assert card["last_service"]["service_date"] == service_date
+        assert card["state"] == "ok"
 
 
 @pytest.mark.parametrize(
@@ -186,7 +262,8 @@ def test_snooze_and_complete_persist_with_service_validation(client, garage):
             },
         )
         assert response.status_code == expected_status, response.text
-    (card,) = client.get(f"{car}/reminders", headers=headers).json()["reminders"]
+    card = client.get(f"{car}/reminders", headers=headers).json()["reminders"][0]
+    assert card["rule_id"] == "R01"
     assert card["snoozed_until"] == until
 
     body = {"service_key": OIL, "service_date": str(today), "odometer_km": 39999}

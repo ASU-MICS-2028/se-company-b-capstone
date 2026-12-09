@@ -535,7 +535,7 @@ Response:
 
 ### GET `/api/v1/vehicles/{vehicle_id}/reminders` — Reminder view
 
-- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields. This implementation evaluates Corolla oil (R01/R02), the Canadian CR-V brake-fluid fallback (R11), and individual reported Minder codes A, 0, 2 and 7 for eligible vehicles. Other fixed intervals are outside this implementation.
+- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, and missing fields. For eligible Corollas, the API evaluates oil (R01/R02), tyre rotation (R03), brake inspection (R04), and the cabin air filter (R05). A matched Corolla rule with no last service returns an **Unknown** card within a supported schedule. The Canadian CR-V supports the brake-fluid fallback (R11) and individual reported Minder codes A, 0, 2 and 7.
 - **Auth:** owner
 - **Supports:** US-05, US-06, US-07 · Reminder view
 - **Implemented in:** #90 (Corolla engine), #106 (API)
