@@ -163,6 +163,42 @@ def test_rt14_invalid_reading_requires_correction(km):
     assert "odometer" in result.explanation
 
 
+def test_rt14_confirmed_decrease_resets_distance_and_keeps_the_calendar_deadline():
+    reset = OdometerReading(5_000, NOW - timedelta(days=4))
+    for reading_km, state in [(5_000, "ok"), (17_875, "approaching"), (21_094, "overdue")]:
+        result = evaluate_corolla_oil(
+            CAR,
+            RULES,
+            [SERVICE],
+            OdometerReading(reading_km, NOW),
+            TODAY,
+            confirmed_decreases=[reset],
+        )
+        assert result.state == state
+        assert result.due_date == date(2027, 6, 1)
+        assert result.due_odometer_km == Decimal("21093.44")
+        assert result.last_service == SERVICE
+
+
+def test_rt14_new_service_restarts_the_reminder_after_a_confirmed_decrease():
+    reset = OdometerReading(5_000, NOW - timedelta(days=15))
+    early_service = replace(
+        SERVICE, id=2, service_date=TODAY - timedelta(days=5), odometer_km=5_400
+    )
+    result = evaluate_corolla_oil(
+        CAR,
+        RULES,
+        [SERVICE, early_service],
+        OdometerReading(5_600, NOW),
+        TODAY,
+        confirmed_decreases=[reset],
+    )
+    assert result.last_service == early_service
+    assert result.state == "ok"
+    assert result.due_date == date(2027, 11, 20)
+    assert result.due_odometer_km == Decimal("21493.44")
+
+
 def test_rt14_stale_or_pre_service_reading_only_disables_distance():
     fresh = evaluate(56_094, read_at=NOW - timedelta(days=30))
     assert fresh.state == "overdue"

@@ -5,7 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import __version__
-from app.core import errors
+from app.core import errors, log_redaction
 from app.core.config import get_settings
 from app.core.db import DbSession
 from app.modules.auth.router import router as auth_router
@@ -23,6 +23,7 @@ app = FastAPI(
     "until their issues land (#49, #50, #82, #44, #45). See docs/api/contract.md.",
 )
 errors.install(app)
+log_redaction.install()  # MT-15: lat/lng never reach the access log
 for r in (
     auth_router,
     vehicles_router,

@@ -1,0 +1,120 @@
+import { useState } from 'react'
+import { ASSESSMENT_LABELS, availabilityLabel, formatDate, listingState } from '../../domain/mechanics'
+import type { AssessmentStatus } from '../../domain/types'
+import { AssessmentChip, DemoTag, ListingChip } from './StatusChips'
+import { useMechanics } from './useMechanics'
+
+const PAGE_SIZE = 20
+const FILTERS = Object.keys(ASSESSMENT_LABELS) as AssessmentStatus[]
+
+/** US-12: every listing, with demo records labelled (D-007). */
+export function MechanicsPage() {
+  const [page, setPage] = useState(1)
+  const [status, setStatus] = useState<AssessmentStatus | undefined>(undefined)
+  const { state, retry } = useMechanics(page, PAGE_SIZE, status)
+
+  const total = state.kind === 'ready' ? state.page.total : 0
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Mechanic listings</h1>
+          {state.kind === 'ready' && (
+            <p className="muted">
+              {total} {total === 1 ? 'listing' : 'listings'}
+            </p>
+          )}
+        </div>
+        <label className="filter">
+          Assessment
+          <select
+            value={status ?? ''}
+            onChange={(e) => {
+              setStatus((e.target.value || undefined) as AssessmentStatus | undefined)
+              setPage(1)
+            }}
+          >
+            <option value="">All</option>
+            {FILTERS.map((s) => (
+              <option key={s} value={s}>
+                {ASSESSMENT_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {state.kind === 'loading' && <p role="status">Loading listings…</p>}
+
+      {state.kind === 'error' && (
+        <div role="alert" className="error">
+          {state.message}{' '}
+          <button type="button" className="link" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {state.kind === 'ready' && state.page.items.length === 0 && (
+        <p className="empty">No listings match this filter.</p>
+      )}
+
+      {state.kind === 'ready' && state.page.items.length > 0 && (
+        <div className="table-wrap">
+          <table>
+            <caption className="visually-hidden">Mechanic listings</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Neighbourhood</th>
+                <th scope="col">Assessment</th>
+                <th scope="col">Assessed on</th>
+                <th scope="col">Availability</th>
+                <th scope="col">Listing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {/* .map() turns each item into a row, like ListView.builder */}
+              {state.page.items.map((m) => (
+                <tr key={m.id}>
+                  <th scope="row">
+                    {m.name} {m.is_demo && <DemoTag />}
+                    <div className="muted small">{m.id}</div>
+                  </th>
+                  <td>{m.neighbourhood}</td>
+                  <td>
+                    <AssessmentChip status={m.assessment_status} />
+                  </td>
+                  <td>
+                    {formatDate(m.assessed_on)}
+                    {m.assessor && <div className="muted small">{m.assessor}</div>}
+                  </td>
+                  <td>{availabilityLabel(m.availability)}</td>
+                  <td>
+                    <ListingChip state={listingState(m)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {state.kind === 'ready' && pageCount > 1 && (
+        <nav className="pager" aria-label="Pages">
+          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            Previous
+          </button>
+          <span>
+            Page {page} of {pageCount}
+          </span>
+          <button type="button" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>
+            Next
+          </button>
+        </nav>
+      )}
+    </>
+  )
+}

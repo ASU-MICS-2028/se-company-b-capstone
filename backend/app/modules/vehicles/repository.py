@@ -1,7 +1,6 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.modules.reminders.models import RuleApplicability
 from app.modules.vehicles.models import Vehicle, VehicleModel
 
 
@@ -30,27 +29,6 @@ def find_catalogue_match(db: Session, make: str, model: str, year: int) -> list[
                 VehicleModel.year_to >= year,
             )
         )
-    )
-
-
-def has_exact_rule(db: Session, v: Vehicle) -> bool:
-    """True if any rule's applicability matches this exact configuration (rule spec)."""
-    if v.catalogue_id is None:
-        return False
-    return (
-        db.scalar(
-            select(RuleApplicability.id)
-            .where(
-                RuleApplicability.catalogue_id == v.catalogue_id,
-                RuleApplicability.market == v.source_market,
-                RuleApplicability.powertrain == v.powertrain,
-                RuleApplicability.body_style == v.body_style,
-                RuleApplicability.year_from <= v.model_year,
-                RuleApplicability.year_to >= v.model_year,
-            )
-            .limit(1)
-        )
-        is not None
     )
 
 

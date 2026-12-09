@@ -1,9 +1,15 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.types import Km, OdometerKm
+
+
+def latest_model_year() -> int:
+    """Next calendar year (Africa/Accra is UTC): makers sell next year's model early (#99)."""
+    return datetime.now(UTC).year + 1
+
 
 Powertrain = Literal["petrol", "diesel", "hybrid", "plug_in_hybrid", "electric"]
 BodyStyle = Literal["sedan", "hatchback", "suv", "other", "unknown"]
@@ -42,7 +48,18 @@ class VehicleIn(BaseModel):
     def _blank_nickname_is_none(cls, v: str | None) -> str | None:
         return v.strip() or None if v else None
 
-    model_year: int = Field(ge=1980, le=2100, examples=[2025])
+    @field_validator("model_year")
+    @classmethod
+    def _not_beyond_next_year(cls, v: int) -> int:
+        # Checked per request, not as Field(le=...), which would freeze the year at startup.
+        latest = latest_model_year()
+        if v > latest:
+            raise ValueError(f"model year can't be later than {latest}")
+        return v
+
+    model_year: int = Field(
+        ge=1980, examples=[2025], description="1980 to next year (early-released models)"
+    )
     powertrain: Powertrain
     body_style: BodyStyle = "unknown"
     source_market: SourceMarket = "UNKNOWN"

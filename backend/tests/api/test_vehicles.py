@@ -32,6 +32,7 @@ COROLLA_2025_US = {
     "powertrain": "petrol",
     "body_style": "sedan",
     "source_market": "US",
+    "handbook_confirmed": True,
     "odometer_km": 48000,
 }
 
@@ -134,6 +135,16 @@ def test_exact_rule_configuration_is_supported(client, catalogue):
     assert car["reminder_support"] == "supported"
 
 
+def test_unconfirmed_handbook_is_limited_until_confirmed(client, catalogue):
+    """#134: registration agrees with GET /reminders, which needs the handbook confirmed."""
+    auth = driver(client)
+    body = COROLLA_2025_US | {"handbook_confirmed": False}
+    car = client.post(f"{V}/vehicles", json=body, headers=auth).json()
+    assert (car["catalogue_id"], car["reminder_support"]) == ("V03", "limited")
+    res = client.patch(f"{V}/vehicles/{car['id']}", json={"handbook_confirmed": True}, headers=auth)
+    assert res.json()["reminder_support"] == "supported"
+
+
 def test_unknown_market_is_not_supported(client, catalogue):
     """Catalogue hit + rule exists, but the market is unknown: never guess (RT-11/12)."""
     body = COROLLA_2025_US | {"source_market": "UNKNOWN"}
@@ -167,6 +178,26 @@ def test_bad_odometer_blocks_save(client, catalogue, odometer):
     assert res.status_code == 422
     assert any("odometer_km" in d["loc"] for d in res.json()["error"]["details"])
     assert garage(client, auth)["total"] == 0
+
+
+NEXT_YEAR = date.today().year + 1
+
+
+@pytest.mark.parametrize(
+    ("year", "ok"),
+    [(1980, True), (NEXT_YEAR, True), (1979, False), (NEXT_YEAR + 1, False), (2099, False)],
+    ids=["oldest", "next year", "too old", "two years ahead", "2099"],
+)
+def test_model_year_from_1980_to_next_year(client, catalogue, year, ok):
+    """#99: impossible future years are rejected; early-released models are allowed."""
+    auth = driver(client)
+    res = client.post(f"{V}/vehicles", json=ALMERA | {"model_year": year}, headers=auth)
+    if ok:
+        assert res.status_code == 201, res.text
+    else:
+        assert res.status_code == 422
+        assert any("model_year" in d["loc"] for d in res.json()["error"]["details"])
+        assert garage(client, auth)["total"] == 0
 
 
 @pytest.mark.parametrize(

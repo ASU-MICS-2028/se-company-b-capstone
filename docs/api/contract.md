@@ -29,7 +29,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden` | wrong role |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest` | conflicts with stored state |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later` | duplicate account or mileage requires confirmation |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -83,6 +83,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `service_radius_km` | `MechanicProfile.service_radius_km` (filtering happens server-side) |
 | `availability_status`, `availability_updated_at` | `AvailabilityOut` (`status` effective after the 24 h rule, `reported_status`, `reported_at`) |
 | `assessment_status`, `assessed_on`, `assessor`, `assessment_basis` | Profile and admin listing |
+| (no seed field; set by admins) per-service `basis` | `services[].basis` on profile and admin listing; seeded as `null` |
 | `suspension_reason`, `published` | Admin listing only; drivers get 404 |
 | `is_demo`, `contact_mode` | `SearchResult.is_demo`, `MechanicProfile.contact` (demo dialog, never a phone number) |
 | `lat`/`lng`, neighbourhood centroids | Not exposed; only `distance_km` |
@@ -90,7 +91,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
 ## Decisions (Elise, #68 review)
 
-- **Lower odometer reading:** ask to confirm, don't reject (US-04): `409 odometer_lower_than_latest` unless `confirm_lower: true`. An **unusual jump** (more than about 1,000 km a day since the latest reading) is handled the same way, with `409 odometer_jump_unusual` unless `confirm_jump: true`. *Germain to confirm the 1,000 km/day threshold against the rule spec.*
+- **Mileage confirmation (D-001, D-002, D-006, D-010):** `409 odometer_lower_than_latest` asks the driver to confirm with `confirm_lower: true`. A confirmed reading becomes current when it is the newest. An increase of more than 1,000 km per elapsed Africa/Accra calendar day returns `409 odometer_jump_unusual` unless `confirm_jump: true`. Same-day readings use one day. Both checks use the previous reading for that point in the vehicle's history. Both errors include `details.latest_odometer_km` for the comparison reading. A backdated reading higher than the next later reading returns `409 odometer_higher_than_later` (with `details.later_odometer_km`) unless `confirm_jump: true` (#144).
 - **Phone:** a country picker defaulting to Ghana, stored as E.164. A local `0…` number is accepted for Ghana (#91).
 - **Snooze:** at most 30 days, and overdue reminders can't be snoozed (risk R-12). *Alice to add snooze to US-05/US-06.*
 - **Odometer update screen:** `POST /odometer-readings` has no story or screen yet. *Alice and Elise to add one.*
@@ -408,7 +409,7 @@ Response:
 - **Supports:** US-04 · Log service
 - **Implemented in:** #82
 - **Success:** `200`
-- **Errors:** 404
+- **Errors:** 401 · 404 · 422 (invalid pagination)
 
 Response:
 
@@ -435,12 +436,12 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/service-logs` — Log service
 
-- **Purpose:** One row per `service_keys` entry (a combined engine+cabin filter job is two keys). Also records the odometer reading if given.
+- **Purpose:** One row per `service_keys` entry (a combined engine+cabin filter job is two keys). Also records one odometer reading if given. For a backdated service, store it at the start of the service date in Africa/Accra and use the most recent existing reading on or before that calendar date for mileage checks. A service dated today uses the current time.
 - **Auth:** owner
 - **Supports:** US-04 · Log service
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_date` · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` (over 1,000 km/day) unless `confirm_jump: true` · 404 · 422 (odometer not a whole km in 0–1,000,000)
+- **Errors:** 400 `future_date` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` or `odometer_higher_than_later` unless `confirm_jump: true` · 422 (invalid input)
 
 Request:
 
@@ -449,7 +450,10 @@ Request:
   "service_keys": [
     "engine_oil_and_filter"
   ],
-  "service_date": "2026-06-01"
+  "service_date": "2026-06-01",
+  "odometer_km": 40000,
+  "oil_meets_spec": true,
+  "notes": "0W-16 synthetic"
 }
 ```
 
@@ -478,7 +482,7 @@ Response:
 - **Supports:** US-02
 - **Implemented in:** #82
 - **Success:** `200`
-- **Errors:** 404
+- **Errors:** 401 · 404 · 422 (invalid pagination)
 
 Response:
 
@@ -500,12 +504,12 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/odometer-readings` — Record odometer
 
-- **Purpose:** Add a reading (`source: manual`). `read_at` defaults to now.
+- **Purpose:** Add a reading (`source: manual`). `read_at` defaults to now, and timestamps without an offset are interpreted as UTC. The checks use the most recent existing reading at or before `read_at`.
 - **Auth:** owner
 - **Supports:** US-02, US-05
 - **Implemented in:** #82
 - **Success:** `201`
-- **Errors:** 400 `future_reading` · 409 `odometer_lower_than_latest` unless `confirm_lower` · 409 `odometer_jump_unusual` (over 1,000 km/day since the latest reading) unless `confirm_jump` · 422 (not a whole km in 0–1,000,000)
+- **Errors:** 400 `future_reading` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` or `odometer_higher_than_later` unless `confirm_jump: true` · 422 (invalid input)
 
 Request:
 
@@ -520,8 +524,8 @@ Response:
 ```json
 {
   "id": 1,
-  "odometer_km": 48000.0,
-  "read_at": "2026-11-21T09:00:00Z",
+  "odometer_km": 53000.0,
+  "read_at": "2026-11-27T09:00:00Z",
   "source": "manual"
 }
 ```
@@ -531,10 +535,10 @@ Response:
 
 ### GET `/api/v1/vehicles/{vehicle_id}/reminders` — Reminder view
 
-- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields.
+- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields. This implementation evaluates Corolla oil (R01/R02), the Canadian CR-V brake-fluid fallback (R11), and individual reported Minder codes A, 0, 2 and 7 for eligible vehicles. Other fixed intervals are outside this implementation.
 - **Auth:** owner
 - **Supports:** US-05, US-06, US-07 · Reminder view
-- **Implemented in:** #44 (engine), #50
+- **Implemented in:** #90 (Corolla engine), #106 (API)
 - **Success:** `200`
 - **Errors:** 404
 
@@ -582,10 +586,10 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/snooze` — Snooze
 
-- **Purpose:** Hide a card until a date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
+- **Purpose:** Hide a card until a future date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
 - **Auth:** owner
 - **Supports:** Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 409 `cannot_snooze_overdue` · 422 `snooze_too_long` · 404 rule not applicable to this vehicle
 
@@ -635,10 +639,10 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/complete` — Mark done
 
-- **Purpose:** Shortcut for logging that service; returns the re-evaluated card.
+- **Purpose:** Logs the service and clears its snooze in the same transaction. Returns the re-evaluated card. Use the separate clear endpoint once a dashboard prompt is gone.
 - **Auth:** owner
 - **Supports:** US-04, US-05
-- **Implemented in:** #44, #50
+- **Implemented in:** #106
 - **Success:** `201`
 - **Errors:** Same as POST service-logs
 
@@ -691,7 +695,7 @@ Response:
 - **Purpose:** Driver-reported Honda Maintenance Minder codes, active and cleared, newest first.
 - **Auth:** owner
 - **Supports:** RT-15 · Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 404
 
@@ -713,7 +717,7 @@ Response:
 - **Purpose:** The dashboard is authoritative: the matching reminder card becomes due now with `trigger: dashboard`. Server sets `reported_at`.
 - **Auth:** owner
 - **Supports:** RT-15 · Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `201`
 - **Errors:** 400 `not_a_minder_vehicle` · 404 · 422
 
@@ -741,7 +745,7 @@ Response:
 - **Purpose:** The prompt is gone from the dashboard (for example after the service and a Minder reset).
 - **Auth:** owner
 - **Supports:** RT-15
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 404
 
@@ -801,12 +805,17 @@ Response:
 
 ### GET `/api/v1/mechanics/search` — Search
 
-- **Purpose:** Query: `service` (required), exactly one origin — `neighbourhood` **or** `lat`+`lng` — `radius_km` 10/20/40 (default 10), `include_unavailable` (default false). Filtering and ranking follow the matching spec (distance to 0.1 km, newest report, stable ID). `suggest_radius_km` set when `assessed` is empty below 40 km. `hidden_unavailable` counts unavailable matches left out, for the "include unavailable" control. Coordinates are never stored or logged.
+- **Purpose:** Query: `service` (required), exactly one origin — `neighbourhood` **or** `lat`+`lng` — `radius_km` 10/20/40 (default 10), `include_unavailable` (default false). Filtering and ranking follow the matching spec (distance to 0.1 km, newest report, stable ID). `hidden_unavailable` counts unavailable matches left out, for the "include unavailable" control. Coordinates are used for the request only: never stored, and redacted (`lat=***&lng=***`) from the server access log.
+- **Empty results (US-10, wording agreed on #33):** the screens show `message` as-is.
+  - No assessed match below 40 km: `"No assessed mechanics here yet"`, with `suggest_radius_km` set to the next step (20, then 40).
+  - No assessed match at 40 km: `"No assessed {service} mechanics within 40 km yet"` (service label in lower case), and `suggest_radius_km` is null. Not-assessed results are still returned separately.
+  - Assessed matches exist but are all unavailable: `"Mechanics nearby are currently unavailable"`, with `suggest_radius_km` null. The screen offers "Include unavailable" instead of widening.
+  - Results present: `message` and `suggest_radius_km` are null.
 - **Auth:** none
 - **Supports:** US-08, US-09, US-10 · Mechanic search
-- **Implemented in:** #45
+- **Implemented in:** #45 (engine), #107 (API)
 - **Success:** `200`
-- **Errors:** 422 malformed/both/no origin or bad radius · 400 `unsupported_service` (incl. `ev_high_voltage`) · 400 `unknown_neighbourhood` with `details.suggestions`
+- **Errors:** 422 `invalid_origin` (both, neither or half a `lat`/`lng` pair) · 422 `invalid_radius` (not 10, 20 or 40) · 422 `validation_error` (coordinates out of range) · 400 `unsupported_service` (incl. `ev_high_voltage`) · 400 `unknown_neighbourhood` with `details.suggestions`. A malformed request (422) is reported before a domain rejection (400).
 
 Response:
 
@@ -844,9 +853,9 @@ Response:
 - **Purpose:** Assessed vs other services listed separately; availability with `reported_at` for "updated X hours ago"; contact is a demo dialog for demo records.
 - **Auth:** none
 - **Supports:** US-11 · Mechanic profile
-- **Implemented in:** #45
+- **Implemented in:** #107
 - **Success:** `200`
-- **Errors:** 404 suspended, unpublished, or demo record outside demo mode
+- **Errors:** 404 `not_found` ("This mechanic isn't available") for a missing, suspended or unpublished listing, or a demo record outside demo mode, even from a saved link. `contact.phone` is always null until the live contact option is decided (`contact_mode` TODO(A&E)).
 
 Response:
 
@@ -865,7 +874,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -873,7 +883,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {
@@ -892,12 +903,12 @@ Response:
 
 ### PUT `/api/v1/mechanics/{mechanic_id}/availability` — Report availability
 
-- **Purpose:** Server sets `reported_at`; change is logged.
-- **Auth:** mechanic (own) or admin
+- **Purpose:** Server sets `reported_at`; the change is logged in `mechanic_changes` with the old and new status and who made it (MT-14).
+- **Auth:** an admin, or a `mechanic` user linked to this listing (`mechanics.user_id`)
 - **Supports:** US-13
-- **Implemented in:** #45
+- **Implemented in:** #107
 - **Success:** `200`
-- **Errors:** 403 not own listing · 404
+- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 422 status not `available`, `busy` or `unavailable`
 
 Request:
 
@@ -922,12 +933,12 @@ Response:
 
 ### GET `/api/v1/admin/mechanics` — List listings
 
-- **Purpose:** All listings incl. suspended, unpublished, demo. `?status=` filter. Paginated.
-- **Auth:** admin
+- **Purpose:** All listings, including suspended, unpublished and demo records (in any mode), ordered by ID. `?status=` filters by assessment status. Paginated. Each item carries its change `history`, newest first.
+- **Auth:** admin (every `/admin` route, complaint stubs included)
 - **Supports:** Admin: review
-- **Implemented in:** #49
+- **Implemented in:** #108
 - **Success:** `200`
-- **Errors:** 401 · 403
+- **Errors:** 401 not signed in · 403 driver or mechanic · 422 unknown `status`
 
 Response:
 
@@ -948,7 +959,8 @@ Response:
           "category": "brake_service",
           "label": "Brake service",
           "verification": "assessed",
-          "assessed_on": "2026-11-15"
+          "assessed_on": "2026-11-15",
+          "basis": null
         }
       ],
       "other_services": [
@@ -956,7 +968,8 @@ Response:
           "category": "diagnostics",
           "label": "Diagnostics",
           "verification": "self_reported",
-          "assessed_on": null
+          "assessed_on": null,
+          "basis": null
         }
       ],
       "availability": {
@@ -983,12 +996,12 @@ Response:
 
 ### GET `/api/v1/admin/mechanics/{mechanic_id}` — Listing detail
 
-- **Purpose:** Includes `history` (audit log).
+- **Purpose:** One listing, including suspended and unpublished ones (MT-14), with `history`: every change as field, old value, new value, who and when, newest first.
 - **Auth:** admin
 - **Supports:** MT-14
-- **Implemented in:** #49
+- **Implemented in:** #108
 - **Success:** `200`
-- **Errors:** 403 · 404
+- **Errors:** 401 · 403 · 404
 
 Response:
 
@@ -1007,7 +1020,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -1015,7 +1029,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {
@@ -1037,12 +1052,16 @@ Response:
 
 ### PUT `/api/v1/admin/mechanics/{mechanic_id}/assessment` — Update assessment
 
-- **Purpose:** Overall status and per-service verification. Marking a service `assessed` requires `assessor` and `assessed_on`; `suspended` requires `suspension_reason` and removes the listing from search at once. Every change is logged.
+- **Purpose:** Updates the overall assessment and the listed services (US-12, US-14). Overall fields left out of the request (`assessed_on`, `assessor`, `assessment_basis`) keep their current value, and an explicit `null` clears one, so suspending with just a status and a reason keeps who assessed the garage and when. Services not in `services` are left unchanged. Every changed field is written to the change history (field names like `assessment_status`, `published`, `services.brake_service.verification`); unchanged values write nothing.
+  - `assessed` (overall, or a service's `verification`) requires `assessor` and `assessed_on`.
+  - Each service may carry an optional `basis` (what its assessment was based on, up to 500 characters; admin Figma H2). As with the overall fields, a `basis` left out keeps its current value and `null` (or blank) clears it. Only an `assessed` service keeps a basis; setting a service to `self_reported` or `pending` clears it, as it does the service's assessor and date. Changes are logged as `services.<category>.basis`.
+  - `suspended` requires `suspension_reason` and **unpublishes** the listing, so it leaves search and its public profile returns 404 at once.
+  - Moving out of `suspended` **republishes** the listing and clears the reason. A listing that was already unpublished before it was suspended also comes back published, because the contract has no separate publish control yet.
 - **Auth:** admin
 - **Supports:** US-12, US-14 · Admin: review
-- **Implemented in:** #49
-- **Success:** `200`
-- **Errors:** 422 missing assessor/date/reason · 403 · 404
+- **Implemented in:** #108
+- **Success:** `200` with the updated listing (as in the detail view)
+- **Errors:** 401 · 403 · 404 · 422 missing assessor/date/reason, blank reason, or a category listed twice · 400 `future_date` (an assessment date after today) · 400 `unknown_category` (`details` lists them)
 
 Request:
 
@@ -1070,7 +1089,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -1078,7 +1098,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {

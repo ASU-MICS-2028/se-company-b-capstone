@@ -1,0 +1,147 @@
+import 'package:autocare_mobile/app/app.dart';
+import 'package:autocare_mobile/app/router/app_router.dart';
+import 'package:autocare_mobile/app/router/app_shell.dart';
+import 'package:autocare_mobile/core/result/result.dart';
+import 'package:autocare_mobile/core/session/session_cubit.dart';
+import 'package:autocare_mobile/core/storage/token_storage.dart';
+import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
+import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
+import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
+import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
+import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
+import 'package:autocare_mobile/features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _InMemoryTokenStorage implements TokenStorage {
+  String? _token;
+
+  @override
+  Future<void> clearToken() async => _token = null;
+
+  @override
+  Future<String?> readToken() async => _token;
+
+  @override
+  Future<void> saveToken(String token) async => _token = token;
+}
+
+class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
+
+void main() {
+  late _InMemoryTokenStorage storage;
+  late SessionCubit sessionCubit;
+  late _MockAuthRepository authRepository;
+  late _MockVehiclesRepository vehiclesRepository;
+
+  setUp(() {
+    storage = _InMemoryTokenStorage();
+    sessionCubit = SessionCubit(storage);
+    authRepository = _MockAuthRepository();
+    vehiclesRepository = _MockVehiclesRepository();
+
+    when(() => vehiclesRepository.listVehicles()).thenAnswer(
+      (_) async => const Success([]),
+    );
+    when(() => authRepository.getCurrentUser()).thenAnswer(
+      (_) async => const Success(
+        UserEntity(
+          id: 1,
+          fullName: 'Ama Mensah',
+          email: 'ama@example.com',
+          role: 'driver',
+        ),
+      ),
+    );
+  });
+
+  tearDown(() async {
+    await sessionCubit.close();
+  });
+
+  testWidgets('bottom navigation switches between Garage, Mechanics, Account',
+      (tester) async {
+    await sessionCubit.signedIn('valid-token');
+    final router = AppRouter.create(
+      sessionCubit: sessionCubit,
+      authBlocFactory: () => AuthBloc(
+        authRepository: authRepository,
+        sessionCubit: sessionCubit,
+      ),
+      accountCubitFactory: () => AccountCubit(
+        authRepository: authRepository,
+        sessionCubit: sessionCubit,
+      ),
+      garageCubitFactory: () => GarageCubit(vehiclesRepository),
+      vehicleDetailCubitFactory: () => VehicleDetailCubit(vehiclesRepository),
+      addVehicleBlocFactory: () => AddVehicleBloc(vehiclesRepository),
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      AutoCareApp(router: router, sessionCubit: sessionCubit),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(find.text('Add your first car'), findsOneWidget);
+
+    await tester.tap(find.text('Mechanics'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Assessed mechanic search (US-08 to US-11) will appear here.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ama Mensah'), findsOneWidget);
+    expect(find.text('COMFORT'), findsOneWidget);
+  });
+
+  testWidgets(
+    'requireAuth redirects unauthenticated users to /auth and back on sign-in',
+    (tester) async {
+      await sessionCubit.restore();
+      final router = AppRouter.create(
+        sessionCubit: sessionCubit,
+        requireAuth: true,
+        authBlocFactory: () => AuthBloc(
+          authRepository: authRepository,
+          sessionCubit: sessionCubit,
+        ),
+        accountCubitFactory: () => AccountCubit(
+          authRepository: authRepository,
+          sessionCubit: sessionCubit,
+        ),
+        garageCubitFactory: () => GarageCubit(vehiclesRepository),
+        vehicleDetailCubitFactory: () => VehicleDetailCubit(vehiclesRepository),
+        addVehicleBlocFactory: () => AddVehicleBloc(vehiclesRepository),
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        AutoCareApp(router: router, sessionCubit: sessionCubit),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Get started'), findsOneWidget);
+      expect(find.byType(AppShell), findsNothing);
+
+      await sessionCubit.signedIn('valid-token');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppShell), findsOneWidget);
+      expect(find.text('Add your first car'), findsOneWidget);
+
+      await sessionCubit.signedOut();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Get started'), findsOneWidget);
+    },
+  );
+}
