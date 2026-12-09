@@ -101,6 +101,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Not available to search yet'), findsOneWidget);
+      final handle = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(
+          find
+              .ancestor(
+                of: find.text('EV high-voltage'),
+                matching: find.byType(Semantics),
+              )
+              .first,
+        ),
+        isSemantics(hasEnabledState: true, isEnabled: false),
+        reason: 'announced as unavailable (NFR-04)',
+      );
+      handle.dispose();
       await tester.tap(find.text('EV high-voltage'));
       await tester.pumpAndSettle();
 
@@ -156,7 +170,18 @@ void main() {
                 ),
               ],
               notAssessed: [
-                match(id: 'M05', name: 'Cantonments Car Care', isDemo: false),
+                match(
+                  id: 'M04',
+                  name: 'Cantonments Car Care',
+                  isDemo: false,
+                  verification: ServiceVerification.selfReported,
+                ),
+                match(
+                  id: 'M05',
+                  name: 'Adenta Auto Electricals',
+                  isDemo: false,
+                  verification: ServiceVerification.pending,
+                ),
               ],
             ),
           ),
@@ -173,16 +198,32 @@ void main() {
         expect(find.text('Busy · reported 3 h ago'), findsOneWidget);
         expect(find.text('DEMO'), findsNWidgets(2));
 
-        expect(find.text('1 not checked for brake service'), findsOneWidget);
+        expect(find.text('2 not checked for brake service'), findsOneWidget);
+        expect(find.text('Not checked by Nkenten'), findsOneWidget);
+        expect(find.text('Self-reported skills only'), findsNothing);
         expect(find.text('Cantonments Car Care'), findsNothing);
-        await tester.tap(find.text('1 not checked for brake service'));
+        await tester.tap(find.text('2 not checked for brake service'));
         await tester.pumpAndSettle();
         expect(find.text('Cantonments Car Care'), findsOneWidget);
+        expect(find.text('Adenta Auto Electricals'), findsOneWidget);
         expect(
           find.byWidgetPredicate(
             (w) => w is AppTag && w.kind == AppTagKind.selfReported,
           ),
           findsOneWidget,
+        );
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is AppTag && w.kind == AppTagKind.pending,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is AppTag && w.kind == AppTagKind.assessed,
+          ),
+          findsNothing,
+          reason: 'not-checked mechanics never look assessed',
         );
       },
     );

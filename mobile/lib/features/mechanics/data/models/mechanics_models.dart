@@ -32,7 +32,11 @@ MechanicMatch mechanicMatchFromJson(Map<String, dynamic> json) => MechanicMatch(
   availability: availabilityFromJson(
     json['availability'] as Map<String, dynamic>,
   ),
-  serviceAssessed: json['service_verification'] == 'assessed',
+  verification: switch (json['service_verification']) {
+    'assessed' => ServiceVerification.assessed,
+    'pending' => ServiceVerification.pending,
+    _ => ServiceVerification.selfReported,
+  },
   isDemo: json['is_demo'] as bool? ?? false,
 );
 

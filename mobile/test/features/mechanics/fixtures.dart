@@ -20,7 +20,7 @@ MechanicMatch match({
   double distanceKm = 0,
   AvailabilityStatus status = AvailabilityStatus.available,
   DateTime? reportedAt,
-  bool serviceAssessed = true,
+  ServiceVerification verification = ServiceVerification.assessed,
   bool isDemo = true,
 }) => MechanicMatch(
   id: id,
@@ -28,7 +28,7 @@ MechanicMatch match({
   neighbourhood: neighbourhood,
   distanceKm: distanceKm,
   availability: Availability(status: status, reportedAt: reportedAt),
-  serviceAssessed: serviceAssessed,
+  verification: verification,
   isDemo: isDemo,
 );
 
@@ -54,7 +54,23 @@ const searchJson = {
       'is_demo': true,
     },
   ],
-  'not_assessed': [],
+  'not_assessed': [
+    {
+      'id': 'M05',
+      'name': 'Adenta Auto Electricals',
+      'neighbourhood': 'Adenta',
+      'distance_km': 9.8,
+      'availability': {
+        'status': 'unknown',
+        'reported_status': null,
+        'reported_at': null,
+      },
+      'assessment_status': 'pending',
+      'service_verification': 'pending',
+      'assessed_on': null,
+      'is_demo': false,
+    },
+  ],
   'suggest_radius_km': null,
   'hidden_unavailable': 1,
   'message': null,

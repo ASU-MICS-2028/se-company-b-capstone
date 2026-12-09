@@ -2,6 +2,10 @@ import 'package:equatable/equatable.dart';
 
 import 'availability.dart';
 
+/// How Nkenten knows a mechanic offers the searched service
+/// (`service_verification` in docs/api/contract.md).
+enum ServiceVerification { assessed, selfReported, pending }
+
 /// One mechanic in a search result list.
 class MechanicMatch extends Equatable {
   const MechanicMatch({
@@ -10,7 +14,7 @@ class MechanicMatch extends Equatable {
     required this.neighbourhood,
     required this.distanceKm,
     required this.availability,
-    required this.serviceAssessed,
+    required this.verification,
     required this.isDemo,
   });
 
@@ -23,7 +27,10 @@ class MechanicMatch extends Equatable {
   final Availability availability;
 
   /// Whether Nkenten checked this mechanic for the searched service.
-  final bool serviceAssessed;
+  /// `not_assessed` holds both self-reported and pending services.
+  final ServiceVerification verification;
+
+  bool get serviceAssessed => verification == ServiceVerification.assessed;
 
   /// Fictional record (D-007): always labelled DEMO.
   final bool isDemo;
@@ -35,7 +42,7 @@ class MechanicMatch extends Equatable {
     neighbourhood,
     distanceKm,
     availability,
-    serviceAssessed,
+    verification,
     isDemo,
   ];
 }

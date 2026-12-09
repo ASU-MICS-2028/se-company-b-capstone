@@ -7,6 +7,13 @@ import 'mechanic_result_card.dart';
 
 /// Collapsed list of mechanics not checked for this service (matching spec rule 4).
 /// Kept apart from assessed results so the two never look alike.
+/// Each card is tagged self-reported or pending, never assessed.
+AppTagKind verificationTag(ServiceVerification v) => switch (v) {
+  ServiceVerification.assessed => AppTagKind.assessed,
+  ServiceVerification.pending => AppTagKind.pending,
+  ServiceVerification.selfReported => AppTagKind.selfReported,
+};
+
 class NotCheckedSection extends StatefulWidget {
   const NotCheckedSection({
     super.key,
@@ -56,7 +63,7 @@ class _NotCheckedSectionState extends State<NotCheckedSection> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Self-reported skills only',
+                          'Not checked by Nkenten',
                           style: AppTypography.caption(c.muted),
                         ),
                       ],
@@ -75,9 +82,9 @@ class _NotCheckedSectionState extends State<NotCheckedSection> {
         if (_expanded)
           for (final m in widget.matches) ...[
             const SizedBox(height: AppSpacing.md),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
-              child: AppTag(kind: AppTagKind.selfReported),
+              child: AppTag(kind: verificationTag(m.verification)),
             ),
             const SizedBox(height: AppSpacing.xs),
             MechanicResultCard(match: m),

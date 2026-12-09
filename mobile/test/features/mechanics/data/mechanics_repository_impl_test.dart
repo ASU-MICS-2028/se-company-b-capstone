@@ -86,7 +86,14 @@ void main() {
       final results = (result as Success<SearchResults>).value;
       expect(results.radiusKm, 10);
       expect(results.hiddenUnavailable, 1);
-      expect(results.notAssessed, isEmpty);
+      expect(
+        results.notAssessed.single.verification,
+        ServiceVerification.pending,
+      );
+      expect(
+        results.assessed.single.verification,
+        ServiceVerification.assessed,
+      );
       expect(
         results.assessed.single,
         match(reportedAt: DateTime.utc(2026, 11, 23, 6)),

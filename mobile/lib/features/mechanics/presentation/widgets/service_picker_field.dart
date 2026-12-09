@@ -49,9 +49,11 @@ class ServicePickerField extends StatelessWidget {
                     label: s.label,
                     hint: s.searchable ? null : 'Not available to search yet',
                     selected: s.id == selected?.id,
-                    onTap: () {
-                      if (s.searchable) Navigator.of(sheetContext).pop(s.id);
-                    },
+                    // Null disables the tile, so screen readers announce it
+                    // as unavailable (NFR-04).
+                    onTap: s.searchable
+                        ? () => Navigator.of(sheetContext).pop(s.id)
+                        : null,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
