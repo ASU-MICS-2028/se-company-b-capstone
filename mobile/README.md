@@ -95,3 +95,51 @@ flutter run --dart-define=API_BASE_URL=http://localhost:8000
 flutter analyze
 flutter test
 ```
+
+## Signed release APK (Android demo & distribution)
+
+Android release builds enforce HTTPS (cleartext HTTP is blocked) and are signed with a release keystore kept **outside** the repository (gitignored in `mobile/.gitignore`).
+
+### 1. Create or obtain the release keystore (one-time)
+
+Store the keystore outside this repository (for example `~/.autocare-release/autocare-release.jks`) and back it up in the team password manager or GitHub Actions secret:
+
+```bash
+mkdir -p ~/.autocare-release
+keytool -genkey -v \
+  -keystore ~/.autocare-release/autocare-release.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -alias autocare-release
+```
+
+Copy `mobile/android/key.properties.example` to `mobile/android/key.properties` (gitignored) and populate `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Alternatively, supply `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` via environment variables.
+
+### 2. Build the signed release APK targeting staging
+
+```bash
+cd mobile
+flutter pub get
+REQUIRE_RELEASE_SIGNING=true flutter build apk --release \
+  --dart-define=API_BASE_URL=https://autocare.mesorablocks.online
+```
+
+Output: `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+
+Record the build metadata before installing on demo devices:
+
+```bash
+git rev-parse --short HEAD
+grep '^version:' pubspec.yaml
+shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
+```
+
+### 3. Verify signature and install on a demo Android device
+
+```bash
+# Verify the APK is signed by the release key (APK Signature Scheme v2)
+"$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs \
+  build/app/outputs/flutter-apk/app-release.apk
+
+# Install onto a connected USB Android phone
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
