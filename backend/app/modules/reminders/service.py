@@ -197,7 +197,9 @@ def _toyota_interval_card(
     service_key = rule.service_type
     explanation = "Check the handbook for the service interval for your driving conditions."
     missing_fields = ("driving_condition",) if condition == "unknown" else ()
-    applicable = condition != "unknown" and rule.condition in ("base_schedule", condition)
+    applicable = rule.condition == "base_schedule" or (
+        condition != "unknown" and rule.condition == condition
+    )
     if rule.condition == "normal_recommended_oil" and condition == "normal":
         applicable = oil_meets_spec is True
         explanation = "The normal schedule requires confirmed use of the specified oil."

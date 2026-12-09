@@ -190,6 +190,28 @@ def test_corolla_dusty_use_keeps_base_rules_and_disables_normal_filter_interval(
     assert cards["R05"]["help_link"] == "manual"
 
 
+def test_corolla_base_rules_do_not_require_a_known_driving_condition(client, garage):
+    add, headers, today = garage
+    car = add(driving_condition="unknown")
+    keys = ["tyre_rotation", "brake_inspection"]
+    cards = reminder_cards(client, car, headers)
+    for key in keys:
+        assert cards[key]["state"] == "unknown"
+        assert cards[key]["missing_fields"] == ["last_service"]
+        assert cards[key]["interval_months"] == 6
+
+    log_reminder_service(client, car, headers, keys, today, odometer_km=40000)
+    cards = reminder_cards(client, car, headers)
+    for key in keys:
+        assert cards[key]["state"] == "ok"
+        assert cards[key]["due_odometer_km"] == 48046.72
+        assert cards[key]["missing_fields"] == []
+    for key in (OIL, "cabin_air_filter"):
+        assert cards[key]["state"] == "unknown"
+        assert cards[key]["missing_fields"] == ["driving_condition"]
+        assert cards[key]["interval_months"] is None
+
+
 def test_confirmed_decrease_restarts_distance_but_keeps_calendar_due_date(client, garage):
     """D-010: all four intervals use the confirmed decrease as the new distance baseline."""
     add, headers, today = garage
