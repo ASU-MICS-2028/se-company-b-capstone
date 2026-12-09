@@ -35,6 +35,16 @@ def latest_reading(
     )
 
 
+def next_reading_after(db: Session, vehicle_id: int, after: datetime) -> OdometerReading | None:
+    """The earliest reading strictly after `after`: the one a backdated reading must not pass."""
+    return db.scalar(
+        select(OdometerReading)
+        .where(OdometerReading.vehicle_id == vehicle_id, OdometerReading.read_at > after)
+        .order_by(OdometerReading.read_at.asc(), OdometerReading.id.asc())
+        .limit(1)
+    )
+
+
 def confirmed_decreases(db: Session, vehicle_id: int) -> list[OdometerReading]:
     """Return the confirmed decreases used by the reminder engine."""
     return list(
@@ -98,6 +108,16 @@ def _record_checked_reading(
                 "This mileage is much higher than the previous reading. Is it correct?",
                 details,
             )
+
+    # #144: a backdated reading higher than a later one is almost always a typo (D-002, D-006).
+    later = next_reading_after(db, vehicle_id, compare_through)
+    if later is not None and km > later.odometer_km and not body.confirm_jump:
+        raise ApiError(
+            409,
+            "odometer_higher_than_later",
+            "This mileage is higher than a later reading. Is it correct?",
+            {"later_odometer_km": float(later.odometer_km)},
+        )
 
     reading = record_reading(db, vehicle_id, km, read_at)
     if decreased:
