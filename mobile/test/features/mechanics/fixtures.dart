@@ -103,6 +103,12 @@ const profileJson = {
       'verification': 'self_reported',
       'assessed_on': null,
     },
+    {
+      'category': 'electrical',
+      'label': 'Electrical',
+      'verification': 'pending',
+      'assessed_on': null,
+    },
   ],
   'availability': {
     'status': 'available',
@@ -137,17 +143,30 @@ MechanicProfile profile({
         ProfileService(
           category: 'oil_service',
           label: 'Oil and filter service',
+          verification: ServiceVerification.assessed,
           assessedOn: DateTime(2026, 11, 15),
         ),
         ProfileService(
           category: 'brake_service',
           label: 'Brake service',
+          verification: ServiceVerification.assessed,
           assessedOn: DateTime(2026, 11, 15),
         ),
       ],
   otherServices:
       otherServices ??
-      const [ProfileService(category: 'diagnostics', label: 'Diagnostics')],
+      const [
+        ProfileService(
+          category: 'diagnostics',
+          label: 'Diagnostics',
+          verification: ServiceVerification.selfReported,
+        ),
+        ProfileService(
+          category: 'electrical',
+          label: 'Electrical',
+          verification: ServiceVerification.pending,
+        ),
+      ],
   availability: Availability(status: status, reportedAt: reportedAt),
   contactMode: contactMode,
   isDemo: isDemo,

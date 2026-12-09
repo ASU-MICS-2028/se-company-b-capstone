@@ -1,21 +1,24 @@
 import 'package:equatable/equatable.dart';
 
 import 'availability.dart';
+import 'search_results.dart' show ServiceVerification;
 
-/// One skill on a profile. [assessedOn] is null for self-reported skills.
+/// One skill on a profile. [assessedOn] is null unless assessed.
 class ProfileService extends Equatable {
   const ProfileService({
     required this.category,
     required this.label,
+    required this.verification,
     this.assessedOn,
   });
 
   final String category;
   final String label;
+  final ServiceVerification verification;
   final DateTime? assessedOn;
 
   @override
-  List<Object?> get props => [category, label, assessedOn];
+  List<Object?> get props => [category, label, verification, assessedOn];
 }
 
 /// How "Contact this garage" works. D-007: demo records always use the
@@ -48,7 +51,7 @@ class MechanicProfile extends Equatable {
   /// Checked by Nkenten. Never mixed with [otherServices].
   final List<ProfileService> assessedServices;
 
-  /// Self-reported by the mechanic, not checked.
+  /// Self-reported or pending: not checked yet.
   final List<ProfileService> otherServices;
 
   final Availability availability;

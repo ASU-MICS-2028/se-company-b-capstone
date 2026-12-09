@@ -25,6 +25,12 @@ Availability availabilityFromJson(Map<String, dynamic> json) {
   );
 }
 
+ServiceVerification _verification(Object? value) => switch (value) {
+  'assessed' => ServiceVerification.assessed,
+  'pending' => ServiceVerification.pending,
+  _ => ServiceVerification.selfReported,
+};
+
 MechanicMatch mechanicMatchFromJson(Map<String, dynamic> json) => MechanicMatch(
   id: json['id'] as String,
   name: json['name'] as String,
@@ -33,11 +39,7 @@ MechanicMatch mechanicMatchFromJson(Map<String, dynamic> json) => MechanicMatch(
   availability: availabilityFromJson(
     json['availability'] as Map<String, dynamic>,
   ),
-  verification: switch (json['service_verification']) {
-    'assessed' => ServiceVerification.assessed,
-    'pending' => ServiceVerification.pending,
-    _ => ServiceVerification.selfReported,
-  },
+  verification: _verification(json['service_verification']),
   isDemo: json['is_demo'] as bool? ?? false,
 );
 
@@ -62,6 +64,7 @@ ProfileService profileServiceFromJson(Map<String, dynamic> json) =>
     ProfileService(
       category: json['category'] as String,
       label: json['label'] as String,
+      verification: _verification(json['verification']),
       assessedOn: _date(json['assessed_on']),
     );
 

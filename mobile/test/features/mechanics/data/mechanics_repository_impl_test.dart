@@ -179,8 +179,15 @@ void main() {
       expect(p.serviceRadiusKm, 10);
       expect(p.assessedOn, DateTime.parse('2026-11-15'));
       expect(p.assessedServices.map((s) => s.label), ['Brake service']);
-      expect(p.otherServices.single.label, 'Diagnostics');
-      expect(p.otherServices.single.assessedOn, isNull);
+      expect(
+        p.assessedServices.single.verification,
+        ServiceVerification.assessed,
+      );
+      expect(p.otherServices.map((s) => (s.label, s.verification)), [
+        ('Diagnostics', ServiceVerification.selfReported),
+        ('Electrical', ServiceVerification.pending),
+      ]);
+      expect(p.otherServices.every((s) => s.assessedOn == null), isTrue);
       expect(p.availability.reportedAt, DateTime.utc(2026, 11, 23, 6));
       expect(p.contactMode, ContactMode.demoDialog);
       expect(p.isDemo, isTrue);
