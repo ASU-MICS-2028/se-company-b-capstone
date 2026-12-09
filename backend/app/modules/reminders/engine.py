@@ -209,32 +209,36 @@ def evaluate_corolla_oil(
     if len(matches) != 1:
         raise ValueError("Overlapping Corolla oil rules for this configuration")
     rule, sources = matches[0]
-    return evaluate_time_and_distance(
-        rule,
+    return evaluate_interval(
+        OIL_SERVICE,
         history,
         current_reading,
         evaluated_on,
+        rule_id=rule["rule_id"],
+        interval_months=rule["interval_months"],
+        interval_km=Decimal(rule["source_miles"]) * MILES_TO_KM,
         source_ids=sources,
         confirmed_decreases=confirmed_decreases,
         odometer_replacement_unverified=vehicle.odometer_replacement_unverified,
     )
 
 
-def evaluate_time_and_distance(
-    rule: Mapping[str, Any],
+def evaluate_interval(
+    service_key: str,
     history: Iterable[ServiceEvent],
     current_reading: OdometerReading | None,
     evaluated_on: date,
     *,
+    rule_id: str,
+    interval_months: int | None,
+    interval_km: Decimal | None,
+    anchor_date: date | None = None,
     source_ids: tuple[str, ...] = (),
     confirmed_decreases: Iterable[OdometerReading] = (),
     odometer_replacement_unverified: bool = False,
 ) -> Reminder:
-    """Evaluate an applicable rule with both a calendar interval and a Toyota mileage interval."""
-    result = Reminder(
-        rule_id=rule["rule_id"], source_ids=source_ids, current_reading=current_reading
-    )
-    service_key = rule["service_type"]
+    """Evaluate the calendar and distance intervals supplied by an applicable rule."""
+    result = Reminder(rule_id=rule_id, source_ids=source_ids, current_reading=current_reading)
     events = [event for event in history if event.confirmed and event.service_key == service_key]
     if not events:
         prompt = "Confirm an oil change." if service_key == OIL_SERVICE else "Log the last service."
@@ -248,44 +252,53 @@ def evaluate_time_and_distance(
         )
     service = max(events, key=lambda event: (event.service_date or date.min, event.id))
     result = replace(result, last_service=service)
-    if odometer_replacement_unverified:
+    if interval_km is not None and odometer_replacement_unverified:
         return replace(
             result, explanation="Confirm the odometer replacement and corrected mileage."
         )
-    baseline = _distance_baseline(service, current_reading, confirmed_decreases)
+    baseline = (
+        _distance_baseline(service, current_reading, confirmed_decreases)
+        if interval_km is not None
+        else None
+    )
     try:
         validate_service_readings(
-            replace(service, odometer_km=baseline), current_reading, evaluated_on
+            replace(service, odometer_km=baseline),
+            current_reading if interval_km is not None else None,
+            evaluated_on,
         )
     except ValueError as error:
         return replace(result, explanation=str(error))
-    start = service.service_date
 
     missing = []
     ratios = {}
     due_date = None
-    if start is None:
-        missing.append("service_date")
-    else:
-        due_date = calendar_due(start, rule["interval_months"])
-        ratios["time"] = Decimal((evaluated_on - start).days) / (due_date - start).days
+    if interval_months is not None:
+        start = anchor_date or service.service_date
+        if start is None:
+            missing.append("service_date")
+        else:
+            due_date = calendar_due(start, interval_months)
+            ratios["time"] = Decimal((evaluated_on - start).days) / (due_date - start).days
 
     due_km = None
-    interval = Decimal(rule["source_miles"]) * MILES_TO_KM
-    if baseline is None:
-        missing.append("service_odometer_km")
-    else:
-        due_km = baseline + interval
+    if interval_km is not None:
+        if baseline is None:
+            missing.append("service_odometer_km")
+        else:
+            due_km = baseline + interval_km
 
-    read_on = _reading_date(current_reading)
-    if current_reading is None:
-        missing.append("current_odometer")
-    elif read_on is None:
-        missing.append("read_at")
-    elif (start and read_on < start) or (evaluated_on - read_on).days > 30:
-        missing.append("current_odometer")
-    elif baseline is not None:
-        ratios["distance"] = Decimal(current_reading.odometer_km - baseline) / interval
+        read_on = _reading_date(current_reading)
+        if current_reading is None:
+            missing.append("current_odometer")
+        elif read_on is None:
+            missing.append("read_at")
+        elif (service.service_date and read_on < service.service_date) or (
+            evaluated_on - read_on
+        ).days > 30:
+            missing.append("current_odometer")
+        elif baseline is not None:
+            ratios["distance"] = Decimal(current_reading.odometer_km - baseline) / interval_km
 
     result = replace(
         result, due_date=due_date, due_odometer_km=due_km, missing_fields=tuple(missing)
@@ -305,4 +318,7 @@ def evaluate_time_and_distance(
             return replace(result, state=state, trigger=trigger, explanation=message)
     if missing:
         return replace(result, explanation="More service or odometer information is needed.")
-    return replace(result, state="ok", explanation="Both thresholds are below 80%.")
+    explanation = (
+        "Both thresholds are below 80%." if len(ratios) == 2 else "Below 80% of the interval."
+    )
+    return replace(result, state="ok", explanation=explanation)
