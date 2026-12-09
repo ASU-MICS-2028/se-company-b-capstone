@@ -106,7 +106,6 @@ class SearchResultsPage extends StatelessWidget {
     final cubit = context.read<SearchResultsCubit>();
     final title = results.message ?? 'No assessed mechanics here yet';
     final nextRadius = results.suggestRadiusKm;
-    final allUnavailable = nextRadius == null && results.hiddenUnavailable > 0;
     final changeLink = Center(
       child: TextButton(
         onPressed: changeSearch,
@@ -118,7 +117,7 @@ class SearchResultsPage extends StatelessWidget {
     );
 
     // F4: offer the next radius (10 → 20 → 40).
-    if (nextRadius != null) {
+    if (nextRadius != null && !results.allCheckedUnavailable) {
       return [
         NoResultsCard(
           title: title,
@@ -143,14 +142,12 @@ class SearchResultsPage extends StatelessWidget {
     }
 
     // Checked mechanics exist but all reported unavailable: don't widen.
-    if (allUnavailable) {
-      final n = results.hiddenUnavailable;
+    // No count: hidden_unavailable includes unchecked mechanics.
+    if (results.allCheckedUnavailable) {
       return [
         NoResultsCard(
           title: title,
-          subtitle: n == 1
-              ? '1 checked mechanic nearby reported they are unavailable.'
-              : '$n checked mechanics nearby reported they are unavailable.',
+          subtitle: 'Checked mechanics nearby reported they are unavailable.',
         ),
         const SizedBox(height: 14),
         AppButton(
@@ -174,6 +171,11 @@ class SearchResultsPage extends StatelessWidget {
         ),
         for (final m in results.notAssessed) ...[
           const SizedBox(height: AppSpacing.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppTag(kind: verificationTag(m.verification)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
           MechanicResultCard(match: m),
         ],
       ],
