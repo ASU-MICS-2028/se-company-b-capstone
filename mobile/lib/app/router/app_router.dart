@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +7,6 @@ import '../../core/session/session_cubit.dart';
 import '../../core/session/session_state.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_queue_service.dart';
-import '../../core/widgets/app_feedback.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/cubit/account_cubit.dart';
 import '../../features/auth/presentation/pages/account_created_page.dart';
@@ -16,6 +14,14 @@ import '../../features/auth/presentation/pages/account_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
+import '../../features/mechanics/domain/entities/geo_point.dart';
+import '../../features/mechanics/domain/entities/search_query.dart';
+import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
+import '../../features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
+import '../../features/mechanics/presentation/cubit/search_results_cubit.dart';
+import '../../features/mechanics/presentation/pages/find_mechanic_page.dart';
+import '../../features/mechanics/presentation/pages/mechanic_profile_page.dart';
+import '../../features/mechanics/presentation/pages/search_results_page.dart';
 import '../../features/reminders/presentation/cubit/reminders_cubit.dart';
 import '../../features/reminders/presentation/pages/reminders_page.dart';
 import '../../features/service_logs/domain/entities/odometer_reading_entity.dart';
@@ -50,6 +56,11 @@ class AppRoutes {
   static const String logService = '/vehicles/:id/log-service';
   static const String vehicleReminders = '/vehicles/:id/reminders';
   static const String mechanics = '/mechanics';
+  static const String mechanicResults = '/mechanics/results';
+
+  /// F7 · Mechanic profile, e.g. `/mechanics/M01`.
+  static String mechanicProfile(String id) =>
+      '$mechanics/${Uri.encodeComponent(id)}';
   static const String account = '/account';
   static const String reminders = '/reminders';
 
@@ -75,6 +86,10 @@ class AppRouter {
     LogServiceBloc Function()? logServiceBlocFactory,
     ServiceHistoryCubit Function()? serviceHistoryCubitFactory,
     RemindersCubit Function()? remindersCubitFactory,
+    FindMechanicCubit Function()? findMechanicCubitFactory,
+    SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
+    MechanicProfileCubit Function(String mechanicId)?
+    mechanicProfileCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -96,6 +111,14 @@ class AppRouter {
         (sl.isRegistered<RemindersCubit>()
             ? () => sl<RemindersCubit>()
             : null);
+    final createFindMechanicCubit =
+        findMechanicCubitFactory ?? () => sl<FindMechanicCubit>();
+    final createSearchResultsCubit =
+        searchResultsCubitFactory ??
+        (query) => sl<SearchResultsCubit>(param1: query);
+    final createMechanicProfileCubit =
+        mechanicProfileCubitFactory ??
+        (id) => sl<MechanicProfileCubit>(param1: id);
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -234,12 +257,77 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.mechanics,
-                  builder: (context, state) => const _PlaceholderTabPage(
-                    title: 'Mechanics',
-                    icon: Icons.build_outlined,
-                    subtitle:
-                        'Assessed mechanic search (US-08 to US-11) will appear here.',
+                  builder: (context, state) => BlocProvider<FindMechanicCubit>(
+                    create: (_) => createFindMechanicCubit()..load(),
+                    child: FindMechanicPage(
+                      onSearch: (query, serviceLabel) => context.push(
+                        Uri(
+                          path: AppRoutes.mechanicResults,
+                          queryParameters: {
+                            'service': query.serviceId,
+                            'label': serviceLabel,
+                            // US-09: coordinates travel in `extra`, never
+                            // in the route URL.
+                            if (query.location == null)
+                              'neighbourhood': query.neighbourhood
+                            else
+                              'near': 'me',
+                            'radius': '${query.radiusKm}',
+                          },
+                        ).toString(),
+                        extra: query.location,
+                      ),
+                    ),
                   ),
+                  routes: [
+                    GoRoute(
+                      path: 'results',
+                      // A "near me" link without a position (e.g. restored
+                      // after the app was killed) starts again at F1.
+                      redirect: (context, state) =>
+                          state.uri.queryParameters['near'] == 'me' &&
+                              state.extra is! GeoPoint
+                          ? AppRoutes.mechanics
+                          : null,
+                      builder: (context, state) {
+                        final params = state.uri.queryParameters;
+                        final location = state.extra is GeoPoint
+                            ? state.extra! as GeoPoint
+                            : null;
+                        final query = SearchQuery(
+                          serviceId: params['service'] ?? '',
+                          neighbourhood: params['neighbourhood'] ?? '',
+                          radiusKm: int.tryParse(params['radius'] ?? '') ?? 10,
+                          location: location,
+                        );
+                        return BlocProvider<SearchResultsCubit>(
+                          create: (_) =>
+                              createSearchResultsCubit(query)..search(query),
+                          child: SearchResultsPage(
+                            serviceLabel: params['label'] ?? 'Mechanics',
+                            onBack: () => context.pop(),
+                            onOpenMechanic: (id) =>
+                                context.push(AppRoutes.mechanicProfile(id)),
+                          ),
+                        );
+                      },
+                    ),
+                    // After 'results', so "results" is never read as an id.
+                    GoRoute(
+                      path: ':mechanicId',
+                      builder: (context, state) {
+                        final id = state.pathParameters['mechanicId']!;
+                        return BlocProvider<MechanicProfileCubit>(
+                          create: (_) => createMechanicProfileCubit(id)..load(),
+                          child: MechanicProfilePage(
+                            onBack: () => context.canPop()
+                                ? context.pop()
+                                : context.go(AppRoutes.mechanics),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -257,26 +345,6 @@ class AppRouter {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _PlaceholderTabPage extends StatelessWidget {
-  const _PlaceholderTabPage({
-    required this.title,
-    required this.icon,
-    required this.subtitle,
-  });
-
-  final String title;
-  final IconData icon;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: AppEmptyState(icon: icon, title: title, subtitle: subtitle),
     );
   }
 }

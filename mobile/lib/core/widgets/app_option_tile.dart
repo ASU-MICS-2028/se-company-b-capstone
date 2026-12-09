@@ -17,44 +17,50 @@ class AppOptionTile extends StatelessWidget {
   final String label;
   final String? hint;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// Null disables the tile.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(AppRadii.field),
-        border: selected ? Border.all(color: c.accent, width: 2) : null,
-        boxShadow: AppShadows.card,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadii.field),
-        child: InkWell(
-          onTap: onTap,
+    return Semantics(
+      enabled: onTap != null,
+      selected: selected,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.surface,
           borderRadius: BorderRadius.circular(AppRadii.field),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: [
-                _RadioRing(selected: selected),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(label, style: AppTypography.label(c.ink)),
-                      if (hint != null) ...[
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(hint!, style: AppTypography.small(c.muted)),
+          border: selected ? Border.all(color: c.accent, width: 2) : null,
+          boxShadow: AppShadows.card,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadii.field),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadii.field),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  _RadioRing(selected: selected),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(label, style: AppTypography.label(c.ink)),
+                        if (hint != null) ...[
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(hint!, style: AppTypography.small(c.muted)),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
