@@ -13,6 +13,7 @@ import '../../core/sync/sync_cubit.dart';
 import '../../core/sync/sync_queue_service.dart';
 import '../../features/auth/di.dart';
 import '../../features/health/di.dart';
+import '../../features/mechanics/di.dart';
 import '../../features/reminders/di.dart';
 import '../../features/service_logs/di.dart';
 import '../../features/vehicles/di.dart';
@@ -64,4 +65,5 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
   registerServiceLogsFeature(sl);
   registerRemindersFeature(sl);
   registerHealthFeature(sl);
+  registerMechanicsFeature(sl);
 }
