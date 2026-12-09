@@ -6,11 +6,37 @@ import '../../core/theme/app_typography.dart';
 class AppTheme {
   const AppTheme._();
 
-  static ThemeData light() => _build(Brightness.light, AutoCareColors.light);
+  static ThemeData light({bool highContrast = false}) => _build(
+    Brightness.light,
+    highContrast ? _highContrastLight : AutoCareColors.light,
+    borderWidth: highContrast ? 2.0 : 1.5,
+  );
 
-  static ThemeData dark() => _build(Brightness.dark, AutoCareColors.dark);
+  static ThemeData dark({bool highContrast = false}) => _build(
+    Brightness.dark,
+    highContrast ? _highContrastDark : AutoCareColors.dark,
+    borderWidth: highContrast ? 2.0 : 1.5,
+  );
 
-  static ThemeData _build(Brightness brightness, AutoCareColors c) {
+  static final AutoCareColors _highContrastLight = AutoCareColors.light.copyWith(
+    ink: const Color(0xFF000000),
+    muted: const Color(0xFF232D30),
+    line: const Color(0xFF6B7B7E),
+    accent: const Color(0xFF12454A),
+  );
+
+  static final AutoCareColors _highContrastDark = AutoCareColors.dark.copyWith(
+    ink: const Color(0xFFFFFFFF),
+    muted: const Color(0xFFC8D4D6),
+    line: const Color(0xFF6A7D82),
+    accent: const Color(0xFF74C2C9),
+  );
+
+  static ThemeData _build(
+    Brightness brightness,
+    AutoCareColors c, {
+    double borderWidth = 1.5,
+  }) {
     final colorScheme = ColorScheme(
       brightness: brightness,
       primary: c.accent,
@@ -53,23 +79,23 @@ class AppTheme {
         errorStyle: AppTypography.small(c.overdue),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.field),
-          borderSide: BorderSide(color: c.line, width: 1.5),
+          borderSide: BorderSide(color: c.line, width: borderWidth),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.field),
-          borderSide: BorderSide(color: c.line, width: 1.5),
+          borderSide: BorderSide(color: c.line, width: borderWidth),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.field),
-          borderSide: BorderSide(color: c.accent, width: 1.5),
+          borderSide: BorderSide(color: c.accent, width: borderWidth),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.field),
-          borderSide: BorderSide(color: c.overdue, width: 1.5),
+          borderSide: BorderSide(color: c.overdue, width: borderWidth),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.field),
-          borderSide: BorderSide(color: c.overdue, width: 1.5),
+          borderSide: BorderSide(color: c.overdue, width: borderWidth),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(

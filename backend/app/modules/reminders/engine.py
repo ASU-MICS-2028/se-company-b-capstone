@@ -56,7 +56,7 @@ class Reminder:
     explanation: str = ""
 
 
-def _calendar_due(start: date, months: int) -> date:
+def calendar_due(start: date, months: int) -> date:
     year_offset, month_index = divmod(start.month - 1 + months, 12)
     year, month = start.year + year_offset, month_index + 1
     return date(year, month, min(start.day, monthrange(year, month)[1]))
@@ -243,7 +243,7 @@ def evaluate_corolla_oil(
     if start is None:
         missing.append("service_date")
     else:
-        due_date = _calendar_due(start, rule["interval_months"])
+        due_date = calendar_due(start, rule["interval_months"])
         ratios["time"] = Decimal((evaluated_on - start).days) / (due_date - start).days
 
     due_km = None

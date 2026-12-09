@@ -83,6 +83,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `service_radius_km` | `MechanicProfile.service_radius_km` (filtering happens server-side) |
 | `availability_status`, `availability_updated_at` | `AvailabilityOut` (`status` effective after the 24 h rule, `reported_status`, `reported_at`) |
 | `assessment_status`, `assessed_on`, `assessor`, `assessment_basis` | Profile and admin listing |
+| (no seed field; set by admins) per-service `basis` | `services[].basis` on profile and admin listing; seeded as `null` |
 | `suspension_reason`, `published` | Admin listing only; drivers get 404 |
 | `is_demo`, `contact_mode` | `SearchResult.is_demo`, `MechanicProfile.contact` (demo dialog, never a phone number) |
 | `lat`/`lng`, neighbourhood centroids | Not exposed; only `distance_km` |
@@ -534,10 +535,10 @@ Response:
 
 ### GET `/api/v1/vehicles/{vehicle_id}/reminders` — Reminder view
 
-- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields.
+- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, missing fields. This implementation evaluates Corolla oil (R01/R02), the Canadian CR-V brake-fluid fallback (R11), and individual reported Minder codes A, 0, 2 and 7 for eligible vehicles. Other fixed intervals are outside this implementation.
 - **Auth:** owner
 - **Supports:** US-05, US-06, US-07 · Reminder view
-- **Implemented in:** #44 (engine), #50
+- **Implemented in:** #90 (Corolla engine), #106 (API)
 - **Success:** `200`
 - **Errors:** 404
 
@@ -585,10 +586,10 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/snooze` — Snooze
 
-- **Purpose:** Hide a card until a date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
+- **Purpose:** Hide a card until a future date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
 - **Auth:** owner
 - **Supports:** Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 409 `cannot_snooze_overdue` · 422 `snooze_too_long` · 404 rule not applicable to this vehicle
 
@@ -638,10 +639,10 @@ Response:
 
 ### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/complete` — Mark done
 
-- **Purpose:** Shortcut for logging that service; returns the re-evaluated card.
+- **Purpose:** Logs the service and clears its snooze in the same transaction. Returns the re-evaluated card. Use the separate clear endpoint once a dashboard prompt is gone.
 - **Auth:** owner
 - **Supports:** US-04, US-05
-- **Implemented in:** #44, #50
+- **Implemented in:** #106
 - **Success:** `201`
 - **Errors:** Same as POST service-logs
 
@@ -694,7 +695,7 @@ Response:
 - **Purpose:** Driver-reported Honda Maintenance Minder codes, active and cleared, newest first.
 - **Auth:** owner
 - **Supports:** RT-15 · Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 404
 
@@ -716,7 +717,7 @@ Response:
 - **Purpose:** The dashboard is authoritative: the matching reminder card becomes due now with `trigger: dashboard`. Server sets `reported_at`.
 - **Auth:** owner
 - **Supports:** RT-15 · Reminder view
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `201`
 - **Errors:** 400 `not_a_minder_vehicle` · 404 · 422
 
@@ -744,7 +745,7 @@ Response:
 - **Purpose:** The prompt is gone from the dashboard (for example after the service and a Minder reset).
 - **Auth:** owner
 - **Supports:** RT-15
-- **Implemented in:** #44
+- **Implemented in:** #106
 - **Success:** `200`
 - **Errors:** 404
 
@@ -873,7 +874,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -881,7 +883,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {
@@ -930,12 +933,12 @@ Response:
 
 ### GET `/api/v1/admin/mechanics` — List listings
 
-- **Purpose:** All listings incl. suspended, unpublished, demo. `?status=` filter. Paginated.
-- **Auth:** admin
+- **Purpose:** All listings, including suspended, unpublished and demo records (in any mode), ordered by ID. `?status=` filters by assessment status. Paginated. Each item carries its change `history`, newest first.
+- **Auth:** admin (every `/admin` route, complaint stubs included)
 - **Supports:** Admin: review
-- **Implemented in:** #49
+- **Implemented in:** #108
 - **Success:** `200`
-- **Errors:** 401 · 403
+- **Errors:** 401 not signed in · 403 driver or mechanic · 422 unknown `status`
 
 Response:
 
@@ -956,7 +959,8 @@ Response:
           "category": "brake_service",
           "label": "Brake service",
           "verification": "assessed",
-          "assessed_on": "2026-11-15"
+          "assessed_on": "2026-11-15",
+          "basis": null
         }
       ],
       "other_services": [
@@ -964,7 +968,8 @@ Response:
           "category": "diagnostics",
           "label": "Diagnostics",
           "verification": "self_reported",
-          "assessed_on": null
+          "assessed_on": null,
+          "basis": null
         }
       ],
       "availability": {
@@ -991,12 +996,12 @@ Response:
 
 ### GET `/api/v1/admin/mechanics/{mechanic_id}` — Listing detail
 
-- **Purpose:** Includes `history` (audit log).
+- **Purpose:** One listing, including suspended and unpublished ones (MT-14), with `history`: every change as field, old value, new value, who and when, newest first.
 - **Auth:** admin
 - **Supports:** MT-14
-- **Implemented in:** #49
+- **Implemented in:** #108
 - **Success:** `200`
-- **Errors:** 403 · 404
+- **Errors:** 401 · 403 · 404
 
 Response:
 
@@ -1015,7 +1020,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -1023,7 +1029,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {
@@ -1045,12 +1052,16 @@ Response:
 
 ### PUT `/api/v1/admin/mechanics/{mechanic_id}/assessment` — Update assessment
 
-- **Purpose:** Overall status and per-service verification. Marking a service `assessed` requires `assessor` and `assessed_on`; `suspended` requires `suspension_reason` and removes the listing from search at once. Every change is logged.
+- **Purpose:** Updates the overall assessment and the listed services (US-12, US-14). Overall fields left out of the request (`assessed_on`, `assessor`, `assessment_basis`) keep their current value, and an explicit `null` clears one, so suspending with just a status and a reason keeps who assessed the garage and when. Services not in `services` are left unchanged. Every changed field is written to the change history (field names like `assessment_status`, `published`, `services.brake_service.verification`); unchanged values write nothing.
+  - `assessed` (overall, or a service's `verification`) requires `assessor` and `assessed_on`.
+  - Each service may carry an optional `basis` (what its assessment was based on, up to 500 characters; admin Figma H2). As with the overall fields, a `basis` left out keeps its current value and `null` (or blank) clears it. Only an `assessed` service keeps a basis; setting a service to `self_reported` or `pending` clears it, as it does the service's assessor and date. Changes are logged as `services.<category>.basis`.
+  - `suspended` requires `suspension_reason` and **unpublishes** the listing, so it leaves search and its public profile returns 404 at once.
+  - Moving out of `suspended` **republishes** the listing and clears the reason. A listing that was already unpublished before it was suspended also comes back published, because the contract has no separate publish control yet.
 - **Auth:** admin
 - **Supports:** US-12, US-14 · Admin: review
-- **Implemented in:** #49
-- **Success:** `200`
-- **Errors:** 422 missing assessor/date/reason · 403 · 404
+- **Implemented in:** #108
+- **Success:** `200` with the updated listing (as in the detail view)
+- **Errors:** 401 · 403 · 404 · 422 missing assessor/date/reason, blank reason, or a category listed twice · 400 `future_date` (an assessment date after today) · 400 `unknown_category` (`details` lists them)
 
 Request:
 
@@ -1078,7 +1089,8 @@ Response:
       "category": "brake_service",
       "label": "Brake service",
       "verification": "assessed",
-      "assessed_on": "2026-11-15"
+      "assessed_on": "2026-11-15",
+      "basis": null
     }
   ],
   "other_services": [
@@ -1086,7 +1098,8 @@ Response:
       "category": "diagnostics",
       "label": "Diagnostics",
       "verification": "self_reported",
-      "assessed_on": null
+      "assessed_on": null,
+      "basis": null
     }
   ],
   "availability": {

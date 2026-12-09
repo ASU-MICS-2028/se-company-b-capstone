@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 Verification = Literal["assessed", "self_reported", "pending"]
 Availability = Literal["available", "busy", "unavailable", "unknown"]
@@ -23,6 +23,9 @@ class MechanicServiceOut(BaseModel):
     label: str
     verification: Verification
     assessed_on: date | None
+    basis: str | None = Field(
+        None, description="What this service's assessment was based on; null unless assessed"
+    )
 
 
 class AvailabilityOut(BaseModel):
@@ -86,22 +89,64 @@ class MechanicProfile(BaseModel):
 # ---- admin ----
 
 
+def _blank_to_none(v):
+    """Blank text counts as missing. Runs before assignment, so it doesn't mark a field as
+    sent (model_fields_set drives "omitted keeps its value" in the admin update)."""
+    return v.strip() or None if isinstance(v, str) else v
+
+
 class ServiceAssessmentIn(BaseModel):
     """US-12: assessor and assessed_on required when verification is `assessed` (else 422)."""
 
     category: str
     verification: Verification
-    assessor: str | None = None
+    assessor: str | None = Field(None, max_length=120)
     assessed_on: date | None = None
+    basis: str | None = Field(
+        None,
+        max_length=500,
+        description="Optional. Left out keeps the current basis; null clears it",
+        examples=["Practical check: diagnosed and fixed a charging fault on a test car"],
+    )
+
+    _blank = field_validator("assessor", "basis", mode="before")(_blank_to_none)
+
+    @model_validator(mode="after")
+    def _assessed_needs_who_and_when(self):
+        if self.verification == "assessed" and not (self.assessor and self.assessed_on):
+            raise ValueError(
+                f"{self.category}: assessor and assessed_on are required when assessed"
+            )
+        return self
 
 
 class AssessmentIn(BaseModel):
+    """US-12, US-14. Replaces the overall assessment. `services` lists only the categories to
+    add or change; services not listed are left as they are."""
+
     assessment_status: AssessmentStatus
     assessed_on: date | None = None
-    assessor: str | None = None
-    assessment_basis: str | None = None
-    suspension_reason: str | None = Field(None, description="Required when suspended")
+    assessor: str | None = Field(None, max_length=120)
+    assessment_basis: str | None = Field(None, max_length=500)
+    suspension_reason: str | None = Field(
+        None, max_length=300, description="Required when suspended"
+    )
     services: list[ServiceAssessmentIn] | None = None
+
+    _blank = field_validator("assessor", "assessment_basis", "suspension_reason", mode="before")(
+        _blank_to_none
+    )
+
+    @model_validator(mode="after")
+    def _status_rules(self):
+        if self.assessment_status == "assessed" and not (self.assessor and self.assessed_on):
+            raise ValueError("assessor and assessed_on are required when assessed")
+        if self.assessment_status == "suspended" and not self.suspension_reason:
+            raise ValueError("suspension_reason is required when suspended")
+        categories = [s.category for s in self.services or []]
+        if len(categories) != len(set(categories)):
+            raise ValueError("each service category may appear only once")
+        return self
 
 
 class AvailabilityIn(BaseModel):

@@ -126,8 +126,15 @@ def _record_checked_reading(
     return reading
 
 
-def log_service(db: Session, vehicle_id: int, body: ServiceLogIn) -> list[ServiceLogOut]:
-    now = clock.now()
+def log_service(
+    db: Session,
+    vehicle_id: int,
+    body: ServiceLogIn,
+    *,
+    now: datetime | None = None,
+    commit: bool = True,
+) -> list[ServiceLogOut]:
+    now = now or clock.now()
     if body.service_date > now.date():
         raise ApiError(400, "future_date", "Service date cannot be in the future")
     if body.minder_reset_on is not None and body.minder_reset_on > now.date():
@@ -151,7 +158,8 @@ def log_service(db: Session, vehicle_id: int, body: ServiceLogIn) -> list[Servic
     db.add_all(rows)
     db.flush()
     items = [ServiceLogOut.model_validate(row, from_attributes=True) for row in rows]
-    db.commit()
+    if commit:
+        db.commit()
     return items
 
 

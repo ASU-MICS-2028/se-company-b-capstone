@@ -60,6 +60,7 @@ lib/
 - **Dependency direction:** `presentation (Bloc/Cubit/UI)` → `domain (entities / repository interfaces / optional usecases)` ← `data (datasources / models / repository impl)`. Domain imports neither Flutter nor HTTP/storage packages.
 - **Cubits vs Blocs (ADR-006):** Use a `Cubit` for simple screens (lists, forms, toggles) and a `Bloc` for multi-step flows or multi-source state (e.g., logging a service with confirm dialogs, sync status).
 - **Per-feature DI:** Put `register<Feature>Feature(GetIt sl)` in `features/<name>/di.dart` and add a single call in `app/di/injection.dart` to avoid merge conflicts.
+- **Designs:** Screens and components live in the [Nkenten AutoCare Figma file](https://www.figma.com/design/JnVicS805fFgcOiNPTDPW6/Nkenten-AutoCare?node-id=48-60). Issues refer to frames by code (for example `E1`, `F7`, `G9`).
 - **Design tokens:** Update `core/theme/app_tokens.dart` once from Figma so all screens inherit consistent colors, radii, and spacing.
 
 ## Prerequisites
@@ -93,4 +94,52 @@ flutter run --dart-define=API_BASE_URL=http://localhost:8000
 ```bash
 flutter analyze
 flutter test
+```
+
+## Signed release APK (Android demo & distribution)
+
+Android release builds enforce HTTPS (cleartext HTTP is blocked) and are signed with a release keystore kept **outside** the repository (gitignored in `mobile/.gitignore`).
+
+### 1. Create or obtain the release keystore (one-time)
+
+Store the keystore outside this repository (for example `~/.autocare-release/autocare-release.jks`) and back it up in the team password manager or GitHub Actions secret:
+
+```bash
+mkdir -p ~/.autocare-release
+keytool -genkey -v \
+  -keystore ~/.autocare-release/autocare-release.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -alias autocare-release
+```
+
+Copy `mobile/android/key.properties.example` to `mobile/android/key.properties` (gitignored) and populate `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Alternatively, supply `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` via environment variables.
+
+### 2. Build the signed release APK targeting staging
+
+```bash
+cd mobile
+flutter pub get
+REQUIRE_RELEASE_SIGNING=true flutter build apk --release \
+  --dart-define=API_BASE_URL=https://autocare.mesorablocks.online
+```
+
+Output: `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+
+Record the build metadata before installing on demo devices:
+
+```bash
+git rev-parse --short HEAD
+grep '^version:' pubspec.yaml
+shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
+```
+
+### 3. Verify signature and install on a demo Android device
+
+```bash
+# Verify the APK is signed by the release key (APK Signature Scheme v2)
+"$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs \
+  build/app/outputs/flutter-apk/app-release.apk
+
+# Install onto a connected USB Android phone
+adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
