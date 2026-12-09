@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/comfort/comfort_cubit.dart';
 import '../../../../core/widgets/design_system.dart';
+import '../../../service_logs/presentation/pages/log_service_page.dart';
 import '../../domain/entities/vehicle_entity.dart';
 import '../../domain/entities/vehicle_enums.dart';
 import '../bloc/add_vehicle_bloc.dart';
@@ -66,11 +67,20 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                     context.go(AppRoutes.garage);
                   }
                 },
-                onLogService: () {
-                  showAppSnackbar(
-                    context,
-                    'Service logging is coming in the next update.',
+                onLogService: () async {
+                  final vehicle = state.createdVehicle!;
+                  final result = await context.push<LogServiceResult>(
+                    AppRoutes.logServicePath(vehicle.id),
+                    extra: LogServiceRouteArgs(
+                      vehicleTitle: vehicle.displayTitle,
+                      latestOdometerKm: vehicle.latestOdometerKm,
+                      latestOdometerDate: vehicle.latestOdometerAt,
+                    ),
                   );
+                  if (!context.mounted) return;
+                  if (result != null) {
+                    showAppSnackbar(context, result.snackbarMessage);
+                  }
                   if (context.canPop()) {
                     context.pop(true);
                   } else {

@@ -1,0 +1,1037 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/comfort/comfort_cubit.dart';
+import '../../../../core/widgets/design_system.dart';
+import '../../domain/entities/service_key.dart';
+import '../../domain/entities/service_log_entity.dart';
+import '../../domain/entities/service_log_inputs.dart';
+import '../../domain/validators/service_log_validator.dart';
+import '../bloc/log_service_bloc.dart';
+import '../bloc/log_service_event.dart';
+import '../bloc/log_service_state.dart';
+
+/// Result returned when [LogServicePage] finishes and pops back to the caller.
+class LogServiceResult {
+  const LogServiceResult({
+    required this.savedOffline,
+    required this.snackbarMessage,
+    required this.logs,
+  });
+
+  final bool savedOffline;
+  final String snackbarMessage;
+  final List<ServiceLogEntity> logs;
+}
+
+/// Optional route arguments passed when opening [LogServicePage].
+class LogServiceRouteArgs {
+  const LogServiceRouteArgs({
+    required this.vehicleTitle,
+    this.latestOdometerKm,
+    this.latestOdometerDate,
+  });
+
+  final String vehicleTitle;
+  final int? latestOdometerKm;
+  final DateTime? latestOdometerDate;
+}
+
+/// Section D Log a service 4-step wizard + D6 Service logged completion
+/// (Figma `48:212`, `51:274`, `51:296`, `51:318`, `51:342`, `51:373`, `101:703`, `170:761`).
+class LogServicePage extends StatefulWidget {
+  const LogServicePage({super.key});
+
+  @override
+  State<LogServicePage> createState() => _LogServicePageState();
+}
+
+class _LogServicePageState extends State<LogServicePage> {
+  final TextEditingController _odometerController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
+  final FocusNode _odometerFocusNode = FocusNode();
+  bool _showMoreServices = false;
+
+  @override
+  void dispose() {
+    _odometerController.dispose();
+    _notesController.dispose();
+    _odometerFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _handleBack(LogServiceState state) {
+    HapticFeedback.selectionClick();
+    if (state.step > 1 && !state.isSaved) {
+      context.read<LogServiceBloc>().add(const LogServiceStepBack());
+      return;
+    }
+    if (context.canPop()) {
+      context.pop();
+    }
+  }
+
+  Future<void> _pickDate(LogServiceState state) async {
+    final now = DateTime.now();
+    final initial = state.serviceDate ?? DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1990),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      helpText: 'Date of service',
+    );
+    if (picked != null && mounted) {
+      HapticFeedback.selectionClick();
+      context.read<LogServiceBloc>().add(LogServiceDateChanged(picked));
+    }
+  }
+
+  String _onlineSnackbarText(LogServiceState state) {
+    if (state.includesOilService) {
+      return 'Service saved. Engine oil is up to date.';
+    }
+    if (state.selectedServices.length == 1) {
+      return 'Service saved. ${state.selectedServices.first.historyLabel} logged.';
+    }
+    return 'Service saved.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+
+    return BlocConsumer<LogServiceBloc, LogServiceState>(
+      listenWhen: (prev, next) =>
+          prev.status != next.status ||
+          prev.odometerText != next.odometerText,
+      listener: (context, state) {
+        if (_odometerController.text != state.odometerText) {
+          _odometerController.text = state.odometerText;
+        }
+        if (state.status == LogServiceStatus.savedOffline && context.canPop()) {
+          HapticFeedback.mediumImpact();
+          context.pop(
+            LogServiceResult(
+              savedOffline: true,
+              snackbarMessage:
+                  "Saved on your phone. It'll sync when you're back online.",
+              logs: state.savedLogs,
+            ),
+          );
+        }
+      },
+      builder: (context, state) {
+        if (state.status == LogServiceStatus.savedOnline) {
+          return _ServiceLoggedSuccessView(
+            state: state,
+            onDone: () {
+              HapticFeedback.lightImpact();
+              if (context.canPop()) {
+                context.pop(
+                  LogServiceResult(
+                    savedOffline: false,
+                    snackbarMessage: _onlineSnackbarText(state),
+                    logs: state.savedLogs,
+                  ),
+                );
+              }
+            },
+          );
+        }
+
+        return Scaffold(
+          backgroundColor: c.stage,
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.md,
+                    AppSpacing.xl,
+                    AppSpacing.xl,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight:
+                          constraints.maxHeight -
+                          AppSpacing.md -
+                          AppSpacing.xl,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _WizardHeader(
+                            step: state.step,
+                            onBack: () => _handleBack(state),
+                          ),
+                          const SizedBox(height: AppSpacing.base),
+                          _StepProgressBar(currentStep: state.step, total: 4),
+                          const SizedBox(height: AppSpacing.base),
+                          if (state.errorMessage != null) ...[
+                            AppBanner(
+                              type: AppBannerType.error,
+                              message: state.errorMessage!,
+                            ),
+                            const SizedBox(height: AppSpacing.base),
+                          ],
+                          Expanded(
+                            child: switch (state.step) {
+                              1 => _buildStep1(context, state),
+                              2 => _buildStep2(context, state),
+                              3 => _buildStep3(context, state),
+                              _ => _buildStep4(context, state),
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// D1 · Log a service: what was done (Figma `48:212`).
+  Widget _buildStep1(BuildContext context, LogServiceState state) {
+    final c = context.colors;
+    final primaryKeys = ServiceKey.values.where((k) => k.isPrimaryTile).toList();
+    final extraKeys = ServiceKey.values.where((k) => !k.isPrimaryTile).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('What was done?', style: AppTypography.display(c.ink)),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Pick everything on the receipt.',
+          style: AppTypography.body(c.muted),
+        ),
+        const SizedBox(height: AppSpacing.base),
+        _ServiceTileGrid(
+          keys: primaryKeys,
+          selected: state.selectedServices,
+          onToggle: (key) {
+            HapticFeedback.selectionClick();
+            context.read<LogServiceBloc>().add(LogServiceKeyToggled(key));
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
+        InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            setState(() => _showMoreServices = !_showMoreServices);
+          },
+          borderRadius: BorderRadius.circular(AppRadii.sm),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _showMoreServices ? 'Fewer services' : 'More services',
+                  style: AppTypography.label(c.accent),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  _showMoreServices
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: c.accent,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_showMoreServices) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _ServiceTileGrid(
+            keys: extraKeys,
+            selected: state.selectedServices,
+            onToggle: (key) {
+              HapticFeedback.selectionClick();
+              context.read<LogServiceBloc>().add(LogServiceKeyToggled(key));
+            },
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        const Spacer(),
+        AppButton(
+          label: 'Next',
+          onPressed: () {
+            context.read<LogServiceBloc>().add(
+              const LogServiceStep1Submitted(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  /// D2 / D2e · Log a service: when (Figma `51:274`, `51:296`).
+  Widget _buildStep2(BuildContext context, LogServiceState state) {
+    final c = context.colors;
+    final selectedDate = state.serviceDate ?? DateTime.now();
+    final hasError = state.dateError != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('When was it done?', style: AppTypography.h1(c.ink)),
+        const SizedBox(height: AppSpacing.base),
+        Text('Date of service', style: AppTypography.label(c.ink)),
+        const SizedBox(height: 6),
+        Semantics(
+          button: true,
+          label: 'Date of service',
+          value: ServiceLogValidator.formatDisplayDate(selectedDate),
+          child: InkWell(
+            key: const Key('service_date_picker_field'),
+            onTap: () => _pickDate(state),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 52),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                border: Border.all(
+                  color: hasError ? c.overdue : c.line,
+                  width: hasError ? 2 : 1.5,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      ServiceLogValidator.formatDisplayDate(selectedDate),
+                      style: AppTypography.body(c.ink),
+                    ),
+                  ),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 18,
+                    color: hasError ? c.overdue : c.muted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          hasError ? state.dateError! : 'The date on the receipt',
+          style: AppTypography.small(hasError ? c.overdue : c.muted),
+        ),
+        const Spacer(),
+        AppButton(
+          label: 'Next',
+          onPressed: () {
+            context.read<LogServiceBloc>().add(
+              const LogServiceStep2Submitted(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  /// D3 / D3c · Log a service: odometer + lower/jump confirmation (Figma `51:318`, `51:342`).
+  Widget _buildStep3(BuildContext context, LogServiceState state) {
+    final c = context.colors;
+    final confirming = state.needsConfirmation;
+    final hasError = state.odometerError != null;
+    final latestKm = state.effectiveLatestKm;
+
+    final String helperText;
+    final Color helperColor;
+    if (hasError) {
+      helperText = state.odometerError!;
+      helperColor = c.overdue;
+    } else if (confirming) {
+      helperText =
+          state.pendingConfirmationReason ==
+              OdometerConfirmationReason.unusualJump
+          ? 'Much higher than your last reading'
+          : 'Lower than your last reading';
+      helperColor = c.warn;
+    } else if (latestKm != null) {
+      final datePart = state.latestOdometerDate != null
+          ? ' on ${ServiceLogValidator.formatDisplayDate(state.latestOdometerDate!)}'
+          : '';
+      helperText =
+          'Optional. Last reading: ${ServiceLogValidator.formatKm(latestKm)} km$datePart';
+      helperColor = c.muted;
+    } else {
+      helperText = 'Optional. Enter whole kilometres from your dashboard.';
+      helperColor = c.muted;
+    }
+
+    final enteredKm =
+        state.parsedOdometerKm ??
+        ServiceLogValidator.parseOptionalOdometer(state.odometerText).value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('What did the odometer say?', style: AppTypography.h1(c.ink)),
+        const SizedBox(height: AppSpacing.base),
+        Text(
+          'Odometer at the service (km)',
+          style: AppTypography.label(c.ink),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          key: const Key('service_odometer_input'),
+          controller: _odometerController,
+          focusNode: _odometerFocusNode,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]'))],
+          style: AppTypography.body(c.ink),
+          onChanged: (value) {
+            context.read<LogServiceBloc>().add(
+              LogServiceOdometerChanged(value),
+            );
+          },
+          decoration: InputDecoration(
+            hintText: 'e.g. 53 400',
+            hintStyle: AppTypography.body(c.muted),
+            filled: true,
+            fillColor: c.surface,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              borderSide: BorderSide(
+                color: hasError
+                    ? c.overdue
+                    : (confirming ? c.warn : c.line),
+                width: (hasError || confirming) ? 2 : 1.5,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              borderSide: BorderSide(
+                color: hasError
+                    ? c.overdue
+                    : (confirming ? c.warn : c.accent),
+                width: 2,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(helperText, style: AppTypography.small(helperColor)),
+        if (confirming && enteredKm != null) ...[
+          const SizedBox(height: AppSpacing.base),
+          _OdometerConfirmationCard(
+            enteredKm: enteredKm,
+            latestKm: latestKm,
+            latestDate: state.latestOdometerDate,
+            reason: state.pendingConfirmationReason!,
+            serverMessage: state.confirmationMessage,
+            onConfirm: () {
+              HapticFeedback.lightImpact();
+              context.read<LogServiceBloc>().add(
+                const LogServiceOdometerConfirmed(),
+              );
+            },
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        const Spacer(),
+        if (confirming)
+          AppButton(
+            label: 'Change the reading',
+            onPressed: () {
+              context.read<LogServiceBloc>().add(
+                const LogServiceOdometerConfirmationCleared(),
+              );
+              _odometerFocusNode.requestFocus();
+            },
+          )
+        else ...[
+          AppButton(
+            label: 'Next',
+            onPressed: () {
+              context.read<LogServiceBloc>().add(
+                const LogServiceStep3Submitted(),
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Center(
+            child: TextButton(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                context.read<LogServiceBloc>().add(
+                  const LogServiceOdometerSkipped(),
+                );
+              },
+              child: Text(
+                "Skip, I don't know",
+                style: AppTypography.label(c.accent),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// D4 · Log a service: check and save (Figma `51:373`).
+  Widget _buildStep4(BuildContext context, LogServiceState state) {
+    final c = context.colors;
+    final includesOil = state.includesOilService;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          includesOil ? 'One last question' : 'Check and save',
+          style: AppTypography.h1(c.ink),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          includesOil
+              ? "Was the oil the grade in your owner's manual?"
+              : 'Review your service details before saving.',
+          style: AppTypography.body(c.ink),
+        ),
+        if (includesOil) ...[
+          const SizedBox(height: AppSpacing.base),
+          AppOptionTile(
+            label: 'Yes',
+            hint: 'Reminders use the normal interval',
+            selected: state.oilSpecAnswer == OilSpecAnswer.yes,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              context.read<LogServiceBloc>().add(
+                const LogServiceOilSpecChanged(OilSpecAnswer.yes),
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppOptionTile(
+            label: 'No',
+            hint:
+                "We won't use the normal oil interval. Check your manual for when to change it next.",
+            selected: state.oilSpecAnswer == OilSpecAnswer.no,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              context.read<LogServiceBloc>().add(
+                const LogServiceOilSpecChanged(OilSpecAnswer.no),
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppOptionTile(
+            label: 'Not sure',
+            hint:
+                "We won't use the normal oil interval. We'll ask you to check your manual.",
+            selected: state.oilSpecAnswer == OilSpecAnswer.notSure,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              context.read<LogServiceBloc>().add(
+                const LogServiceOilSpecChanged(OilSpecAnswer.notSure),
+              );
+            },
+          ),
+        ],
+        const SizedBox(height: AppSpacing.base),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(AppRadii.banner),
+            boxShadow: AppShadows.card,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("YOU'RE SAVING", style: AppTypography.overline(c.muted)),
+              const SizedBox(height: 6),
+              Text(_buildSummaryLine(state), style: AppTypography.small(c.ink)),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.base),
+        AppTextField(
+          label: 'Notes (optional)',
+          controller: _notesController,
+          hintText: 'e.g. Garage name or parts used',
+          onChanged: (value) {
+            context.read<LogServiceBloc>().add(LogServiceNotesChanged(value));
+          },
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const Spacer(),
+        AppButton(
+          label: 'Save service',
+          isLoading: state.isSubmitting,
+          onPressed: () {
+            context.read<LogServiceBloc>().add(const LogServiceSubmitted());
+          },
+        ),
+      ],
+    );
+  }
+
+  String _buildSummaryLine(LogServiceState state) {
+    final services = state.selectedServices
+        .map((k) => k.historyLabel)
+        .join(', ');
+    final date = ServiceLogValidator.formatDisplayDate(
+      state.serviceDate ?? DateTime.now(),
+    );
+    final parts = <String>[
+      services,
+      date,
+      if (state.parsedOdometerKm != null)
+        '${ServiceLogValidator.formatKm(state.parsedOdometerKm!)} km',
+    ];
+    return parts.join(' · ');
+  }
+}
+
+class _WizardHeader extends StatelessWidget {
+  const _WizardHeader({required this.step, required this.onBack});
+
+  final int step;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      children: [
+        Semantics(
+          button: true,
+          label: 'Back',
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: c.surface,
+              shape: BoxShape.circle,
+              boxShadow: AppShadows.card,
+            ),
+            child: Material(
+              color: Colors.transparent,
+              shape: const CircleBorder(),
+              child: InkWell(
+                onTap: onBack,
+                customBorder: const CircleBorder(),
+                child: Icon(Icons.chevron_left_rounded, size: 24, color: c.ink),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Log a service', style: AppTypography.label(c.ink)),
+              Text('Step $step of 4', style: AppTypography.caption(c.muted)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StepProgressBar extends StatelessWidget {
+  const _StepProgressBar({required this.currentStep, required this.total});
+
+  final int currentStep;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      children: [
+        for (var i = 1; i <= total; i++) ...[
+          Expanded(
+            child: Container(
+              height: 6,
+              decoration: BoxDecoration(
+                color: i <= currentStep ? c.accent : c.line,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+          if (i < total) const SizedBox(width: 6),
+        ],
+      ],
+    );
+  }
+}
+
+class _ServiceTileGrid extends StatelessWidget {
+  const _ServiceTileGrid({
+    required this.keys,
+    required this.selected,
+    required this.onToggle,
+  });
+
+  final List<ServiceKey> keys;
+  final List<ServiceKey> selected;
+  final ValueChanged<ServiceKey> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = 12.0;
+    final rows = <Widget>[];
+    for (var i = 0; i < keys.length; i += 2) {
+      final first = keys[i];
+      final second = i + 1 < keys.length ? keys[i + 1] : null;
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _ServiceCardTile(
+                serviceKey: first,
+                selected: selected.contains(first),
+                onTap: () => onToggle(first),
+              ),
+            ),
+            const SizedBox(width: gap),
+            Expanded(
+              child: second != null
+                  ? _ServiceCardTile(
+                      serviceKey: second,
+                      selected: selected.contains(second),
+                      onTap: () => onToggle(second),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      );
+      if (i + 2 < keys.length) {
+        rows.add(const SizedBox(height: gap));
+      }
+    }
+    return Column(children: rows);
+  }
+}
+
+class _ServiceCardTile extends StatelessWidget {
+  const _ServiceCardTile({
+    required this.serviceKey,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ServiceKey serviceKey;
+  final bool selected;
+  final VoidCallback onTap;
+
+  IconData _iconFor(ServiceKey key) {
+    return switch (key) {
+      ServiceKey.engineOilAndFilter => Icons.oil_barrel_outlined,
+      ServiceKey.engineOil => Icons.water_drop_outlined,
+      ServiceKey.tyreRotation => Icons.directions_car_outlined,
+      ServiceKey.brakeInspection => Icons.speed_outlined,
+      ServiceKey.cabinAirFilter => Icons.air_outlined,
+      ServiceKey.engineAirFilter => Icons.filter_alt_outlined,
+      ServiceKey.brakeFluid => Icons.opacity_outlined,
+      ServiceKey.other => Icons.build_outlined,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: serviceKey.tileLabel,
+      child: Material(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: selected
+                  ? Border.all(color: c.accent, width: 2)
+                  : Border.all(color: Colors.transparent, width: 2),
+              boxShadow: AppShadows.card,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: selected ? c.accent : c.card,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    selected ? Icons.check_rounded : _iconFor(serviceKey),
+                    size: 18,
+                    color: selected ? c.onAccent : c.accent,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(serviceKey.tileLabel, style: AppTypography.label(c.ink)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// D3c · Lower mileage / unusual jump inline confirmation card (Figma `51:342`).
+class _OdometerConfirmationCard extends StatelessWidget {
+  const _OdometerConfirmationCard({
+    required this.enteredKm,
+    required this.latestKm,
+    required this.latestDate,
+    required this.reason,
+    required this.serverMessage,
+    required this.onConfirm,
+  });
+
+  final int enteredKm;
+  final int? latestKm;
+  final DateTime? latestDate;
+  final OdometerConfirmationReason reason;
+  final String? serverMessage;
+  final VoidCallback onConfirm;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final enteredLabel = '${ServiceLogValidator.formatKm(enteredKm)} km';
+    final latestLabel = latestKm != null
+        ? '${ServiceLogValidator.formatKm(latestKm!)} km'
+        : 'your last reading';
+
+    final title = reason == OdometerConfirmationReason.unusualJump
+        ? '$enteredLabel is much higher than $latestLabel'
+        : '$enteredLabel is lower than $latestLabel';
+
+    final String subtitle;
+    if (latestKm != null) {
+      final datePart = latestDate != null
+          ? ' on ${ServiceLogValidator.formatShortDate(latestDate!)}'
+          : '';
+      subtitle = 'Last reading: $latestLabel$datePart.';
+    } else {
+      subtitle =
+          serverMessage ?? 'Double-check this reading before saving.';
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(AppRadii.banner),
+        boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: c.warnTint,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text('!', style: AppTypography.captionBold(c.warn)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppTypography.label(c.ink)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: AppTypography.caption(c.muted)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          AppButton(
+            label: 'Yes, $enteredLabel is right',
+            variant: AppButtonVariant.secondary,
+            onPressed: onConfirm,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// D6 · Service logged completion screen (Figma `101:703`).
+class _ServiceLoggedSuccessView extends StatefulWidget {
+  const _ServiceLoggedSuccessView({required this.state, required this.onDone});
+
+  final LogServiceState state;
+  final VoidCallback onDone;
+
+  @override
+  State<_ServiceLoggedSuccessView> createState() =>
+      _ServiceLoggedSuccessViewState();
+}
+
+class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _scale = Tween<double>(
+      begin: 0.6,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    final reduceMotion = context.read<ComfortCubit>().state.reduceMotion;
+    if (reduceMotion) {
+      _controller.value = 1.0;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final state = widget.state;
+    final reduceMotion = context.select(
+      (ComfortCubit cubit) => cubit.state.reduceMotion,
+    );
+
+    final primaryService = state.selectedServices.isNotEmpty
+        ? state.selectedServices.map((k) => k.historyLabel).join(', ')
+        : 'Service';
+    final dateLabel = ServiceLogValidator.formatDisplayDate(
+      state.serviceDate ?? DateTime.now(),
+    );
+    final metaParts = <String>[
+      dateLabel,
+      if (state.parsedOdometerKm != null)
+        '${ServiceLogValidator.formatKm(state.parsedOdometerKm!)} km',
+      if (state.vehicleTitle.isNotEmpty) state.vehicleTitle,
+    ];
+
+    final subtitle = state.includesOilService &&
+            state.oilSpecAnswer == OilSpecAnswer.yes
+        ? 'Engine oil is up to date. Your reminders have been refreshed.'
+        : 'Your service history and reminders have been updated.';
+
+    final burst = SvgPicture.asset(
+      'assets/images/success_burst.svg',
+      width: 168,
+      height: 168,
+    );
+
+    return Scaffold(
+      backgroundColor: c.stage,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            children: [
+              const Spacer(),
+              if (reduceMotion)
+                burst
+              else
+                ScaleTransition(scale: _scale, child: burst),
+              const SizedBox(height: AppSpacing.base),
+              Text(
+                'Service logged',
+                textAlign: TextAlign.center,
+                style: AppTypography.h1(c.ink),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: AppTypography.body(c.muted),
+              ),
+              const SizedBox(height: AppSpacing.base),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(AppRadii.banner),
+                  boxShadow: AppShadows.card,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(primaryService, style: AppTypography.label(c.ink)),
+                    const SizedBox(height: 4),
+                    Text(
+                      metaParts.join(' · '),
+                      style: AppTypography.caption(c.muted),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              AppButton(label: 'Done', onPressed: widget.onDone),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

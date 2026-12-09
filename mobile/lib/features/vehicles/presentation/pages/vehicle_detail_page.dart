@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/widgets/design_system.dart';
+import '../../../service_logs/presentation/cubit/service_history_cubit.dart';
+import '../../../service_logs/presentation/pages/log_service_page.dart';
+import '../../../service_logs/presentation/widgets/service_history_section.dart';
 import '../../domain/entities/vehicle_entity.dart';
 import '../../domain/entities/vehicle_enums.dart';
 import '../../domain/entities/vehicle_inputs.dart';
@@ -48,6 +51,27 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
     );
     if (updated == true) {
       _hasChanges = true;
+    }
+  }
+
+  Future<void> _openLogService(VehicleEntity vehicle) async {
+    final result = await context.push<LogServiceResult>(
+      AppRoutes.logServicePath(vehicle.id),
+      extra: LogServiceRouteArgs(
+        vehicleTitle: vehicle.displayTitle,
+        latestOdometerKm: vehicle.latestOdometerKm,
+        latestOdometerDate: vehicle.latestOdometerAt,
+      ),
+    );
+    if (result != null && mounted) {
+      _hasChanges = true;
+      await Future.wait([
+        context.read<VehicleDetailCubit>().loadVehicle(widget.vehicleId),
+        context.read<ServiceHistoryCubit>().loadHistory(widget.vehicleId),
+      ]);
+      if (mounted) {
+        showAppSnackbar(context, result.snackbarMessage);
+      }
     }
   }
 
@@ -175,23 +199,22 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
                     reminders: state.reminders,
                     onEditCar: () => _openEditSheet(vehicle),
                     onFindMechanic: () => context.go(AppRoutes.mechanics),
-                    onLogService: () {
-                      showAppSnackbar(
-                        context,
-                        'Service logging is coming in the next update.',
-                      );
-                    },
+                    onLogService: () => _openLogService(vehicle),
                   ),
                   VehicleDetailTab.overview => _OverviewTabBody(
                     vehicle: vehicle,
                     onEdit: () => _openEditSheet(vehicle),
                     onDelete: () => _confirmDelete(vehicle),
                   ),
-                  VehicleDetailTab.history => _HistoryTabBody(
-                    onLogService: () {
-                      showAppSnackbar(
-                        context,
-                        'Service history is coming in the next update.',
+                  VehicleDetailTab.history => ServiceHistorySection(
+                    onLogService: () => _openLogService(vehicle),
+                    onRetry: () => context
+                        .read<ServiceHistoryCubit>()
+                        .loadHistory(widget.vehicleId),
+                    onConflictResolved: () {
+                      _hasChanges = true;
+                      context.read<VehicleDetailCubit>().loadVehicle(
+                        widget.vehicleId,
                       );
                     },
                   ),
@@ -669,39 +692,6 @@ class _OverviewTabBody extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _HistoryTabBody extends StatelessWidget {
-  const _HistoryTabBody({required this.onLogService});
-
-  final VoidCallback onLogService;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(AppRadii.banner),
-        boxShadow: AppShadows.card,
-      ),
-      child: Column(
-        children: [
-          Text('No services logged yet', style: AppTypography.label(c.ink)),
-          const SizedBox(height: 6),
-          Text(
-            'Your past oil changes, tyre rotations, and inspections will show here newest first.',
-            textAlign: TextAlign.center,
-            style: AppTypography.small(c.muted),
-          ),
-          const SizedBox(height: AppSpacing.base),
-          AppButton(label: 'Log a service', onPressed: onLogService),
-        ],
-      ),
     );
   }
 }
