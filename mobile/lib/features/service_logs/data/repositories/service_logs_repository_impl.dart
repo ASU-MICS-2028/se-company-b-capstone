@@ -23,10 +23,12 @@ class ServiceLogsRepositoryImpl implements ServiceLogsRepository {
     required LocalSyncStore localStore,
     required SyncQueueService syncQueue,
     required NetworkInfo networkInfo,
+    DateTime Function()? clock,
   }) : _remote = remote,
        _localStore = localStore,
        _syncQueue = syncQueue,
-       _networkInfo = networkInfo {
+       _networkInfo = networkInfo,
+       _clock = clock ?? DateTime.now {
     _syncQueue.registerExecutor(
       SyncOperationType.serviceLog,
       _executeQueuedServiceLog,
@@ -41,6 +43,7 @@ class ServiceLogsRepositoryImpl implements ServiceLogsRepository {
   final LocalSyncStore _localStore;
   final SyncQueueService _syncQueue;
   final NetworkInfo _networkInfo;
+  final DateTime Function() _clock;
 
   Future<void> _executeQueuedServiceLog(SyncQueueItem item) async {
     final created = await _remote.createServiceLog(
@@ -103,24 +106,26 @@ class ServiceLogsRepositoryImpl implements ServiceLogsRepository {
     CreateServiceLogInput input,
   ) async {
     // ADR-007: save locally to SQLite first before attempting network upload.
+    // Mark in-flight so concurrent `syncNow` triggers never duplicate this POST.
     final payload = input.toJson();
     final queued = await _syncQueue.enqueue(
       vehicleId: vehicleId,
       operationType: SyncOperationType.serviceLog,
       payload: payload,
+      markInFlight: true,
     );
 
-    final connected = await _networkInfo.isConnected;
-    if (!connected) {
-      return Success(
-        SaveServiceLogOutcome(
-          logs: ServiceLogDto.fromQueueItem(queued),
-          savedOffline: true,
-        ),
-      );
-    }
-
     try {
+      final connected = await _networkInfo.isConnected;
+      if (!connected) {
+        return Success(
+          SaveServiceLogOutcome(
+            logs: ServiceLogDto.fromQueueItem(queued),
+            savedOffline: true,
+          ),
+        );
+      }
+
       final created = await _remote.createServiceLog(vehicleId, payload);
       await _localStore.upsertCachedServiceLogs(
         created.map((dto) => dto.toCacheRecord()).toList(),
@@ -156,6 +161,8 @@ class ServiceLogsRepositoryImpl implements ServiceLogsRepository {
         );
       }
       return Err(_mapApiError(e));
+    } finally {
+      _syncQueue.endInFlight(queued.clientId);
     }
   }
 
@@ -178,30 +185,40 @@ class ServiceLogsRepositoryImpl implements ServiceLogsRepository {
     int vehicleId,
     CreateOdometerReadingInput input,
   ) async {
-    final payload = input.toJson();
+    // Always stamp capture time (UTC) when enqueued so readings saved offline
+    // preserve the time they were taken rather than the later sync time.
+    final capturedAt = (input.readAt ?? _clock()).toUtc();
+    final stampedInput = CreateOdometerReadingInput(
+      odometerKm: input.odometerKm,
+      readAt: capturedAt,
+      confirmLower: input.confirmLower,
+      confirmJump: input.confirmJump,
+    );
+    final payload = stampedInput.toJson();
     final queued = await _syncQueue.enqueue(
       vehicleId: vehicleId,
       operationType: SyncOperationType.odometerReading,
       payload: payload,
+      markInFlight: true,
     );
 
-    final connected = await _networkInfo.isConnected;
-    if (!connected) {
-      return Success(
-        SaveOdometerReadingOutcome(
-          reading: OdometerReadingEntity(
-            clientId: queued.clientId,
-            vehicleId: vehicleId,
-            odometerKm: input.odometerKm,
-            readAt: input.readAt ?? queued.createdAt,
-            syncStatus: SyncStatus.pending,
-          ),
-          savedOffline: true,
-        ),
-      );
-    }
-
     try {
+      final connected = await _networkInfo.isConnected;
+      if (!connected) {
+        return Success(
+          SaveOdometerReadingOutcome(
+            reading: OdometerReadingEntity(
+              clientId: queued.clientId,
+              vehicleId: vehicleId,
+              odometerKm: input.odometerKm,
+              readAt: capturedAt,
+              syncStatus: SyncStatus.pending,
+            ),
+            savedOffline: true,
+          ),
+        );
+      }
+
       final created = await _remote.createOdometerReading(vehicleId, payload);
       await _syncQueue.markSynced(queued.clientId);
       return Success(
@@ -214,7 +231,7 @@ class ServiceLogsRepositoryImpl implements ServiceLogsRepository {
             clientId: queued.clientId,
             vehicleId: vehicleId,
             odometerKm: input.odometerKm,
-            readAt: input.readAt ?? queued.createdAt,
+            readAt: capturedAt,
             syncStatus: SyncStatus.pending,
           ),
           savedOffline: true,
@@ -235,6 +252,8 @@ class ServiceLogsRepositoryImpl implements ServiceLogsRepository {
         );
       }
       return Err(_mapApiError(e));
+    } finally {
+      _syncQueue.endInFlight(queued.clientId);
     }
   }
 

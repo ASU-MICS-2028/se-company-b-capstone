@@ -55,11 +55,18 @@ class SyncQueueService {
 
   StreamSubscription<bool>? _connectivitySub;
   SyncQueueSnapshot _snapshot = const SyncQueueSnapshot();
+  final Set<String> _inFlightClientIds = <String>{};
   bool _isSyncing = false;
   int _sequence = 0;
 
   SyncQueueSnapshot get currentSnapshot => _snapshot;
   Stream<SyncQueueSnapshot> get stream => _controller.stream;
+
+  bool isInFlight(String clientId) => _inFlightClientIds.contains(clientId);
+
+  void endInFlight(String clientId) {
+    _inFlightClientIds.remove(clientId);
+  }
 
   void registerExecutor(
     SyncOperationType type,
@@ -85,15 +92,24 @@ class SyncQueueService {
   }
 
   /// Persists a new queued write as `pending` in SQLite immediately.
+  ///
+  /// Pass [markInFlight] = `true` when the caller will immediately attempt an
+  /// online POST for this item so concurrent [syncNow] passes skip it until
+  /// [endInFlight] is called.
   Future<SyncQueueItem> enqueue({
     required int vehicleId,
     required SyncOperationType operationType,
     required Map<String, dynamic> payload,
     String? clientId,
+    bool markInFlight = false,
   }) async {
     final now = _clock().toUtc();
+    final id = clientId ?? generateClientId(operationType.wire);
+    if (markInFlight) {
+      _inFlightClientIds.add(id);
+    }
     final item = SyncQueueItem(
-      clientId: clientId ?? generateClientId(operationType.wire),
+      clientId: id,
       vehicleId: vehicleId,
       operationType: operationType,
       payloadJson: jsonEncode(payload),
@@ -150,6 +166,9 @@ class SyncQueueService {
       final now = _clock().toUtc();
 
       for (final item in pending) {
+        if (_inFlightClientIds.contains(item.clientId)) {
+          continue;
+        }
         if (!ignoreBackoff &&
             item.nextAttemptAt != null &&
             item.nextAttemptAt!.isAfter(now)) {
@@ -158,6 +177,7 @@ class SyncQueueService {
         final executor = _executors[item.operationType];
         if (executor == null) continue;
 
+        _inFlightClientIds.add(item.clientId);
         try {
           await executor(item);
           await _store.upsertQueueItem(
@@ -213,6 +233,8 @@ class SyncQueueService {
               ),
             );
           }
+        } finally {
+          _inFlightClientIds.remove(item.clientId);
         }
       }
     } finally {
