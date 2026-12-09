@@ -8,6 +8,7 @@ import '../../domain/mechanic_display.dart';
 import '../cubit/mechanic_profile_cubit.dart';
 import '../cubit/mechanic_profile_state.dart';
 import '../widgets/contact_sheet.dart';
+import '../widgets/not_checked_section.dart' show verificationTag;
 
 /// F7 · Mechanic profile, F8 · Contact (sheet), F9 · Not available,
 /// F10 · Availability unknown (US-11).
@@ -261,7 +262,7 @@ class _SelfReportedSectionState extends State<_SelfReportedSection> {
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          'Self-reported by the mechanic',
+                          'Not checked by Nkenten yet',
                           style: AppTypography.caption(c.muted),
                         ),
                       ],
@@ -275,11 +276,11 @@ class _SelfReportedSectionState extends State<_SelfReportedSection> {
                 ],
               ),
               if (_expanded) ...[
-                const SizedBox(height: AppSpacing.md),
-                const AppTag(kind: AppTagKind.selfReported),
                 for (final s in widget.services) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.md),
                   Text(s.label, style: AppTypography.small(c.ink)),
+                  const SizedBox(height: AppSpacing.xs),
+                  AppTag(kind: verificationTag(s.verification)),
                 ],
               ],
             ],

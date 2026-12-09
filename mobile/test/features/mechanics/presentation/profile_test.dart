@@ -107,15 +107,25 @@ void main() {
         findsOneWidget,
       );
 
-      // Self-reported skills stay collapsed, then show with the dashed tag.
-      expect(find.text('1 more skill, not checked'), findsOneWidget);
+      // Unchecked skills stay collapsed, then each shows its own tag:
+      // self-reported or pending, never one label for both.
+      expect(find.text('2 more skills, not checked'), findsOneWidget);
+      expect(find.text('Not checked by Nkenten yet'), findsOneWidget);
+      expect(find.text('Self-reported by the mechanic'), findsNothing);
       expect(find.text('Diagnostics'), findsNothing);
-      await tester.tap(find.text('1 more skill, not checked'));
+      await tester.tap(find.text('2 more skills, not checked'));
       await tester.pumpAndSettle();
       expect(find.text('Diagnostics'), findsOneWidget);
+      expect(find.text('Electrical'), findsOneWidget);
       expect(
         find.byWidgetPredicate(
           (w) => w is AppTag && w.kind == AppTagKind.selfReported,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AppTag && w.kind == AppTagKind.pending,
         ),
         findsOneWidget,
       );
