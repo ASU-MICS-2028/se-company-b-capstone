@@ -1,0 +1,22 @@
+{
+  "version": "1",
+  "listings": "data/eval/mechanics-eval.json",
+  "note": "Test Case Register (planning guide, section 5). Each scenario is one driver request. Judges grade every candidate either strategy returns, using the judge sheet from `tools/eval/evaluate.py sheet`. Context is in `situation`; judges read it, the ranking strategies do not.",
+  "scenarios": [
+    {"id": "S01", "service": "brake_service", "neighbourhood": "Osu", "radius_km": 10, "urgency": "high", "situation": "Brakes grinding on the way to work; needs someone today."},
+    {"id": "S02", "service": "oil_service", "neighbourhood": "Osu", "radius_km": 10, "urgency": "low", "situation": "Routine oil change due next week; flexible on timing."},
+    {"id": "S03", "service": "tyre_service", "neighbourhood": "Labone", "radius_km": 10, "urgency": "high", "situation": "Slow puncture, spare already fitted; wants it fixed this morning."},
+    {"id": "S04", "service": "brake_service", "neighbourhood": "East Legon", "radius_km": 10, "urgency": "medium", "situation": "Brake warning light came on yesterday; can drive carefully for a day."},
+    {"id": "S05", "service": "oil_service", "neighbourhood": "Madina", "radius_km": 10, "urgency": "low", "situation": "Oil reminder shows Approaching; wants a trusted shop."},
+    {"id": "S06", "service": "tyre_service", "neighbourhood": "Spintex", "radius_km": 10, "urgency": "medium", "situation": "Uneven tyre wear noticed; wants rotation and a check this week."},
+    {"id": "S07", "service": "transmission", "neighbourhood": "Achimota", "radius_km": 20, "urgency": "medium", "situation": "Gearbox slipping; prefers a properly assessed specialist over the nearest shop."},
+    {"id": "S08", "service": "brake_service", "neighbourhood": "Kaneshie", "radius_km": 10, "urgency": "high", "situation": "Soft brake pedal; does not want to drive far."},
+    {"id": "S09", "service": "oil_service", "neighbourhood": "Dansoman", "radius_km": 20, "urgency": "low", "situation": "Overdue oil change after travel; any good shop within reach."},
+    {"id": "S10", "service": "suspension_steering", "neighbourhood": "Airport Residential", "radius_km": 10, "urgency": "medium", "situation": "Knocking over speed bumps; wants a diagnosis this week."},
+    {"id": "S11", "service": "tyre_service", "neighbourhood": "Tema Community 1", "radius_km": 20, "urgency": "high", "situation": "Tyre sidewall bulge; needs a replacement today."},
+    {"id": "S12", "service": "battery_electrical", "neighbourhood": "Adenta", "radius_km": 20, "urgency": "high", "situation": "Car won't start some mornings; needs a battery check today."},
+    {"id": "S13", "service": "brake_service", "neighbourhood": "Madina", "radius_km": 20, "urgency": "low", "situation": "Brake inspection reminder is due; happy to book ahead."},
+    {"id": "S14", "service": "cooling_system", "neighbourhood": "East Legon", "radius_km": 20, "urgency": "high", "situation": "Temperature gauge climbing in traffic; needs help soon."},
+    {"id": "S15", "service": "oil_service", "neighbourhood": "Kasoa", "radius_km": 20, "urgency": "medium", "situation": "Oil change plus a general check before a long trip this weekend."}
+  ]
+}

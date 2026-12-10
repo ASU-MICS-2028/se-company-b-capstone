@@ -15,6 +15,8 @@ from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+from app.modules.mechanics.ranking import DISTANCE_ONLY, RankingStrategy
+
 EARTH_RADIUS_KM = 6371.0
 RADIUS_STEPS_KM = (10, 20, 40)
 DEFAULT_RADIUS_KM = 10
@@ -172,12 +174,6 @@ def neighbourhood_origin(name: str, neighbourhoods: Iterable[Neighbourhood]) -> 
 # --- Search -----------------------------------------------------------------------------
 
 
-def _sort_key(m: Match) -> tuple:
-    # Distance (rounded), then newest report first with missing last, then stable ID.
-    newest_first = -m.reported_at.timestamp() if m.reported_at else math.inf
-    return (m.distance_km, newest_first, m.mechanic_id)
-
-
 # Empty-result wording agreed on #33 (US-10). The API sends it; the screens show it as-is.
 MSG_NONE_HERE = "No assessed mechanics here yet"
 MSG_NONE_WITHIN_MAX = "No assessed {service} mechanics within {radius} km yet"
@@ -212,8 +208,13 @@ def search(
     include_unavailable: bool = False,
     now: datetime,
     demo_mode: bool,
+    ranking: RankingStrategy = DISTANCE_ONLY,
 ) -> SearchResult:
-    """Filter and rank one snapshot of listings at a single evaluation time ``now`` (UTC)."""
+    """Filter and rank one snapshot of listings at a single evaluation time ``now`` (UTC).
+
+    ``ranking`` orders each list. The default is the spec's distance-only order; other
+    strategies (ranking.py) are for offline evaluation until the team adopts one.
+    """
     if radius_km not in RADIUS_STEPS_KM:
         raise MatchingError("invalid_radius", f"Radius must be one of {RADIUS_STEPS_KM} km")
     category = categories.get(service)
@@ -265,8 +266,8 @@ def search(
         else:
             not_assessed.append(match)
 
-    assessed.sort(key=_sort_key)
-    not_assessed.sort(key=_sort_key)
+    assessed = ranking.rank(assessed, radius_km=radius_km, now=now)
+    not_assessed = ranking.rank(not_assessed, radius_km=radius_km, now=now)
 
     suggest, message = _empty_result(category, radius_km, assessed, hidden_assessed)
 
