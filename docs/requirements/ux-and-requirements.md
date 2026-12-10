@@ -4,7 +4,7 @@ Nkenten Technologies · ICS 530 Software Engineering Essentials · Sprint 1, 22�
 
 Alice Iris Kare Acquah and Elise Kennedy-Angbo · First draft for review
 
-> Source: the Google Doc "AutoCare Sprint 1: UX and Requirements" (22–23 November 2026), copied here for #42 so the team can review it in the repo. Changed since that draft: Ama's car is now the demo car decided in #32 (2025 Toyota Corolla, petrol sedan, US-market, catalogue V03), and W1 is updated to match (#71). The low-fidelity wireframe images stay in the Google Doc; the current hi-fi screens are in [Figma](https://www.figma.com/design/JnVicS805fFgcOiNPTDPW6).
+> Source: the Google Doc "AutoCare Sprint 1: UX and Requirements" (22–23 November 2026), copied here for #42 so the team can review it in the repo. Changed since that draft: Ama's car is now the demo car decided in #32 (2025 Toyota Corolla, petrol sedan, US-market, catalogue V03), and W1 is updated to match (#71). The low-fidelity wireframe images stay in the Google Doc; the current hi-fi screens are in [Figma](https://www.figma.com/design/JnVicS805fFgcOiNPTDPW6), exported with workflow diagrams for W1 to W3 in [docs/ux](../ux/README.md).
 
 # Scope and assumptions
 
@@ -37,7 +37,7 @@ Three people use the MVP: a driver who needs a mechanic and a record of her serv
 
 # Core workflows
 
-Three workflows cover the MVP, one per persona. Each names the screens it passes through.
+Three workflows cover the MVP, one per persona. Each names the screens it passes through. Diagrams of all three, with the Figma frame for each step, are in [docs/ux](../ux/README.md#workflow-diagrams).
 
 ## W1. Ama gets an explained service reminder
 
@@ -181,6 +181,8 @@ The Figma designs include screens that the Sprint 1 stories did not cover. The s
 | FR-22 | Store comfort settings per user and apply them on every screen. | US-20 | 10 Dec |
 
 # Wireframes: the five MVP screens
+
+The Sprint 1 low-fidelity versions are described below. Every current hi-fi screen is exported to [docs/ux](../ux/README.md).
 
 Low-fidelity, at 360 px phone width. Grey fill marks the main action on each screen. Square brackets mark placeholder data; the real rules and demo mechanics come from Germain and Isaac's seed data.
 
