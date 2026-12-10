@@ -68,6 +68,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | List complaints | admin | US-14 · Admin: complaints |
 | `POST` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | Record complaint | admin | US-14 |
 | `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
+| `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
 
 ## Seed fields → API (#35)
 
@@ -932,6 +933,38 @@ Response:
 }
 ```
 
+
+## USSD
+
+### POST `/api/v1/ussd` — USSD screens
+
+- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). Demo garages keep their DEMO label, and their last screen says no call or SMS is sent (D-007). No SMS is sent in this version.
+- **Auth:** gateway signature. `X-USSD-Signature` is the hex HMAC-SHA256 of `X-USSD-Timestamp + "." + raw body`, keyed with `USSD_GATEWAY_SECRET`. Timestamps more than 300 s old are rejected.
+- **Supports:** US-22 (demo scope) · USSD U1–U9
+- **Success:** `200`. Every `message` is 160 characters or fewer.
+- **Errors:** `401 invalid_signature` · `503 ussd_disabled` (no secret set)
+
+Request (sent by the gateway). `path` holds everything typed since AutoCare was chosen; `0` on the area menu means "More":
+
+```json
+{
+  "session_id": "nalo:8f2c",
+  "phone": "233200000000",
+  "network": "MTN",
+  "input": "1",
+  "path": ["1", "1"],
+  "simulated": false
+}
+```
+
+Response:
+
+```json
+{
+  "message": "Checked, 10 km of Osu:\n1. DEMO Kojo Auto Works 0km\n2. DEMO Labone Brake & Tyre… 1.6km (busy)",
+  "end": false
+}
+```
 
 ## Admin
 
