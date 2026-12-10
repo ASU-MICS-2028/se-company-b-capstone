@@ -34,7 +34,7 @@ Not delivered:
 | Completed by the sprint end | 0 on time, 8 late, a median of 2.5 days late (max 3) |
 | Dropped (closed as not planned) | 5 |
 | Still open on 3 Dec | 2 |
-| By priority (done of planned) | high 5 of 10, medium 3 of 4 |
+| By priority (done of planned) | high 5 of 10, medium 3 of 4, no priority 0 of 1 (#93, dropped) |
 
 | Owner | Tasks | Done on time | Done late | Still open |
 |---|---|---|---|---|
