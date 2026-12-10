@@ -108,8 +108,9 @@ def _short(name: str) -> str:
 
 
 def _line(m: Found) -> str:
-    busy = "" if m.availability == "available" else f" ({m.availability})"
-    return f"{_short(m.name)} {m.distance_km:g}km{busy}"
+    # Only flag what should put a caller off; "unknown" is spelled out on the detail screen.
+    flag = f" ({m.availability})" if m.availability in ("busy", "unavailable") else ""
+    return f"{_short(m.name)} {m.distance_km:g}km{flag}"
 
 
 def _detail(m: Found) -> str:

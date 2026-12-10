@@ -84,7 +84,7 @@ def test_brakes_in_osu_lists_checked_mechanics_then_details(client, db):
     osu = area_path(client, "1", "Osu")
     results = screen(client, *osu)
     assert results["end"] is False
-    assert "1. DEMO Kojo Auto Works" in results["message"]
+    assert "1. DEMO Kojo Auto Works 0km\n" in results["message"]  # available: no flag
     detail = screen(client, *osu, "1")
     assert detail["end"] is True
     assert detail["message"].startswith("DEMO Kojo Auto Works\nOsu, 0 km\nAvailable now")
