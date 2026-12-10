@@ -40,6 +40,8 @@ class ApiClient {
     return _decodeObject(response, authenticated: authenticated);
   }
 
+  /// GET for endpoints that return a top-level JSON array
+  /// (e.g. `/service-categories`, `/neighbourhoods`).
   Future<List<dynamic>> getList(
     String path, {
     Map<String, String>? queryParameters,

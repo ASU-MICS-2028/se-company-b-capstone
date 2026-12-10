@@ -8,6 +8,8 @@ import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
+import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
@@ -32,17 +34,25 @@ class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
 
+class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
+
 void main() {
   late _InMemoryTokenStorage storage;
   late SessionCubit sessionCubit;
   late _MockAuthRepository authRepository;
   late _MockVehiclesRepository vehiclesRepository;
+  late _MockGetSearchOptions getSearchOptions;
 
   setUp(() {
     storage = _InMemoryTokenStorage();
     sessionCubit = SessionCubit(storage);
     authRepository = _MockAuthRepository();
     vehiclesRepository = _MockVehiclesRepository();
+    getSearchOptions = _MockGetSearchOptions();
+    when(() => getSearchOptions()).thenAnswer(
+      (_) async =>
+          const Success(SearchOptions(services: [], neighbourhoods: [])),
+    );
 
     when(() => vehiclesRepository.listVehicles()).thenAnswer(
       (_) async => const Success([]),
@@ -79,6 +89,8 @@ void main() {
       garageCubitFactory: () => GarageCubit(vehiclesRepository),
       vehicleDetailCubitFactory: () => VehicleDetailCubit(vehiclesRepository),
       addVehicleBlocFactory: () => AddVehicleBloc(vehiclesRepository),
+      findMechanicCubitFactory: () =>
+          FindMechanicCubit(getSearchOptions: getSearchOptions),
     );
     addTearDown(router.dispose);
 
@@ -92,10 +104,7 @@ void main() {
 
     await tester.tap(find.text('Mechanics'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Assessed mechanic search (US-08 to US-11) will appear here.'),
-      findsOneWidget,
-    );
+    expect(find.text('Find a mechanic'), findsOneWidget);
 
     await tester.tap(find.text('Account'));
     await tester.pumpAndSettle();
