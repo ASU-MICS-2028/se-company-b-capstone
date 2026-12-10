@@ -29,7 +29,7 @@ One case per acceptance criterion, taken word for word from the story issues (#5
 |---|---|---|---|
 | AT-US02-1 | I'm logged in, and the 2014 Corolla petrol sedan is in the catalogue (`V01`) | I enter its make, model, year, powertrain and an odometer of 142,000 km, then save | The car appears in my garage · it's linked to catalogue `V01` (the API response has `catalogue_id: "V01"`) · because `V01` has no supported rules, no rule activates and each reminder shows "Schedule unknown" with a manual or mechanic link (rule spec, RT-12), never a guessed schedule |
 | AT-US02-2 | I'm logged in, and a 2016 Nissan Almera isn't in the catalogue | I enter it and save | The car is saved and appears in my garage · it's marked as manual (`catalogue_id` is null) · I'm told reminders may be limited |
-| AT-US02-1b | I'm logged in, and the 2025 Corolla petrol sedan, US-market, is in the catalogue (`V03`, rules R01–R05) | I register it with market US, body style sedan, in normal use, last oil meeting the spec, at 48,000 km, then log its earlier oil and filter service: 1 Jun 2026, 40,000 km, specified oil | The car is linked to `V03` and its reminders are supported (`reminder_support: "supported"`) · the earlier service saves without a lower-mileage prompt (D-006) · the oil reminder (R01) shows **Up to date** (`state: ok`), due 1 Jun 2027 or 56,093 km, whichever comes first, with its threshold and source (rule spec worked example) · R03, R04 and R05 show **Unknown** with a prompt to log their last service, because no service anchors them yet (rule spec, evaluation steps 3–4) · no card shows "Schedule unknown" · R02 doesn't appear (normal use). Until the reminder screen ships (US-05, #56), check `GET /api/v1/vehicles/{id}/reminders` |
+| AT-US02-1b | I'm logged in, and the 2025 Corolla petrol sedan, US-market, is in the catalogue (`V03`, rules R01–R05) | I register it with market US, body style sedan, in normal use, last oil meeting the spec, the handbook confirmed, at 48,000 km, then log its earlier oil and filter service: 1 Jun 2026, 40,000 km, specified oil | The car is linked to `V03` and its reminders are supported (`reminder_support: "supported"`) (without the handbook confirmation no rule applies and the car shows as limited: rule spec, applicability) · the earlier service saves without a lower-mileage prompt (D-006) · the oil reminder (R01) shows **Up to date** (`state: ok`), due 1 Jun 2027 or 56,093 km, whichever comes first, with its threshold and source (rule spec worked example) · R03, R04 and R05 show **Unknown** with a prompt to log their last service, because no service anchors them yet (rule spec, evaluation steps 3–4) · no card shows "Schedule unknown" · R02 doesn't appear (normal use). Until the reminder screen ships (US-05, #56), check `GET /api/v1/vehicles/{id}/reminders` |
 | AT-US02-3a | I'm on the Register vehicle form | I enter an odometer of `-5` and press save | Save is blocked · a message explains the odometer can't be negative · no vehicle is created |
 | AT-US02-3b | I'm on the Register vehicle form | I leave the odometer blank and press save | Save is blocked · a message asks for the odometer reading · no vehicle is created |
 | AT-US02-3c | I'm on the Register vehicle form | I enter an odometer of `1000001`, then (separately) `1.5`, and press save | Save is blocked each time · a message explains the odometer must be whole kilometres from 0 to 1,000,000 · no vehicle is created (D-002) |
@@ -55,18 +55,20 @@ The three open questions from the first draft were answered on #88 and logged in
 
 ## Results
 
+The rows below are the **API-level run** of 10 Dec 2026 (local server, freshly seeded). The in-app run on the Flutter screens (#118–#120) is still to do for #85; record it as new rows with the device and build.
+
 | ID | Date | Build | Result | Evidence | Defect |
 |---|---|---|---|---|---|
-| AT-US01-1 | | | | | |
-| AT-US01-2 | | | | | |
-| AT-US01-3 | | | | | |
-| AT-US02-1 | | | | | |
-| AT-US02-1b | | | | | |
-| AT-US02-2 | | | | | |
-| AT-US02-3a | | | | | |
-| AT-US02-3b | | | | | |
-| AT-US02-3c | | | | | |
-| AT-US04-1 | | | | | |
-| AT-US04-2 | | | | | |
-| AT-US04-3 | | | | | |
-| AT-US04-4 | | | | | |
+| AT-US01-1 | 2026-12-10 | API, `dev` `955fe4b` | Pass | `201`, token returned, `/me` 200, garage empty | – |
+| AT-US01-2 | 2026-12-10 | API, `dev` `955fe4b` | Pass | `409 account_exists` "An account with this email exists"; original login 200 | – |
+| AT-US01-3 | 2026-12-10 | API, `dev` `955fe4b` | Pass | local `0…` form of an existing `+233…` number → `409 account_exists`, "An account with this phone number exists", `field: phone` | – |
+| AT-US02-1 | 2026-12-10 | API, `dev` `955fe4b` | Pass | `catalogue_id: V01`, `limited`; reminders `schedule: unknown`, card links to the manual | – |
+| AT-US02-1b | 2026-12-10 | API, `dev` `955fe4b` | Pass | with the handbook confirmed: `V03`, `supported`; back-dated service `201`; R01 `ok`, due 2027-06-01 / 56,093.44 km; R03–R05 `unknown`; no R02 | – |
+| AT-US02-2 | 2026-12-10 | API, `dev` `955fe4b` | Pass | `catalogue_id: null`, `limited` | – |
+| AT-US02-3a | 2026-12-10 | API, `dev` `955fe4b` | Pass | `-5` → `422`, field `odometer_km`; no vehicle created | – |
+| AT-US02-3b | 2026-12-10 | API, `dev` `955fe4b` | Pass | missing → `422`, field `odometer_km`; no vehicle created | – |
+| AT-US02-3c | 2026-12-10 | API, `dev` `955fe4b` | Pass | `1000001` and `1.5` → `422`, field `odometer_km`; no vehicle created | – |
+| AT-US04-1 | 2026-12-10 | API, `dev` `955fe4b` | Pass | `201`; history has 2 entries, newest first, with the note | – |
+| AT-US04-2 | 2026-12-10 | API, `dev` `955fe4b` | Pass | `409 odometer_lower_than_latest`, nothing saved; `confirm_lower: true` → `201` | – |
+| AT-US04-3 | 2026-12-10 | API, `dev` `955fe4b` | Pass | tomorrow → `400 future_date`, nothing saved; today → `201` | – |
+| AT-US04-4 | 2026-12-10 | API, `dev` `955fe4b` | Pass | +50,000 km → `409 odometer_jump_unusual`, nothing saved; `confirm_jump: true` → `201`. Registration reading was today, not yesterday; the API counts it as one day | – |
