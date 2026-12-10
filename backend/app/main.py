@@ -14,6 +14,7 @@ from app.modules.mechanics.router import router as mechanics_router
 from app.modules.reminders.router import prompts as minder_prompts_router
 from app.modules.reminders.router import router as reminders_router
 from app.modules.service_logs.router import router as service_logs_router
+from app.modules.ussd.router import router as ussd_router
 from app.modules.vehicles.router import router as vehicles_router
 
 app = FastAPI(
@@ -32,6 +33,7 @@ for r in (
     minder_prompts_router,
     mechanics_router,
     admin_router,
+    ussd_router,
 ):
     app.include_router(r, prefix="/api/v1")
 

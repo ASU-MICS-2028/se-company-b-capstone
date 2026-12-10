@@ -37,6 +37,7 @@ REAL = {
     ("get", "/vehicles/1/minder-prompts"),
     ("post", "/vehicles/1/minder-prompts"),
     ("post", "/vehicles/1/minder-prompts/1/clear"),
+    ("post", "/ussd"),  # test_ussd.py (US-22, shared USSD gateway)
 }
 
 ROUTES = [
