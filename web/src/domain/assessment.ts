@@ -35,20 +35,17 @@ export function servicesOf(m: AdminMechanic): MechanicService[] {
   return [...m.assessed_services, ...m.other_services]
 }
 
-/** Start the editor from what is saved. Until #157 returns them per service, an assessed
- * service borrows the listing's assessor and basis. */
+/** Start the editor from what is saved. Each service keeps its own assessor and basis (#184);
+ * nothing is borrowed from the listing, so saving one service never rewrites another's (#160 review). */
 export function toDrafts(m: AdminMechanic): ServiceDraft[] {
-  return servicesOf(m).map((s) => {
-    const assessed = s.verification === 'assessed'
-    return {
-      category: s.category,
-      label: s.label,
-      verification: s.verification,
-      assessor: s.assessor ?? (assessed ? (m.assessor ?? '') : ''),
-      assessedOn: s.assessed_on ?? '',
-      basis: s.basis ?? (assessed ? (m.assessment_basis ?? '') : ''),
-    }
-  })
+  return servicesOf(m).map((s) => ({
+    category: s.category,
+    label: s.label,
+    verification: s.verification,
+    assessor: s.assessor ?? '',
+    assessedOn: s.assessed_on ?? '',
+    basis: s.basis ?? '',
+  }))
 }
 
 /** Switching a service to Assessed pre-fills today's date (Figma H2); the assessor stays empty. */
@@ -84,9 +81,11 @@ export function changedDrafts(original: ServiceDraft[], drafts: ServiceDraft[]):
   return drafts.filter((d, i) => !same(d, original[i]))
 }
 
-/** Save stays disabled until something changed and every service is valid (Elise's rule). */
+/** Save stays disabled until something changed and every changed service is valid (Elise's rule).
+ * Services the admin didn't touch are left as they are, so old data can't block a save. */
 export function canSave(original: ServiceDraft[], drafts: ServiceDraft[], now = new Date()): boolean {
-  return changedDrafts(original, drafts).length > 0 && drafts.every((d) => problemOf(d, now) === null)
+  const changed = changedDrafts(original, drafts)
+  return changed.length > 0 && changed.every((d) => problemOf(d, now) === null)
 }
 
 /** The listing's overall status follows its services (Figma H2s): any assessed service makes
@@ -95,17 +94,35 @@ export function overallFrom(drafts: ServiceDraft[]): {
   status: Exclude<AssessmentStatus, 'suspended'>
   latest: ServiceDraft | null
 } {
-  const assessed = drafts
-    .filter((d) => d.verification === 'assessed')
-    .sort((a, b) => b.assessedOn.localeCompare(a.assessedOn))
-  if (assessed.length) return { status: 'assessed', latest: assessed[0] }
+  const assessed = drafts.filter((d) => d.verification === 'assessed')
+  if (assessed.length) {
+    // The most recent assessment that says who and when (older records may lack an assessor).
+    const latest = assessed
+      .filter((d) => d.assessor.trim() && d.assessedOn)
+      .sort((a, b) => b.assessedOn.localeCompare(a.assessedOn))[0]
+    return { status: 'assessed', latest: latest ?? null }
+  }
   if (drafts.some((d) => d.verification === 'pending')) return { status: 'pending', latest: null }
   return { status: 'self_reported', latest: null }
 }
 
-function overallInput(drafts: ServiceDraft[]): AssessmentInput {
+function overallInput(m: AdminMechanic, drafts: ServiceDraft[]): AssessmentInput {
   const { status, latest } = overallFrom(drafts)
-  if (!latest) return { assessment_status: status }
+  // No longer assessed: clear the old who/when/basis, so the driver profile doesn't still
+  // say "Assessed 15 Nov" (#160 review, point 2). The API keeps any field that is left out.
+  if (status !== 'assessed') {
+    return { assessment_status: status, assessor: null, assessed_on: null, assessment_basis: null }
+  }
+  // Assessed, but no service says who (older records): keep the listing's own stored values.
+  // The API needs an assessor and date whenever the status is assessed.
+  if (!latest) {
+    return {
+      assessment_status: status,
+      assessor: m.assessor,
+      assessed_on: m.assessed_on,
+      assessment_basis: m.assessment_basis,
+    }
+  }
   return {
     assessment_status: status,
     assessor: latest.assessor.trim(),
@@ -128,7 +145,7 @@ export function buildAssessment(m: AdminMechanic, original: ServiceDraft[], draf
   })
   const overall: AssessmentInput = isSuspended(m)
     ? { assessment_status: 'suspended', suspension_reason: m.suspension_reason }
-    : overallInput(drafts)
+    : overallInput(m, drafts)
   return { ...overall, services }
 }
 
@@ -150,7 +167,7 @@ export function suspendInput(reason: string): AssessmentInput {
 
 /** Lifting a suspension restores the status its services give it. */
 export function reinstateInput(m: AdminMechanic): AssessmentInput {
-  return overallInput(toDrafts(m))
+  return overallInput(m, toDrafts(m))
 }
 
 export function isSuspended(m: Pick<AdminMechanic, 'assessment_status'>): boolean {

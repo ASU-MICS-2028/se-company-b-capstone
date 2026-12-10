@@ -150,3 +150,63 @@ it('the Save confirm summarises each change', () => {
   expect(saveTitle([assessed])).toBe('Mark Brake service as Assessed?')
   expect(saveTitle([assessed, draft()])).toBe('Save 2 changes?')
 })
+
+describe('#160 review: each service keeps its own assessor', () => {
+  const twoAssessors = mechanic({
+    assessor: 'Efua', // the listing shows the most recent assessment
+    assessed_on: '2026-11-15',
+    assessed_services: [
+      { category: 'brake_service', label: 'Brakes', verification: 'assessed', assessed_on: '2026-11-01', assessor: 'Kofi', basis: 'Pads on a test car' },
+      { category: 'battery_electrical', label: 'Electrical', verification: 'assessed', assessed_on: '2026-11-15', assessor: 'Efua', basis: null },
+    ],
+    other_services: [],
+  })
+
+  it('editing only the Brakes basis sends Kofi, never the listing assessor', () => {
+    const original = toDrafts(twoAssessors)
+    expect(original.map((d) => d.assessor)).toEqual(['Kofi', 'Efua'])
+    const drafts = original.map((d) => (d.category === 'brake_service' ? { ...d, basis: 'Pads and discs on a test car' } : d))
+    const body = buildAssessment(twoAssessors, original, drafts)
+    expect(body.services).toEqual([
+      { category: 'brake_service', verification: 'assessed', assessor: 'Kofi', assessed_on: '2026-11-01', basis: 'Pads and discs on a test car' },
+    ])
+    expect(summarize(drafts[0])).toBe('Brakes: Assessed by Kofi, 1 Nov 2026')
+    // The listing still names the most recent assessment.
+    expect(body).toMatchObject({ assessor: 'Efua', assessed_on: '2026-11-15' })
+  })
+
+  it('a service with no basis stays empty instead of copying the listing basis', () => {
+    expect(toDrafts(twoAssessors)[1].basis).toBe('')
+  })
+
+  it('an untouched service with no assessor (old data) does not block saving another one', () => {
+    const old = mechanic({
+      assessed_services: [
+        { category: 'brake_service', label: 'Brakes', verification: 'assessed', assessed_on: '2026-11-01', assessor: null, basis: null },
+      ],
+      other_services: [
+        { category: 'diagnostics', label: 'Diagnostics', verification: 'self_reported', assessed_on: null, assessor: null, basis: null },
+      ],
+    })
+    const original = toDrafts(old)
+    const drafts = original.map((d) => (d.category === 'diagnostics' ? { ...d, verification: 'pending' as const } : d))
+    expect(canSave(original, drafts, NOW)).toBe(true)
+    // No service says who, so the listing keeps its own stored values (the API needs them).
+    expect(buildAssessment(old, original, drafts)).toMatchObject({
+      assessment_status: 'assessed',
+      assessor: old.assessor,
+      assessed_on: old.assessed_on,
+    })
+  })
+
+  it('downgrading every service clears the listing assessment (point 2)', () => {
+    const original = toDrafts(twoAssessors)
+    const drafts = original.map((d) => ({ ...d, verification: 'pending' as const }))
+    expect(buildAssessment(twoAssessors, original, drafts)).toMatchObject({
+      assessment_status: 'pending',
+      assessor: null,
+      assessed_on: null,
+      assessment_basis: null,
+    })
+  })
+})

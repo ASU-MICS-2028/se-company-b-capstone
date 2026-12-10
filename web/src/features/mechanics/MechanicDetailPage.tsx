@@ -183,6 +183,7 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
             <ServiceAssessmentCard
               key={d.category}
               draft={d}
+              changed={changed.includes(d)}
               disabled={busy !== null}
               onChange={(next) => setDrafts(drafts.map((x, j) => (j === i ? next : x)))}
             />

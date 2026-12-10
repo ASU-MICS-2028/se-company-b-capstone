@@ -12,10 +12,24 @@ export function mechanic(overrides: Partial<AdminMechanic> = {}): AdminMechanic 
     assessor: 'Nkenten demo assessor (fictional)',
     assessment_basis: 'Fictional sprint fixture. Service-specific practical assessment.',
     assessed_services: [
-      { category: 'brake_service', label: 'Brake service', verification: 'assessed', assessed_on: '2026-11-15' },
+      {
+        category: 'brake_service',
+        label: 'Brake service',
+        verification: 'assessed',
+        assessed_on: '2026-11-15',
+        assessor: 'Nkenten demo assessor (fictional)',
+        basis: null,
+      },
     ],
     other_services: [
-      { category: 'diagnostics', label: 'Diagnostics', verification: 'self_reported', assessed_on: null },
+      {
+        category: 'diagnostics',
+        label: 'Diagnostics',
+        verification: 'self_reported',
+        assessed_on: null,
+        assessor: null,
+        basis: null,
+      },
     ],
     availability: { status: 'available', reported_status: 'available', reported_at: '2026-11-23T06:00:00Z' },
     contact: { mode: 'demo_dialog', display_name: 'DEMO - Kojo Auto Works', phone: null },

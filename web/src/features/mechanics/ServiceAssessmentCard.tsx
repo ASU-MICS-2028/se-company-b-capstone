@@ -8,11 +8,12 @@ type Props = {
   draft: ServiceDraft
   onChange: (next: ServiceDraft) => void
   disabled?: boolean
+  changed?: boolean // only services the admin edited are checked
 }
 
 /** One service on the H2 screen: Assessed / Pending / Self-reported, and who, when and how. */
-export function ServiceAssessmentCard({ draft, onChange, disabled }: Props) {
-  const problem = problemOf(draft)
+export function ServiceAssessmentCard({ draft, onChange, disabled, changed = true }: Props) {
+  const problem = changed ? problemOf(draft) : null
   const id = `svc-${draft.category}`
   const errorId = `${id}-error`
 

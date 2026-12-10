@@ -32,8 +32,7 @@ export type MechanicService = {
   label: string
   verification: Verification
   assessed_on: string | null // "YYYY-MM-DD"
-  // Per-service assessor and basis: requested on #157. Optional until the API returns them.
-  assessor?: string | null
+  assessor?: string | null // who assessed this service; null unless assessed (#184)
   basis?: string | null
 }
 
