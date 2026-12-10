@@ -806,6 +806,7 @@ Response:
 ### GET `/api/v1/mechanics/search` — Search
 
 - **Purpose:** Query: `service` (required), exactly one origin — `neighbourhood` **or** `lat`+`lng` — `radius_km` 10/20/40 (default 10), `include_unavailable` (default false). Filtering and ranking follow the matching spec (distance to 0.1 km, newest report, stable ID). `hidden_unavailable` counts unavailable matches left out, for the "include unavailable" control. Coordinates are used for the request only: never stored, and redacted (`lat=***&lng=***`) from the server access log.
+- `hidden_assessed` counts the hidden matches assessed for the requested service. Both hidden counts are zero with `include_unavailable=true`.
 - **Empty results (US-10, wording agreed on #33):** the screens show `message` as-is.
   - No assessed match below 40 km: `"No assessed mechanics here yet"`, with `suggest_radius_km` set to the next step (20, then 40).
   - No assessed match at 40 km: `"No assessed {service} mechanics within 40 km yet"` (service label in lower case), and `suggest_radius_km` is null. Not-assessed results are still returned separately.
@@ -844,13 +845,14 @@ Response:
   "not_assessed": [],
   "suggest_radius_km": null,
   "hidden_unavailable": 1,
+  "hidden_assessed": 1,
   "message": null
 }
 ```
 
 ### GET `/api/v1/mechanics/{mechanic_id}` — Mechanic profile
 
-- **Purpose:** Assessed vs other services listed separately; availability with `reported_at` for "updated X hours ago"; contact is a demo dialog for demo records.
+- **Purpose:** Lists assessed and other services separately. Each service includes its own `assessor`, which is null for unassessed services or if no assessor was recorded. Admin listing responses use the same service fields. Availability includes `reported_at` for "updated X hours ago". Contact is a demo dialog for demo records.
 - **Auth:** none
 - **Supports:** US-11 · Mechanic profile
 - **Implemented in:** #107
@@ -875,6 +877,7 @@ Response:
       "label": "Brake service",
       "verification": "assessed",
       "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
       "basis": null
     }
   ],
@@ -884,6 +887,7 @@ Response:
       "label": "Diagnostics",
       "verification": "self_reported",
       "assessed_on": null,
+      "assessor": null,
       "basis": null
     }
   ],
@@ -960,6 +964,7 @@ Response:
           "label": "Brake service",
           "verification": "assessed",
           "assessed_on": "2026-11-15",
+          "assessor": "Nkenten demo assessor (fictional)",
           "basis": null
         }
       ],
@@ -969,6 +974,7 @@ Response:
           "label": "Diagnostics",
           "verification": "self_reported",
           "assessed_on": null,
+          "assessor": null,
           "basis": null
         }
       ],
@@ -1021,6 +1027,7 @@ Response:
       "label": "Brake service",
       "verification": "assessed",
       "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
       "basis": null
     }
   ],
@@ -1030,6 +1037,7 @@ Response:
       "label": "Diagnostics",
       "verification": "self_reported",
       "assessed_on": null,
+      "assessor": null,
       "basis": null
     }
   ],
@@ -1090,6 +1098,7 @@ Response:
       "label": "Brake service",
       "verification": "assessed",
       "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
       "basis": null
     }
   ],
@@ -1099,6 +1108,7 @@ Response:
       "label": "Diagnostics",
       "verification": "self_reported",
       "assessed_on": null,
+      "assessor": null,
       "basis": null
     }
   ],

@@ -101,6 +101,7 @@ class SearchResult:
     not_assessed: tuple[Match, ...]
     suggest_radius_km: int | None
     hidden_unavailable: int  # currently unavailable candidates left out by the filter
+    hidden_assessed: int
     message: str | None
 
 
@@ -190,7 +191,7 @@ def _empty_result(
     """(suggest_radius_km, message) when no assessed mechanic is shown, else (None, None).
 
     If assessed matches exist but were all hidden for being unavailable, offer "Include
-    unavailable" (the screen uses ``hidden_unavailable``) rather than a wider radius.
+    unavailable" (the screen uses ``hidden_assessed``) rather than a wider radius.
     """
     if assessed:
         return None, None
@@ -223,7 +224,7 @@ def search(
     assessed: list[Match] = []
     not_assessed: list[Match] = []
     hidden_unavailable = 0
-    hidden_assessed = 0  # drives the "currently unavailable" message only
+    hidden_assessed = 0
 
     for li in listings:
         if not li.published or li.assessment_status == "suspended":
@@ -279,6 +280,7 @@ def search(
         not_assessed=tuple(not_assessed),
         suggest_radius_km=suggest,
         hidden_unavailable=hidden_unavailable,
+        hidden_assessed=hidden_assessed,
         message=message,
     )
 
