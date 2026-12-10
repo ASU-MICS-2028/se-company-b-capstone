@@ -116,3 +116,7 @@ The branch flow is work branch → `dev` → `staging` → `main`. A push to `st
 **Production** is planned at `https://autocare-prod.mesorablocks.online`. A `vX.Y.Z` tag on the tip of `main` and approval in the GitHub `production` environment will trigger the Coolify build and the same smoke checks. Coolify will issue TLS on first deploy. Each app has its own secrets and app-prefixed SQLite volume. Both use demo data for the final presentation.
 
 Traefik access logging is disabled. Nginx logs paths without query strings, and uvicorn redacts `lat` and `lng`. See [DevOps environments and pipeline](../devops.md).
+
+## Supplemental code map
+
+The [GitDiagram code map](gitdiagram-code-map.jpg) is a generated snapshot of repository components. It shows a driver web path and labels the mobile app by its Android entry point. The system and deployment views above reflect [ADR-006](../adr/006-flutter-clean-architecture-bloc.md), which assigns the driver experience to Flutter and the web console to admins.
