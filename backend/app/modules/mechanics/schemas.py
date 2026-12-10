@@ -23,6 +23,7 @@ class MechanicServiceOut(BaseModel):
     label: str
     verification: Verification
     assessed_on: date | None
+    assessor: str | None = Field(description="Who assessed this service; null unless assessed")
     basis: str | None = Field(
         None, description="What this service's assessment was based on; null unless assessed"
     )
@@ -57,7 +58,10 @@ class SearchResponse(BaseModel):
     suggest_radius_km: Literal[20, 40] | None = Field(description="Set when assessed is empty")
     hidden_unavailable: int = Field(
         0,
-        description="Unavailable matches left out; drives the include-unavailable control",
+        description="All matching mechanics hidden because they reported unavailable",
+    )
+    hidden_assessed: int = Field(
+        description="Checked mechanics hidden because they reported unavailable"
     )
     message: str | None = Field(examples=["No assessed mechanics here yet"])
 

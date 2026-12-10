@@ -285,6 +285,31 @@ def service(body, category):
     )
 
 
+def test_each_service_returns_its_own_assessor(client, db, admin):
+    res = client.put(
+        ASSESS.format("M01"),
+        json=OVERALL
+        | {
+            "services": [
+                BRAKES | {"assessor": "Brake assessor"},
+                BRAKES | {"category": "oil_service", "assessor": "Oil assessor"},
+            ]
+        },
+        headers=admin[1],
+    )
+    assert res.status_code == 200, res.text
+
+    detail = client.get(f"{V}/admin/mechanics/M01", headers=admin[1])
+    assert detail.status_code == 200, detail.text
+    public = client.get(f"{V}/mechanics/M01")
+    assert public.status_code == 200, public.text
+    for body in (detail.json(), public.json()):
+        assert body["assessor"] == OVERALL["assessor"]
+        assert service(body, "brake_service")["assessor"] == "Brake assessor"
+        assert service(body, "oil_service")["assessor"] == "Oil assessor"
+        assert service(body, "diagnostics")["assessor"] is None
+
+
 def test_service_basis_is_saved_logged_and_shown(client, db, admin):
     """Admin Figma H2: each service records what its assessment was based on (#157)."""
     res = client.put(
