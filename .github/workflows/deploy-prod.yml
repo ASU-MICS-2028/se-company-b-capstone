@@ -1,17 +1,84 @@
-name: Deploy production (placeholder)
+name: Deploy production
 
-# Manual trigger only until a hosting target is chosen (ADR-004, status: proposed).
-# Planned trigger: push of a release tag `v*.*.*` on `main`.
+# A release tag vX.Y.Z on `main` deploys production (ADR-004, #146).
+# The `production` GitHub environment needs a reviewer's approval before this
+# job runs. Coolify then builds `main` (the tagged commit) on the VPS, and the
+# job smoke-tests the public URL, as deploy-staging.yml does.
 on:
+  push:
+    tags: ["v*.*.*"]
   workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  COOLIFY_URL: https://coolify.ernejoyson.com
+  COOLIFY_APP: 2gaslxb1pkmftxe8b7cy03jc # autocare-production
+  PROD_URL: https://autocare-prod.mesorablocks.online
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
+    environment:
+      name: production
+      url: https://autocare-prod.mesorablocks.online
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      # TODO: promote the image already tested on staging (same digest, retag as vX.Y.Z), don't rebuild
-      # TODO: deploy to the production host (target TBD, ADR-004); requires environment approval
-      # TODO: run smoke test against https://<prod-host>/api/health
-      - run: echo "Production deploy not configured yet. See docs/devops.md."
+      # Coolify deploys the tip of `main`, so the tag must point at it.
+      # Otherwise production would run something other than the tag says.
+      - name: Check the tag is the tip of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "main: $main  this run: $GITHUB_SHA"
+          test "$main" = "$GITHUB_SHA" || { echo "::error::Tag/ref is not the tip of main. Tag the latest main commit."; exit 1; }
+
+      - name: Trigger Coolify deploy
+        id: trigger
+        env:
+          # ponytail: falls back to the staging token until a production-only token is stored.
+          TOKEN: ${{ secrets.COOLIFY_PROD_TOKEN || secrets.COOLIFY_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "::error::No Coolify token secret (see docs/devops.md)"; exit 1; }
+          id=$(curl -sf -X POST "$COOLIFY_URL/api/v1/deploy" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d "{\"uuid\":\"$COOLIFY_APP\"}" | jq -r '.deployments[0].deployment_uuid')
+          test -n "$id" && test "$id" != null
+          echo "Deployment $id queued"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the build
+        env:
+          TOKEN: ${{ secrets.COOLIFY_PROD_TOKEN || secrets.COOLIFY_TOKEN }}
+          ID: ${{ steps.trigger.outputs.id }}
+        run: |
+          for _ in $(seq 60); do
+            status=$(curl -sf "$COOLIFY_URL/api/v1/deployments/$ID" \
+              -H "Authorization: Bearer $TOKEN" | jq -r .status)
+            echo "status: $status"
+            case "$status" in
+              finished) exit 0 ;;
+              failed|cancelled*) echo "::error::Coolify deployment $status. Logs: $COOLIFY_URL"; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::Timed out waiting for Coolify"; exit 1
+
+      # curl verifies the certificate chain and hostname, so Traefik's default
+      # cert fails this. The first deploy can take a minute to get its
+      # Let's Encrypt certificate, hence the longer retry.
+      - name: Smoke test (HTTPS, health, SPA, docs)
+        run: |
+          for _ in $(seq 18); do
+            curl -sf "$PROD_URL/api/health" | tee health.json && break
+            sleep 10
+          done
+          jq -e '.status == "ok" and .db == "ok"' health.json
+          curl -sf -o /dev/null "$PROD_URL/"
+          curl -sf -o /dev/null "$PROD_URL/docs"
+          curl -sf "$PROD_URL/api/v1/vehicle-models" | jq -e 'length > 0' > /dev/null
+          echo | openssl s_client -connect "${PROD_URL#https://}:443" \
+            -servername "${PROD_URL#https://}" 2>/dev/null | openssl x509 -noout -issuer -enddate
