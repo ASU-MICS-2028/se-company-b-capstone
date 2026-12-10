@@ -61,9 +61,10 @@ jobs:
       - name: Smoke test (HTTPS, health, SPA, docs)
         run: |
           for _ in $(seq 12); do
-            curl -sf "$STAGING_URL/api/health" | tee health.json && break
+            curl -sf -o health.json "$STAGING_URL/api/health" && break
             sleep 10
           done
+          cat health.json; echo
           jq -e '.status == "ok" and .db == "ok"' health.json
           curl -sf -o /dev/null "$STAGING_URL/"
           curl -sf -o /dev/null "$STAGING_URL/docs"

@@ -39,7 +39,7 @@ jobs:
       - name: Trigger Coolify deploy
         id: trigger
         env:
-          # ponytail: falls back to the staging token until a production-only token is stored.
+          # Falls back to the repo-wide token until a production-only one is stored.
           TOKEN: ${{ secrets.COOLIFY_PROD_TOKEN || secrets.COOLIFY_TOKEN }}
         run: |
           test -n "$TOKEN" || { echo "::error::No Coolify token secret (see docs/devops.md)"; exit 1; }
@@ -73,9 +73,10 @@ jobs:
       - name: Smoke test (HTTPS, health, SPA, docs)
         run: |
           for _ in $(seq 18); do
-            curl -sf "$PROD_URL/api/health" | tee health.json && break
+            curl -sf -o health.json "$PROD_URL/api/health" && break
             sleep 10
           done
+          cat health.json; echo
           jq -e '.status == "ok" and .db == "ok"' health.json
           curl -sf -o /dev/null "$PROD_URL/"
           curl -sf -o /dev/null "$PROD_URL/docs"
