@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/comfort/comfort_settings_sheet.dart';
 import '../../../../core/widgets/design_system.dart';
+import '../widgets/slide_to_start.dart';
 
 /// A0 · Welcome screen (Figma `48:68`).
 class WelcomePage extends StatelessWidget {
@@ -22,7 +22,8 @@ class WelcomePage extends StatelessWidget {
             'assets/images/welcome_hero.png',
             fit: BoxFit.cover,
             alignment: Alignment.center,
-            errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF1A2527)),
+            errorBuilder: (_, _, _) =>
+                const ColoredBox(color: Color(0xFF1A2527)),
           ),
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -45,7 +46,9 @@ class WelcomePage extends StatelessWidget {
               builder: (context, constraints) {
                 return SingleChildScrollView(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
                     child: IntrinsicHeight(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
@@ -88,8 +91,9 @@ class WelcomePage extends StatelessWidget {
                             ),
                             const Spacer(),
                             const SizedBox(height: AppSpacing.xl),
-                            _GetStartedPill(
-                              onPressed: () => context.push(AppRoutes.signup),
+                            SlideToStart(
+                              label: 'Get started',
+                              onCompleted: () => context.push(AppRoutes.signup),
                             ),
                             const SizedBox(height: AppSpacing.base),
                             Center(
@@ -175,81 +179,6 @@ class _BrandLockup extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _GetStartedPill extends StatelessWidget {
-  const _GetStartedPill({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        boxShadow: AppShadows.float,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.mediumImpact();
-            onPressed();
-          },
-          borderRadius: BorderRadius.circular(AppRadii.pill),
-          child: SizedBox(
-            height: 56,
-            width: double.infinity,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: const BoxDecoration(
-                      color: AppColors.accent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.directions_car_filled_rounded,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Get started',
-                        style: TextStyle(
-                          fontFamily: AppTypography.bodyFont,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Text(
-                    '›››',
-                    style: TextStyle(
-                      fontFamily: AppTypography.bodyFont,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                      color: AppColors.accent,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

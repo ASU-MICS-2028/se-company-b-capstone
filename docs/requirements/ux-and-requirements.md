@@ -164,6 +164,7 @@ The Figma designs include screens that the Sprint 1 stories did not cover. The s
 | US-28 | As an admin, I want to add a mechanic's listing, so that mechanics who rarely install apps can still join. | Given the add form, when I save, then every service starts as self-reported, the listing is not in driver searches yet, and a sign-in link is texted to the owner. | H6, H6s | After the demo |
 | US-29 | As an admin, I want the admin site to be for staff only, so that drivers and mechanics cannot change listings. | Given a staff account, when I log in, then I see the listings. Given a driver or mechanic account, then I see that the page is for staff only. | H0, H0e, H00 | 10 Dec |
 | US-30 | As a driver, I want demo garages to be clearly marked, so that I never try to reach a garage that does not exist. | Given a demo garage, when it appears anywhere, then it carries a DEMO label, and Contact opens a dialog that sends nothing (D-007). | F3, F5, F7, F8, F10, H1, M1 | 10 Dec |
+| US-31 | As a driver who finds gestures hard, because of a tremor, one hand busy or a screen reader, I want every swipe or slide to have a tap instead, so that I am never locked out of a step. | Given the Welcome screen, when I tap Get started, then it starts the same as sliding the car across. Given TalkBack, then Get started is read as one button with the hint "Slide or tap to start" and opens with a double tap. Given Reduce motion, then the car jumps instead of gliding. | A0 | 10 Dec |
 
 ## New functional requirements
 
@@ -179,6 +180,13 @@ The Figma designs include screens that the Sprint 1 stories did not cover. The s
 | FR-20 | Restrict the admin site to staff accounts. | US-29 | 10 Dec |
 | FR-21 | Mark every demo record and never show a real phone number for one (D-007). | US-30 | 10 Dec |
 | FR-22 | Store comfort settings per user and apply them on every screen. | US-20 | 10 Dec |
+| FR-23 | Offer a single tap for every action that also has a swipe, slide or drag, and give it a screen-reader label. | US-31 | 10 Dec |
+
+## New non-functional requirements
+
+| ID | Quality | Requirement | Proposed target |
+| :---- | :---- | :---- | :---- |
+| NFR-11 | Inclusive input | No step needs a precise gesture or steady hands. Anything that can be slid, swiped or dragged also works with one tap, a screen reader, switch access or a keyboard, and motion follows Reduce motion. This builds on NFR-04 and follows WCAG 2.2 success criteria 2.5.1 (Pointer Gestures) and 2.5.7 (Dragging Movements). | 100% of gesture controls have a one-tap alternative with a screen-reader label, checked by widget tests and a TalkBack pass on W1 and W2 |
 
 # Wireframes: the five MVP screens
 
