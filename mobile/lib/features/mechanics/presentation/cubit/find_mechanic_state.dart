@@ -15,6 +15,8 @@ class FindMechanicState extends Equatable {
     this.serviceId,
     this.neighbourhood = '',
     this.radiusKm = 10,
+    this.unknownNeighbourhood,
+    this.neighbourhoodSuggestions = const [],
   });
 
   final OptionsStatus optionsStatus;
@@ -24,6 +26,10 @@ class FindMechanicState extends Equatable {
   final String? serviceId;
   final String neighbourhood;
   final int radiusKm;
+
+  /// F6: the name we don't cover, shown with [neighbourhoodSuggestions].
+  final String? unknownNeighbourhood;
+  final List<String> neighbourhoodSuggestions;
 
   ServiceCategory? get selectedService {
     for (final s in services) {
@@ -52,6 +58,8 @@ class FindMechanicState extends Equatable {
     String? serviceId,
     String? neighbourhood,
     int? radiusKm,
+    String? Function()? unknownNeighbourhood,
+    List<String>? neighbourhoodSuggestions,
   }) => FindMechanicState(
     optionsStatus: optionsStatus ?? this.optionsStatus,
     services: services ?? this.services,
@@ -60,6 +68,12 @@ class FindMechanicState extends Equatable {
     serviceId: serviceId ?? this.serviceId,
     neighbourhood: neighbourhood ?? this.neighbourhood,
     radiusKm: radiusKm ?? this.radiusKm,
+    // A function, so callers can set it back to null.
+    unknownNeighbourhood: unknownNeighbourhood != null
+        ? unknownNeighbourhood()
+        : this.unknownNeighbourhood,
+    neighbourhoodSuggestions:
+        neighbourhoodSuggestions ?? this.neighbourhoodSuggestions,
   );
 
   @override
@@ -71,5 +85,7 @@ class FindMechanicState extends Equatable {
     serviceId,
     neighbourhood,
     radiusKm,
+    unknownNeighbourhood,
+    neighbourhoodSuggestions,
   ];
 }
