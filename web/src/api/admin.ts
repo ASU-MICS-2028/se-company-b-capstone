@@ -1,5 +1,28 @@
-import type { AdminMechanic, AssessmentStatus, Page } from '../domain/types'
+import type { AdminMechanic, AssessmentInput, AssessmentStatus, Page } from '../domain/types'
 import { apiFetch } from './client'
+
+/** GET /admin/mechanics/{id}: one listing with its change history (newest first). */
+export function getMechanic(token: string, id: string): Promise<AdminMechanic> {
+  return apiFetch<AdminMechanic>(`/admin/mechanics/${encodeURIComponent(id)}`, { token })
+}
+
+/** PUT /admin/mechanics/{id}/assessment: returns the updated listing. */
+export function updateAssessment(token: string, id: string, body: AssessmentInput): Promise<AdminMechanic> {
+  return apiFetch<AdminMechanic>(`/admin/mechanics/${encodeURIComponent(id)}/assessment`, {
+    method: 'PUT',
+    body,
+    token,
+  })
+}
+
+/** PUT /mechanics/{id}/availability: an admin can set it for the mechanic (US-13). */
+export function updateAvailability(
+  token: string,
+  id: string,
+  status: 'available' | 'busy' | 'unavailable',
+): Promise<unknown> {
+  return apiFetch(`/mechanics/${encodeURIComponent(id)}/availability`, { method: 'PUT', body: { status }, token })
+}
 
 export type ListMechanicsQuery = {
   page: number

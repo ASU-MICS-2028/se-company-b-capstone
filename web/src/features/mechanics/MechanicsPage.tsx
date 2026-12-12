@@ -1,17 +1,28 @@
 import { useState } from 'react'
-import { ASSESSMENT_LABELS, availabilityLabel, formatDate, listingState } from '../../domain/mechanics'
+import { Link } from 'react-router'
+import { availabilityLabel, displayName, formatDate, listingState } from '../../domain/mechanics'
 import type { AssessmentStatus } from '../../domain/types'
 import { AssessmentChip, DemoTag, ListingChip } from './StatusChips'
 import { useMechanics } from './useMechanics'
+import { useStatusCounts } from './useStatusCounts'
 
 const PAGE_SIZE = 20
-const FILTERS = Object.keys(ASSESSMENT_LABELS) as AssessmentStatus[]
+// Short chip words from Figma H1; the table chips keep the full labels.
+const FILTERS: { status: AssessmentStatus | undefined; label: string }[] = [
+  { status: undefined, label: 'All' },
+  { status: 'assessed', label: 'Assessed' },
+  { status: 'pending', label: 'Pending' },
+  { status: 'self_reported', label: 'Self-reported' },
+  { status: 'suspended', label: 'Suspended' },
+]
 
 /** US-12: every listing, with demo records labelled (D-007). */
 export function MechanicsPage() {
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState<AssessmentStatus | undefined>(undefined)
+  const [attempt, setAttempt] = useState(0)
   const { state, retry } = useMechanics(page, PAGE_SIZE, status)
+  const counts = useStatusCounts(attempt)
 
   const total = state.kind === 'ready' ? state.page.total : 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -27,23 +38,24 @@ export function MechanicsPage() {
             </p>
           )}
         </div>
-        <label className="filter">
-          Assessment
-          <select
-            value={status ?? ''}
-            onChange={(e) => {
-              setStatus((e.target.value || undefined) as AssessmentStatus | undefined)
+      </div>
+
+      <div className="filter-chips" role="group" aria-label="Filter by assessment">
+        {FILTERS.map((f) => (
+          <button
+            key={f.label}
+            type="button"
+            className="filter-chip"
+            aria-pressed={status === f.status}
+            onClick={() => {
+              setStatus(f.status)
               setPage(1)
             }}
           >
-            <option value="">All</option>
-            {FILTERS.map((s) => (
-              <option key={s} value={s}>
-                {ASSESSMENT_LABELS[s]}
-              </option>
-            ))}
-          </select>
-        </label>
+            {f.label}
+            {counts && ` (${counts[f.status ?? 'all']})`}
+          </button>
+        ))}
       </div>
 
       {state.kind === 'loading' && <p role="status">Loading listings…</p>}
@@ -51,7 +63,14 @@ export function MechanicsPage() {
       {state.kind === 'error' && (
         <div role="alert" className="error">
           {state.message}{' '}
-          <button type="button" className="link" onClick={retry}>
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              retry()
+              setAttempt((n) => n + 1)
+            }}
+          >
             Try again
           </button>
         </div>
@@ -67,12 +86,15 @@ export function MechanicsPage() {
             <caption className="visually-hidden">Mechanic listings</caption>
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Neighbourhood</th>
+                <th scope="col">Garage</th>
+                <th scope="col">Area</th>
                 <th scope="col">Assessment</th>
                 <th scope="col">Assessed on</th>
                 <th scope="col">Availability</th>
-                <th scope="col">Listing</th>
+                <th scope="col">In search</th>
+                <th scope="col">
+                  <span className="visually-hidden">Open</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -80,7 +102,10 @@ export function MechanicsPage() {
               {state.page.items.map((m) => (
                 <tr key={m.id}>
                   <th scope="row">
-                    {m.name} {m.is_demo && <DemoTag />}
+                    <Link className="row-link" to={`/mechanics/${encodeURIComponent(m.id)}`}>
+                      {displayName(m)}
+                    </Link>{' '}
+                    {m.is_demo && <DemoTag />}
                     <div className="muted small">{m.id}</div>
                   </th>
                   <td>{m.neighbourhood}</td>
@@ -95,10 +120,14 @@ export function MechanicsPage() {
                   <td>
                     <ListingChip state={listingState(m)} />
                   </td>
+                  <td className="chevron" aria-hidden="true">
+                    ›
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <p className="muted small table-note">Suspended listings never appear to drivers.</p>
         </div>
       )}
 

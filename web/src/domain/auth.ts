@@ -10,3 +10,10 @@ export function isAdmin(user: User): boolean {
 
 export const NOT_ADMIN_MESSAGE =
   'This console is for AutoCare admins only. Drivers and mechanics, please use the AutoCare app.'
+
+export const WRONG_DETAILS = "That email and password don't match a staff account. Check both and try again."
+
+/** A simple shape check, so "Log in" stays disabled until the email looks complete (Elise's rule). */
+export function looksLikeEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+}
