@@ -17,17 +17,19 @@
 <rect x="0" y="0" width="1920" height="76" fill="url(#headerGrad)"/>
 <g transform="translate(26,17)"><rect width="42" height="42" rx="10" fill="#0D9488"/><path d="M10 29 V13 L23 26.5 V13" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="14" r="3" fill="#FCD34D"/></g>
 <text x="82" y="36" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="start">Nkenten AutoCare — Cloud &amp; System Architecture</text>
-<text x="82" y="57" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#CBD5E1" text-anchor="start">ADR-Driven Architecture · Modular Monolith (FastAPI) · Light Hexagonal Core · Containerised Staging &amp; Production on Contabo VPS (Coolify)</text>
-<g><rect x="1774" y="25" width="120" height="26" rx="13.0" fill="#164E63" stroke="#A5F3FC" stroke-width="1"/><text x="1834.0" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#A5F3FC" text-anchor="middle">ADR-005 Patterns</text></g>
-<g><rect x="1602" y="25" width="164" height="26" rx="13.0" fill="#4C1D95" stroke="#DDD6FE" stroke-width="1"/><text x="1684.0" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#DDD6FE" text-anchor="middle">ADR-004 Contabo+Coolify</text></g>
-<g><rect x="1455" y="25" width="139" height="26" rx="13.0" fill="#312E81" stroke="#C7D2FE" stroke-width="1"/><text x="1524.5" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#C7D2FE" text-anchor="middle">ADR-003 SQLite/Repo</text></g>
-<g><rect x="1320" y="25" width="127" height="26" rx="13.0" fill="#78350F" stroke="#FDE68A" stroke-width="1"/><text x="1383.5" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#FDE68A" text-anchor="middle">ADR-002 Hexagonal</text></g>
-<g><rect x="1192" y="25" width="120" height="26" rx="13.0" fill="#134E4A" stroke="#5EEAD4" stroke-width="1"/><text x="1252.0" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#5EEAD4" text-anchor="middle">ADR-001 Monolith</text></g>
+<text x="82" y="57" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#CBD5E1" text-anchor="start">Flutter driver app · React admin console · FastAPI modular monolith · Contabo VPS via Coolify</text>
+<g><rect x="1009" y="25" width="120" height="26" rx="13" fill="#134E4A" stroke="#5EEAD4" stroke-width="1"/><text x="1069.0" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#5EEAD4" text-anchor="middle">ADR-001 Monolith</text></g>
+<g><rect x="1137" y="25" width="118" height="26" rx="13" fill="#78350F" stroke="#FDE68A" stroke-width="1"/><text x="1196.0" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#FDE68A" text-anchor="middle">ADR-002 Layers</text></g>
+<g><rect x="1263" y="25" width="118" height="26" rx="13" fill="#312E81" stroke="#C7D2FE" stroke-width="1"/><text x="1322.0" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#C7D2FE" text-anchor="middle">ADR-003 SQLite</text></g>
+<g><rect x="1389" y="25" width="119" height="26" rx="13" fill="#4C1D95" stroke="#DDD6FE" stroke-width="1"/><text x="1448.5" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#DDD6FE" text-anchor="middle">ADR-004 Coolify</text></g>
+<g><rect x="1516" y="25" width="120" height="26" rx="13" fill="#164E63" stroke="#A5F3FC" stroke-width="1"/><text x="1576.0" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#A5F3FC" text-anchor="middle">ADR-005 Patterns</text></g>
+<g><rect x="1644" y="25" width="121" height="26" rx="13" fill="#1E3A8A" stroke="#BFDBFE" stroke-width="1"/><text x="1704.5" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#BFDBFE" text-anchor="middle">ADR-006 Flutter</text></g>
+<g><rect x="1773" y="25" width="121" height="26" rx="13" fill="#334155" stroke="#E2E8F0" stroke-width="1"/><text x="1833.5" y="41.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#E2E8F0" text-anchor="middle">ADR-007 Offline</text></g>
 <rect x="24" y="100" width="252" height="766" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6" stroke-dasharray="6 4" filter="url(#cardShadow)"/>
 <rect x="24" y="100" width="252" height="38" rx="14" fill="#EFF6FF"/>
 <rect x="24" y="124" width="252" height="14" fill="#EFF6FF"/>
 <line x1="24" y1="138" x2="276" y2="138" stroke="#BFDBFE" stroke-width="1"/>
-<text x="40" y="124" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#1D4ED8" text-anchor="start">CLIENTS &amp; EDGE BROWSER</text>
+<text x="40" y="124" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#1D4ED8" text-anchor="start">DRIVER &amp; ADMIN CLIENTS</text>
 <rect x="48" y="162" width="212" height="152" rx="11" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" filter="url(#cardShadow)"/>
 <g transform="translate(60,176)"><rect width="36" height="36" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
     <g transform="translate(6,5)" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -37,11 +39,11 @@
       <path d="M13.5 21 c0-3.2 2.2-5.2 5-5.2 s5 2 5 5.2" fill="#FFFFFF"/>
     </g></g>
 <text x="106" y="192" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">Driver (Ama)</text>
-<text x="106" y="208" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#475569" text-anchor="start">Mobile-first Browser</text>
-<text x="60" y="236" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• Register vehicle &amp; odometer</text>
-<text x="60" y="254" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• Log service history</text>
-<text x="60" y="272" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• View explainable reminders</text>
-<text x="60" y="290" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• Search &amp; filter mechanics</text>
+<text x="106" y="208" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#475569" text-anchor="start">Mobile app (Flutter)</text>
+<text x="60" y="236" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• iOS / Android · HTTPS /api/v1/*</text>
+<text x="60" y="254" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• Register vehicles and log services</text>
+<text x="60" y="272" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• View reminders and find mechanics</text>
+<text x="60" y="290" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• Offline saving and sync (ADR-007)</text>
 <rect x="48" y="350" width="212" height="128" rx="11" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" filter="url(#cardShadow)"/>
 <g transform="translate(60,364)"><rect width="36" height="36" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
     <g transform="translate(6,5)" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -51,7 +53,7 @@
       <path d="M16.2 15.8 l1.3 1.3 2.5-2.6" stroke="#1D4ED8" stroke-width="1.6"/>
     </g></g>
 <text x="106" y="380" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">Nkenten Admin</text>
-<text x="106" y="396" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#475569" text-anchor="start">Desktop / Web Browser</text>
+<text x="106" y="396" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#475569" text-anchor="start">Admin console in browser</text>
 <text x="60" y="424" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• Review mechanic listings</text>
 <text x="60" y="442" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• Update assessment status</text>
 <text x="60" y="460" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">• Manage availability &amp; flags</text>
@@ -61,8 +63,8 @@
       <path d="M10 21 s7-5.8 7-11.2 A7 7 0 1 0 3 9.8 C3 15.2 10 21 10 21 Z" fill="#E0F2FE"/>
       <circle cx="10" cy="9.5" r="2.6" fill="#0369A1"/>
     </g></g>
-<text x="98" y="548" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0369A1" text-anchor="start">Browser Geolocation</text>
-<text x="98" y="563" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="500" fill="#475569" text-anchor="start">Client Device API (Opt.)</text>
+<text x="98" y="548" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0369A1" text-anchor="start">Phone Location</text>
+<text x="98" y="563" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="500" fill="#475569" text-anchor="start">iOS / Android location API</text>
 <text x="60" y="590" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#475569" text-anchor="start">• Explicit user consent only</text>
 <text x="60" y="608" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#475569" text-anchor="start">• Held in memory — never stored</text>
 <text x="60" y="626" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#475569" text-anchor="start">• Fallback: named Accra area</text>
@@ -72,8 +74,8 @@
 <text x="60" y="730" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="400" fill="#475569" text-anchor="start">reported services. No login in</text>
 <text x="60" y="746" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="400" fill="#475569" text-anchor="start">MVP; contacted via demo dialog.</text>
 <rect x="48" y="794" width="212" height="52" rx="9" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
-<text x="154" y="815" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#1D4ED8" text-anchor="middle">Same-Origin Web + API</text>
-<text x="154" y="833" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.8" font-weight="600" fill="#475569" text-anchor="middle">HTTPS/TLS · JSON · Bearer JWT</text>
+<text x="154" y="815" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#1D4ED8" text-anchor="middle">HTTPS · JSON API</text>
+<text x="154" y="833" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.8" font-weight="600" fill="#475569" text-anchor="middle">Bearer token (HMAC-SHA256)</text>
 <rect x="348" y="100" width="1206" height="766" rx="16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.0" filter="url(#cardShadow)"/>
 <rect x="348" y="100" width="1206" height="46" rx="16" fill="#0F172A"/>
 <rect x="348" y="130" width="1206" height="16" fill="#0F172A"/>
@@ -89,7 +91,7 @@
       <line x1="6.5" y1="21.5" x2="17.5" y2="21.5"/>
     </g></g>
 <text x="404" y="122" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF" text-anchor="start">CONTABO VPS — Self-Hosted Cloud Infrastructure (Linux)</text>
-<text x="404" y="138" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1" text-anchor="start">Managed by Coolify PaaS · Automatic Let's Encrypt HTTPS · Isolated Docker Compose Deployments</text>
+<text x="404" y="138" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1" text-anchor="start">Coolify builds Docker Compose on the VPS · Traefik terminates HTTPS</text>
 <g><rect x="1468" y="112" width="62" height="22" rx="11.0" fill="#7C3AED"/><text x="1499.0" y="126.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">ADR-004</text></g>
 <rect x="366" y="166" width="162" height="544" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
 <text x="447" y="190" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="800" fill="#5B21B6" text-anchor="middle">COOLIFY INGRESS</text>
@@ -101,26 +103,26 @@
       <path d="M11 11.5 V9.5 a2 2 0 0 1 4 0 v2"/>
     </g></g>
 <text x="447" y="279" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#5B21B6" text-anchor="middle">Traefik Proxy</text>
-<text x="447" y="295" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="middle">Edge Reverse Proxy</text>
+<text x="447" y="295" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="middle">Access logging off</text>
 <line x1="390" y1="308" x2="504" y2="308" stroke="#EDE9FE" stroke-width="1.2"/>
-<text x="447" y="327" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#15803D" text-anchor="middle">Let's Encrypt TLS</text>
+<text x="447" y="327" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#15803D" text-anchor="middle">Let's Encrypt TLS live</text>
 <text x="447" y="343" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Auto cert renewal</text>
-<text x="447" y="364" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10" font-weight="700" fill="#5B21B6" text-anchor="middle">TCP :443 → :80</text>
-<rect x="378" y="410" width="138" height="136" rx="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>
+<text x="447" y="364" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10" font-weight="700" fill="#5B21B6" text-anchor="middle">HTTPS :443 → HTTP :80</text>
+<rect x="372" y="410" width="150" height="136" rx="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>
 <text x="447" y="432" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">Host Routing</text>
 <text x="447" y="454" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#0369A1" text-anchor="middle">Staging Domain</text>
-<text x="447" y="469" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.2" font-weight="600" fill="#475569" text-anchor="middle">autocare-staging.*</text>
+<text x="447" y="469" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="8.0" font-weight="600" fill="#475569" text-anchor="middle">autocare.mesorablocks.online</text>
 <line x1="390" y1="482" x2="504" y2="482" stroke="#E2E8F0" stroke-width="1"/>
-<text x="447" y="502" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803D" text-anchor="middle">Production Domain</text>
-<text x="447" y="517" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.2" font-weight="600" fill="#475569" text-anchor="middle">autocare.*</text>
-<text x="447" y="534" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#64748B" text-anchor="middle">(separate app stack)</text>
+<text x="447" y="502" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803D" text-anchor="middle">Production Domain · Planned</text>
+<text x="447" y="517" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="7.3" font-weight="600" fill="#475569" text-anchor="middle">autocare-prod.mesorablocks.online</text>
+<text x="447" y="534" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#64748B" text-anchor="middle">TLS on first deploy</text>
 <rect x="378" y="568" width="138" height="126" rx="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2" stroke-dasharray="4 3"/>
-<text x="447" y="590" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#5B21B6" text-anchor="middle">Coolify Agent</text>
-<text x="387" y="612" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Pulls GitHub / GHCR</text>
-<text x="387" y="629" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Injects env secrets</text>
-<text x="387" y="646" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Runs docker compose</text>
-<text x="387" y="663" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Streams app logs</text>
-<text x="387" y="680" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Auto-redeploy hook</text>
+<text x="447" y="590" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#5B21B6" text-anchor="middle">Coolify Deploy API</text>
+<text x="387" y="612" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• POST /api/v1/deploy</text>
+<text x="387" y="629" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Called by GitHub Actions</text>
+<text x="387" y="646" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Pulls the target branch</text>
+<text x="387" y="663" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Builds Compose on VPS</text>
+<text x="387" y="680" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="500" fill="#475569" text-anchor="start">• Injects app secrets</text>
 <rect x="576" y="166" width="960" height="544" rx="13" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
 <g transform="translate(588,175)"><rect width="30" height="30" rx="8" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.2"/>
     <g transform="translate(2,5)" fill="#0284C7">
@@ -136,8 +138,8 @@
       <path d="M1 11.2 h21.2 c0.8-1.4 2.1-1.9 3.4-1.5 c-0.3 1.4-0.9 2.4-1.9 3 c-1.3 4.3-5.2 6.8-11 6.8 C5.5 19.5 1.3 16.2 1 11.2 Z"/>
       <circle cx="6.2" cy="14.5" r="0.9" fill="#FFFFFF"/>
     </g></g>
-<text x="626" y="194" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0369A1" text-anchor="start">DOCKER COMPOSE STACK — Staging Environment</text>
-<text x="958" y="194" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="500" fill="#475569" text-anchor="start">docker-compose.yml · Internal Bridge Network (no host ports exposed)</text>
+<text x="626" y="194" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0369A1" text-anchor="start">DOCKER COMPOSE STACK — Staging (Live)</text>
+<text x="958" y="194" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.5" font-weight="500" fill="#475569" text-anchor="start">autocare-staging · DEMO_MODE=true · Own secrets and volume</text>
 <g><rect x="1414" y="178" width="112" height="22" rx="11.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/><text x="1470.0" y="192.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.8" font-weight="700" fill="#1E40AF" text-anchor="middle">APP_ENV=staging</text></g>
 <rect x="592" y="220" width="196" height="470" rx="11" fill="#FFFFFF" stroke="#059669" stroke-width="1.7" filter="url(#cardShadow)"/>
 <rect x="592" y="220" width="196" height="44" rx="11" fill="#ECFDF5"/>
@@ -157,16 +159,16 @@
       <ellipse rx="10" ry="4.2" transform="rotate(120)"/>
       <circle r="2.1" fill="#0284C7" stroke="none"/>
     </g></g>
-<text x="652" y="305" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0F172A" text-anchor="start">Web SPA</text>
+<text x="652" y="305" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0F172A" text-anchor="start">Admin Console</text>
 <text x="652" y="320" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">React + Vite + TS</text>
 <text x="613" y="344" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="start">• Multi-stage Node 24 build</text>
-<text x="613" y="361" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="start">• Static bundle in /html</text>
+<text x="613" y="361" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="start">• Static admin SPA</text>
 <text x="613" y="378" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="start">• /assets/ immutable 1y</text>
-<text x="613" y="395" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="start">• 5 MVP + Admin screens</text>
+<text x="613" y="395" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="start">• Path logs omit query strings</text>
 <text x="613" y="412" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="start">• SPA fallback → index.html</text>
 <rect x="604" y="446" width="172" height="146" rx="9" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.3"/>
 <text x="690" y="467" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#047857" text-anchor="middle">Same-Origin Proxy</text>
-<text x="690" y="483" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">nginx.conf (zero CORS)</text>
+<text x="690" y="483" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Admin SPA + Flutter API traffic</text>
 <rect x="615" y="496" width="150" height="24" rx="5" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>
 <text x="690" y="512" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.8" font-weight="700" fill="#047857" text-anchor="middle">/api/* → api:8000</text>
 <rect x="615" y="526" width="150" height="24" rx="5" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>
@@ -204,7 +206,7 @@
 <g><rect x="1228" y="379" width="62" height="19" rx="9.5" fill="#D97706"/><text x="1259.0" y="392.1" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">ADR-002</text></g>
 <rect x="894" y="404" width="74" height="42" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.2"/>
 <text x="931.0" y="422" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.4" font-weight="800" fill="#0F766E" text-anchor="middle">auth</text>
-<text x="931.0" y="437" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8.8" font-weight="500" fill="#475569" text-anchor="middle">JWT &amp; CLI</text>
+<text x="931.0" y="437" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8.8" font-weight="500" fill="#475569" text-anchor="middle">Bearer token</text>
 <rect x="974" y="404" width="74" height="42" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.2"/>
 <text x="1011.0" y="422" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.4" font-weight="800" fill="#0F766E" text-anchor="middle">vehicles</text>
 <text x="1011.0" y="437" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8.8" font-weight="500" fill="#475569" text-anchor="middle">Catalogue</text>
@@ -289,7 +291,7 @@
 <text x="1447" y="576" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#B45309" text-anchor="middle">Curated Seed JSON</text>
 <text x="1447" y="591" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.3" font-weight="600" fill="#475569" text-anchor="middle">/srv/data/seed/</text>
 <text x="1382" y="613" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.3" font-weight="600" fill="#0F172A" text-anchor="start">1. vehicles.json (8)</text>
-<text x="1382" y="630" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.3" font-weight="600" fill="#0F172A" text-anchor="start">2. rules.json (10)</text>
+<text x="1382" y="630" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="8.3" font-weight="600" fill="#0F172A" text-anchor="start">2. maintenance_rules.json (10)</text>
 <text x="1382" y="647" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.3" font-weight="600" fill="#0F172A" text-anchor="start">3. mechanics.json*</text>
 <text x="1447" y="672" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.0" font-weight="500" fill="#B45309" text-anchor="middle" font-style="italic">*demo/test envs only</text>
 <rect x="576" y="734" width="960" height="114" rx="12" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6" stroke-dasharray="6 3"/>
@@ -307,15 +309,15 @@
       <path d="M1 11.2 h21.2 c0.8-1.4 2.1-1.9 3.4-1.5 c-0.3 1.4-0.9 2.4-1.9 3 c-1.3 4.3-5.2 6.8-11 6.8 C5.5 19.5 1.3 16.2 1 11.2 Z"/>
       <circle cx="6.2" cy="14.5" r="0.9" fill="#FFFFFF"/>
     </g></g>
-<text x="628" y="764" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#15803D" text-anchor="start">DOCKER COMPOSE STACK — Production Environment (Final Demo)</text>
-<text x="628" y="781" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="start">Identical container images promoted from staging · Separate Coolify app, secrets, SECRET_KEY &amp; persistent volume</text>
+<text x="628" y="764" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#15803D" text-anchor="start">DOCKER COMPOSE STACK — Production (Planned)</text>
+<text x="628" y="781" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="start">autocare-production · Builds from main · Own secrets and volume · DEMO_MODE=true</text>
 <g><rect x="1392" y="747" width="131" height="22" rx="11.0" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1"/><text x="1457.5" y="761.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.8" font-weight="700" fill="#166534" text-anchor="middle">APP_ENV=production</text></g>
 <rect x="598" y="796" width="198" height="38" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3"/>
 <text x="697.0" y="819" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.1" font-weight="700" fill="#15803D" text-anchor="middle">autocare-web (nginx :80)</text>
 <rect x="836" y="796" width="256" height="38" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3"/>
 <text x="964.0" y="819" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.1" font-weight="700" fill="#15803D" text-anchor="middle">autocare-api (FastAPI :8000)</text>
 <rect x="1132" y="796" width="212" height="38" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3"/>
-<text x="1238.0" y="819" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.1" font-weight="700" fill="#15803D" text-anchor="middle">autocare-data-prod (SQLite)</text>
+<text x="1238.0" y="819" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.1" font-weight="700" fill="#15803D" text-anchor="middle">Separate prod SQLite volume</text>
 <rect x="1366" y="796" width="152" height="38" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
 <text x="1442.0" y="819" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="10.1" font-weight="700" fill="#14532D" text-anchor="middle">Tag vX.Y.Z + Approval</text>
 <path d="M 796 815 L 833 815" fill="none" stroke="#16A34A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
@@ -382,10 +384,10 @@
       <path d="M1 16.5 h22 l-1.5 2.2 H2.5 Z" fill="#CBD5E1"/>
     </g></g>
 <text x="100" y="982" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="start">Local Dev Laptop</text>
-<text x="100" y="998" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.4" font-weight="600" fill="#475569" text-anchor="start">make dev-frontend / dev-backend</text>
+<text x="100" y="998" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.4" font-weight="600" fill="#475569" text-anchor="start">make dev-web / dev-backend</text>
 <text x="58" y="1024" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• Vite :5173 proxies /api → :8000</text>
-<text x="58" y="1042" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• Local SQLite + make seed</text>
-<text x="58" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• Or docker compose up --build</text>
+<text x="58" y="1042" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• Flutter: make dev-mobile</text>
+<text x="58" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• Local SQLite + make seed or Compose</text>
 <rect x="382" y="954" width="286" height="132" rx="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.4"/>
 <g transform="translate(396,968)"><rect width="32" height="32" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
     <g transform="translate(6,5)" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -396,7 +398,7 @@
       <path d="M15.5 10.5 c0 3.8-3 4.5-10.5 4.5"/>
     </g></g>
 <text x="438" y="982" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="start">GitHub Repository</text>
-<text x="438" y="998" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.4" font-weight="600" fill="#475569" text-anchor="start">ASU-MICS-2028/se-company-b</text>
+<text x="438" y="998" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.4" font-weight="600" fill="#475569" text-anchor="start">ASU-MICS-2028/se-company-b-capstone</text>
 <text x="396" y="1024" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• branch-policy.yml enforces PR flow</text>
 <text x="396" y="1042" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• dev → staging (PR + 1 review)</text>
 <text x="396" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• staging → main (PR + tag vX.Y.Z)</text>
@@ -407,45 +409,45 @@
       <polygon points="9,7 16,11 9,15" fill="#7C3AED" stroke="none"/>
     </g></g>
 <text x="790" y="982" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#6B21A8" text-anchor="start">GitHub Actions CI</text>
-<text x="790" y="998" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">Runs on every PR &amp; push</text>
+<text x="790" y="998" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">Path-filtered workflows</text>
 <text x="748" y="1024" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• ci-backend: ruff, pytest, cov, JUnit</text>
 <text x="748" y="1042" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• ci-web: ESLint, tsc, Vitest, vite build</text>
-<text x="748" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#059669" text-anchor="start">• Smoke test: GET /api/health → 200 ok</text>
-<rect x="1122" y="954" width="324" height="132" rx="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.4" stroke-dasharray="5 3"/>
-<g><rect x="1370" y="963" width="74" height="18" rx="9.0" fill="#E0F2FE"/><text x="1407.0" y="975.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="8.8" font-weight="700" fill="#0369A1" text-anchor="middle">NEXT STEP</text></g>
+<text x="748" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#059669" text-anchor="start">• ci-mobile: Flutter analyze and tests</text>
+<rect x="1122" y="954" width="324" height="132" rx="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.4"/>
+<g><rect x="1370" y="963" width="74" height="18" rx="9.0" fill="#E0F2FE"/><text x="1407.0" y="975.6" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="8.8" font-weight="700" fill="#0369A1" text-anchor="middle">DEPLOY</text></g>
 <g transform="translate(1136,968)"><rect width="32" height="32" rx="8" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.2"/>
     <g transform="translate(5,4)" fill="none" stroke="#0369A1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       <polygon points="11,2 20,6.8 20,17.2 11,22 2,17.2 2,6.8" fill="#E0F2FE"/>
       <polyline points="2,6.8 11,11.6 20,6.8"/>
       <line x1="11" y1="11.6" x2="11" y2="22"/>
     </g></g>
-<text x="1178" y="982" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0369A1" text-anchor="start">GHCR Registry</text>
-<text x="1178" y="998" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.4" font-weight="600" fill="#475569" text-anchor="start">ghcr.io/.../autocare-{api,web}</text>
-<text x="1136" y="1024" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.1" font-weight="500" fill="#475569" text-anchor="start">• Today: Coolify builds Compose on VPS</text>
-<text x="1136" y="1042" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.1" font-weight="500" fill="#475569" text-anchor="start">• Planned: build once (tag sha-&lt;short&gt;)</text>
-<text x="1136" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.1" font-weight="600" fill="#0369A1" text-anchor="start">• Promote exact staging image to prod</text>
+<text x="1178" y="982" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0369A1" text-anchor="start">GitHub Actions Deploy</text>
+<text x="1178" y="998" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.4" font-weight="600" fill="#475569" text-anchor="start">Coolify API · builds on the VPS</text>
+<text x="1136" y="1024" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.1" font-weight="500" fill="#475569" text-anchor="start">• Staging: push to staging → deploy-staging.yml</text>
+<text x="1136" y="1042" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.1" font-weight="500" fill="#475569" text-anchor="start">• Prod: tag + approval → deploy-prod.yml (planned)</text>
+<text x="1136" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.1" font-weight="600" fill="#0369A1" text-anchor="start">• Authenticate with a GitHub secret and wait for build</text>
 <rect x="1512" y="954" width="364" height="132" rx="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
 <g transform="translate(1526,968)"><rect width="32" height="32" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
     <g transform="translate(5,5)" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="9" fill="#DCFCE7"/>
       <polyline points="7,11.2 9.8,14 15.2,8.4"/>
     </g></g>
-<text x="1568" y="982" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#15803D" text-anchor="start">Deploy Gates &amp; Secrets</text>
-<text x="1568" y="998" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="500" fill="#475569" text-anchor="start">GitHub Environments + Coolify Webhooks</text>
-<text x="1526" y="1024" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• Staging: auto-deploy on push to staging</text>
-<text x="1526" y="1042" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#15803D" text-anchor="start">• Prod: manual reviewer approval on vX.Y.Z</text>
-<text x="1526" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• Secrets (SECRET_KEY, DB) never in Git</text>
+<text x="1568" y="982" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#15803D" text-anchor="start">HTTPS Smoke Test</text>
+<text x="1568" y="998" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="500" fill="#475569" text-anchor="start">Live on staging · same checks planned for production</text>
+<text x="1526" y="1024" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• Certificate / hostname and /api/health (status + DB ok)</text>
+<text x="1526" y="1042" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#15803D" text-anchor="start">• Admin SPA / and API docs /docs load</text>
+<text x="1526" y="1060" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569" text-anchor="start">• /api/v1/vehicle-models returns a non-empty catalogue</text>
 <path d="M 260 238 L 304.0 238.0 Q 312 238 312.0 246.0 L 312.0 278.0 Q 312 286 320.0 286.0 L 376 286" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
 <path d="M 260 414 L 304.0 414.0 Q 312 414 312.0 406.0 L 312.0 314.0 Q 312 306 320.0 306.0 L 376 306" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
 <rect x="273.6" y="339.5" width="76.8" height="31" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.1"/>
 <text x="312" y="352.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#1D4ED8" text-anchor="middle">HTTPS</text>
-<text x="312" y="364.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#1D4ED8" text-anchor="middle">TLS 1.3 :443</text>
+<text x="312" y="364.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#1D4ED8" text-anchor="middle">TLS :443</text>
 <path d="M 48 282 L 41.5 282.0 Q 35 282 35.0 288.5 L 35.0 572.5 Q 35 578 40.5 578.0 L 46 578" fill="none" stroke="#0284C7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)"/>
 <path d="M 516 296 L 590 296" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
 <rect x="532.0" y="254.5" width="42.0" height="31" rx="6" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.1"/>
 <text x="553" y="267.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#5B21B6" text-anchor="middle">HTTP</text>
 <text x="553" y="279.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#5B21B6" text-anchor="middle">:80</text>
-<path d="M 516 514 L 544.0 514.0 Q 552 514 552.0 522.0 L 552.0 807.0 Q 552 815 560.0 815.0 L 596 815" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
+<path d="M 522 514 L 544.0 514.0 Q 552 514 552.0 522.0 L 552.0 807.0 Q 552 815 560.0 815.0 L 596 815" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
 <rect x="531.0" y="744.5" width="42.0" height="31" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.1"/>
 <text x="552" y="757.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#15803D" text-anchor="middle">Prod</text>
 <text x="552" y="769.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#15803D" text-anchor="middle">:80</text>
@@ -483,21 +485,17 @@
 <text x="700" y="992.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#6B21A8" text-anchor="middle">Triggers</text>
 <text x="700" y="1004.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#475569" text-anchor="middle">CI</text>
 <path d="M 1056 1020 L 1120 1020" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#arrow-purple)"/>
-<rect x="1065.0" y="979.5" width="46.0" height="31" rx="6" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.1"/>
-<text x="1088" y="992.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0369A1" text-anchor="middle">Build</text>
-<text x="1088" y="1004.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#475569" text-anchor="middle">Images</text>
+<rect x="1058.0" y="979.5" width="60.0" height="31" rx="6" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.1"/>
+<text x="1088" y="992.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0369A1" text-anchor="middle">Push / tag</text>
+<text x="1088" y="1004.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#475569" text-anchor="middle">gates</text>
 <path d="M 1446 1020 L 1510 1020" fill="none" stroke="#16A34A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
 <rect x="1451.0" y="979.5" width="54.0" height="31" rx="6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.1"/>
-<text x="1478" y="992.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#15803D" text-anchor="middle">Promote</text>
-<text x="1478" y="1004.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#475569" text-anchor="middle">Release</text>
-<path d="M 447 954 L 447 696" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#arrow-purple)"/>
-<rect x="376.2" y="870.5" width="141.6" height="31" rx="6" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.1"/>
-<text x="447" y="883.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#5B21B6" text-anchor="middle">Webhook / Auto-Deploy</text>
-<text x="447" y="895.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#5B21B6" text-anchor="middle">staging branch → Coolify</text>
-<path d="M 1590 954 L 1590.0 894.0 Q 1590 886 1582.0 886.0 L 1450.0 886.0 Q 1442 886 1442.0 878.0 L 1442 850" fill="none" stroke="#16A34A" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
-<rect x="1458.7" y="870.5" width="114.6" height="31" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.1"/>
-<text x="1516" y="883.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#15803D" text-anchor="middle">Approved Release</text>
-<text x="1516" y="895.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#15803D" text-anchor="middle">vX.Y.Z → Production</text>
+<text x="1478" y="992.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#15803D" text-anchor="middle">Wait for</text>
+<text x="1478" y="1004.0" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#475569" text-anchor="middle">build</text>
+<path d="M 1284 954 V 894 Q 1284 884 1274 884 H 457 Q 447 884 447 874 V 696" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#arrow-purple)"/>
+<rect x="746" y="869" width="186" height="29" rx="6" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.1"/>
+<text x="839" y="881" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#5B21B6" text-anchor="middle">GitHub Actions → Coolify</text>
+<text x="839" y="892" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, monospace" font-size="9.0" font-weight="600" fill="#5B21B6" text-anchor="middle">POST /api/v1/deploy</text>
 <rect x="24" y="1126" width="1872" height="86" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
 <text x="44" y="1150" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#475569" text-anchor="start">LEGEND &amp; FLOWS</text>
 <path d="M 168 1146 L 202 1146" fill="none" stroke="#2563EB" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
@@ -514,5 +512,5 @@
 <text x="1522" y="1150" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#0F172A" text-anchor="start">Future / Post-MVP Seam</text>
 <line x1="44" y1="1168" x2="1876" y2="1168" stroke="#E2E8F0" stroke-width="1"/>
 <text x="44" y="1193" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#475569" text-anchor="start">ADR TRACEABILITY:</text>
-<text x="178" y="1193" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">ADR-001 One FastAPI Modular Monolith   ·   ADR-002 Layered Modules + Pure Python Engines   ·   ADR-003 SQLite via SQLAlchemy + Postgres Seam   ·   ADR-004 Contabo VPS + Coolify Docker Compose (Staging/Prod)   ·   ADR-005 Repository, Strategy &amp; FastAPI DI</text>
+<text x="178" y="1193" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#475569" text-anchor="start">ADR-001 FastAPI modular monolith  ·  ADR-002 Layers and pure engines  ·  ADR-003 SQLite via repositories  ·  ADR-004 Contabo, Coolify, Compose  ·  ADR-005 Repository, Strategy, DI  ·  ADR-006 Flutter, Clean Architecture, BLoC  ·  ADR-007 Offline-first design</text>
 </svg>

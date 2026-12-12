@@ -1,6 +1,6 @@
 # Architecture
 
-Decisions behind this architecture are recorded in [../adr/](../adr/) (`ADR-001` through `ADR-005`).
+Decisions behind this architecture are recorded in [../adr/](../adr/) (`ADR-001` through `ADR-007`).
 
 ## Cloud & System Architecture Diagram
 
@@ -8,13 +8,15 @@ Decisions behind this architecture are recorded in [../adr/](../adr/) (`ADR-001`
 
 *Exports:* [Vector SVG](system-architecture.svg) · [High-res PNG (for slides/reports)](system-architecture.png)
 
-This end-to-end architecture diagram consolidates all five accepted ADRs into one view:
+The diagram shows the driver app, admin console, API, and deployment pipeline.
 
 - **Modular Monolith ([ADR-001](../adr/001-modular-monolith.md)):** Single FastAPI (`autocare-api`) process partitioned into five bounded domain modules (`auth`, `vehicles`, `service_logs`, `reminders`, `mechanics` + admin) communicating strictly via in-process `service.py` calls.
 - **Layered / Light Hexagonal Core ([ADR-002](../adr/002-layered-modules.md)):** Strict inward flow (`router.py`/`schemas.py` → `service.py` → `repository.py` + pure Python `reminders/engine.py` & `mechanics/matching.py` with zero FastAPI/SQLAlchemy imports).
 - **SQLite behind Repositories ([ADR-003](../adr/003-sqlite-behind-repositories.md)):** SQLite file (`/data/autocare.db`) on a persistent Docker volume (`autocare-data`) behind SQLAlchemy 2.x portable types and `PRAGMA foreign_keys=ON`, with a clean post-MVP swap seam to Managed PostgreSQL + Alembic via `DATABASE_URL`.
-- **Containerised Deployment ([ADR-004](../adr/004-containerised-deployment.md)):** Self-hosted on the team's **Contabo VPS running Coolify** (Traefik ingress + automatic Let's Encrypt TLS), running two Docker Compose containers (`autocare-web` nginx serving the React/Vite SPA and same-origin proxying `/api/*`, plus `autocare-api` running idempotent `app.seed` + uvicorn `:8000`) across isolated `staging` and `production` stacks.
+- **Containerised Deployment ([ADR-004](../adr/004-containerised-deployment.md)).** Coolify builds and runs Docker Compose on Contabo. Traefik terminates TLS and forwards traffic to nginx, which serves the React/Vite admin console and proxies API requests to FastAPI. Staging is live and the production stack is planned.
 - **Design Patterns ([ADR-005](../adr/005-design-patterns.md)):** Repository pattern (`repository.py`), Strategy pattern (rule conditions/anchors and mechanic ranking), and FastAPI `Depends` Dependency Injection (`DbSession`, `Settings`, `CurrentUser`, `Clock`).
+- **Flutter driver app ([ADR-006](../adr/006-flutter-clean-architecture-bloc.md)).** Feature modules use Clean Architecture and BLoC. The iOS and Android app calls `/api/v1/*` over HTTPS.
+- **Offline saving ([ADR-007](../adr/007-offline-first-and-ussd.md), proposed).** The design saves service logs and odometer readings to local SQLite and syncs them when connectivity returns. Emergency USSD is a post-MVP proposal.
 
 ---
 
@@ -35,20 +37,20 @@ C4Context
   System(autocare, "Nkenten AutoCare", "Service history, explainable maintenance reminders, assessed mechanic search.")
 
   System_Ext(manuals, "Manufacturer maintenance guides", "Toyota US and Honda Canada schedules. Curated into the rule seed, not called at runtime.")
-  System_Ext(geo, "Browser geolocation", "Optional, consent-based device location.")
+  System_Ext(geo, "Phone location services", "Optional, consent-based device location.")
   System_Ext(sms, "SMS / WhatsApp gateway (future)", "Reminder notifications and mechanic contact. Not in MVP.")
   System_Ext(maps, "Maps / geocoding service (future)", "Map view and address lookup. MVP uses a fixed neighbourhood list.")
 
-  Rel(driver, autocare, "Uses", "HTTPS, browser")
-  Rel(admin, autocare, "Administers", "HTTPS, browser")
+  Rel(driver, autocare, "Uses the Flutter app", "iOS / Android, HTTPS")
+  Rel(admin, autocare, "Uses the admin console", "Browser, HTTPS")
   Rel(mechanic, autocare, "Is listed in; contacted via demo dialog", "")
-  Rel(autocare, geo, "Requests location after user action", "Browser API")
+  Rel(autocare, geo, "App requests location after user action", "iOS / Android location API")
   Rel(manuals, autocare, "Thresholds and sources, curated by G&I", "Seed JSON")
   Rel(autocare, sms, "Sends reminders (future)", "HTTPS API")
   Rel(autocare, maps, "Geocodes, shows maps (future)", "HTTPS API")
 ```
 
-AutoCare is a single system used through the browser by **drivers** (persona Ama) and **admins**. **Mechanics** (persona Kojo) are listed in the system. In the MVP they don't log in: admins maintain their assessment and availability, and drivers "contact" fictional demo mechanics through a local dialog, with no real phone numbers. Maintenance thresholds come from **manufacturer guides**, but G&I curate them into `maintenance_rules.json`. The app never fetches them live. Location is either a named neighbourhood or a one-off **browser geolocation** reading, kept in memory only. SMS/WhatsApp notifications and a maps provider are marked *future* and are outside the MVP scope.
+**Drivers** use the Flutter app on iOS or Android. **Admins** use the browser-based admin console. They maintain mechanic assessments and availability, and drivers can use the local demo contact dialog for fictional mechanics. G&I curate maintenance thresholds from manufacturer guides into `maintenance_rules.json`. A driver can choose a named neighbourhood or grant permission for a one-off phone location reading, which stays in memory. SMS/WhatsApp notifications and maps are planned beyond the MVP.
 
 ### Level 2: Containers
 
@@ -60,14 +62,13 @@ C4Container
   Person(admin, "Nkenten admin")
 
   System_Boundary(autocare, "Nkenten AutoCare") {
-    Container(spa, "Web app (SPA)", "React, Vite, TypeScript", "MVP screens plus admin tables. Mobile-first, accessible labels.")
+    Container(spa, "Admin console (SPA)", "React, Vite, TypeScript", "Staff manage mechanic listings, assessments, and availability.")
     Container(mobile, "Mobile app", "Flutter (iOS / Android)", "Driver mobile client for vehicle registration, service logs, reminders, and mechanic search.")
     Container(api, "API", "Python 3.12, FastAPI, SQLAlchemy", "Modules: auth, vehicles, service_logs, reminders (rule engine), mechanics (matching engine), admin")
     ContainerDb(db, "Database", "SQLite file", "Users, vehicles, odometer readings, service logs, catalogue, rules, sources, mechanics, assessments")
     Container(seed, "Seed loader", "Python CLI (make seed)", "Validates and imports data/seed JSON")
   }
 
-  Rel(driver, spa, "Uses", "HTTPS")
   Rel(driver, mobile, "Uses", "iOS / Android")
   Rel(admin, spa, "Uses", "HTTPS")
   Rel(spa, api, "Calls /api/v1/*", "HTTPS, JSON, bearer token")
@@ -76,26 +77,42 @@ C4Container
   Rel(seed, db, "Inserts catalogue, rules, mechanics", "SQLAlchemy, SQL")
 ```
 
-The **SPA** is static files. In development Vite serves them and proxies `/api` to the API; in hosted environments nginx does the same (ADR-004). Every interaction is a JSON call to the **API**, a modular monolith (ADR-001) whose modules follow router → service → repository, with the two engines kept as pure Python (ADR-002). The **reminder engine** evaluates rules against service history and odometer readings on each request. Reminder states are computed, not stored. The **matching engine** filters and ranks mechanics from one snapshot. The **SQLite** database (ADR-003) is created and filled by the **seed loader**. It loads vehicles, then rules, then mechanics, and loads mechanics only in demo and test environments.
+Vite serves the **admin console** in development and proxies `/api`. On the VPS, Traefik terminates HTTPS and forwards both admin browser and Flutter traffic to nginx. Nginx serves the console and proxies `/api/*`, `/docs`, and `/openapi.json` to FastAPI. Authenticated calls use HMAC-SHA256-signed bearer tokens.
+
+The **API** is a modular monolith (ADR-001). Its modules follow router → service → repository and keep the engines in pure Python (ADR-002). The **reminder engine** computes states on request from service history and odometer readings. The **matching engine** filters and ranks mechanics from one snapshot. The seed loader creates and fills the server **SQLite** database (ADR-003), loading vehicles, then rules, then mechanics. Mechanic fixtures load in demo and test environments.
 
 ### Deployment view
 
 ```mermaid
 flowchart TB
-  subgraph laptop["Dev: each laptop"]
-    vite["Vite dev server :5173"] -->|proxy /api| uv["uvicorn --reload :8000"]
-    uv --> sqlite1[("autocare.db + seed")]
+  subgraph laptop["Local development"]
+    vite["Vite admin console :5173"] -->|proxy /api| uv["uvicorn :8000"]
+    flutter["Flutter driver app"] -->|local API| uv
+    uv --> sqlite1[("Local SQLite + seed")]
   end
-  subgraph stg["Staging: Contabo VPS + Coolify (ADR-004)"]
-    nginx1["autocare-web (nginx + built SPA)"] -->|/api| api1["autocare-api container"]
-    api1 --> sqlite2[("SQLite on autocare-data volume")]
+  subgraph vps["Contabo VPS · Coolify"]
+    ingress["Traefik · HTTPS ingress"]
+    subgraph stg["Staging · autocare.mesorablocks.online · live"]
+      nginx1["nginx :80 · admin SPA"] -->|"/api/*, /docs, /openapi.json"| api1["FastAPI :8000"]
+      api1 --> sqlite2[("Staging SQLite volume")]
+    end
+    subgraph prd["Production · autocare-prod.mesorablocks.online · planned"]
+      nginx2["nginx :80 · admin SPA"] -->|API proxy| api2["FastAPI :8000"]
+      api2 --> sqlite3[("Separate production SQLite volume")]
+    end
+    ingress --> nginx1
+    ingress -.-> nginx2
   end
-  subgraph prd["Production: Contabo VPS + Coolify (ADR-004)"]
-    nginx2["autocare-web"] -->|/api| api2["autocare-api"]
-    api2 --> sqlite3[("SQLite on autocare-data-prod volume")]
-  end
-  gh["GitHub Actions + Coolify / GHCR"] -->|push to staging| stg
-  gh -->|tag vX.Y.Z on main, approval| prd
+  driver["Flutter driver app"] -->|"HTTPS /api/v1/*"| ingress
+  admin["Admin browser"] -->|HTTPS| ingress
+  staging["GitHub Actions · push to staging"] -->|"POST /api/v1/deploy"| stg
+  release["GitHub Actions · vX.Y.Z tag on main + reviewer approval"] -.->|"POST /api/v1/deploy · planned"| prd
 ```
 
-Three environments run the same code. **Dev** runs natively (or locally via Docker Compose) with a local SQLite file. **Staging** and **production** run the same two container images as separate Docker Compose apps on the team's **Contabo VPS managed by Coolify** (ADR-004), differing only in environment variables, secrets, and persistent volumes. Staging auto-deploys on every push to `staging`; production updates only when a release tag (`vX.Y.Z`) on `main` is approved. See [../devops.md](../devops.md).
+The branch flow is work branch → `dev` → `staging` → `main`. A push to `staging` runs `deploy-staging.yml`. GitHub Actions calls Coolify's `POST /api/v1/deploy` using the `COOLIFY_TOKEN` secret, then waits for the build. Coolify tracks the public repository and builds Docker Compose on the VPS. GitHub Actions triggers the deploy through the API. GHCR is planned. On startup the API runs the idempotent seed loader, then starts uvicorn as non-root UID 10001.
+
+**Staging** runs at `https://autocare.mesorablocks.online` with a live Let's Encrypt certificate. The workflow verifies TLS and checks that `/api/health` reports `status: ok` and `db: ok`, that `/` and `/docs` load, and that `/api/v1/vehicle-models` returns a non-empty catalogue.
+
+**Production** is planned at `https://autocare-prod.mesorablocks.online`. A `vX.Y.Z` tag on the tip of `main` and approval in the GitHub `production` environment will trigger the Coolify build and the same smoke checks. Coolify will issue TLS on first deploy. Each app has its own secrets and app-prefixed SQLite volume. Both use demo data for the final presentation.
+
+Traefik access logging is disabled. Nginx logs paths without query strings, and uvicorn redacts `lat` and `lng`. See [DevOps environments and pipeline](../devops.md).
