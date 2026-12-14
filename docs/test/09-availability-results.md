@@ -4,9 +4,9 @@
 
 ## Result
 
-**NFR-09 is met.** All three workflows were above the proposed 99.0% target, with 100% probe coverage (target at least 95%).
+**NFR-09 is met.** All three workflows were above the agreed target of at least 99.0%, with 100% probe coverage (target at least 95%; agreed on #39, 14 Dec).
 
-| Check | Availability | Coverage | Target (proposed) | Verdict |
+| Check | Availability | Coverage | Target | Verdict |
 |---|---|---|---|---|
 | health (`GET /api/health`) | **99.93%** | 100% | at least 99.0%, at least 95% coverage | Met |
 | reminder (driver's demo car, R01 `ok`) | **99.72%** | 100% | at least 99.0%, at least 95% coverage | Met |
@@ -20,12 +20,12 @@ There was **no outage longer than one minute.** Every failed check was a single 
 
 | | Primary | Secondary |
 |---|---|---|
-| Host | Eugene's Hostinger VPS, a systemd service (separate from the Contabo server that runs staging) | Isaac's laptop, in Accra |
+| Host | Eugene's Hostinger VPS, a systemd service (separate from the Contabo server that runs staging) | Isaac's laptop, on a home connection |
 | File | [`probe-sha-dcab130-eugene.csv`](../../tools/probe/runs/probe-sha-dcab130-eugene.csv) | [`probe-sha-dcab130.csv`](../../tools/probe/runs/probe-sha-dcab130.csv) |
 | Slots recorded | 4,320 of 4,320 (100%) | 1,038 of 4,320 (24%) |
 | Settings | `sha-dcab130`, vehicle 2, R01 `ok`, brake service in Osu within 10 km, M01, M02, M07, 2 s timeout | identical |
 
-The laptop was the planned host. It was moved to secondary on 10 Dec, because it was going to be on battery with the lid closed. The laptop also restarted three times during the window (probably Windows updates: 11 Dec at 06:38 and 14:59, and 12 Dec at 19:03 UTC). After the last restart it was not relaunched, so its log ends at 19:02 on 12 Dec.
+The laptop was the planned primary host on #39. Shortly before the start, it was agreed with Eugene that his VPS would carry the run, but that change wasn't recorded on #39 before the run. Either way, the laptop could not have been the primary: it recorded 24% of the window, and the method needs at least 95% coverage for a result. It was asleep or restarting for system updates for the rest, so it's used only as a cross-check. Its log ends at 19:02 on 12 Dec.
 
 ## Primary host: full report
 
@@ -69,7 +69,9 @@ The two hosts were compared minute by minute, where both have a row.
 - **Only one minute failed on both hosts:** reminder at 05:35 UTC on 11 Dec (a 2.3 s answer on the primary host). This is the only failure confirmed from two networks.
 - Of the primary host's failures that the laptop also observed (12 minutes), 11 were **up** on the laptop. It's likely that some of those were the primary host's own network, so the primary-host figures may slightly understate staging.
 
-As a sensitivity check, counting a minute as down only when no host saw it up gives 99.95% (health), 99.81% (reminder) and 99.68% (search). We report the primary-host figures above as the result, because they have full coverage and use one consistent vantage point.
+**This report departs from the combining rule agreed on #39** (down on both hosts means staging down; down on one host means that host's network). The rule needs both hosts, and the laptop covered only 24% of the window, so it could only be applied to about a quarter of the minutes. For the rest, the primary host is the only observer. The result therefore uses the primary host alone, counting every primary failure as down, even when the laptop saw that minute up.
+
+Applying the #39 rule where the laptop has data, and the primary host elsewhere, gives 99.95% (health), 99.81% (reminder) and 99.68% (search). Those figures are reported here as a sensitivity check only. The stricter primary-host figures are the result, because they have full coverage and come from one consistent vantage point.
 
 ## Limits
 
@@ -77,10 +79,10 @@ As a sensitivity check, counting a minute as down only when no host saw it up gi
 - **Strict success rule.** A correct answer in 2.1 s counts as down. That is right for a user-facing target, but it makes MTBF look short.
 - **Constant-rate assumptions** apply to MTBF and R(t), for this build, configuration and probe load only (method, "Formulas"). Real use with more users may differ.
 - **The staging freeze held.** No deploys, restarts or fixture changes were made between 10 Dec 18:00 and 13 Dec 18:00 (#183). Results apply to `sha-dcab130`, not to `v0.2.0`.
-- **The proposed target** (NFR-09 in the [test plan](03-test-plan-outline.md)) still needs the team's formal agreement.
 
 ## Lessons for the next run
 
 - Run the primary probe on an always-on server separate from the system under test. A laptop is only useful as a second view.
 - Pause operating system updates on any probe host for the window.
-- Agree in advance, in writing, how two hosts are combined. This run used the rule agreed on #39: down on both hosts means staging down; down on one host means that host's network.
+- Agree in advance, in writing, how two hosts are combined, and what happens if one host's coverage is too low for the rule to apply. This run had to fall back to the primary host alone.
+- Record any change of probe host on the issue before the run starts.
