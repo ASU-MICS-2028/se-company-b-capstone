@@ -58,6 +58,8 @@ Hand over one card at a time. The details on each card are made up and match the
 
 > *"Sign in with the account on this card."* (prepared test login)
 
+- **Watch for:** on Welcome, did they hesitate over **Get started**, or try to slide it, before finding **Log in**? Note it on the sheet. It tells us whether the plain button (#189) cleared up the confusion the old slider-shaped pill caused.
+
 ### Task 1: Register a car (NFR-03)
 
 > *"You drive a 2025 Toyota Corolla. It's a petrol saloon car that was first sold in the USA. You drive it normally, mostly on paved roads. You've checked these details against your owner's manual. It has 48,000 km on the clock. Add it to the app."*
@@ -107,6 +109,8 @@ Participant **P__** · Date ____ · Build ID ____ · Phone ____ · Moderator ___
 | 4 Find an assessed mechanic | | | | | |
 
 An **error** is any wrong path the participant has to back out of: a wrong screen, a wrong value they correct, or an error message. A **hint** is anything the moderator says beyond reading the card.
+
+Welcome (Task 0): hesitated or tried to slide Get started? Yes / No ____
 
 Wrap-up: hardest part ____ · trust in "Assessed" ____ · expectations not met ____ · ease (1–5) ____
 
