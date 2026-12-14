@@ -28,11 +28,8 @@ void main() {
     serviceLogsRepo = _MockServiceLogsRepo();
   });
 
-  RemindersCubit buildCubit() => RemindersCubit(
-    remindersRepo,
-    serviceLogsRepo,
-    clock: () => fixedNow,
-  );
+  RemindersCubit buildCubit() =>
+      RemindersCubit(remindersRepo, serviceLogsRepo, clock: () => fixedNow);
 
   final overdueTyres = ReminderEntity(
     ruleId: 'R02',
@@ -136,80 +133,86 @@ void main() {
     await cubit.close();
   });
 
-  test('snoozes approaching reminder for 7 days and reloads reminders', () async {
-    final targetDate = DateTime(2026, 12, 14);
-    final snoozed = ReminderEntity(
-      ruleId: 'R01',
-      serviceKey: 'engine_oil_and_filter',
-      label: 'Engine oil and filter',
-      state: ReminderStateKind.approaching,
-      stateLabel: 'Approaching',
-      trigger: ReminderTriggerKind.distance,
-      explanation: approachingOil.explanation,
-      snoozedUntil: targetDate,
-    );
-
-    when(() => remindersRepo.getVehicleReminders(10)).thenAnswer(
-      (_) async => Success(
-        VehicleRemindersEntity(
-          vehicleId: 10,
-          evaluatedOn: fixedNow,
-          schedule: VehicleScheduleStatus.supported,
-          reminders: [snoozed],
-        ),
-      ),
-    );
-    when(
-      () => remindersRepo.snoozeReminder(
-        vehicleId: 10,
+  test(
+    'snoozes approaching reminder for 7 days and reloads reminders',
+    () async {
+      final targetDate = DateTime(2026, 12, 14);
+      final snoozed = ReminderEntity(
         ruleId: 'R01',
         serviceKey: 'engine_oil_and_filter',
-        until: targetDate,
-      ),
-    ).thenAnswer((_) async => Success(snoozed));
+        label: 'Engine oil and filter',
+        state: ReminderStateKind.approaching,
+        stateLabel: 'Approaching',
+        trigger: ReminderTriggerKind.distance,
+        explanation: approachingOil.explanation,
+        snoozedUntil: targetDate,
+      );
 
-    final cubit = buildCubit();
-    await cubit.loadReminders(10);
-    final res = await cubit.snoozeReminder(approachingOil, targetDate);
-
-    expect(res, isA<Success<ReminderEntity>>());
-    expect(cubit.state.reminders.single.snoozedUntil, targetDate);
-    await cubit.close();
-  });
-
-  test('updateOdometer saves via ServiceLogsRepository and refreshes reminders', () async {
-    when(() => remindersRepo.getVehicleReminders(10)).thenAnswer(
-      (_) async => Success(
-        VehicleRemindersEntity(
-          vehicleId: 10,
-          evaluatedOn: fixedNow,
-          schedule: VehicleScheduleStatus.supported,
-          reminders: [approachingOil],
-        ),
-      ),
-    );
-    when(() => serviceLogsRepo.saveOdometerReading(10, any())).thenAnswer(
-      (_) async => Success(
-        SaveOdometerReadingOutcome(
-          reading: OdometerReadingEntity(
-            id: 5,
+      when(() => remindersRepo.getVehicleReminders(10)).thenAnswer(
+        (_) async => Success(
+          VehicleRemindersEntity(
             vehicleId: 10,
-            odometerKm: 53400,
-            readAt: fixedNow,
+            evaluatedOn: fixedNow,
+            schedule: VehicleScheduleStatus.supported,
+            reminders: [snoozed],
           ),
-          savedOffline: false,
         ),
-      ),
-    );
+      );
+      when(
+        () => remindersRepo.snoozeReminder(
+          vehicleId: 10,
+          ruleId: 'R01',
+          serviceKey: 'engine_oil_and_filter',
+          until: targetDate,
+        ),
+      ).thenAnswer((_) async => Success(snoozed));
 
-    final cubit = buildCubit();
-    await cubit.loadReminders(10);
-    final res = await cubit.updateOdometer(odometerKm: 53400);
+      final cubit = buildCubit();
+      await cubit.loadReminders(10);
+      final res = await cubit.snoozeReminder(approachingOil, targetDate);
 
-    expect(res, isA<Success<SaveOdometerReadingOutcome>>());
-    verify(() => remindersRepo.getVehicleReminders(10)).called(2);
-    await cubit.close();
-  });
+      expect(res, isA<Success<ReminderEntity>>());
+      expect(cubit.state.reminders.single.snoozedUntil, targetDate);
+      await cubit.close();
+    },
+  );
+
+  test(
+    'updateOdometer saves via ServiceLogsRepository and refreshes reminders',
+    () async {
+      when(() => remindersRepo.getVehicleReminders(10)).thenAnswer(
+        (_) async => Success(
+          VehicleRemindersEntity(
+            vehicleId: 10,
+            evaluatedOn: fixedNow,
+            schedule: VehicleScheduleStatus.supported,
+            reminders: [approachingOil],
+          ),
+        ),
+      );
+      when(() => serviceLogsRepo.saveOdometerReading(10, any())).thenAnswer(
+        (_) async => Success(
+          SaveOdometerReadingOutcome(
+            reading: OdometerReadingEntity(
+              id: 5,
+              vehicleId: 10,
+              odometerKm: 53400,
+              readAt: fixedNow,
+            ),
+            savedOffline: false,
+          ),
+        ),
+      );
+
+      final cubit = buildCubit();
+      await cubit.loadReminders(10);
+      final res = await cubit.updateOdometer(odometerKm: 53400);
+
+      expect(res, isA<Success<SaveOdometerReadingOutcome>>());
+      verify(() => remindersRepo.getVehicleReminders(10)).called(2);
+      await cubit.close();
+    },
+  );
 
   test('reportMinderCode and clearMinderPrompt reload reminders', () async {
     final prompt = MinderPromptEntity(
@@ -227,9 +230,9 @@ void main() {
         ),
       ),
     );
-    when(() => remindersRepo.listMinderPrompts(5)).thenAnswer(
-      (_) async => Success([prompt]),
-    );
+    when(
+      () => remindersRepo.listMinderPrompts(5),
+    ).thenAnswer((_) async => Success([prompt]));
     when(
       () => remindersRepo.reportMinderPrompt(vehicleId: 5, code: '7'),
     ).thenAnswer((_) async => Success(prompt));
@@ -258,6 +261,26 @@ void main() {
       isA<Success<MinderPromptEntity>>(),
     );
     verify(() => remindersRepo.getVehicleReminders(5)).called(3);
+    await cubit.close();
+  });
+
+  test('refuses a snooze date that is not in the future', () async {
+    final cubit = buildCubit();
+    final res = await cubit.snoozeReminder(
+      approachingOil,
+      DateTime(2026, 12, 7),
+    );
+    expect((res as Err<ReminderEntity>).failure.code, 'snooze_date_in_past');
+    await cubit.close();
+  });
+
+  test('refuses an empty dashboard code', () async {
+    final cubit = buildCubit();
+    final res = await cubit.reportMinderCode('  ');
+    expect(
+      (res as Err<MinderPromptEntity>).failure.code,
+      'missing_dashboard_code',
+    );
     await cubit.close();
   });
 }

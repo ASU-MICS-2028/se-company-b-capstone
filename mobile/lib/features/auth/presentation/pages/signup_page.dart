@@ -9,6 +9,8 @@ import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/auth_top_bar.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// A3 · Sign up & A4 · Account exists (Figma `48:399`).
 class SignupPage extends StatefulWidget {
@@ -75,8 +77,7 @@ class _SignupPageState extends State<SignupPage> {
       backgroundColor: c.stage,
       body: SafeArea(
         child: BlocConsumer<AuthBloc, AuthState>(
-          listenWhen: (prev, next) =>
-              next is AuthFailureState && prev != next,
+          listenWhen: (prev, next) => next is AuthFailureState && prev != next,
           listener: (context, state) => _triggerShake(),
           builder: (context, state) {
             final isSubmitting = state is AuthSubmitting;
@@ -109,21 +110,24 @@ class _SignupPageState extends State<SignupPage> {
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              'Create an account',
+                              context.l10n.authCreateAccountTitle,
                               style: AppTypography.h1(c.ink),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'We only ask for what we need.',
+                              context.l10n.authSignupSubtitle,
                               style: AppTypography.small(c.muted),
                             ),
                             const SizedBox(height: 18),
                             if (state is AuthFailureState) ...[
                               AppBanner(
                                 type: AppBannerType.error,
-                                message: state.message,
+                                message: failureMessage(
+                                  context.l10n,
+                                  state.failure,
+                                ),
                                 actionLabel: state.isAccountExists
-                                    ? 'Log in'
+                                    ? context.l10n.authLogIn
                                     : null,
                                 onAction: state.isAccountExists
                                     ? () => context.go(AppRoutes.login)
@@ -133,15 +137,16 @@ class _SignupPageState extends State<SignupPage> {
                             ],
                             AppTextField(
                               key: const Key('signup_name_field'),
-                              label: 'Your name',
+                              label: context.l10n.authYourName,
                               controller: _nameController,
-                              hintText: 'Ama Mensah',
+                              hintText:
+                                  'Ama Mensah', // l10n-ignore: example name
                               textInputAction: TextInputAction.next,
                               enabled: !isSubmitting,
                               onChanged: (_) => _clearErrorIfNeeded(state),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'Enter your name';
+                                  return context.l10n.authEnterName;
                                 }
                                 return null;
                               },
@@ -149,10 +154,10 @@ class _SignupPageState extends State<SignupPage> {
                             const SizedBox(height: 14),
                             AppTextField(
                               key: const Key('signup_contact_field'),
-                              label: 'Email or phone number',
+                              label: context.l10n.authEmailOrPhone,
                               controller: _contactController,
                               hintText: 'ama@example.com',
-                              helperText: 'e.g. 024 123 4567 or +233 24 123 4567',
+                              helperText: context.l10n.authContactHelper,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
                               enabled: !isSubmitting,
@@ -160,14 +165,14 @@ class _SignupPageState extends State<SignupPage> {
                               validator: (value) {
                                 final trimmed = value?.trim() ?? '';
                                 if (trimmed.isEmpty) {
-                                  return 'Enter an email or phone number';
+                                  return context.l10n.authEnterContact;
                                 }
                                 if (trimmed.contains('@')) {
                                   final emailOk = RegExp(
                                     r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
                                   ).hasMatch(trimmed);
                                   if (!emailOk) {
-                                    return 'Enter a valid email address';
+                                    return context.l10n.authInvalidEmail;
                                   }
                                 } else {
                                   final digits = trimmed.replaceAll(
@@ -175,7 +180,7 @@ class _SignupPageState extends State<SignupPage> {
                                     '',
                                   );
                                   if (digits.length < 8) {
-                                    return 'Enter a valid phone number';
+                                    return context.l10n.authInvalidPhone;
                                   }
                                 }
                                 return null;
@@ -184,17 +189,17 @@ class _SignupPageState extends State<SignupPage> {
                             const SizedBox(height: 14),
                             AppTextField(
                               key: const Key('signup_password_field'),
-                              label: 'Password',
+                              label: context.l10n.authPassword,
                               controller: _passwordController,
-                              helperText: 'At least 8 characters',
+                              helperText: context.l10n.authPasswordHelper,
                               obscureText: _obscurePassword,
                               textInputAction: TextInputAction.done,
                               enabled: !isSubmitting,
                               onChanged: (_) => _clearErrorIfNeeded(state),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
-                                    ? 'Show password'
-                                    : 'Hide password',
+                                    ? context.l10n.authShowPassword
+                                    : context.l10n.authHidePassword,
                                 icon: Icon(
                                   _obscurePassword
                                       ? Icons.visibility_outlined
@@ -207,14 +212,14 @@ class _SignupPageState extends State<SignupPage> {
                               ),
                               validator: (value) {
                                 if (value == null || value.length < 8) {
-                                  return 'Password must be at least 8 characters';
+                                  return context.l10n.authPasswordTooShort;
                                 }
                                 return null;
                               },
                             ),
                             const SizedBox(height: 18),
                             AppButton(
-                              label: 'Create account',
+                              label: context.l10n.authCreateAccountButton,
                               isLoading: isSubmitting,
                               shakeTrigger: _shakeTrigger,
                               onPressed: _submit,
@@ -230,11 +235,12 @@ class _SignupPageState extends State<SignupPage> {
                                   TextSpan(
                                     style: AppTypography.small(c.muted),
                                     children: [
-                                      const TextSpan(
-                                        text: 'Already registered? ',
+                                      TextSpan(
+                                        text:
+                                            context.l10n.authAlreadyRegistered,
                                       ),
                                       TextSpan(
-                                        text: 'Log in',
+                                        text: context.l10n.authLogIn,
                                         style: AppTypography.label(c.accent),
                                       ),
                                     ],

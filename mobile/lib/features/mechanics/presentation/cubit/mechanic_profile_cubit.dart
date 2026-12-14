@@ -26,7 +26,7 @@ class MechanicProfileCubit extends Cubit<MechanicProfileState> {
       case Err(failure: ServerFailure(statusCode: 404)):
         emit(const MechanicProfileNotAvailable());
       case Err(:final failure):
-        emit(MechanicProfileError(failure.message));
+        emit(MechanicProfileError(failure));
     }
   }
 }

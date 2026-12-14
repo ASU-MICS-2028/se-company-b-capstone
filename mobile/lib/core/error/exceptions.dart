@@ -20,7 +20,9 @@ class ApiException implements Exception {
 
 /// Exception thrown when a request cannot reach the server (offline, DNS, timeout).
 class NetworkException implements Exception {
-  const NetworkException([this.message = 'Unable to reach the server']);
+  const NetworkException([
+    this.message = 'Unable to reach the server',
+  ]); // l10n-ignore: shown via failureMessage
 
   final String message;
 

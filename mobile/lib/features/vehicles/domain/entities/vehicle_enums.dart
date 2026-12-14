@@ -1,14 +1,13 @@
 enum Powertrain {
-  petrol('petrol', 'Petrol'),
-  diesel('diesel', 'Diesel'),
-  hybrid('hybrid', 'Hybrid'),
-  plugInHybrid('plug_in_hybrid', 'Plug-in hybrid'),
-  electric('electric', 'Electric');
+  petrol('petrol'),
+  diesel('diesel'),
+  hybrid('hybrid'),
+  plugInHybrid('plug_in_hybrid'),
+  electric('electric');
 
-  const Powertrain(this.apiValue, this.displayLabel);
+  const Powertrain(this.apiValue);
 
   final String apiValue;
-  final String displayLabel;
 
   static Powertrain fromApi(String? value) {
     return Powertrain.values.firstWhere(
@@ -19,16 +18,15 @@ enum Powertrain {
 }
 
 enum BodyStyle {
-  sedan('sedan', 'Sedan'),
-  hatchback('hatchback', 'Hatchback'),
-  suv('suv', 'SUV'),
-  other('other', 'Other'),
-  unknown('unknown', "I don't know");
+  sedan('sedan'),
+  hatchback('hatchback'),
+  suv('suv'),
+  other('other'),
+  unknown('unknown');
 
-  const BodyStyle(this.apiValue, this.displayLabel);
+  const BodyStyle(this.apiValue);
 
   final String apiValue;
-  final String displayLabel;
 
   static BodyStyle fromApi(String? value) {
     return BodyStyle.values.firstWhere(
@@ -39,16 +37,15 @@ enum BodyStyle {
 }
 
 enum SourceMarket {
-  us('US', 'United States'),
-  ca('CA', 'Canada'),
-  gh('GH', 'Ghana'),
-  other('OTHER', 'Other'),
-  unknown('UNKNOWN', "I don't know");
+  us('US'),
+  ca('CA'),
+  gh('GH'),
+  other('OTHER'),
+  unknown('UNKNOWN');
 
-  const SourceMarket(this.apiValue, this.displayLabel);
+  const SourceMarket(this.apiValue);
 
   final String apiValue;
-  final String displayLabel;
 
   static SourceMarket fromApi(String? value) {
     return SourceMarket.values.firstWhere(
@@ -59,15 +56,14 @@ enum SourceMarket {
 }
 
 enum DrivingCondition {
-  normal('normal', 'Normal roads'),
-  primarilyDirtOrDusty('primarily_dirt_or_dusty', 'Mostly dusty or dirt roads'),
-  otherSpecialUse('other_special_use', 'Heavy load or towing'),
-  unknown('unknown', "I don't know");
+  normal('normal'),
+  primarilyDirtOrDusty('primarily_dirt_or_dusty'),
+  otherSpecialUse('other_special_use'),
+  unknown('unknown');
 
-  const DrivingCondition(this.apiValue, this.displayLabel);
+  const DrivingCondition(this.apiValue);
 
   final String apiValue;
-  final String displayLabel;
 
   static DrivingCondition fromApi(String? value) {
     return DrivingCondition.values.firstWhere(

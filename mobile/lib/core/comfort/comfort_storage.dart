@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app_language.dart';
 import 'comfort_state.dart';
 
 abstract class ComfortStorage {
@@ -15,6 +16,7 @@ class PrefsComfortStorage implements ComfortStorage {
   static const String _readAloudKey = 'comfort_read_aloud';
   static const String _reduceMotionKey = 'comfort_reduce_motion';
   static const String _darkModeKey = 'comfort_dark_mode';
+  static const String _languageKey = 'comfort_language';
 
   @override
   Future<ComfortState> read() async {
@@ -25,6 +27,7 @@ class PrefsComfortStorage implements ComfortStorage {
       readAloud: prefs.getBool(_readAloudKey) ?? false,
       reduceMotion: prefs.getBool(_reduceMotionKey) ?? false,
       darkMode: prefs.getBool(_darkModeKey) ?? false,
+      language: AppLanguage.fromStorage(prefs.getString(_languageKey)),
     );
   }
 
@@ -37,6 +40,7 @@ class PrefsComfortStorage implements ComfortStorage {
       prefs.setBool(_readAloudKey, state.readAloud),
       prefs.setBool(_reduceMotionKey, state.reduceMotion),
       prefs.setBool(_darkModeKey, state.darkMode),
+      prefs.setString(_languageKey, state.language.storageValue),
     ]);
   }
 }

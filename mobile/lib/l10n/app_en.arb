@@ -1,0 +1,999 @@
+{
+  "@@locale": "en",
+  "appTitle": "Nkenten AutoCare",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "commonDone": "Done",
+  "comfortButtonLabel": "Comfort settings",
+  "comfortSheetTitle": "Make the app comfortable",
+  "comfortSheetSubtitle": "Change these any time in Account.",
+  "comfortLargerText": "Larger text",
+  "comfortLargerTextHint": "Makes every word bigger",
+  "comfortHighContrast": "High contrast",
+  "comfortHighContrastHint": "Darker text and stronger outlines",
+  "comfortReadAloud": "Read screens aloud",
+  "comfortReadAloudHint": "Tap the speaker on any screen to hear it",
+  "comfortReduceMotion": "Reduce motion",
+  "comfortReduceMotionHint": "No animations, only messages",
+  "comfortDarkMode": "Dark mode",
+  "comfortDarkModeHint": "Easier on the eyes at night",
+  "comfortLanguage": "Language",
+  "comfortLanguageSystem": "Phone setting",
+  "comfortLanguageEnglish": "English",
+  "comfortLanguageFrench": "Français",
+  "commonDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@commonDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serviceTileEngineOilAndFilter": "Oil and filter",
+  "serviceHistoryEngineOilAndFilter": "Engine oil and filter",
+  "serviceTyreRotation": "Tyre rotation",
+  "serviceBrakeInspection": "Brake inspection",
+  "serviceCabinAirFilter": "Cabin air filter",
+  "serviceEngineAirFilter": "Engine air filter",
+  "serviceBrakeFluid": "Brake fluid",
+  "serviceTileEngineOil": "Engine oil only",
+  "serviceHistoryEngineOil": "Engine oil",
+  "serviceOther": "Other service",
+  "reminderStateOk": "Up to date",
+  "reminderStateApproaching": "Approaching",
+  "reminderStateOverdue": "Overdue",
+  "reminderStateUnknown": "Unknown",
+  "powertrainPetrol": "Petrol",
+  "powertrainDiesel": "Diesel",
+  "powertrainHybrid": "Hybrid",
+  "powertrainPlugInHybrid": "Plug-in hybrid",
+  "powertrainElectric": "Electric",
+  "bodyStyleSedan": "Sedan",
+  "bodyStyleHatchback": "Hatchback",
+  "bodyStyleSuv": "SUV",
+  "bodyStyleOther": "Other",
+  "commonDontKnow": "I don't know",
+  "sourceMarketUs": "United States",
+  "sourceMarketCa": "Canada",
+  "sourceMarketGh": "Ghana",
+  "sourceMarketOther": "Other",
+  "drivingConditionNormal": "Normal roads",
+  "drivingConditionDusty": "Mostly dusty or dirt roads",
+  "drivingConditionSpecialUse": "Heavy load or towing",
+  "vehicleTypeSedan": "{powertrain} sedan",
+  "@vehicleTypeSedan": {
+    "placeholders": {
+      "powertrain": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleTypeHatchback": "{powertrain} hatchback",
+  "@vehicleTypeHatchback": {
+    "placeholders": {
+      "powertrain": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleTypeSuv": "{powertrain} SUV",
+  "@vehicleTypeSuv": {
+    "placeholders": {
+      "powertrain": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNetwork": "Unable to reach the server",
+  "errorAccountExistsEmail": "An account with this email exists",
+  "errorAccountExistsPhone": "An account with this phone number exists",
+  "errorCannotSnoozeOverdue": "Overdue reminders can't be snoozed.",
+  "errorForbidden": "You don't have access to this",
+  "errorFutureDate": "The date can't be in the future.",
+  "errorFutureReading": "Odometer reading cannot be in the future",
+  "errorInvalidCredentials": "Incorrect email, phone number or password",
+  "errorNotAMinderVehicle": "This car doesn't use the Maintenance Minder.",
+  "errorNotFound": "We couldn't find that.",
+  "errorSnoozeTooLong": "Snooze is limited to 30 days.",
+  "errorUnauthorized": "Sign in to continue",
+  "errorUnknownCatalogueId": "We couldn't find that car model.",
+  "errorUnsupportedService": "That service isn't supported yet.",
+  "errorUnknownNeighbourhood": "We don't know that neighbourhood yet.",
+  "errorValidation": "Check the details and try again.",
+  "vehicleOdometerNotSet": "Odometer not set",
+  "odometerErrorEmpty": "Enter the odometer reading",
+  "odometerErrorNegative": "Odometer can't be negative",
+  "odometerErrorRange": "Enter whole kilometres from 0 to 1,000,000",
+  "serviceLogOdometerErrorNegative": "Enter 0 or more.",
+  "serviceLogOdometerErrorWhole": "Enter a whole number in kilometres.",
+  "serviceLogOdometerErrorRange": "Enter a number between 0 and 1 000 000 km.",
+  "errorNoServiceSelected": "Pick at least one service to continue.",
+  "errorMissingMakeModel": "Enter both make and model",
+  "errorYearOutOfRange": "Choose a model year from 1980 to {latest}",
+  "@errorYearOutOfRange": {
+    "placeholders": {
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSnoozeDateInPast": "Choose a future date.",
+  "errorMissingDashboardCode": "Enter a dashboard code.",
+  "commonRetry": "Retry",
+  "commonReview": "Review",
+  "statusScheduleUnknown": "Schedule unknown",
+  "tagAssessed": "Assessed by Nkenten",
+  "tagSelfReported": "Self-reported, not checked",
+  "tagPending": "Assessment pending",
+  "tagDemo": "DEMO",
+  "tagUnavailable": "Unavailable",
+  "tagSuspended": "Suspended",
+  "navGarage": "Garage",
+  "navMechanics": "Mechanics",
+  "navAccount": "Account",
+  "homeTagline": "Track servicing, get maintenance reminders, find assessed mechanics.",
+  "syncNeedsAttention": "{count, plural, =1{1 saved service needs your confirmation before it can sync.} other{{count} saved services need your confirmation.}}",
+  "@syncNeedsAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncInProgress": "Syncing saved changes...",
+  "syncPending": "{count, plural, =1{1 service saved on your phone. It'll sync when you're back online.} other{{count} services saved on your phone. They'll sync when you're back online.}}",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "Sync now",
+  "authCreateAccountTitle": "Create an account",
+  "authSignupSubtitle": "We only ask for what we need.",
+  "authLogIn": "Log in",
+  "authYourName": "Your name",
+  "authEnterName": "Enter your name",
+  "authEmailOrPhone": "Email or phone number",
+  "authContactHelper": "e.g. 024 123 4567 or +233 24 123 4567",
+  "authEnterContact": "Enter an email or phone number",
+  "authInvalidEmail": "Enter a valid email address",
+  "authInvalidPhone": "Enter a valid phone number",
+  "authPassword": "Password",
+  "authPasswordHelper": "At least 8 characters",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authPasswordTooShort": "Password must be at least 8 characters",
+  "authCreateAccountButton": "Create account",
+  "authAlreadyRegistered": "Already registered? ",
+  "welcomeHeadline": "Your car's record, and a mechanic you can trust",
+  "welcomeSubtitle": "Know what's due and why. Find mechanics Nkenten has checked.",
+  "welcomeGetStarted": "Get started",
+  "accountComfortHeading": "COMFORT",
+  "accountDataHeading": "YOUR DATA",
+  "accountWhatWeStore": "What we store",
+  "accountWhatWeStoreBody": "We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.",
+  "accountDeleteData": "Ask us to delete your data",
+  "accountDeleteDataBody": "Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.",
+  "accountLogOut": "Log out",
+  "commonClose": "Close",
+  "accountWhatWeStoreSummary": "Your car records. Location only while searching.",
+  "accountDeleteDataSummary": "Removes your account, photos and records",
+  "accountCreatedTitle": "You're in, {name}",
+  "@accountCreatedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCreatedTitleNoName": "You're in, there",
+  "accountCreatedBody": "Your account is ready. Next, add your car and we'll tell you what's due and why.",
+  "commonContinue": "Continue",
+  "loginResetTitle": "Reset your password",
+  "loginResetBody": "Self-service password reset is coming soon. For help accessing your account, contact Nkenten support with the email or phone number you registered with.",
+  "commonGotIt": "Got it",
+  "loginWelcomeBack": "Welcome back",
+  "loginContactHint": "ama@example.com or 024 123 4567",
+  "loginEnterContact": "Enter your email or phone number",
+  "loginEnterPassword": "Enter your password",
+  "loginForgotPassword": "Forgot your password?",
+  "loginNewHere": "New here? ",
+  "loginMechanicNote": "Mechanic? Nkenten sets up your account. Use the link we texted you.",
+  "commonBack": "Back",
+  "roleDriver": "Driver",
+  "roleMechanic": "Mechanic",
+  "roleAdmin": "Admin",
+  "commonCancel": "Cancel",
+  "commonRemove": "Remove",
+  "commonYes": "Yes",
+  "commonNotYet": "Not yet",
+  "commonPercent": "{value}%",
+  "@commonPercent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "findAMechanic": "Find a mechanic",
+  "logAService": "Log a service",
+  "vehicleRemoveTitle": "Remove {name}?",
+  "@vehicleRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleRemoveBody": "This removes the car, its odometer history, and logged services from your garage.",
+  "vehicleLoadError": "Could not load car details",
+  "vehicleScheduleSupported": "Schedule supported",
+  "vehicleCarDetails": "Car details",
+  "vehicleEditDetails": "Edit car details",
+  "vehicleTabOverview": "Overview",
+  "vehicleTabReminders": "Reminders",
+  "vehicleTabHistory": "History",
+  "vehicleRemindersLimited": "Reminders limited",
+  "vehicleRemindersSupported": "Reminders supported",
+  "vehicleConfirmManualForCar": "Confirm your details match your owner's manual to turn on reminders for this car.",
+  "vehicleNoVerifiedSchedule": "We don't have a verified maintenance schedule for this car yet, so we won't guess intervals. Check your owner's manual or ask a mechanic.",
+  "vehicleConfirmManualButton": "Confirm owner's manual",
+  "vehicleNoServicesYet": "No services logged yet. Log your last service so we know what's due.",
+  "vehicleMakeAndModel": "Make & model",
+  "vehicleModelYear": "Model year",
+  "vehicleEngine": "Engine",
+  "vehicleBodyStyle": "Body style",
+  "vehicleFirstSoldIn": "First sold in",
+  "vehicleDrivingConditions": "Driving conditions",
+  "vehicleOdometer": "Odometer",
+  "vehicleScheduleSource": "Schedule source",
+  "vehicleManualEntry": "Manual entry (reminders limited)",
+  "vehicleCatalogue": "Catalogue {id}",
+  "@vehicleCatalogue": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleManualConfirmed": "Owner's manual confirmed",
+  "vehicleRemoveCar": "Remove car",
+  "vehicleNickname": "Nickname (optional)",
+  "vehicleNicknameHint": "e.g. Family Corolla",
+  "vehicleManualCheckbox": "I've checked these details match my owner's manual",
+  "vehicleSaveChanges": "Save changes",
+  "addWhichCar": "Which car is it?",
+  "vehicleMake": "Make",
+  "vehicleModel": "Model",
+  "addMakeHint": "e.g. Nissan",
+  "addModelHint": "e.g. Almera",
+  "addChooseMake": "Choose make",
+  "addChooseModel": "Choose model",
+  "addChooseYear": "Choose year",
+  "addChooseListed": "Choose from listed cars",
+  "addNotListed": "My car isn't listed",
+  "addWhereSold": "Where was it first sold?",
+  "addWhereSoldBody": "Schedules depend on this. Many cars in Ghana were first sold in the US or Canada. The sticker in the driver's door often says.",
+  "addEngineAndBody": "Engine and body",
+  "addEngineBodyHelper": "Not sure? Choose \"I don't know\". We'll show \"Schedule unknown\" rather than guess.",
+  "addHowFar": "How far has it driven?",
+  "addOdometerKm": "Odometer (km)",
+  "addOdometerHelper": "The total on your dashboard, not the trip meter",
+  "addWhereFind": "Where do I find this?",
+  "addPhotoTitle": "Add a photo of your car",
+  "addPhotoBody": "Optional. Until you add one, we show an illustration of a similar car.",
+  "addPhotoComingSoon": "Photo upload is coming soon — saving with an illustration for now.",
+  "addTakePhoto": "Take or choose a photo",
+  "addSkipForNow": "Skip for now",
+  "addFindingOdometer": "Finding your odometer",
+  "addOdometerHelpBody": "1. Turn the ignition on and look at the instrument cluster behind the steering wheel.\n\n2. Look for the total distance labelled ODO (not TRIP A or TRIP B, which reset).\n\n3. If your US-import car shows miles (mi), multiply by 1.61 to enter kilometres (for example, 30,000 mi ≈ 48,300 km).",
+  "addACar": "Add a car",
+  "addStepOf": "Step {step} of 4",
+  "@addStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "addStandBack": "Stand back so the whole car fits",
+  "addIllustration": "Illustration of a similar car",
+  "addCarAdded": "{name} added",
+  "@addCarAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addFollowingGuide": "Following {make}'s guide for this car.",
+  "@addFollowingGuide": {
+    "placeholders": {
+      "make": {
+        "type": "String"
+      }
+    }
+  },
+  "addConfirmManual": "Confirm your details match your owner's manual to turn on reminders.",
+  "addNoVerifiedSchedule": "No verified schedule, so reminders are limited.",
+  "addWhichGuide": "Which guide?",
+  "addWhatStillWorks": "What still works?",
+  "addWhichGuideBody": "We use the official {make} {model} maintenance schedule (catalogue {catalogue}) and show the exact source on every reminder.",
+  "@addWhichGuideBody": {
+    "placeholders": {
+      "make": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "catalogue": {
+        "type": "String"
+      }
+    }
+  },
+  "addCatalogueVerified": "verified",
+  "addConfirmLaterBody": "Open Car details → Edit any time to confirm your owner's manual and enable reminders. Until then, you can still log services and find mechanics Nkenten has assessed.",
+  "addStillWorksBody": "You can still record every service, keep your odometer history in one place, and find mechanics Nkenten has assessed.",
+  "addOneMoreThing": "One more thing",
+  "addLogLastServiceBody": "Log your last service so we know what's due.",
+  "addLogLastService": "Log your last service",
+  "addGoToGarage": "Go to garage",
+  "garageYourGarage": "Your garage",
+  "garageAddAnother": "Add another car",
+  "garageHi": "Hi {name}",
+  "@garageHi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "garageAddFirst": "Add your first car",
+  "garageAddFirstBody": "Get reminders that say why a service is due.",
+  "garageNoScheduleYet": "No verified schedule yet. Check your manual or ask a mechanic.",
+  "garageOpenCar": "Open your car to see reminders and log services.",
+  "garageViewDetails": "View car details",
+  "garageMore": ", and {count} more",
+  "@garageMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "garageWhatsNext": "What's next · {count}",
+  "@garageWhatsNext": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "garageBucketNow": "NOW",
+  "garageBucketSoon": "SOON",
+  "garageBucketLater": "LATER",
+  "garageBucketUnknown": "UNKNOWN",
+  "garageOverdueCount": "{count} overdue",
+  "@garageOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "garageApproachingCount": "{count} approaching",
+  "@garageApproachingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonOr": " or ",
+  "commonSavedOffline": "Saved on your phone. It'll sync when you're back online.",
+  "reminderSnoozedUntil": "Snoozed until {date}.",
+  "@reminderSnoozedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDueNowParts": "Due now ({parts}).",
+  "@reminderDueNowParts": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDueNow": "Due now.",
+  "reminderDueBy": "Due by {parts}.",
+  "@reminderDueBy": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSnoozedBanner": "Snoozed until {date}. Back sooner if overdue.",
+  "@reminderSnoozedBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSource": "Source: {title}",
+  "@reminderSource": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEveryKm": "every {km} km",
+  "@reminderEveryKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEveryMonths": "{months, plural, =1{every month} other{every {months} months}}",
+  "@reminderEveryMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderSchedule": "Schedule: {parts}.",
+  "@reminderSchedule": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderLastServiceAt": "Last service: {date} at {km} km.",
+  "@reminderLastServiceAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderLastService": "Last service: {date}.",
+  "@reminderLastService": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderWhyDue": "Why is this due?",
+  "reminderCalculatedFrom": "Calculated from your verified maintenance schedule and logged service history.",
+  "reminderMarkDone": "Mark as done",
+  "reminderChangeSnooze": "Change snooze",
+  "reminderSnooze": "Snooze",
+  "reminderCannotSnoozeHelp": "Overdue reminders can't be snoozed. Find a mechanic, or mark it done if it's been done.",
+  "remindersOdometerSaved": "Odometer saved. Reminders updated.",
+  "remindersCodeReported": "Dashboard code {code} reported.",
+  "@remindersCodeReported": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersLoadError": "Could not load reminders.",
+  "remindersOdometerStale": "Your odometer reading is over 30 days old.",
+  "remindersUpdateOdometer": "Update odometer",
+  "remindersThingsNeedDoing": "{count, plural, =1{1 thing needs doing} other{{count} things need doing}}",
+  "@remindersThingsNeedDoing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersAllUpToDate": "All up to date",
+  "remindersComingUp": "Coming up",
+  "remindersNoVerifiedSchedule": "No verified schedule for this car.",
+  "remindersWhatCanIDo": "What can I do?",
+  "remindersConfirmToUnlock": "Check your owner's manual and confirm your car details to unlock verified reminders. You can still log services and find mechanics Nkenten has assessed.",
+  "remindersNoGuessing": "We don't guess intervals when we don't have a verified schedule for your car. Check your owner's manual, keep logging services here, or ask a mechanic Nkenten has assessed.",
+  "remindersRowSnoozed": "{state} · snoozed until {date}",
+  "@remindersRowSnoozed": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersRowUpdateOdometer": "{state} · update odometer",
+  "@remindersRowUpdateOdometer": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersRowDueBy": "{state} · due by {date}",
+  "@remindersRowDueBy": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersRowDueAt": "{state} · due at {km} km",
+  "@remindersRowDueAt": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersUpToDateHeading": "{count, plural, =1{1 is up to date} other{{count} more are fine}}",
+  "@remindersUpToDateHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersDashboardFirst": "Your dashboard comes first",
+  "remindersDashboardSooner": "Your dashboard may ask for a service sooner.",
+  "remindersCode": "Code {code}",
+  "@remindersCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersReportCode": "Report a dashboard code",
+  "snoozeOneWeek": "For 1 week",
+  "snoozeTwoWeeks": "For 2 weeks",
+  "snoozeOneMonth": "For 1 month",
+  "snoozeTitle": "Snooze this reminder",
+  "snoozeBody": "It comes back on the date you pick. If it becomes overdue first, it comes back straight away.",
+  "snoozeUntil": "Until {date}",
+  "@snoozeUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerEnterCurrent": "Enter your current odometer reading.",
+  "odometerWhereToFind": "Where to find your odometer",
+  "odometerWhereToFindBody": "Look at the total kilometres on your dashboard behind the steering wheel — usually marked ODO (not Trip A or Trip B). Enter the whole number without decimals.",
+  "odometerLastReading": "Last reading: {km} km",
+  "@odometerLastReading": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerLastReadingOn": "Last reading: {km} km on {date}",
+  "@odometerLastReadingOn": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerEnterTotal": "Enter the total kilometres shown on your dashboard.",
+  "odometerReadingToday": "Reading today (km)",
+  "odometerMuchHigher": "This mileage is much higher than your previous reading. Is it correct?",
+  "odometerLower": "This mileage is lower than your previous reading. Is it correct?",
+  "odometerYesRight": "Yes, {km} km is right",
+  "@odometerYesRight": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerSaveReading": "Save reading",
+  "minderReportCode": "Report code",
+  "minderReportCodeValue": "Report code {code}",
+  "@minderReportCodeValue": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "minderEnterCode": "Enter the dashboard code shown on your car.",
+  "minderWhichCode": "Which code is on your dashboard?",
+  "minderWhichCodeBody": "Choose the code shown with the spanner symbol. The matching reminder becomes due now.",
+  "minderCode7Hint": "Replace brake fluid",
+  "minderCodeAHint": "Replace engine oil",
+  "minderCode2Hint": "Replace engine and cabin air filters",
+  "minderAnotherCode": "Another code",
+  "minderAnotherCodeHint": "We'll note it. Check your manual for its meaning.",
+  "minderDashboardCode": "Dashboard code",
+  "minderCodeHint": "e.g. 0 or B1",
+  "commonYesIsRight": "Yes, {value} is right",
+  "@commonYesIsRight": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "commonNext": "Next",
+  "commonNo": "No",
+  "commonNotSure": "Not sure",
+  "logDateOfService": "Date of service",
+  "logSavedOil": "Service saved. Engine oil is up to date.",
+  "logSavedOne": "Service saved. {service} logged.",
+  "@logSavedOne": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "logSaved": "Service saved.",
+  "logWhatWasDone": "What was done?",
+  "logPickEverything": "Pick everything on the receipt.",
+  "logFewerServices": "Fewer services",
+  "logMoreServices": "More services",
+  "logWhenDone": "When was it done?",
+  "logDateOnReceipt": "The date on the receipt",
+  "logMuchHigher": "Much higher than your last reading",
+  "logLower": "Lower than your last reading",
+  "logOptionalLastReading": "Optional. Last reading: {km} km",
+  "@logOptionalLastReading": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "logOptionalLastReadingOn": "Optional. Last reading: {km} km on {date}",
+  "@logOptionalLastReadingOn": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logOptionalEnterKm": "Optional. Enter whole kilometres from your dashboard.",
+  "logWhatOdometerSaid": "What did the odometer say?",
+  "logOdometerAtService": "Odometer at the service (km)",
+  "logChangeReading": "Change the reading",
+  "logSkipDontKnow": "Skip, I don't know",
+  "logOneLastQuestion": "One last question",
+  "logCheckAndSave": "Check and save",
+  "logOilGradeQuestion": "Was the oil the grade in your owner's manual?",
+  "logReviewDetails": "Review your service details before saving.",
+  "logOilYesHint": "Reminders use the normal interval",
+  "logOilNoHint": "We won't use the normal oil interval. Check your manual for when to change it next.",
+  "logOilNotSureHint": "We won't use the normal oil interval. We'll ask you to check your manual.",
+  "logYoureSaving": "YOU'RE SAVING",
+  "logNotes": "Notes (optional)",
+  "logNotesHint": "e.g. Garage name or parts used",
+  "logSaveService": "Save service",
+  "logYourLastReading": "your last reading",
+  "logIsMuchHigher": "{entered} is much higher than {latest}",
+  "@logIsMuchHigher": {
+    "placeholders": {
+      "entered": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "logIsLower": "{entered} is lower than {latest}",
+  "@logIsLower": {
+    "placeholders": {
+      "entered": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "logLastReadingShort": "Last reading: {km}.",
+  "@logLastReadingShort": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "logLastReadingShortOn": "Last reading: {km} on {date}.",
+  "@logLastReadingShortOn": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logDoubleCheck": "Double-check this reading before saving.",
+  "logService": "Service",
+  "logOilUpToDateRefreshed": "Engine oil is up to date. Your reminders have been refreshed.",
+  "logHistoryUpdated": "Your service history and reminders have been updated.",
+  "logServiceLogged": "Service logged",
+  "historyChangeOdometer": "Change odometer reading",
+  "historyEnterRightReading": "Enter the right odometer reading (km) for {service}.",
+  "@historyEnterRightReading": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "historySaveAndSync": "Save & sync",
+  "historyLoadError": "Could not load service history.",
+  "historyEmptyTitle": "No services logged yet",
+  "historyEmptyBody": "Your past oil changes, tyre rotations, and inspections will show here newest first.",
+  "historySyncing": "Syncing saved services...",
+  "historyHeading": "SERVICE HISTORY",
+  "historyWaitingToSync": "Waiting to sync",
+  "historyThisReading": "this reading",
+  "historyNeedsAttention": "Needs attention · {service}",
+  "@historyNeedsAttention": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNeedsConfirmation": "This saved reading needs your confirmation before syncing.",
+  "historyChangeReading": "Change reading",
+  "historyDiscard": "Discard",
+  "mechDistance": "{place} · about {km} km",
+  "@mechDistance": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mechJustNow": "just now",
+  "mechMinutesAgo": "{minutes} min ago",
+  "@mechMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mechHoursAgo": "{hours} h ago",
+  "@mechHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "mechDaysAgo": "{days} days ago",
+  "@mechDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "mechAvailable": "Available",
+  "mechBusy": "Busy",
+  "mechUnavailable": "Unavailable",
+  "mechAvailabilityUnknown": "Availability unknown",
+  "mechUnknownLastReport": "Availability unknown · last report {ago}",
+  "@mechUnknownLastReport": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mechReported": "{status} · reported {ago}",
+  "@mechReported": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mechNotChecked": "{count, plural, other{{count} not checked for {service}}}",
+  "@mechNotChecked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "mechServiceArea": "{place} · works within {km} km",
+  "@mechServiceArea": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mechProfileAgo": "{status} · {ago} (not an arrival time)",
+  "@mechProfileAgo": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mechUnknownCallFirst": "Availability unknown. Call before you go.",
+  "mechAssessedBy": "Assessed {date} by a Nkenten assessor.",
+  "@mechAssessedBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mechMoreSkills": "{count, plural, =1{1 more skill, not checked} other{{count} more skills, not checked}}",
+  "@mechMoreSkills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLocationOff": "Location is turned off on your phone. Type your neighbourhood instead.",
+  "errorLocationDenied": "Nkenten can't use your location. Type your neighbourhood instead.",
+  "errorLocationBlocked": "Location is blocked for Nkenten in your phone settings. Type your neighbourhood instead.",
+  "errorLocationNotFound": "We couldn't find your location. Type your neighbourhood instead.",
+  "commonHide": "Hide",
+  "commonShow": "Show",
+  "commonOk": "OK",
+  "commonNotNow": "Not now",
+  "mechYou": "you",
+  "mechNearWithin": "Near {origin} · within {km} km",
+  "@mechNearWithin": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mechSearching": "Searching…",
+  "mechUnknownNeighbourhood": "We don't cover {place} yet. Did you mean one of these?",
+  "@mechUnknownNeighbourhood": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "mechBestMatch": "BEST MATCH",
+  "mechOtherOptions": "OTHER OPTIONS",
+  "mechNoAssessedHere": "No assessed mechanics here yet",
+  "mechAllUnavailableTitle": "Mechanics nearby are currently unavailable",
+  "mechChangeSearch": "Change service or area",
+  "mechNoneWithin": "No checked mechanic within {km} km of {origin}.",
+  "@mechNoneWithin": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "mechSearchWithinKm": "Search within {km} km",
+  "@mechSearchWithinKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mechAllUnavailableBody": "Checked mechanics nearby reported they are unavailable.",
+  "mechIncludeUnavailable": "Include unavailable",
+  "mechWidest": "40 km is the widest search.",
+  "mechNotCheckedForHeading": "NOT CHECKED FOR {service}",
+  "@mechNotCheckedForHeading": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "mechSkillsNotChecked": "Nkenten hasn't checked these skills.",
+  "mechLoading": "Loading mechanic…",
+  "mechBackToResults": "Back to results",
+  "mechCheckedByNkentenHeading": "CHECKED BY NKENTEN",
+  "mechSkillsNotCheckedYet": "Nkenten hasn't checked this mechanic's skills yet.",
+  "mechChecked": "Checked",
+  "mechContactGarage": "Contact this garage",
+  "mechNotCheckedYet": "Not checked by Nkenten yet",
+  "mechListingUnavailable": "This listing isn't available",
+  "mechUnderReview": "It may be under review. Pick another mechanic.",
+  "mechMechanic": "Mechanic",
+  "mechLoadingServices": "Loading services…",
+  "mechServicesLoadError": "Could not load services.",
+  "mechWeList": "We list mechanics whose skills Nkenten has checked in person.",
+  "mechSearchWithin": "Search within",
+  "mechSearch": "Search",
+  "mechFindingLocation": "Finding your location…",
+  "mechUseMyLocationInstead": "Use my location instead",
+  "mechNotCheckedByNkenten": "Not checked by Nkenten",
+  "mechContactName": "Contact {name}",
+  "@mechContactName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mechDemoContact": "Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.",
+  "mechNoContactDetails": "Contact details for this garage aren't in the app yet.",
+  "mechLocationTitle": "Use your location for this search?",
+  "mechLocationBody": "Used once for this search. Never saved or shared.",
+  "mechUseMyLocation": "Use my location",
+  "mechNeighbourhood": "Neighbourhood",
+  "mechNeighbourhoodHint": "e.g. Osu",
+  "mechWhatDoYouNeed": "What do you need?",
+  "mechWhatDoYouNeedValue": "What do you need? {value}",
+  "@mechWhatDoYouNeedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mechNotSearchableYet": "Not available to search yet",
+  "mechChooseService": "Choose a service",
+  "commonOdometerHint": "e.g. 53 400",
+  "addYearHint": "e.g. 2016"
+}

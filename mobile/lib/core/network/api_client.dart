@@ -60,7 +60,8 @@ class ApiClient {
     throw ApiException(
       statusCode: response.statusCode,
       code: 'invalid_response',
-      message: 'Expected a JSON array response',
+      message:
+          'Expected a JSON array response', // l10n-ignore: shown via failureMessage
     );
   }
 
@@ -119,9 +120,12 @@ class ApiClient {
     required bool authenticated,
     bool hasBody = false,
   }) async {
-    final headers = <String, String>{HttpHeaders.acceptHeader: 'application/json'};
+    final headers = <String, String>{
+      HttpHeaders.acceptHeader: 'application/json',
+    };
     if (hasBody) {
-      headers[HttpHeaders.contentTypeHeader] = 'application/json; charset=utf-8';
+      headers[HttpHeaders.contentTypeHeader] =
+          'application/json; charset=utf-8';
     }
     if (authenticated && tokenProvider != null) {
       final token = await tokenProvider!();
@@ -138,7 +142,7 @@ class ApiClient {
     } on SocketException catch (e) {
       throw NetworkException(e.message);
     } on TimeoutException {
-      throw const NetworkException('Request timed out');
+      throw const NetworkException('Request timed out'); // l10n-ignore
     } on http.ClientException catch (e) {
       throw NetworkException(e.message);
     }
@@ -148,14 +152,17 @@ class ApiClient {
     http.Response response, {
     required bool authenticated,
   }) async {
-    final decoded = await _decodeDynamic(response, authenticated: authenticated);
+    final decoded = await _decodeDynamic(
+      response,
+      authenticated: authenticated,
+    );
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
     throw ApiException(
       statusCode: response.statusCode,
       code: 'invalid_response',
-      message: 'Expected a JSON object response',
+      message: 'Expected a JSON object response', // l10n-ignore
     );
   }
 
@@ -176,7 +183,7 @@ class ApiClient {
       throw ApiException(
         statusCode: response.statusCode,
         code: 'invalid_json',
-        message: 'Server returned malformed JSON',
+        message: 'Server returned malformed JSON', // l10n-ignore
       );
     }
   }
@@ -212,7 +219,9 @@ class ApiClient {
     return ApiException(
       statusCode: response.statusCode,
       code: 'http_${response.statusCode}',
-      message: response.reasonPhrase ?? 'Request failed (${response.statusCode})',
+      // l10n-ignore: shown via failureMessage
+      message:
+          response.reasonPhrase ?? 'Request failed (${response.statusCode})',
     );
   }
 }

@@ -79,7 +79,7 @@ class RemindersCubit extends Cubit<RemindersState> {
             status: RemindersStatus.error,
             vehicleId: vehicleId,
             isBusy: false,
-            errorMessage: failure.message,
+            error: failure,
           ),
         );
     }
@@ -105,7 +105,7 @@ class RemindersCubit extends Cubit<RemindersState> {
     final diffDays = target.difference(today).inDays;
     if (diffDays <= 0) {
       return const Err(
-        ValidationFailure('Choose a future date.', code: 'validation_error'),
+        ValidationFailure('Choose a future date.', code: 'snooze_date_in_past'),
       );
     }
     if (diffDays > maxSnoozeDays) {
@@ -166,7 +166,10 @@ class RemindersCubit extends Cubit<RemindersState> {
     final trimmed = code.trim().toUpperCase();
     if (trimmed.isEmpty) {
       return const Err(
-        ValidationFailure('Enter a dashboard code.', code: 'validation_error'),
+        ValidationFailure(
+          'Enter a dashboard code.',
+          code: 'missing_dashboard_code',
+        ),
       );
     }
     emit(state.copyWith(isBusy: true, clearError: true));

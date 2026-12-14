@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/design_system.dart';
 import '../../domain/mechanic_display.dart';
+import '../../../../l10n/l10n.dart';
 
 /// F8 · Contact the garage.
 ///
@@ -34,21 +35,19 @@ Future<void> showContactSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Contact ${displayName(name)}',
+              context.l10n.mechContactName(displayName(name)),
               style: AppTypography.h2(c.ink),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               isDemo
-                  ? 'Demo garage, made up for testing. In the live app you '
-                        'would call or message from here. No call or message '
-                        'is sent.'
-                  : "Contact details for this garage aren't in the app yet.",
+                  ? context.l10n.mechDemoContact
+                  : context.l10n.mechNoContactDetails,
               style: AppTypography.small(c.muted),
             ),
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: 'OK',
+              label: context.l10n.commonOk,
               onPressed: () => Navigator.of(sheetContext).pop(),
             ),
           ],

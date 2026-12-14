@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/vehicle_entity.dart';
 import '../../domain/entities/vehicle_reminder_summary.dart';
+import '../../../../core/error/failures.dart';
 
 enum GarageStatus { initial, loading, loaded, error }
 
@@ -11,21 +12,21 @@ class GarageState extends Equatable {
     this.vehicles = const [],
     this.remindersByVehicle = const {},
     this.timelineExpanded = false,
-    this.errorMessage,
+    this.error,
   });
 
   final GarageStatus status;
   final List<VehicleEntity> vehicles;
   final Map<int, List<VehicleReminderItemEntity>> remindersByVehicle;
   final bool timelineExpanded;
-  final String? errorMessage;
+  final Failure? error;
 
   GarageState copyWith({
     GarageStatus? status,
     List<VehicleEntity>? vehicles,
     Map<int, List<VehicleReminderItemEntity>>? remindersByVehicle,
     bool? timelineExpanded,
-    String? errorMessage,
+    Failure? error,
     bool clearError = false,
   }) {
     return GarageState(
@@ -33,7 +34,7 @@ class GarageState extends Equatable {
       vehicles: vehicles ?? this.vehicles,
       remindersByVehicle: remindersByVehicle ?? this.remindersByVehicle,
       timelineExpanded: timelineExpanded ?? this.timelineExpanded,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      error: clearError ? null : (error ?? this.error),
     );
   }
 
@@ -43,6 +44,6 @@ class GarageState extends Equatable {
     vehicles,
     remindersByVehicle,
     timelineExpanded,
-    errorMessage,
+    error,
   ];
 }

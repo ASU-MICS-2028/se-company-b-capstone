@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'app_language.dart';
 import 'comfort_state.dart';
 import 'comfort_storage.dart';
 
@@ -28,6 +29,9 @@ class ComfortCubit extends Cubit<ComfortState> {
 
   Future<void> setDarkMode(bool value) =>
       _update(state.copyWith(darkMode: value));
+
+  Future<void> setLanguage(AppLanguage value) =>
+      _update(state.copyWith(language: value));
 
   Future<void> _update(ComfortState next) async {
     emit(next);
