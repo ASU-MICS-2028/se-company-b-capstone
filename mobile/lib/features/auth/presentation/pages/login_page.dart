@@ -23,6 +23,7 @@ class _LoginPageState extends State<LoginPage> {
   final _loginController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  int _shakeTrigger = 0;
 
   @override
   void dispose() {
@@ -31,9 +32,16 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  void _triggerShake() {
+    setState(() => _shakeTrigger++);
+  }
+
   void _submit() {
     FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      _triggerShake();
+      return;
+    }
     context.read<AuthBloc>().add(
       AuthLoginSubmitted(
         login: _loginController.text.trim(),
@@ -78,7 +86,10 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       backgroundColor: c.stage,
       body: SafeArea(
-        child: BlocBuilder<AuthBloc, AuthState>(
+        child: BlocConsumer<AuthBloc, AuthState>(
+          listenWhen: (prev, next) =>
+              next is AuthFailureState && prev != next,
+          listener: (context, state) => _triggerShake(),
           builder: (context, state) {
             final isSubmitting = state is AuthSubmitting;
 
@@ -161,6 +172,7 @@ class _LoginPageState extends State<LoginPage> {
                     AppButton(
                       label: 'Log in',
                       isLoading: isSubmitting,
+                      shakeTrigger: _shakeTrigger,
                       onPressed: _submit,
                     ),
                     const SizedBox(height: AppSpacing.md),

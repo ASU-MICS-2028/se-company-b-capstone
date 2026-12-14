@@ -1,4 +1,7 @@
 PYTHON ?= python3.12
+# Change if another project already uses these ports: make dev-backend API_PORT=8001
+API_PORT ?= 8000
+WEB_PORT ?= 5173
 VENV := backend/.venv
 BIN := $(VENV)/bin
 
@@ -16,10 +19,10 @@ web/node_modules: web/package-lock.json
 install: $(BIN)/activate web/node_modules
 
 dev-backend: $(BIN)/activate
-	cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+	cd backend && .venv/bin/uvicorn app.main:app --reload --port $(API_PORT)
 
 dev-web: web/node_modules
-	cd web && npm run dev
+	cd web && API_PORT=$(API_PORT) WEB_PORT=$(WEB_PORT) npm run dev
 
 dev-frontend: dev-web
 

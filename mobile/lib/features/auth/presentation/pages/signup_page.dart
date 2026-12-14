@@ -24,6 +24,7 @@ class _SignupPageState extends State<SignupPage> {
   final _contactController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  int _shakeTrigger = 0;
 
   @override
   void dispose() {
@@ -33,9 +34,16 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
+  void _triggerShake() {
+    setState(() => _shakeTrigger++);
+  }
+
   void _submit() {
     FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      _triggerShake();
+      return;
+    }
 
     final rawContact = _contactController.text.trim();
     final isEmail = rawContact.contains('@');
@@ -66,7 +74,10 @@ class _SignupPageState extends State<SignupPage> {
     return Scaffold(
       backgroundColor: c.stage,
       body: SafeArea(
-        child: BlocBuilder<AuthBloc, AuthState>(
+        child: BlocConsumer<AuthBloc, AuthState>(
+          listenWhen: (prev, next) =>
+              next is AuthFailureState && prev != next,
+          listener: (context, state) => _triggerShake(),
           builder: (context, state) {
             final isSubmitting = state is AuthSubmitting;
 
@@ -205,6 +216,7 @@ class _SignupPageState extends State<SignupPage> {
                             AppButton(
                               label: 'Create account',
                               isLoading: isSubmitting,
+                              shakeTrigger: _shakeTrigger,
                               onPressed: _submit,
                             ),
                             const Spacer(),

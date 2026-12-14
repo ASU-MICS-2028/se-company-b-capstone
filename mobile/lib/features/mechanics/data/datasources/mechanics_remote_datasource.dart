@@ -1,0 +1,60 @@
+import '../../../../core/network/api_client.dart';
+import '../../domain/entities/mechanic_profile.dart';
+import '../../domain/entities/search_query.dart';
+import '../../domain/entities/search_results.dart';
+import '../../domain/entities/service_category.dart';
+import '../models/mechanics_models.dart';
+
+abstract interface class MechanicsRemoteDataSource {
+  Future<List<ServiceCategory>> fetchServiceCategories();
+
+  Future<List<String>> fetchNeighbourhoods();
+
+  Future<SearchResults> search(SearchQuery query);
+
+  Future<MechanicProfile> fetchProfile(String mechanicId);
+}
+
+class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
+  const MechanicsRemoteDataSourceImpl(this._apiClient);
+
+  final ApiClient _apiClient;
+
+  @override
+  Future<List<ServiceCategory>> fetchServiceCategories() async {
+    final list = await _apiClient.getList('/api/v1/service-categories');
+    return list
+        .map((e) => serviceCategoryFromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<List<String>> fetchNeighbourhoods() async {
+    final list = await _apiClient.getList('/api/v1/neighbourhoods');
+    return list
+        .map((e) => (e as Map<String, dynamic>)['name'] as String)
+        .toList();
+  }
+
+  @override
+  Future<SearchResults> search(SearchQuery query) async {
+    final json = await _apiClient.getJson(
+      '/api/v1/mechanics/search',
+      queryParameters: {
+        'service': query.serviceId,
+        'neighbourhood': query.neighbourhood,
+        'radius_km': '${query.radiusKm}',
+        if (query.includeUnavailable) 'include_unavailable': 'true',
+      },
+    );
+    return searchResultsFromJson(json);
+  }
+
+  @override
+  Future<MechanicProfile> fetchProfile(String mechanicId) async {
+    final json = await _apiClient.getJson(
+      '/api/v1/mechanics/${Uri.encodeComponent(mechanicId)}',
+    );
+    return mechanicProfileFromJson(json);
+  }
+}

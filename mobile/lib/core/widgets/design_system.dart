@@ -7,6 +7,7 @@ export 'app_banner.dart';
 export 'app_button.dart';
 export 'app_checkbox.dart';
 export 'app_feedback.dart';
+export 'app_haptics.dart';
 export 'app_option_tile.dart';
 export 'app_primary_button.dart';
 export 'app_reminder_row.dart';
