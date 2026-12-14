@@ -44,7 +44,7 @@ class SearchResultsPage extends StatelessWidget {
                 _Header(
                   title: serviceLabel,
                   subtitle:
-                      'Near ${state.query.neighbourhood} · within $radius km',
+                      'Near ${state.query.originLabel} · within $radius km',
                   onBack: back,
                 ),
                 const SizedBox(height: 14),
@@ -147,7 +147,7 @@ class SearchResultsPage extends StatelessWidget {
           title: title,
           subtitle:
               'No checked mechanic within ${results.radiusKm} km of '
-              '${state.query.neighbourhood}.',
+              '${state.query.originLabel}.',
         ),
         const SizedBox(height: 14),
         AppButton(
@@ -284,8 +284,7 @@ class _Overline extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: AppTypography.captionBold(
-      context.colors.muted,
-    ).copyWith(letterSpacing: 1.92),
+    style: AppTypography.captionBold(context.colors.muted)
+        .copyWith(letterSpacing: 1.92),
   );
 }

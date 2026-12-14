@@ -5,6 +5,7 @@ import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/search_query.dart';
 import '../cubit/find_mechanic_cubit.dart';
 import '../cubit/find_mechanic_state.dart';
+import '../widgets/location_consent_sheet.dart';
 import '../widgets/neighbourhood_field.dart';
 import '../widgets/radius_selector.dart';
 import '../widgets/service_picker_field.dart';
@@ -61,6 +62,8 @@ class FindMechanicPage extends StatelessWidget {
                   unknownName: state.unknownNeighbourhood,
                   suggestions: state.neighbourhoodSuggestions,
                 ),
+                if (context.read<FindMechanicCubit>().offersLocation)
+                  _UseMyLocation(state: state, onSearch: onSearch),
                 const SizedBox(height: AppSpacing.lg),
                 Text('Search within', style: AppTypography.label(c.ink)),
                 const SizedBox(height: 14),
@@ -87,6 +90,57 @@ class FindMechanicPage extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// "Use my location instead" (F1) → F2 consent sheet → the phone's own
+/// permission prompt. Nothing location-related happens before the tap.
+class _UseMyLocation extends StatelessWidget {
+  const _UseMyLocation({required this.state, required this.onSearch});
+
+  final FindMechanicState state;
+  final void Function(SearchQuery query, String serviceLabel) onSearch;
+
+  Future<void> _start(BuildContext context) async {
+    final cubit = context.read<FindMechanicCubit>();
+    final label = state.selectedService!.label;
+    if (!await showLocationConsentSheet(context)) return;
+    final query = await cubit.useMyLocation();
+    if (query != null) onSearch(query, label);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final message = state.locationMessage;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton.icon(
+          onPressed: state.canUseLocation ? () => _start(context) : null,
+          icon: Icon(Icons.my_location, size: 18, color: c.accent),
+          label: Text(
+            state.locating
+                ? 'Finding your location…'
+                : 'Use my location instead',
+            style: AppTypography.label(
+              state.canUseLocation ? c.accent : c.muted,
+            ),
+          ),
+        ),
+        if (message != null)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.location_off_outlined, size: 16, color: c.warn),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(message, style: AppTypography.caption(c.ink)),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }

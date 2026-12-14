@@ -1,7 +1,9 @@
 import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/geo_point.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_query.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_results.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/get_current_location.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/search_mechanics.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
@@ -17,6 +19,8 @@ import '../fixtures.dart';
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
 class _MockSearchMechanics extends Mock implements SearchMechanics {}
+
+class _MockGetCurrentLocation extends Mock implements GetCurrentLocation {}
 
 void main() {
   const options = SearchOptions(
@@ -35,9 +39,8 @@ void main() {
     blocTest<FindMechanicCubit, FindMechanicState>(
       'loads services and neighbourhoods',
       build: () {
-        when(
-          () => getSearchOptions(),
-        ).thenAnswer((_) async => const Success(options));
+        when(() => getSearchOptions())
+            .thenAnswer((_) async => const Success(options));
         return FindMechanicCubit(getSearchOptions: getSearchOptions);
       },
       act: (cubit) => cubit.load(),
@@ -53,9 +56,8 @@ void main() {
     blocTest<FindMechanicCubit, FindMechanicState>(
       'shows the error when the lists cannot load',
       build: () {
-        when(
-          () => getSearchOptions(),
-        ).thenAnswer((_) async => const Err(NetworkFailure('offline')));
+        when(() => getSearchOptions())
+            .thenAnswer((_) async => const Err(NetworkFailure('offline')));
         return FindMechanicCubit(getSearchOptions: getSearchOptions);
       },
       act: (cubit) => cubit.load(),
@@ -150,9 +152,8 @@ void main() {
     blocTest<SearchResultsCubit, SearchResultsState>(
       'emits the results for the query',
       build: () {
-        when(
-          () => searchMechanics(any()),
-        ).thenAnswer((_) async => Success(results));
+        when(() => searchMechanics(any()))
+            .thenAnswer((_) async => Success(results));
         return build();
       },
       act: (cubit) => cubit.search(query),
@@ -165,9 +166,8 @@ void main() {
     blocTest<SearchResultsCubit, SearchResultsState>(
       'widens the same search to the suggested radius (F4)',
       build: () {
-        when(
-          () => searchMechanics(any()),
-        ).thenAnswer((_) async => Success(results));
+        when(() => searchMechanics(any()))
+            .thenAnswer((_) async => Success(results));
         return build();
       },
       act: (cubit) => cubit.widenTo(20),
@@ -178,9 +178,8 @@ void main() {
     blocTest<SearchResultsCubit, SearchResultsState>(
       'can include unavailable mechanics',
       build: () {
-        when(
-          () => searchMechanics(any()),
-        ).thenAnswer((_) async => Success(results));
+        when(() => searchMechanics(any()))
+            .thenAnswer((_) async => Success(results));
         return build();
       },
       act: (cubit) => cubit.includeUnavailable(),
@@ -216,5 +215,73 @@ void main() {
         ),
       ],
     );
+  });
+
+  group('FindMechanicCubit.useMyLocation (F2)', () {
+    late _MockGetCurrentLocation getCurrentLocation;
+    late FindMechanicCubit cubit;
+
+    setUp(() async {
+      final getSearchOptions = _MockGetSearchOptions();
+      when(() => getSearchOptions())
+          .thenAnswer((_) async => const Success(options));
+      getCurrentLocation = _MockGetCurrentLocation();
+      cubit = FindMechanicCubit(
+        getSearchOptions: getSearchOptions,
+        getCurrentLocation: getCurrentLocation,
+      );
+      await cubit.load();
+    });
+
+    tearDown(() => cubit.close());
+
+    test('does nothing until a searchable service is chosen', () async {
+      expect(cubit.state.canUseLocation, isFalse);
+      expect(await cubit.useMyLocation(), isNull);
+      verifyNever(() => getCurrentLocation());
+    });
+
+    test('searches from the position instead of a neighbourhood', () async {
+      when(() => getCurrentLocation())
+          .thenAnswer((_) async => const Success(GeoPoint(5.556, -0.182)));
+      cubit
+        ..selectService('brake_service')
+        ..selectRadius(20);
+
+      final query = await cubit.useMyLocation();
+
+      expect(
+        query,
+        const SearchQuery(
+          serviceId: 'brake_service',
+          neighbourhood: '',
+          radiusKm: 20,
+          location: GeoPoint(5.556, -0.182),
+        ),
+      );
+      expect(query!.originLabel, 'you');
+      expect(cubit.state.locating, isFalse);
+    });
+
+    test('says why when the location cannot be used', () async {
+      when(() => getCurrentLocation()).thenAnswer(
+        (_) async => const Err(
+          LocationFailure(
+            "Nkenten can't use your location. Type your neighbourhood instead.",
+            code: 'location_denied',
+          ),
+        ),
+      );
+      cubit.selectService('brake_service');
+
+      expect(await cubit.useMyLocation(), isNull);
+      expect(
+        cubit.state.locationMessage,
+        "Nkenten can't use your location. Type your neighbourhood instead.",
+      );
+
+      cubit.setNeighbourhood('Osu');
+      expect(cubit.state.locationMessage, isNull, reason: 'typing clears it');
+    });
   });
 }
