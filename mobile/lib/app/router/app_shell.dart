@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_typography.dart';
+import '../../l10n/l10n.dart';
 
 /// Persistent floating pill bottom navigation matching Figma `7:948` (`Bottom tabs`, `8:1089`):
 /// Garage (cars, reminders, history), Mechanics (search), Account.
@@ -23,10 +24,11 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    const items = [
-      (icon: Icons.directions_car_outlined, label: 'Garage'),
-      (icon: Icons.build_outlined, label: 'Mechanics'),
-      (icon: Icons.person_outline, label: 'Account'),
+    final l10n = context.l10n;
+    final items = [
+      (icon: Icons.directions_car_outlined, label: l10n.navGarage),
+      (icon: Icons.build_outlined, label: l10n.navMechanics),
+      (icon: Icons.person_outline, label: l10n.navAccount),
     ];
 
     return Scaffold(

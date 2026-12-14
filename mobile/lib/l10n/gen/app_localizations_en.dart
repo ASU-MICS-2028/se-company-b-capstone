@@ -278,4 +278,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorMissingDashboardCode => 'Enter a dashboard code.';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonReview => 'Review';
+
+  @override
+  String get statusScheduleUnknown => 'Schedule unknown';
+
+  @override
+  String get tagAssessed => 'Assessed by Nkenten';
+
+  @override
+  String get tagSelfReported => 'Self-reported, not checked';
+
+  @override
+  String get tagPending => 'Assessment pending';
+
+  @override
+  String get tagDemo => 'DEMO';
+
+  @override
+  String get tagUnavailable => 'Unavailable';
+
+  @override
+  String get tagSuspended => 'Suspended';
+
+  @override
+  String get navGarage => 'Garage';
+
+  @override
+  String get navMechanics => 'Mechanics';
+
+  @override
+  String get navAccount => 'Account';
+
+  @override
+  String get homeTagline =>
+      'Track servicing, get maintenance reminders, find assessed mechanics.';
+
+  @override
+  String syncNeedsAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saved services need your confirmation.',
+      one: '1 saved service needs your confirmation before it can sync.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncInProgress => 'Syncing saved changes...';
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count services saved on your phone. They\'ll sync when you\'re back online.',
+      one:
+          '1 service saved on your phone. It\'ll sync when you\'re back online.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncNow => 'Sync now';
 }

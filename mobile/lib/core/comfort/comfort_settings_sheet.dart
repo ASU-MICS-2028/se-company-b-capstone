@@ -70,7 +70,7 @@ class ComfortChipButton extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'Aa',
+                  'Aa', // l10n-ignore: icon glyph
                   style: TextStyle(
                     fontFamily: AppTypography.bodyFont,
                     fontSize: 13,

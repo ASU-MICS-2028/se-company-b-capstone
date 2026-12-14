@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../fixtures.dart';
+import '../../../helpers/localized_material_app.dart';
 
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
@@ -49,7 +50,7 @@ void main() {
     Future<List<(SearchQuery, String)>> pumpPage(WidgetTester tester) async {
       final searches = <(SearchQuery, String)>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) =>
@@ -142,7 +143,7 @@ void main() {
       );
       final searches = <SearchQuery>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) =>
@@ -187,7 +188,7 @@ void main() {
 
     Future<void> pumpResults(WidgetTester tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(
@@ -516,7 +517,7 @@ void main() {
       );
       final opened = <String>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(
@@ -557,7 +558,7 @@ void main() {
       getCurrentLocation = _MockGetCurrentLocation();
       searches = [];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => FindMechanicCubit(
@@ -596,8 +597,9 @@ void main() {
 
     testWidgets('"Use my location" searches from the position', (tester) async {
       await pumpAndChooseBrakes(tester);
-      when(() => getCurrentLocation())
-          .thenAnswer((_) async => const Success(GeoPoint(5.556, -0.182)));
+      when(
+        () => getCurrentLocation(),
+      ).thenAnswer((_) async => const Success(GeoPoint(5.556, -0.182)));
 
       await tester.tap(find.text('Use my location instead'));
       await tester.pumpAndSettle();
@@ -659,7 +661,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(

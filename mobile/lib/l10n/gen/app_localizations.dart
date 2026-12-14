@@ -592,6 +592,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a dashboard code.'**
   String get errorMissingDashboardCode;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @commonReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get commonReview;
+
+  /// No description provided for @statusScheduleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule unknown'**
+  String get statusScheduleUnknown;
+
+  /// No description provided for @tagAssessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessed by Nkenten'**
+  String get tagAssessed;
+
+  /// No description provided for @tagSelfReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-reported, not checked'**
+  String get tagSelfReported;
+
+  /// No description provided for @tagPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessment pending'**
+  String get tagPending;
+
+  /// No description provided for @tagDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO'**
+  String get tagDemo;
+
+  /// No description provided for @tagUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get tagUnavailable;
+
+  /// No description provided for @tagSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get tagSuspended;
+
+  /// No description provided for @navGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Garage'**
+  String get navGarage;
+
+  /// No description provided for @navMechanics.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanics'**
+  String get navMechanics;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
+
+  /// No description provided for @homeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Track servicing, get maintenance reminders, find assessed mechanics.'**
+  String get homeTagline;
+
+  /// No description provided for @syncNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 saved service needs your confirmation before it can sync.} other{{count} saved services need your confirmation.}}'**
+  String syncNeedsAttention(int count);
+
+  /// No description provided for @syncInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing saved changes...'**
+  String get syncInProgress;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 service saved on your phone. It\'ll sync when you\'re back online.} other{{count} services saved on your phone. They\'ll sync when you\'re back online.}}'**
+  String syncPending(int count);
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
 }
 
 class _AppLocalizationsDelegate

@@ -82,5 +82,22 @@
   "errorMissingMakeModel": "Saisissez la marque et le modèle",
   "errorYearOutOfRange": "Choisissez une année de modèle entre 1980 et {latest}",
   "errorSnoozeDateInPast": "Choisissez une date future.",
-  "errorMissingDashboardCode": "Saisissez un code du tableau de bord."
+  "errorMissingDashboardCode": "Saisissez un code du tableau de bord.",
+  "commonRetry": "Réessayer",
+  "commonReview": "Vérifier",
+  "statusScheduleUnknown": "Calendrier inconnu",
+  "tagAssessed": "Évalué par Nkenten",
+  "tagSelfReported": "Autodéclaré, non vérifié",
+  "tagPending": "Évaluation en attente",
+  "tagDemo": "DÉMO",
+  "tagUnavailable": "Indisponible",
+  "tagSuspended": "Suspendu",
+  "navGarage": "Garage",
+  "navMechanics": "Mécaniciens",
+  "navAccount": "Compte",
+  "homeTagline": "Suivez l'entretien, recevez des rappels et trouvez des mécaniciens évalués.",
+  "syncNeedsAttention": "{count, plural, one{{count} entretien enregistré doit être confirmé avant de pouvoir se synchroniser.} other{{count} entretiens enregistrés doivent être confirmés.}}",
+  "syncInProgress": "Synchronisation des modifications…",
+  "syncPending": "{count, plural, one{{count} entretien enregistré sur votre téléphone. Il se synchronisera dès que vous serez de nouveau en ligne.} other{{count} entretiens enregistrés sur votre téléphone. Ils se synchroniseront dès que vous serez de nouveau en ligne.}}",
+  "syncNow": "Synchroniser"
 }

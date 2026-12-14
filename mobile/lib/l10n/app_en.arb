@@ -117,5 +117,36 @@
     }
   },
   "errorSnoozeDateInPast": "Choose a future date.",
-  "errorMissingDashboardCode": "Enter a dashboard code."
+  "errorMissingDashboardCode": "Enter a dashboard code.",
+  "commonRetry": "Retry",
+  "commonReview": "Review",
+  "statusScheduleUnknown": "Schedule unknown",
+  "tagAssessed": "Assessed by Nkenten",
+  "tagSelfReported": "Self-reported, not checked",
+  "tagPending": "Assessment pending",
+  "tagDemo": "DEMO",
+  "tagUnavailable": "Unavailable",
+  "tagSuspended": "Suspended",
+  "navGarage": "Garage",
+  "navMechanics": "Mechanics",
+  "navAccount": "Account",
+  "homeTagline": "Track servicing, get maintenance reminders, find assessed mechanics.",
+  "syncNeedsAttention": "{count, plural, =1{1 saved service needs your confirmation before it can sync.} other{{count} saved services need your confirmation.}}",
+  "@syncNeedsAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncInProgress": "Syncing saved changes...",
+  "syncPending": "{count, plural, =1{1 service saved on your phone. It'll sync when you're back online.} other{{count} services saved on your phone. They'll sync when you're back online.}}",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "Sync now"
 }

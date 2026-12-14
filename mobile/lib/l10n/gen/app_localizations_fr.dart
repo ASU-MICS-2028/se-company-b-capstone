@@ -288,4 +288,75 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorMissingDashboardCode =>
       'Saisissez un code du tableau de bord.';
+
+  @override
+  String get commonRetry => 'Réessayer';
+
+  @override
+  String get commonReview => 'Vérifier';
+
+  @override
+  String get statusScheduleUnknown => 'Calendrier inconnu';
+
+  @override
+  String get tagAssessed => 'Évalué par Nkenten';
+
+  @override
+  String get tagSelfReported => 'Autodéclaré, non vérifié';
+
+  @override
+  String get tagPending => 'Évaluation en attente';
+
+  @override
+  String get tagDemo => 'DÉMO';
+
+  @override
+  String get tagUnavailable => 'Indisponible';
+
+  @override
+  String get tagSuspended => 'Suspendu';
+
+  @override
+  String get navGarage => 'Garage';
+
+  @override
+  String get navMechanics => 'Mécaniciens';
+
+  @override
+  String get navAccount => 'Compte';
+
+  @override
+  String get homeTagline =>
+      'Suivez l\'entretien, recevez des rappels et trouvez des mécaniciens évalués.';
+
+  @override
+  String syncNeedsAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entretiens enregistrés doivent être confirmés.',
+      one:
+          '$count entretien enregistré doit être confirmé avant de pouvoir se synchroniser.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncInProgress => 'Synchronisation des modifications…';
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count entretiens enregistrés sur votre téléphone. Ils se synchroniseront dès que vous serez de nouveau en ligne.',
+      one:
+          '$count entretien enregistré sur votre téléphone. Il se synchronisera dès que vous serez de nouveau en ligne.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncNow => 'Synchroniser';
 }
