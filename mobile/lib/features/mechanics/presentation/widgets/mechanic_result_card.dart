@@ -17,10 +17,10 @@ class MechanicResultCard extends StatelessWidget {
 
   final MechanicMatch match;
 
-  /// Opens the profile (F7, coming next).
+  /// Opens the profile (F7).
   final VoidCallback? onTap;
 
-  /// Shows "Contact this garage" on the best match (F8, coming next).
+  /// Shows "Contact this garage" on the best match (F8).
   final VoidCallback? onContact;
 
   /// For tests; defaults to the current time.

@@ -65,4 +65,46 @@ void main() {
       '1 not checked for brake service',
     );
   });
+
+  group('profile (F7, F10)', () {
+    test('serviceAreaLine drops ".0" from whole numbers', () {
+      expect(serviceAreaLine('Osu', 10), 'Osu · works within 10 km');
+      expect(serviceAreaLine('Osu', 12.5), 'Osu · works within 12.5 km');
+    });
+
+    test('a current report says it is not an arrival time', () {
+      expect(
+        profileAvailabilityLine(
+          Availability(
+            status: AvailabilityStatus.available,
+            reportedAt: now.subtract(const Duration(hours: 2)),
+          ),
+          now,
+        ),
+        'Available · 2 h ago (not an arrival time)',
+      );
+    });
+
+    test('unknown (or stale) availability asks the driver to call first', () {
+      expect(
+        profileAvailabilityLine(
+          Availability(
+            status: AvailabilityStatus.unknown,
+            reportedAt: now.subtract(const Duration(days: 3)),
+          ),
+          now,
+        ),
+        'Availability unknown. Call before you go.',
+      );
+    });
+
+    test('assessedByLine and moreSkillsLabel', () {
+      expect(
+        assessedByLine(DateTime(2026, 11, 15)),
+        'Assessed 15 Nov 2026 by a Nkenten assessor.',
+      );
+      expect(moreSkillsLabel(1), '1 more skill, not checked');
+      expect(moreSkillsLabel(3), '3 more skills, not checked');
+    });
+  });
 }

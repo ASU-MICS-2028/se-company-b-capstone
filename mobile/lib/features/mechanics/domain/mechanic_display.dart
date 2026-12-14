@@ -57,3 +57,56 @@ String availabilityLine(Availability availability, DateTime now) {
 /// "1 not checked for brake service", "3 not checked for diagnostics".
 String notCheckedLabel(int count, String serviceLabel) =>
     '$count not checked for ${serviceLabel.toLowerCase()}';
+
+// Profile (F7, F10).
+
+/// "Osu · works within 10 km". Whole numbers drop the ".0".
+String serviceAreaLine(String neighbourhood, double radiusKm) {
+  final km = radiusKm == radiusKm.roundToDouble()
+      ? radiusKm.toStringAsFixed(0)
+      : radiusKm.toStringAsFixed(1);
+  return '$neighbourhood · works within $km km';
+}
+
+/// F7: "Available · 2 h ago (not an arrival time)".
+/// F10: "Availability unknown. Call before you go."
+String profileAvailabilityLine(Availability availability, DateTime now) {
+  final reportedAt = availability.reportedAt;
+  final words = switch (availability.status) {
+    AvailabilityStatus.available => 'Available',
+    AvailabilityStatus.busy => 'Busy',
+    AvailabilityStatus.unavailable => 'Unavailable',
+    AvailabilityStatus.unknown => null,
+  };
+  if (words == null) return 'Availability unknown. Call before you go.';
+  if (reportedAt == null) return words;
+  return '$words · ${timeAgo(reportedAt, now)} (not an arrival time)';
+}
+
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "15 Nov 2026".
+String shortDate(DateTime date) =>
+    '${date.day} ${_months[date.month - 1]} ${date.year}';
+
+/// "Assessed 15 Nov 2026 by a Nkenten assessor."
+String assessedByLine(DateTime assessedOn) =>
+    'Assessed ${shortDate(assessedOn)} by a Nkenten assessor.';
+
+/// "1 more skill, not checked", "3 more skills, not checked".
+String moreSkillsLabel(int count) => count == 1
+    ? '1 more skill, not checked'
+    : '$count more skills, not checked';
