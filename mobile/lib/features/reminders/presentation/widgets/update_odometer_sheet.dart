@@ -5,6 +5,7 @@ import '../../../../core/result/result.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../service_logs/domain/entities/service_log_inputs.dart';
 import '../../../service_logs/domain/validators/service_log_validator.dart';
+import '../../../../l10n/formatters.dart';
 
 /// Result returned when [UpdateOdometerSheet] successfully saves a reading.
 class UpdateOdometerResult {
@@ -154,7 +155,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
       helper = _fieldError!;
     } else if (widget.latestOdometerKm != null) {
       final datePart = widget.latestOdometerDate != null
-          ? ' on ${ServiceLogValidator.formatDisplayDate(widget.latestOdometerDate!)}'
+          ? ' on ${formatDisplayDate(Localizations.localeOf(context), widget.latestOdometerDate!)}'
           : '';
       helper =
           'Last reading: ${ServiceLogValidator.formatKm(widget.latestOdometerKm!)} km$datePart';

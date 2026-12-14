@@ -214,6 +214,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Français'**
   String get comfortLanguageFrench;
+
+  /// No description provided for @commonDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String commonDays(int count);
+
+  /// No description provided for @serviceTileEngineOilAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil and filter'**
+  String get serviceTileEngineOilAndFilter;
+
+  /// No description provided for @serviceHistoryEngineOilAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine oil and filter'**
+  String get serviceHistoryEngineOilAndFilter;
+
+  /// No description provided for @serviceTyreRotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyre rotation'**
+  String get serviceTyreRotation;
+
+  /// No description provided for @serviceBrakeInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Brake inspection'**
+  String get serviceBrakeInspection;
+
+  /// No description provided for @serviceCabinAirFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Cabin air filter'**
+  String get serviceCabinAirFilter;
+
+  /// No description provided for @serviceEngineAirFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine air filter'**
+  String get serviceEngineAirFilter;
+
+  /// No description provided for @serviceBrakeFluid.
+  ///
+  /// In en, this message translates to:
+  /// **'Brake fluid'**
+  String get serviceBrakeFluid;
+
+  /// No description provided for @serviceTileEngineOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine oil only'**
+  String get serviceTileEngineOil;
+
+  /// No description provided for @serviceHistoryEngineOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine oil'**
+  String get serviceHistoryEngineOil;
+
+  /// No description provided for @serviceOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other service'**
+  String get serviceOther;
+
+  /// No description provided for @reminderStateOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get reminderStateOk;
+
+  /// No description provided for @reminderStateApproaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Approaching'**
+  String get reminderStateApproaching;
+
+  /// No description provided for @reminderStateOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get reminderStateOverdue;
+
+  /// No description provided for @reminderStateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get reminderStateUnknown;
+
+  /// No description provided for @powertrainPetrol.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrol'**
+  String get powertrainPetrol;
+
+  /// No description provided for @powertrainDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get powertrainDiesel;
+
+  /// No description provided for @powertrainHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get powertrainHybrid;
+
+  /// No description provided for @powertrainPlugInHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Plug-in hybrid'**
+  String get powertrainPlugInHybrid;
+
+  /// No description provided for @powertrainElectric.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric'**
+  String get powertrainElectric;
+
+  /// No description provided for @bodyStyleSedan.
+  ///
+  /// In en, this message translates to:
+  /// **'Sedan'**
+  String get bodyStyleSedan;
+
+  /// No description provided for @bodyStyleHatchback.
+  ///
+  /// In en, this message translates to:
+  /// **'Hatchback'**
+  String get bodyStyleHatchback;
+
+  /// No description provided for @bodyStyleSuv.
+  ///
+  /// In en, this message translates to:
+  /// **'SUV'**
+  String get bodyStyleSuv;
+
+  /// No description provided for @bodyStyleOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get bodyStyleOther;
+
+  /// No description provided for @commonDontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know'**
+  String get commonDontKnow;
+
+  /// No description provided for @sourceMarketUs.
+  ///
+  /// In en, this message translates to:
+  /// **'United States'**
+  String get sourceMarketUs;
+
+  /// No description provided for @sourceMarketCa.
+  ///
+  /// In en, this message translates to:
+  /// **'Canada'**
+  String get sourceMarketCa;
+
+  /// No description provided for @sourceMarketGh.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghana'**
+  String get sourceMarketGh;
+
+  /// No description provided for @sourceMarketOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get sourceMarketOther;
+
+  /// No description provided for @drivingConditionNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal roads'**
+  String get drivingConditionNormal;
+
+  /// No description provided for @drivingConditionDusty.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly dusty or dirt roads'**
+  String get drivingConditionDusty;
+
+  /// No description provided for @drivingConditionSpecialUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy load or towing'**
+  String get drivingConditionSpecialUse;
+
+  /// No description provided for @vehicleTypeSedan.
+  ///
+  /// In en, this message translates to:
+  /// **'{powertrain} sedan'**
+  String vehicleTypeSedan(String powertrain);
+
+  /// No description provided for @vehicleTypeHatchback.
+  ///
+  /// In en, this message translates to:
+  /// **'{powertrain} hatchback'**
+  String vehicleTypeHatchback(String powertrain);
+
+  /// No description provided for @vehicleTypeSuv.
+  ///
+  /// In en, this message translates to:
+  /// **'{powertrain} SUV'**
+  String vehicleTypeSuv(String powertrain);
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to reach the server'**
+  String get errorNetwork;
+
+  /// No description provided for @errorAccountExistsEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email exists'**
+  String get errorAccountExistsEmail;
+
+  /// No description provided for @errorAccountExistsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this phone number exists'**
+  String get errorAccountExistsPhone;
+
+  /// No description provided for @errorCannotSnoozeOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue reminders can\'t be snoozed.'**
+  String get errorCannotSnoozeOverdue;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to this'**
+  String get errorForbidden;
+
+  /// No description provided for @errorFutureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be in the future.'**
+  String get errorFutureDate;
+
+  /// No description provided for @errorFutureReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer reading cannot be in the future'**
+  String get errorFutureReading;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email, phone number or password'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorNotAMinderVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'This car doesn\'t use the Maintenance Minder.'**
+  String get errorNotAMinderVehicle;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find that.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorSnoozeTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze is limited to 30 days.'**
+  String get errorSnoozeTooLong;
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue'**
+  String get errorUnauthorized;
+
+  /// No description provided for @errorUnknownCatalogueId.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find that car model.'**
+  String get errorUnknownCatalogueId;
+
+  /// No description provided for @errorUnsupportedService.
+  ///
+  /// In en, this message translates to:
+  /// **'That service isn\'t supported yet.'**
+  String get errorUnsupportedService;
+
+  /// No description provided for @errorUnknownNeighbourhood.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t know that neighbourhood yet.'**
+  String get errorUnknownNeighbourhood;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the details and try again.'**
+  String get errorValidation;
+
+  /// No description provided for @vehicleOdometerNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer not set'**
+  String get vehicleOdometerNotSet;
 }
 
 class _AppLocalizationsDelegate

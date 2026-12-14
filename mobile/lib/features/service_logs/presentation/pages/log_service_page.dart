@@ -13,6 +13,9 @@ import '../../domain/validators/service_log_validator.dart';
 import '../bloc/log_service_bloc.dart';
 import '../bloc/log_service_event.dart';
 import '../bloc/log_service_state.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/formatters.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Result returned when [LogServicePage] finishes and pops back to the caller.
 class LogServiceResult {
@@ -96,7 +99,7 @@ class _LogServicePageState extends State<LogServicePage> {
       return 'Service saved. Engine oil is up to date.';
     }
     if (state.selectedServices.length == 1) {
-      return 'Service saved. ${state.selectedServices.first.historyLabel} logged.';
+      return 'Service saved. ${serviceHistoryLabel(context.l10n, state.selectedServices.first)} logged.';
     }
     return 'Service saved.';
   }
@@ -311,7 +314,7 @@ class _LogServicePageState extends State<LogServicePage> {
         Semantics(
           button: true,
           label: 'Date of service',
-          value: ServiceLogValidator.formatDisplayDate(selectedDate),
+          value: formatDisplayDate(Localizations.localeOf(context), selectedDate),
           child: InkWell(
             key: const Key('service_date_picker_field'),
             onTap: () => _pickDate(state),
@@ -332,7 +335,7 @@ class _LogServicePageState extends State<LogServicePage> {
                 children: [
                   Expanded(
                     child: Text(
-                      ServiceLogValidator.formatDisplayDate(selectedDate),
+                      formatDisplayDate(Localizations.localeOf(context), selectedDate),
                       style: AppTypography.body(c.ink),
                     ),
                   ),
@@ -389,7 +392,7 @@ class _LogServicePageState extends State<LogServicePage> {
       helperColor = c.warn;
     } else if (latestKm != null) {
       final datePart = state.latestOdometerDate != null
-          ? ' on ${ServiceLogValidator.formatDisplayDate(state.latestOdometerDate!)}'
+          ? ' on ${formatDisplayDate(Localizations.localeOf(context), state.latestOdometerDate!)}'
           : '';
       helperText =
           'Optional. Last reading: ${ServiceLogValidator.formatKm(latestKm)} km$datePart';
@@ -620,9 +623,9 @@ class _LogServicePageState extends State<LogServicePage> {
 
   String _buildSummaryLine(LogServiceState state) {
     final services = state.selectedServices
-        .map((k) => k.historyLabel)
+        .map((k) => serviceHistoryLabel(context.l10n, k))
         .join(', ');
-    final date = ServiceLogValidator.formatDisplayDate(
+    final date = formatDisplayDate(Localizations.localeOf(context), 
       state.serviceDate ?? DateTime.now(),
     );
     final parts = <String>[
@@ -791,7 +794,7 @@ class _ServiceCardTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: serviceKey.tileLabel,
+      label: serviceTileLabel(context.l10n, serviceKey),
       child: Material(
         color: c.surface,
         borderRadius: BorderRadius.circular(20),
@@ -826,7 +829,7 @@ class _ServiceCardTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(serviceKey.tileLabel, style: AppTypography.label(c.ink)),
+                Text(serviceTileLabel(context.l10n, serviceKey), style: AppTypography.label(c.ink)),
               ],
             ),
           ),
@@ -869,7 +872,7 @@ class _OdometerConfirmationCard extends StatelessWidget {
     final String subtitle;
     if (latestKm != null) {
       final datePart = latestDate != null
-          ? ' on ${ServiceLogValidator.formatShortDate(latestDate!)}'
+          ? ' on ${formatShortDate(Localizations.localeOf(context), latestDate!)}'
           : '';
       subtitle = 'Last reading: $latestLabel$datePart.';
     } else {
@@ -993,9 +996,9 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
     );
 
     final primaryService = state.selectedServices.isNotEmpty
-        ? state.selectedServices.map((k) => k.historyLabel).join(', ')
+        ? state.selectedServices.map((k) => serviceHistoryLabel(context.l10n, k)).join(', ')
         : 'Service';
-    final dateLabel = ServiceLogValidator.formatDisplayDate(
+    final dateLabel = formatDisplayDate(Localizations.localeOf(context), 
       state.serviceDate ?? DateTime.now(),
     );
     final metaParts = <String>[

@@ -11,6 +11,7 @@ import '../../../service_logs/presentation/pages/log_service_page.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../cubit/reminders_cubit.dart';
 import '../widgets/snooze_reminder_sheet.dart';
+import '../../../../l10n/formatters.dart';
 
 /// Maps a [ReminderStateKind] to the shared accessible [ReminderStatus] chip token.
 ReminderStatus toChipStatus(ReminderStateKind kind) {
@@ -97,7 +98,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     if (until != null && mounted) {
       showAppSnackbar(
         context,
-        'Snoozed until ${ServiceLogValidator.formatShortDate(until)}.',
+        'Snoozed until ${formatShortDate(Localizations.localeOf(context), until)}.',
       );
     }
   }
@@ -127,7 +128,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
   String _dueSummaryLine() {
     final parts = <String>[];
     if (_reminder.dueDate != null) {
-      parts.add(ServiceLogValidator.formatDisplayDate(_reminder.dueDate!));
+      parts.add(formatDisplayDate(Localizations.localeOf(context), _reminder.dueDate!));
     }
     if (_reminder.dueOdometerKm != null) {
       parts.add('${ServiceLogValidator.formatKm(_reminder.dueOdometerKm!)} km');
@@ -266,7 +267,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Snoozed until ${ServiceLogValidator.formatShortDate(_reminder.snoozedUntil!)}. Back sooner if overdue.',
+                                  'Snoozed until ${formatShortDate(Localizations.localeOf(context), _reminder.snoozedUntil!)}. Back sooner if overdue.',
                                   style: AppTypography.small(c.ink),
                                 ),
                               ),
@@ -487,7 +488,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
 
   String _lastServiceSummary() {
     final last = _reminder.lastService!;
-    final date = ServiceLogValidator.formatDisplayDate(last.serviceDate);
+    final date = formatDisplayDate(Localizations.localeOf(context), last.serviceDate);
     if (last.odometerKm != null) {
       return 'Last service: $date at ${ServiceLogValidator.formatKm(last.odometerKm!)} km.';
     }

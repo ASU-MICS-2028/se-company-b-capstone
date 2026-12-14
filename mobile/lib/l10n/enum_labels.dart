@@ -1,0 +1,93 @@
+import '../features/reminders/domain/entities/reminder_entity.dart';
+import '../features/service_logs/domain/entities/service_key.dart';
+import '../features/vehicles/domain/entities/vehicle_enums.dart';
+import 'gen/app_localizations.dart';
+
+/// Short name used on the service picker tiles.
+String serviceTileLabel(AppLocalizations l10n, ServiceKey key) => switch (key) {
+  ServiceKey.engineOilAndFilter => l10n.serviceTileEngineOilAndFilter,
+  ServiceKey.engineOil => l10n.serviceTileEngineOil,
+  _ => serviceHistoryLabel(l10n, key),
+};
+
+/// Full name used in history, confirmations and reminders.
+String serviceHistoryLabel(AppLocalizations l10n, ServiceKey key) =>
+    switch (key) {
+      ServiceKey.engineOilAndFilter => l10n.serviceHistoryEngineOilAndFilter,
+      ServiceKey.tyreRotation => l10n.serviceTyreRotation,
+      ServiceKey.brakeInspection => l10n.serviceBrakeInspection,
+      ServiceKey.cabinAirFilter => l10n.serviceCabinAirFilter,
+      ServiceKey.engineAirFilter => l10n.serviceEngineAirFilter,
+      ServiceKey.brakeFluid => l10n.serviceBrakeFluid,
+      ServiceKey.engineOil => l10n.serviceHistoryEngineOil,
+      ServiceKey.other => l10n.serviceOther,
+    };
+
+/// The reminder's name, translated when the app knows its service key.
+/// Unknown keys keep the backend's own label.
+String reminderLabel(AppLocalizations l10n, ReminderEntity reminder) {
+  for (final key in ServiceKey.values) {
+    if (key.wire == reminder.serviceKey) return serviceHistoryLabel(l10n, key);
+  }
+  return reminder.label;
+}
+
+String reminderStateLabel(AppLocalizations l10n, ReminderStateKind state) =>
+    switch (state) {
+      ReminderStateKind.ok => l10n.reminderStateOk,
+      ReminderStateKind.approaching => l10n.reminderStateApproaching,
+      ReminderStateKind.overdue => l10n.reminderStateOverdue,
+      ReminderStateKind.unknown => l10n.reminderStateUnknown,
+    };
+
+String powertrainLabel(AppLocalizations l10n, Powertrain value) =>
+    switch (value) {
+      Powertrain.petrol => l10n.powertrainPetrol,
+      Powertrain.diesel => l10n.powertrainDiesel,
+      Powertrain.hybrid => l10n.powertrainHybrid,
+      Powertrain.plugInHybrid => l10n.powertrainPlugInHybrid,
+      Powertrain.electric => l10n.powertrainElectric,
+    };
+
+String bodyStyleLabel(AppLocalizations l10n, BodyStyle value) =>
+    switch (value) {
+      BodyStyle.sedan => l10n.bodyStyleSedan,
+      BodyStyle.hatchback => l10n.bodyStyleHatchback,
+      BodyStyle.suv => l10n.bodyStyleSuv,
+      BodyStyle.other => l10n.bodyStyleOther,
+      BodyStyle.unknown => l10n.commonDontKnow,
+    };
+
+String sourceMarketLabel(AppLocalizations l10n, SourceMarket value) =>
+    switch (value) {
+      SourceMarket.us => l10n.sourceMarketUs,
+      SourceMarket.ca => l10n.sourceMarketCa,
+      SourceMarket.gh => l10n.sourceMarketGh,
+      SourceMarket.other => l10n.sourceMarketOther,
+      SourceMarket.unknown => l10n.commonDontKnow,
+    };
+
+String drivingConditionLabel(AppLocalizations l10n, DrivingCondition value) =>
+    switch (value) {
+      DrivingCondition.normal => l10n.drivingConditionNormal,
+      DrivingCondition.primarilyDirtOrDusty => l10n.drivingConditionDusty,
+      DrivingCondition.otherSpecialUse => l10n.drivingConditionSpecialUse,
+      DrivingCondition.unknown => l10n.commonDontKnow,
+    };
+
+/// "Petrol sedan" / "Berline essence". Only the powertrain when the body
+/// style is other or unknown.
+String vehicleTypeLabel(
+  AppLocalizations l10n,
+  Powertrain powertrain,
+  BodyStyle body,
+) {
+  final p = powertrainLabel(l10n, powertrain);
+  final inPhrase = l10n.localeName == 'fr' ? p.toLowerCase() : p;
+  return switch (body) {
+    BodyStyle.sedan => l10n.vehicleTypeSedan(inPhrase),
+    BodyStyle.hatchback => l10n.vehicleTypeHatchback(inPhrase),
+    BodyStyle.suv => l10n.vehicleTypeSuv(inPhrase),
+    BodyStyle.other || BodyStyle.unknown => p,
+  };
+}

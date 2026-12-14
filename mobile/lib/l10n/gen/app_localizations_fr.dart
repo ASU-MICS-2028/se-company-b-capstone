@@ -70,4 +70,182 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get comfortLanguageFrench => 'Français';
+
+  @override
+  String commonDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '$count jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get serviceTileEngineOilAndFilter => 'Huile et filtre';
+
+  @override
+  String get serviceHistoryEngineOilAndFilter => 'Huile moteur et filtre';
+
+  @override
+  String get serviceTyreRotation => 'Permutation des pneus';
+
+  @override
+  String get serviceBrakeInspection => 'Contrôle des freins';
+
+  @override
+  String get serviceCabinAirFilter => 'Filtre d\'habitacle';
+
+  @override
+  String get serviceEngineAirFilter => 'Filtre à air du moteur';
+
+  @override
+  String get serviceBrakeFluid => 'Liquide de frein';
+
+  @override
+  String get serviceTileEngineOil => 'Huile moteur seule';
+
+  @override
+  String get serviceHistoryEngineOil => 'Huile moteur';
+
+  @override
+  String get serviceOther => 'Autre entretien';
+
+  @override
+  String get reminderStateOk => 'À jour';
+
+  @override
+  String get reminderStateApproaching => 'Bientôt dû';
+
+  @override
+  String get reminderStateOverdue => 'En retard';
+
+  @override
+  String get reminderStateUnknown => 'Inconnu';
+
+  @override
+  String get powertrainPetrol => 'Essence';
+
+  @override
+  String get powertrainDiesel => 'Diesel';
+
+  @override
+  String get powertrainHybrid => 'Hybride';
+
+  @override
+  String get powertrainPlugInHybrid => 'Hybride rechargeable';
+
+  @override
+  String get powertrainElectric => 'Électrique';
+
+  @override
+  String get bodyStyleSedan => 'Berline';
+
+  @override
+  String get bodyStyleHatchback => 'Compacte';
+
+  @override
+  String get bodyStyleSuv => 'SUV';
+
+  @override
+  String get bodyStyleOther => 'Autre';
+
+  @override
+  String get commonDontKnow => 'Je ne sais pas';
+
+  @override
+  String get sourceMarketUs => 'États-Unis';
+
+  @override
+  String get sourceMarketCa => 'Canada';
+
+  @override
+  String get sourceMarketGh => 'Ghana';
+
+  @override
+  String get sourceMarketOther => 'Autre';
+
+  @override
+  String get drivingConditionNormal => 'Routes normales';
+
+  @override
+  String get drivingConditionDusty =>
+      'Surtout des routes poussiéreuses ou en terre';
+
+  @override
+  String get drivingConditionSpecialUse => 'Charges lourdes ou remorquage';
+
+  @override
+  String vehicleTypeSedan(String powertrain) {
+    return 'Berline $powertrain';
+  }
+
+  @override
+  String vehicleTypeHatchback(String powertrain) {
+    return 'Compacte $powertrain';
+  }
+
+  @override
+  String vehicleTypeSuv(String powertrain) {
+    return 'SUV $powertrain';
+  }
+
+  @override
+  String get errorNetwork => 'Impossible de joindre le serveur';
+
+  @override
+  String get errorAccountExistsEmail => 'Un compte existe déjà avec cet e-mail';
+
+  @override
+  String get errorAccountExistsPhone =>
+      'Un compte existe déjà avec ce numéro de téléphone';
+
+  @override
+  String get errorCannotSnoozeOverdue =>
+      'Les rappels en retard ne peuvent pas être reportés.';
+
+  @override
+  String get errorForbidden => 'Vous n\'avez pas accès à cet élément';
+
+  @override
+  String get errorFutureDate => 'La date ne peut pas être dans le futur.';
+
+  @override
+  String get errorFutureReading =>
+      'Le relevé du compteur ne peut pas être dans le futur';
+
+  @override
+  String get errorInvalidCredentials =>
+      'E-mail, numéro de téléphone ou mot de passe incorrect';
+
+  @override
+  String get errorNotAMinderVehicle =>
+      'Cette voiture n\'utilise pas le Maintenance Minder.';
+
+  @override
+  String get errorNotFound => 'Élément introuvable.';
+
+  @override
+  String get errorSnoozeTooLong => 'Le report est limité à 30 jours.';
+
+  @override
+  String get errorUnauthorized => 'Connectez-vous pour continuer';
+
+  @override
+  String get errorUnknownCatalogueId => 'Modèle de voiture introuvable.';
+
+  @override
+  String get errorUnsupportedService =>
+      'Ce service n\'est pas encore pris en charge.';
+
+  @override
+  String get errorUnknownNeighbourhood =>
+      'Nous ne connaissons pas encore ce quartier.';
+
+  @override
+  String get errorValidation => 'Vérifiez les informations et réessayez.';
+
+  @override
+  String get vehicleOdometerNotSet => 'Compteur non renseigné';
 }

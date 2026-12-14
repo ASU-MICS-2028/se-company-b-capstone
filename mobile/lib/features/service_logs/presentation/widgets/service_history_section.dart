@@ -7,6 +7,9 @@ import '../../domain/entities/service_log_entity.dart';
 import '../../domain/validators/service_log_validator.dart';
 import '../cubit/service_history_cubit.dart';
 import '../cubit/service_history_state.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/formatters.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Car Details → History tab body matching Figma D5 & G8 (`51:404`, `170:761`).
 class ServiceHistorySection extends StatelessWidget {
@@ -44,7 +47,7 @@ class ServiceHistorySection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Enter the right odometer reading (km) for ${log.serviceKey.historyLabel}.',
+                    'Enter the right odometer reading (km) for ${serviceHistoryLabel(context.l10n, log.serviceKey)}.',
                     style: AppTypography.small(c.muted),
                   ),
                   const SizedBox(height: 12),
@@ -260,7 +263,7 @@ class _ServiceHistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final dateText = ServiceLogValidator.formatDisplayDate(log.serviceDate);
+    final dateText = formatDisplayDate(Localizations.localeOf(context), log.serviceDate);
     final parts = <String>[
       dateText,
       if (log.odometerKm != null)
@@ -290,7 +293,7 @@ class _ServiceHistoryRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                log.serviceKey.historyLabel,
+                serviceHistoryLabel(context.l10n, log.serviceKey),
                 style: AppTypography.label(c.ink),
               ),
               const SizedBox(height: 2),
@@ -369,7 +372,7 @@ class _NeedsAttentionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Needs attention · ${log.serviceKey.historyLabel}',
+                      'Needs attention · ${serviceHistoryLabel(context.l10n, log.serviceKey)}',
                       style: AppTypography.label(c.ink),
                     ),
                     const SizedBox(height: 4),

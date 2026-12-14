@@ -12,6 +12,8 @@ import '../../domain/entities/vehicle_reminder_summary.dart';
 import '../cubit/garage_cubit.dart';
 import '../cubit/garage_state.dart';
 import '../widgets/vehicle_artwork.dart';
+import '../../../../l10n/l10n.dart';
+import '../utils/vehicle_text.dart';
 
 /// Section B Garage screen: B1 empty, B2 home, B3 timeline open, B4 multi-car.
 class GaragePage extends StatelessWidget {
@@ -259,7 +261,7 @@ class _SingleCarGarageView extends StatelessWidget {
       children: [
         VehicleHeroCard(
           vehicle: vehicle,
-          subtitle: vehicle.homeSubtitle,
+          subtitle: vehicleHomeSubtitle(context.l10n, vehicle),
           onTap: onOpenDetail,
         ),
         const SizedBox(height: AppSpacing.base),
@@ -637,7 +639,7 @@ class _MultiCarCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${vehicle.odometerLabel} · ${summary.statusText}',
+                            '${vehicleOdometerLabel(context.l10n, vehicle)} · ${summary.statusText}',
                             style: AppTypography.small(summary.textColor),
                           ),
                         ],

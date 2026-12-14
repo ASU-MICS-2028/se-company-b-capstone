@@ -14,6 +14,7 @@ import '../cubit/reminders_state.dart';
 import '../widgets/report_minder_code_sheet.dart';
 import '../widgets/update_odometer_sheet.dart';
 import 'reminder_detail_page.dart';
+import '../../../../l10n/formatters.dart';
 
 /// Route arguments for standalone [RemindersPage] (`/vehicles/:id/reminders`).
 class RemindersRouteArgs {
@@ -594,7 +595,7 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
 
   String _rowSubtitle(ReminderEntity item) {
     if (item.isSnoozed) {
-      return '${item.stateLabel} · snoozed until ${ServiceLogValidator.formatShortDate(item.snoozedUntil!)}';
+      return '${item.stateLabel} · snoozed until ${formatShortDate(Localizations.localeOf(context), item.snoozedUntil!)}';
     }
     if (item.isUnknown) {
       if (item.odometerStale) {
@@ -605,7 +606,7 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
           : item.stateLabel;
     }
     if (item.dueDate != null) {
-      return '${item.stateLabel} · due by ${ServiceLogValidator.formatDisplayDate(item.dueDate!)}';
+      return '${item.stateLabel} · due by ${formatDisplayDate(Localizations.localeOf(context), item.dueDate!)}';
     }
     if (item.dueOdometerKm != null) {
       return '${item.stateLabel} · due at ${ServiceLogValidator.formatKm(item.dueOdometerKm!)} km';
@@ -818,7 +819,7 @@ class _UpToDateFoldedCard extends StatelessWidget {
               AppReminderRow(
                 title: item.label,
                 statusLine: item.dueDate != null
-                    ? '${item.stateLabel} · due by ${ServiceLogValidator.formatDisplayDate(item.dueDate!)}'
+                    ? '${item.stateLabel} · due by ${formatDisplayDate(Localizations.localeOf(context), item.dueDate!)}'
                     : item.stateLabel,
                 status: ReminderStatus.upToDate,
                 onTap: () => onSelect(item),

@@ -19,5 +19,85 @@
   "comfortLanguage": "Language",
   "comfortLanguageSystem": "Phone setting",
   "comfortLanguageEnglish": "English",
-  "comfortLanguageFrench": "Français"
+  "comfortLanguageFrench": "Français",
+  "commonDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@commonDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serviceTileEngineOilAndFilter": "Oil and filter",
+  "serviceHistoryEngineOilAndFilter": "Engine oil and filter",
+  "serviceTyreRotation": "Tyre rotation",
+  "serviceBrakeInspection": "Brake inspection",
+  "serviceCabinAirFilter": "Cabin air filter",
+  "serviceEngineAirFilter": "Engine air filter",
+  "serviceBrakeFluid": "Brake fluid",
+  "serviceTileEngineOil": "Engine oil only",
+  "serviceHistoryEngineOil": "Engine oil",
+  "serviceOther": "Other service",
+  "reminderStateOk": "Up to date",
+  "reminderStateApproaching": "Approaching",
+  "reminderStateOverdue": "Overdue",
+  "reminderStateUnknown": "Unknown",
+  "powertrainPetrol": "Petrol",
+  "powertrainDiesel": "Diesel",
+  "powertrainHybrid": "Hybrid",
+  "powertrainPlugInHybrid": "Plug-in hybrid",
+  "powertrainElectric": "Electric",
+  "bodyStyleSedan": "Sedan",
+  "bodyStyleHatchback": "Hatchback",
+  "bodyStyleSuv": "SUV",
+  "bodyStyleOther": "Other",
+  "commonDontKnow": "I don't know",
+  "sourceMarketUs": "United States",
+  "sourceMarketCa": "Canada",
+  "sourceMarketGh": "Ghana",
+  "sourceMarketOther": "Other",
+  "drivingConditionNormal": "Normal roads",
+  "drivingConditionDusty": "Mostly dusty or dirt roads",
+  "drivingConditionSpecialUse": "Heavy load or towing",
+  "vehicleTypeSedan": "{powertrain} sedan",
+  "@vehicleTypeSedan": {
+    "placeholders": {
+      "powertrain": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleTypeHatchback": "{powertrain} hatchback",
+  "@vehicleTypeHatchback": {
+    "placeholders": {
+      "powertrain": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleTypeSuv": "{powertrain} SUV",
+  "@vehicleTypeSuv": {
+    "placeholders": {
+      "powertrain": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNetwork": "Unable to reach the server",
+  "errorAccountExistsEmail": "An account with this email exists",
+  "errorAccountExistsPhone": "An account with this phone number exists",
+  "errorCannotSnoozeOverdue": "Overdue reminders can't be snoozed.",
+  "errorForbidden": "You don't have access to this",
+  "errorFutureDate": "The date can't be in the future.",
+  "errorFutureReading": "Odometer reading cannot be in the future",
+  "errorInvalidCredentials": "Incorrect email, phone number or password",
+  "errorNotAMinderVehicle": "This car doesn't use the Maintenance Minder.",
+  "errorNotFound": "We couldn't find that.",
+  "errorSnoozeTooLong": "Snooze is limited to 30 days.",
+  "errorUnauthorized": "Sign in to continue",
+  "errorUnknownCatalogueId": "We couldn't find that car model.",
+  "errorUnsupportedService": "That service isn't supported yet.",
+  "errorUnknownNeighbourhood": "We don't know that neighbourhood yet.",
+  "errorValidation": "Check the details and try again.",
+  "vehicleOdometerNotSet": "Odometer not set"
 }

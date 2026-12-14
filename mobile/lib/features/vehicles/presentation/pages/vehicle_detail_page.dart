@@ -17,6 +17,9 @@ import '../../domain/entities/vehicle_reminder_summary.dart';
 import '../cubit/vehicle_detail_cubit.dart';
 import '../cubit/vehicle_detail_state.dart';
 import '../widgets/vehicle_artwork.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/l10n.dart';
+import '../utils/vehicle_text.dart';
 
 /// B5 · Car details & B6 · Car details, no schedule (Figma `48:159`, `49:252`).
 class VehicleDetailPage extends StatefulWidget {
@@ -216,7 +219,7 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
                 ],
                 VehicleHeroCard(
                   vehicle: vehicle,
-                  subtitle: vehicle.detailSubtitle,
+                  subtitle: vehicleDetailSubtitle(context.l10n, vehicle),
                   badgeIcon: vehicle.isRemindersSupported
                       ? Icons.check_rounded
                       : Icons.help_outline_rounded,
@@ -689,11 +692,11 @@ class _OverviewTabBody extends StatelessWidget {
     final rows = <(String, String)>[
       ('Make & model', '${vehicle.make} ${vehicle.model}'),
       ('Model year', '${vehicle.modelYear}'),
-      ('Engine', vehicle.powertrain.displayLabel),
-      ('Body style', vehicle.bodyStyle.displayLabel),
-      ('First sold in', vehicle.sourceMarket.displayLabel),
-      ('Driving conditions', vehicle.drivingCondition.displayLabel),
-      ('Odometer', vehicle.odometerLabel),
+      ('Engine', powertrainLabel(context.l10n, vehicle.powertrain)),
+      ('Body style', bodyStyleLabel(context.l10n, vehicle.bodyStyle)),
+      ('First sold in', sourceMarketLabel(context.l10n, vehicle.sourceMarket)),
+      ('Driving conditions', drivingConditionLabel(context.l10n, vehicle.drivingCondition)),
+      ('Odometer', vehicleOdometerLabel(context.l10n, vehicle)),
       (
         'Schedule source',
         vehicle.isManual
@@ -863,7 +866,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
                   initialValue: _sourceMarket,
                   items: [
                     for (final m in SourceMarket.values)
-                      DropdownMenuItem(value: m, child: Text(m.displayLabel)),
+                      DropdownMenuItem(value: m, child: Text(sourceMarketLabel(context.l10n, m))),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _sourceMarket = v);
@@ -876,7 +879,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
                   initialValue: _bodyStyle,
                   items: [
                     for (final b in BodyStyle.values)
-                      DropdownMenuItem(value: b, child: Text(b.displayLabel)),
+                      DropdownMenuItem(value: b, child: Text(bodyStyleLabel(context.l10n, b))),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _bodyStyle = v);
@@ -889,7 +892,7 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
                   initialValue: _drivingCondition,
                   items: [
                     for (final d in DrivingCondition.values)
-                      DropdownMenuItem(value: d, child: Text(d.displayLabel)),
+                      DropdownMenuItem(value: d, child: Text(drivingConditionLabel(context.l10n, d))),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _drivingCondition = v);

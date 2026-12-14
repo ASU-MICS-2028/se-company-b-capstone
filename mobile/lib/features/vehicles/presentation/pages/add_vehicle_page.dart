@@ -14,6 +14,8 @@ import '../bloc/add_vehicle_bloc.dart';
 import '../bloc/add_vehicle_event.dart';
 import '../bloc/add_vehicle_state.dart';
 import '../widgets/vehicle_artwork.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Section C Add a Car wizard: C1 → C2 → C3/C4 → C5 → C6/C7.
 class AddVehiclePage extends StatefulWidget {
@@ -276,7 +278,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
     final c = context.colors;
     final bloc = context.read<AddVehicleBloc>();
     final engineBody =
-        '${state.powertrain.displayLabel} · ${state.bodyStyle.displayLabel}';
+        '${powertrainLabel(context.l10n, state.powertrain)} · ${bodyStyleLabel(context.l10n, state.bodyStyle)}';
 
     return [
       Text('Where was it first sold?', style: AppTypography.h1(c.ink)),
@@ -289,13 +291,13 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       _PickerField(
         key: const Key('source_market_picker'),
         label: 'First sold in',
-        value: state.sourceMarket.displayLabel,
+        value: sourceMarketLabel(context.l10n, state.sourceMarket),
         onTap: () => _pickOption<SourceMarket>(
           context,
           title: 'First sold in',
           options: SourceMarket.values,
           selected: state.sourceMarket,
-          labelOf: (v) => v.displayLabel,
+          labelOf: (v) => sourceMarketLabel(context.l10n, v),
           onPicked: (v) => bloc.add(AddVehicleSourceMarketChanged(v)),
         ),
       ),
@@ -562,7 +564,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                       children: [
                         for (final p in Powertrain.values)
                           ChoiceChip(
-                            label: Text(p.displayLabel),
+                            label: Text(powertrainLabel(context.l10n, p)),
                             selected: powertrain == p,
                             onSelected: (_) {
                               setModalState(() => powertrain = p);
@@ -580,7 +582,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                       children: [
                         for (final b in BodyStyle.values)
                           ChoiceChip(
-                            label: Text(b.displayLabel),
+                            label: Text(bodyStyleLabel(context.l10n, b)),
                             selected: bodyStyle == b,
                             onSelected: (_) {
                               setModalState(() => bodyStyle = b);
@@ -601,7 +603,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                       children: [
                         for (final d in DrivingCondition.values)
                           ChoiceChip(
-                            label: Text(d.displayLabel),
+                            label: Text(drivingConditionLabel(context.l10n, d)),
                             selected: drivingCondition == d,
                             onSelected: (_) {
                               setModalState(() => drivingCondition = d);

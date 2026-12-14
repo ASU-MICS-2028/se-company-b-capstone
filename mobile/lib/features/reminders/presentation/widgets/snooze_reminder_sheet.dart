@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/widgets/design_system.dart';
-import '../../../service_logs/domain/validators/service_log_validator.dart';
+import '../../../../l10n/formatters.dart';
 
 /// E5 · Snooze a reminder bottom sheet (Figma `52:428`, D-005 max 30 days).
 class SnoozeReminderSheet extends StatefulWidget {
@@ -114,7 +114,7 @@ class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
               AppOptionTile(
                 label: preset.$1,
                 hint:
-                    'Until ${ServiceLogValidator.formatDisplayDate(_dateForDays(preset.$2))}',
+                    'Until ${formatDisplayDate(Localizations.localeOf(context), _dateForDays(preset.$2))}',
                 selected: _selectedDays == preset.$2,
                 onTap: () {
                   HapticFeedback.selectionClick();

@@ -67,4 +67,178 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comfortLanguageFrench => 'Français';
+
+  @override
+  String commonDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get serviceTileEngineOilAndFilter => 'Oil and filter';
+
+  @override
+  String get serviceHistoryEngineOilAndFilter => 'Engine oil and filter';
+
+  @override
+  String get serviceTyreRotation => 'Tyre rotation';
+
+  @override
+  String get serviceBrakeInspection => 'Brake inspection';
+
+  @override
+  String get serviceCabinAirFilter => 'Cabin air filter';
+
+  @override
+  String get serviceEngineAirFilter => 'Engine air filter';
+
+  @override
+  String get serviceBrakeFluid => 'Brake fluid';
+
+  @override
+  String get serviceTileEngineOil => 'Engine oil only';
+
+  @override
+  String get serviceHistoryEngineOil => 'Engine oil';
+
+  @override
+  String get serviceOther => 'Other service';
+
+  @override
+  String get reminderStateOk => 'Up to date';
+
+  @override
+  String get reminderStateApproaching => 'Approaching';
+
+  @override
+  String get reminderStateOverdue => 'Overdue';
+
+  @override
+  String get reminderStateUnknown => 'Unknown';
+
+  @override
+  String get powertrainPetrol => 'Petrol';
+
+  @override
+  String get powertrainDiesel => 'Diesel';
+
+  @override
+  String get powertrainHybrid => 'Hybrid';
+
+  @override
+  String get powertrainPlugInHybrid => 'Plug-in hybrid';
+
+  @override
+  String get powertrainElectric => 'Electric';
+
+  @override
+  String get bodyStyleSedan => 'Sedan';
+
+  @override
+  String get bodyStyleHatchback => 'Hatchback';
+
+  @override
+  String get bodyStyleSuv => 'SUV';
+
+  @override
+  String get bodyStyleOther => 'Other';
+
+  @override
+  String get commonDontKnow => 'I don\'t know';
+
+  @override
+  String get sourceMarketUs => 'United States';
+
+  @override
+  String get sourceMarketCa => 'Canada';
+
+  @override
+  String get sourceMarketGh => 'Ghana';
+
+  @override
+  String get sourceMarketOther => 'Other';
+
+  @override
+  String get drivingConditionNormal => 'Normal roads';
+
+  @override
+  String get drivingConditionDusty => 'Mostly dusty or dirt roads';
+
+  @override
+  String get drivingConditionSpecialUse => 'Heavy load or towing';
+
+  @override
+  String vehicleTypeSedan(String powertrain) {
+    return '$powertrain sedan';
+  }
+
+  @override
+  String vehicleTypeHatchback(String powertrain) {
+    return '$powertrain hatchback';
+  }
+
+  @override
+  String vehicleTypeSuv(String powertrain) {
+    return '$powertrain SUV';
+  }
+
+  @override
+  String get errorNetwork => 'Unable to reach the server';
+
+  @override
+  String get errorAccountExistsEmail => 'An account with this email exists';
+
+  @override
+  String get errorAccountExistsPhone =>
+      'An account with this phone number exists';
+
+  @override
+  String get errorCannotSnoozeOverdue => 'Overdue reminders can\'t be snoozed.';
+
+  @override
+  String get errorForbidden => 'You don\'t have access to this';
+
+  @override
+  String get errorFutureDate => 'The date can\'t be in the future.';
+
+  @override
+  String get errorFutureReading => 'Odometer reading cannot be in the future';
+
+  @override
+  String get errorInvalidCredentials =>
+      'Incorrect email, phone number or password';
+
+  @override
+  String get errorNotAMinderVehicle =>
+      'This car doesn\'t use the Maintenance Minder.';
+
+  @override
+  String get errorNotFound => 'We couldn\'t find that.';
+
+  @override
+  String get errorSnoozeTooLong => 'Snooze is limited to 30 days.';
+
+  @override
+  String get errorUnauthorized => 'Sign in to continue';
+
+  @override
+  String get errorUnknownCatalogueId => 'We couldn\'t find that car model.';
+
+  @override
+  String get errorUnsupportedService => 'That service isn\'t supported yet.';
+
+  @override
+  String get errorUnknownNeighbourhood =>
+      'We don\'t know that neighbourhood yet.';
+
+  @override
+  String get errorValidation => 'Check the details and try again.';
+
+  @override
+  String get vehicleOdometerNotSet => 'Odometer not set';
 }
