@@ -1,6 +1,7 @@
 import '../core/validation/odometer_input_error.dart';
 import '../features/reminders/domain/entities/reminder_entity.dart';
 import '../features/service_logs/domain/entities/service_key.dart';
+import '../features/vehicles/domain/entities/vehicle_reminder_summary.dart';
 import '../features/vehicles/domain/entities/vehicle_enums.dart';
 import 'gen/app_localizations.dart';
 
@@ -24,14 +25,26 @@ String serviceHistoryLabel(AppLocalizations l10n, ServiceKey key) =>
       ServiceKey.other => l10n.serviceOther,
     };
 
-/// The reminder's name, translated when the app knows its service key.
-/// Unknown keys keep the backend's own label.
-String reminderLabel(AppLocalizations l10n, ReminderEntity reminder) {
-  for (final key in ServiceKey.values) {
-    if (key.wire == reminder.serviceKey) return serviceHistoryLabel(l10n, key);
+/// A backend-supplied service name. English keeps the backend's wording;
+/// other languages use the app's translation for [serviceKey], or the
+/// backend label when the key is unknown.
+String serviceKeyLabel(
+  AppLocalizations l10n,
+  String serviceKey,
+  String backendLabel,
+) {
+  if (l10n.localeName == 'en' && backendLabel.trim().isNotEmpty) {
+    return backendLabel;
   }
-  return reminder.label;
+  for (final key in ServiceKey.values) {
+    if (key.wire == serviceKey) return serviceHistoryLabel(l10n, key);
+  }
+  return backendLabel;
 }
+
+/// The reminder's name in the user's language (see [serviceKeyLabel]).
+String reminderLabel(AppLocalizations l10n, ReminderEntity reminder) =>
+    serviceKeyLabel(l10n, reminder.serviceKey, reminder.label);
 
 String reminderStateLabel(AppLocalizations l10n, ReminderStateKind state) =>
     switch (state) {
@@ -113,5 +126,22 @@ String odometerErrorText(
     OdometerInputError.negative => l10n.odometerErrorNegative,
     OdometerInputError.notWholeNumber ||
     OdometerInputError.outOfRange => l10n.odometerErrorRange,
+  };
+}
+
+/// Garage reminder status. English keeps the backend's own state label.
+String vehicleReminderStateLabel(
+  AppLocalizations l10n,
+  VehicleReminderStatus status,
+  String backendLabel,
+) {
+  if (l10n.localeName == 'en' && backendLabel.trim().isNotEmpty) {
+    return backendLabel;
+  }
+  return switch (status) {
+    VehicleReminderStatus.ok => l10n.reminderStateOk,
+    VehicleReminderStatus.approaching => l10n.reminderStateApproaching,
+    VehicleReminderStatus.overdue => l10n.reminderStateOverdue,
+    VehicleReminderStatus.unknown => l10n.reminderStateUnknown,
   };
 }

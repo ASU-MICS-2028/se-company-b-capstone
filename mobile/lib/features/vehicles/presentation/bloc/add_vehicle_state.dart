@@ -25,7 +25,7 @@ class AddVehicleState extends Equatable {
     this.handbookConfirmed = false,
     this.stepError,
     this.isSubmitting = false,
-    this.submitError,
+    this.submitFailure,
     this.createdVehicle,
   });
 
@@ -45,7 +45,7 @@ class AddVehicleState extends Equatable {
   final bool handbookConfirmed;
   final ValidationFailure? stepError;
   final bool isSubmitting;
-  final String? submitError;
+  final Failure? submitFailure;
   final VehicleEntity? createdVehicle;
 
   List<String> get availableMakes {
@@ -119,7 +119,7 @@ class AddVehicleState extends Equatable {
     ValidationFailure? stepError,
     bool clearStepError = false,
     bool? isSubmitting,
-    String? submitError,
+    Failure? submitFailure,
     bool clearSubmitError = false,
     VehicleEntity? createdVehicle,
   }) {
@@ -142,7 +142,9 @@ class AddVehicleState extends Equatable {
       handbookConfirmed: handbookConfirmed ?? this.handbookConfirmed,
       stepError: clearStepError ? null : (stepError ?? this.stepError),
       isSubmitting: isSubmitting ?? this.isSubmitting,
-      submitError: clearSubmitError ? null : (submitError ?? this.submitError),
+      submitFailure: clearSubmitError
+          ? null
+          : (submitFailure ?? this.submitFailure),
       createdVehicle: createdVehicle ?? this.createdVehicle,
     );
   }
@@ -165,7 +167,7 @@ class AddVehicleState extends Equatable {
     handbookConfirmed,
     stepError,
     isSubmitting,
-    submitError,
+    submitFailure,
     createdVehicle,
   ];
 }

@@ -203,5 +203,192 @@
   "commonBack": "Back",
   "roleDriver": "Driver",
   "roleMechanic": "Mechanic",
-  "roleAdmin": "Admin"
+  "roleAdmin": "Admin",
+  "commonCancel": "Cancel",
+  "commonRemove": "Remove",
+  "commonYes": "Yes",
+  "commonNotYet": "Not yet",
+  "commonPercent": "{value}%",
+  "@commonPercent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "findAMechanic": "Find a mechanic",
+  "logAService": "Log a service",
+  "vehicleRemoveTitle": "Remove {name}?",
+  "@vehicleRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleRemoveBody": "This removes the car, its odometer history, and logged services from your garage.",
+  "vehicleLoadError": "Could not load car details",
+  "vehicleScheduleSupported": "Schedule supported",
+  "vehicleCarDetails": "Car details",
+  "vehicleEditDetails": "Edit car details",
+  "vehicleTabOverview": "Overview",
+  "vehicleTabReminders": "Reminders",
+  "vehicleTabHistory": "History",
+  "vehicleRemindersLimited": "Reminders limited",
+  "vehicleRemindersSupported": "Reminders supported",
+  "vehicleConfirmManualForCar": "Confirm your details match your owner's manual to turn on reminders for this car.",
+  "vehicleNoVerifiedSchedule": "We don't have a verified maintenance schedule for this car yet, so we won't guess intervals. Check your owner's manual or ask a mechanic.",
+  "vehicleConfirmManualButton": "Confirm owner's manual",
+  "vehicleNoServicesYet": "No services logged yet. Log your last service so we know what's due.",
+  "vehicleMakeAndModel": "Make & model",
+  "vehicleModelYear": "Model year",
+  "vehicleEngine": "Engine",
+  "vehicleBodyStyle": "Body style",
+  "vehicleFirstSoldIn": "First sold in",
+  "vehicleDrivingConditions": "Driving conditions",
+  "vehicleOdometer": "Odometer",
+  "vehicleScheduleSource": "Schedule source",
+  "vehicleManualEntry": "Manual entry (reminders limited)",
+  "vehicleCatalogue": "Catalogue {id}",
+  "@vehicleCatalogue": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleManualConfirmed": "Owner's manual confirmed",
+  "vehicleRemoveCar": "Remove car",
+  "vehicleNickname": "Nickname (optional)",
+  "vehicleNicknameHint": "e.g. Family Corolla",
+  "vehicleManualCheckbox": "I've checked these details match my owner's manual",
+  "vehicleSaveChanges": "Save changes",
+  "addWhichCar": "Which car is it?",
+  "vehicleMake": "Make",
+  "vehicleModel": "Model",
+  "addMakeHint": "e.g. Nissan",
+  "addModelHint": "e.g. Almera",
+  "addChooseMake": "Choose make",
+  "addChooseModel": "Choose model",
+  "addChooseYear": "Choose year",
+  "addChooseListed": "Choose from listed cars",
+  "addNotListed": "My car isn't listed",
+  "addWhereSold": "Where was it first sold?",
+  "addWhereSoldBody": "Schedules depend on this. Many cars in Ghana were first sold in the US or Canada. The sticker in the driver's door often says.",
+  "addEngineAndBody": "Engine and body",
+  "addEngineBodyHelper": "Not sure? Choose \"I don't know\". We'll show \"Schedule unknown\" rather than guess.",
+  "addHowFar": "How far has it driven?",
+  "addOdometerKm": "Odometer (km)",
+  "addOdometerHelper": "The total on your dashboard, not the trip meter",
+  "addWhereFind": "Where do I find this?",
+  "addPhotoTitle": "Add a photo of your car",
+  "addPhotoBody": "Optional. Until you add one, we show an illustration of a similar car.",
+  "addPhotoComingSoon": "Photo upload is coming soon — saving with an illustration for now.",
+  "addTakePhoto": "Take or choose a photo",
+  "addSkipForNow": "Skip for now",
+  "addFindingOdometer": "Finding your odometer",
+  "addOdometerHelpBody": "1. Turn the ignition on and look at the instrument cluster behind the steering wheel.\n\n2. Look for the total distance labelled ODO (not TRIP A or TRIP B, which reset).\n\n3. If your US-import car shows miles (mi), multiply by 1.61 to enter kilometres (for example, 30,000 mi ≈ 48,300 km).",
+  "addACar": "Add a car",
+  "addStepOf": "Step {step} of 4",
+  "@addStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "addStandBack": "Stand back so the whole car fits",
+  "addIllustration": "Illustration of a similar car",
+  "addCarAdded": "{name} added",
+  "@addCarAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addFollowingGuide": "Following {make}'s guide for this car.",
+  "@addFollowingGuide": {
+    "placeholders": {
+      "make": {
+        "type": "String"
+      }
+    }
+  },
+  "addConfirmManual": "Confirm your details match your owner's manual to turn on reminders.",
+  "addNoVerifiedSchedule": "No verified schedule, so reminders are limited.",
+  "addWhichGuide": "Which guide?",
+  "addWhatStillWorks": "What still works?",
+  "addWhichGuideBody": "We use the official {make} {model} maintenance schedule (catalogue {catalogue}) and show the exact source on every reminder.",
+  "@addWhichGuideBody": {
+    "placeholders": {
+      "make": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "catalogue": {
+        "type": "String"
+      }
+    }
+  },
+  "addCatalogueVerified": "verified",
+  "addConfirmLaterBody": "Open Car details → Edit any time to confirm your owner's manual and enable reminders. Until then, you can still log services and find mechanics Nkenten has assessed.",
+  "addStillWorksBody": "You can still record every service, keep your odometer history in one place, and find mechanics Nkenten has assessed.",
+  "addOneMoreThing": "One more thing",
+  "addLogLastServiceBody": "Log your last service so we know what's due.",
+  "addLogLastService": "Log your last service",
+  "addGoToGarage": "Go to garage",
+  "garageYourGarage": "Your garage",
+  "garageAddAnother": "Add another car",
+  "garageHi": "Hi {name}",
+  "@garageHi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "garageAddFirst": "Add your first car",
+  "garageAddFirstBody": "Get reminders that say why a service is due.",
+  "garageNoScheduleYet": "No verified schedule yet. Check your manual or ask a mechanic.",
+  "garageOpenCar": "Open your car to see reminders and log services.",
+  "garageViewDetails": "View car details",
+  "garageMore": ", and {count} more",
+  "@garageMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "garageWhatsNext": "What's next · {count}",
+  "@garageWhatsNext": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "garageBucketNow": "NOW",
+  "garageBucketSoon": "SOON",
+  "garageBucketLater": "LATER",
+  "garageBucketUnknown": "UNKNOWN",
+  "garageOverdueCount": "{count} overdue",
+  "@garageOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "garageApproachingCount": "{count} approaching",
+  "@garageApproachingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

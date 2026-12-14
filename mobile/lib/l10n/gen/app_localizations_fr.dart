@@ -517,4 +517,347 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get roleAdmin => 'Administrateur';
+
+  @override
+  String get commonCancel => 'Annuler';
+
+  @override
+  String get commonRemove => 'Supprimer';
+
+  @override
+  String get commonYes => 'Oui';
+
+  @override
+  String get commonNotYet => 'Pas encore';
+
+  @override
+  String commonPercent(int value) {
+    return '$value %';
+  }
+
+  @override
+  String get findAMechanic => 'Trouver un mécanicien';
+
+  @override
+  String get logAService => 'Enregistrer un entretien';
+
+  @override
+  String vehicleRemoveTitle(String name) {
+    return 'Supprimer $name ?';
+  }
+
+  @override
+  String get vehicleRemoveBody =>
+      'Cela retire la voiture, son historique de kilométrage et ses entretiens de votre garage.';
+
+  @override
+  String get vehicleLoadError =>
+      'Impossible de charger les détails de la voiture';
+
+  @override
+  String get vehicleScheduleSupported => 'Calendrier pris en charge';
+
+  @override
+  String get vehicleCarDetails => 'Détails de la voiture';
+
+  @override
+  String get vehicleEditDetails => 'Modifier les détails';
+
+  @override
+  String get vehicleTabOverview => 'Aperçu';
+
+  @override
+  String get vehicleTabReminders => 'Rappels';
+
+  @override
+  String get vehicleTabHistory => 'Historique';
+
+  @override
+  String get vehicleRemindersLimited => 'Rappels limités';
+
+  @override
+  String get vehicleRemindersSupported => 'Rappels pris en charge';
+
+  @override
+  String get vehicleConfirmManualForCar =>
+      'Vérifiez que vos informations correspondent au manuel du propriétaire pour activer les rappels de cette voiture.';
+
+  @override
+  String get vehicleNoVerifiedSchedule =>
+      'Nous n\'avons pas encore de calendrier d\'entretien vérifié pour cette voiture, nous ne devinerons donc pas les intervalles. Consultez votre manuel du propriétaire ou demandez à un mécanicien.';
+
+  @override
+  String get vehicleConfirmManualButton =>
+      'Confirmer le manuel du propriétaire';
+
+  @override
+  String get vehicleNoServicesYet =>
+      'Aucun entretien enregistré pour l\'instant. Enregistrez votre dernier entretien pour que nous sachions ce qui est à faire.';
+
+  @override
+  String get vehicleMakeAndModel => 'Marque et modèle';
+
+  @override
+  String get vehicleModelYear => 'Année du modèle';
+
+  @override
+  String get vehicleEngine => 'Motorisation';
+
+  @override
+  String get vehicleBodyStyle => 'Carrosserie';
+
+  @override
+  String get vehicleFirstSoldIn => 'Premier pays de vente';
+
+  @override
+  String get vehicleDrivingConditions => 'Conditions de conduite';
+
+  @override
+  String get vehicleOdometer => 'Compteur';
+
+  @override
+  String get vehicleScheduleSource => 'Source du calendrier';
+
+  @override
+  String get vehicleManualEntry => 'Saisie manuelle (rappels limités)';
+
+  @override
+  String vehicleCatalogue(String id) {
+    return 'Catalogue $id';
+  }
+
+  @override
+  String get vehicleManualConfirmed => 'Manuel du propriétaire confirmé';
+
+  @override
+  String get vehicleRemoveCar => 'Supprimer la voiture';
+
+  @override
+  String get vehicleNickname => 'Surnom (facultatif)';
+
+  @override
+  String get vehicleNicknameHint => 'ex. Corolla familiale';
+
+  @override
+  String get vehicleManualCheckbox =>
+      'J\'ai vérifié que ces informations correspondent à mon manuel du propriétaire';
+
+  @override
+  String get vehicleSaveChanges => 'Enregistrer les modifications';
+
+  @override
+  String get addWhichCar => 'De quelle voiture s\'agit-il ?';
+
+  @override
+  String get vehicleMake => 'Marque';
+
+  @override
+  String get vehicleModel => 'Modèle';
+
+  @override
+  String get addMakeHint => 'ex. Nissan';
+
+  @override
+  String get addModelHint => 'ex. Almera';
+
+  @override
+  String get addChooseMake => 'Choisir la marque';
+
+  @override
+  String get addChooseModel => 'Choisir le modèle';
+
+  @override
+  String get addChooseYear => 'Choisir l\'année';
+
+  @override
+  String get addChooseListed => 'Choisir parmi les voitures proposées';
+
+  @override
+  String get addNotListed => 'Ma voiture n\'est pas dans la liste';
+
+  @override
+  String get addWhereSold => 'Où a-t-elle été vendue neuve ?';
+
+  @override
+  String get addWhereSoldBody =>
+      'Les calendriers en dépendent. Beaucoup de voitures au Ghana ont d\'abord été vendues aux États-Unis ou au Canada. L\'étiquette sur la portière du conducteur l\'indique souvent.';
+
+  @override
+  String get addEngineAndBody => 'Motorisation et carrosserie';
+
+  @override
+  String get addEngineBodyHelper =>
+      'Pas sûr ? Choisissez « Je ne sais pas ». Nous afficherons « Calendrier inconnu » plutôt que de deviner.';
+
+  @override
+  String get addHowFar => 'Combien de kilomètres a-t-elle parcourus ?';
+
+  @override
+  String get addOdometerKm => 'Compteur (km)';
+
+  @override
+  String get addOdometerHelper =>
+      'Le total affiché au tableau de bord, pas le compteur journalier';
+
+  @override
+  String get addWhereFind => 'Où le trouver ?';
+
+  @override
+  String get addPhotoTitle => 'Ajoutez une photo de votre voiture';
+
+  @override
+  String get addPhotoBody =>
+      'Facultatif. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
+
+  @override
+  String get addPhotoComingSoon =>
+      'L\'envoi de photos arrive bientôt — enregistrement avec une illustration pour l\'instant.';
+
+  @override
+  String get addTakePhoto => 'Prendre ou choisir une photo';
+
+  @override
+  String get addSkipForNow => 'Passer pour l\'instant';
+
+  @override
+  String get addFindingOdometer => 'Trouver votre compteur';
+
+  @override
+  String get addOdometerHelpBody =>
+      '1. Mettez le contact et regardez le combiné d\'instruments derrière le volant.\n\n2. Repérez la distance totale indiquée ODO (pas TRIP A ou TRIP B, qui se remettent à zéro).\n\n3. Si votre voiture importée des États-Unis affiche des miles (mi), multipliez par 1,61 pour obtenir des kilomètres (par exemple, 30 000 mi ≈ 48 300 km).';
+
+  @override
+  String get addACar => 'Ajouter une voiture';
+
+  @override
+  String addStepOf(int step) {
+    return 'Étape $step sur 4';
+  }
+
+  @override
+  String get addStandBack =>
+      'Reculez pour que toute la voiture tienne dans le cadre';
+
+  @override
+  String get addIllustration => 'Illustration d\'une voiture similaire';
+
+  @override
+  String addCarAdded(String name) {
+    return '$name ajoutée';
+  }
+
+  @override
+  String addFollowingGuide(String make) {
+    return 'Suit le guide $make pour cette voiture.';
+  }
+
+  @override
+  String get addConfirmManual =>
+      'Vérifiez que vos informations correspondent au manuel du propriétaire pour activer les rappels.';
+
+  @override
+  String get addNoVerifiedSchedule =>
+      'Pas de calendrier vérifié, les rappels sont donc limités.';
+
+  @override
+  String get addWhichGuide => 'Quel guide ?';
+
+  @override
+  String get addWhatStillWorks => 'Qu\'est-ce qui fonctionne quand même ?';
+
+  @override
+  String addWhichGuideBody(String make, String model, String catalogue) {
+    return 'Nous utilisons le calendrier d\'entretien officiel $make $model (catalogue $catalogue) et indiquons la source exacte sur chaque rappel.';
+  }
+
+  @override
+  String get addCatalogueVerified => 'vérifié';
+
+  @override
+  String get addConfirmLaterBody =>
+      'Ouvrez Détails de la voiture → Modifier à tout moment pour confirmer votre manuel du propriétaire et activer les rappels. En attendant, vous pouvez toujours enregistrer des entretiens et trouver des mécaniciens évalués par Nkenten.';
+
+  @override
+  String get addStillWorksBody =>
+      'Vous pouvez toujours enregistrer chaque entretien, garder l\'historique du compteur au même endroit et trouver des mécaniciens évalués par Nkenten.';
+
+  @override
+  String get addOneMoreThing => 'Encore une chose';
+
+  @override
+  String get addLogLastServiceBody =>
+      'Enregistrez votre dernier entretien pour que nous sachions ce qui est à faire.';
+
+  @override
+  String get addLogLastService => 'Enregistrer votre dernier entretien';
+
+  @override
+  String get addGoToGarage => 'Aller au garage';
+
+  @override
+  String get garageYourGarage => 'Votre garage';
+
+  @override
+  String get garageAddAnother => 'Ajouter une autre voiture';
+
+  @override
+  String garageHi(String name) {
+    return 'Bonjour $name';
+  }
+
+  @override
+  String get garageAddFirst => 'Ajoutez votre première voiture';
+
+  @override
+  String get garageAddFirstBody =>
+      'Recevez des rappels qui expliquent pourquoi un entretien est dû.';
+
+  @override
+  String get garageNoScheduleYet =>
+      'Pas encore de calendrier vérifié. Consultez votre manuel ou demandez à un mécanicien.';
+
+  @override
+  String get garageOpenCar =>
+      'Ouvrez votre voiture pour voir les rappels et enregistrer des entretiens.';
+
+  @override
+  String get garageViewDetails => 'Voir les détails de la voiture';
+
+  @override
+  String garageMore(int count) {
+    return ' et $count de plus';
+  }
+
+  @override
+  String garageWhatsNext(int count) {
+    return 'À venir · $count';
+  }
+
+  @override
+  String get garageBucketNow => 'MAINTENANT';
+
+  @override
+  String get garageBucketSoon => 'BIENTÔT';
+
+  @override
+  String get garageBucketLater => 'PLUS TARD';
+
+  @override
+  String get garageBucketUnknown => 'INCONNU';
+
+  @override
+  String garageOverdueCount(int count) {
+    return '$count en retard';
+  }
+
+  @override
+  String garageApproachingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bientôt dus',
+      one: '$count bientôt dû',
+    );
+    return '$_temp0';
+  }
 }

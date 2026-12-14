@@ -982,6 +982,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Admin'**
   String get roleAdmin;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get commonRemove;
+
+  /// No description provided for @commonYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get commonYes;
+
+  /// No description provided for @commonNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get commonNotYet;
+
+  /// No description provided for @commonPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String commonPercent(int value);
+
+  /// No description provided for @findAMechanic.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic'**
+  String get findAMechanic;
+
+  /// No description provided for @logAService.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a service'**
+  String get logAService;
+
+  /// No description provided for @vehicleRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String vehicleRemoveTitle(String name);
+
+  /// No description provided for @vehicleRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the car, its odometer history, and logged services from your garage.'**
+  String get vehicleRemoveBody;
+
+  /// No description provided for @vehicleLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load car details'**
+  String get vehicleLoadError;
+
+  /// No description provided for @vehicleScheduleSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule supported'**
+  String get vehicleScheduleSupported;
+
+  /// No description provided for @vehicleCarDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Car details'**
+  String get vehicleCarDetails;
+
+  /// No description provided for @vehicleEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit car details'**
+  String get vehicleEditDetails;
+
+  /// No description provided for @vehicleTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get vehicleTabOverview;
+
+  /// No description provided for @vehicleTabReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get vehicleTabReminders;
+
+  /// No description provided for @vehicleTabHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get vehicleTabHistory;
+
+  /// No description provided for @vehicleRemindersLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders limited'**
+  String get vehicleRemindersLimited;
+
+  /// No description provided for @vehicleRemindersSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders supported'**
+  String get vehicleRemindersSupported;
+
+  /// No description provided for @vehicleConfirmManualForCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your details match your owner\'s manual to turn on reminders for this car.'**
+  String get vehicleConfirmManualForCar;
+
+  /// No description provided for @vehicleNoVerifiedSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t have a verified maintenance schedule for this car yet, so we won\'t guess intervals. Check your owner\'s manual or ask a mechanic.'**
+  String get vehicleNoVerifiedSchedule;
+
+  /// No description provided for @vehicleConfirmManualButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm owner\'s manual'**
+  String get vehicleConfirmManualButton;
+
+  /// No description provided for @vehicleNoServicesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No services logged yet. Log your last service so we know what\'s due.'**
+  String get vehicleNoServicesYet;
+
+  /// No description provided for @vehicleMakeAndModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Make & model'**
+  String get vehicleMakeAndModel;
+
+  /// No description provided for @vehicleModelYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Model year'**
+  String get vehicleModelYear;
+
+  /// No description provided for @vehicleEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine'**
+  String get vehicleEngine;
+
+  /// No description provided for @vehicleBodyStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Body style'**
+  String get vehicleBodyStyle;
+
+  /// No description provided for @vehicleFirstSoldIn.
+  ///
+  /// In en, this message translates to:
+  /// **'First sold in'**
+  String get vehicleFirstSoldIn;
+
+  /// No description provided for @vehicleDrivingConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving conditions'**
+  String get vehicleDrivingConditions;
+
+  /// No description provided for @vehicleOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer'**
+  String get vehicleOdometer;
+
+  /// No description provided for @vehicleScheduleSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule source'**
+  String get vehicleScheduleSource;
+
+  /// No description provided for @vehicleManualEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry (reminders limited)'**
+  String get vehicleManualEntry;
+
+  /// No description provided for @vehicleCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue {id}'**
+  String vehicleCatalogue(String id);
+
+  /// No description provided for @vehicleManualConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner\'s manual confirmed'**
+  String get vehicleManualConfirmed;
+
+  /// No description provided for @vehicleRemoveCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove car'**
+  String get vehicleRemoveCar;
+
+  /// No description provided for @vehicleNickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname (optional)'**
+  String get vehicleNickname;
+
+  /// No description provided for @vehicleNicknameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Family Corolla'**
+  String get vehicleNicknameHint;
+
+  /// No description provided for @vehicleManualCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve checked these details match my owner\'s manual'**
+  String get vehicleManualCheckbox;
+
+  /// No description provided for @vehicleSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get vehicleSaveChanges;
+
+  /// No description provided for @addWhichCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Which car is it?'**
+  String get addWhichCar;
+
+  /// No description provided for @vehicleMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make'**
+  String get vehicleMake;
+
+  /// No description provided for @vehicleModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get vehicleModel;
+
+  /// No description provided for @addMakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Nissan'**
+  String get addMakeHint;
+
+  /// No description provided for @addModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Almera'**
+  String get addModelHint;
+
+  /// No description provided for @addChooseMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose make'**
+  String get addChooseMake;
+
+  /// No description provided for @addChooseModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose model'**
+  String get addChooseModel;
+
+  /// No description provided for @addChooseYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose year'**
+  String get addChooseYear;
+
+  /// No description provided for @addChooseListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from listed cars'**
+  String get addChooseListed;
+
+  /// No description provided for @addNotListed.
+  ///
+  /// In en, this message translates to:
+  /// **'My car isn\'t listed'**
+  String get addNotListed;
+
+  /// No description provided for @addWhereSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Where was it first sold?'**
+  String get addWhereSold;
+
+  /// No description provided for @addWhereSoldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedules depend on this. Many cars in Ghana were first sold in the US or Canada. The sticker in the driver\'s door often says.'**
+  String get addWhereSoldBody;
+
+  /// No description provided for @addEngineAndBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine and body'**
+  String get addEngineAndBody;
+
+  /// No description provided for @addEngineBodyHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure? Choose \"I don\'t know\". We\'ll show \"Schedule unknown\" rather than guess.'**
+  String get addEngineBodyHelper;
+
+  /// No description provided for @addHowFar.
+  ///
+  /// In en, this message translates to:
+  /// **'How far has it driven?'**
+  String get addHowFar;
+
+  /// No description provided for @addOdometerKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer (km)'**
+  String get addOdometerKm;
+
+  /// No description provided for @addOdometerHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'The total on your dashboard, not the trip meter'**
+  String get addOdometerHelper;
+
+  /// No description provided for @addWhereFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do I find this?'**
+  String get addWhereFind;
+
+  /// No description provided for @addPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of your car'**
+  String get addPhotoTitle;
+
+  /// No description provided for @addPhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Until you add one, we show an illustration of a similar car.'**
+  String get addPhotoBody;
+
+  /// No description provided for @addPhotoComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo upload is coming soon — saving with an illustration for now.'**
+  String get addPhotoComingSoon;
+
+  /// No description provided for @addTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take or choose a photo'**
+  String get addTakePhoto;
+
+  /// No description provided for @addSkipForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get addSkipForNow;
+
+  /// No description provided for @addFindingOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your odometer'**
+  String get addFindingOdometer;
+
+  /// No description provided for @addOdometerHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Turn the ignition on and look at the instrument cluster behind the steering wheel.\n\n2. Look for the total distance labelled ODO (not TRIP A or TRIP B, which reset).\n\n3. If your US-import car shows miles (mi), multiply by 1.61 to enter kilometres (for example, 30,000 mi ≈ 48,300 km).'**
+  String get addOdometerHelpBody;
+
+  /// No description provided for @addACar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a car'**
+  String get addACar;
+
+  /// No description provided for @addStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 4'**
+  String addStepOf(int step);
+
+  /// No description provided for @addStandBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand back so the whole car fits'**
+  String get addStandBack;
+
+  /// No description provided for @addIllustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Illustration of a similar car'**
+  String get addIllustration;
+
+  /// No description provided for @addCarAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String addCarAdded(String name);
+
+  /// No description provided for @addFollowingGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Following {make}\'s guide for this car.'**
+  String addFollowingGuide(String make);
+
+  /// No description provided for @addConfirmManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your details match your owner\'s manual to turn on reminders.'**
+  String get addConfirmManual;
+
+  /// No description provided for @addNoVerifiedSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified schedule, so reminders are limited.'**
+  String get addNoVerifiedSchedule;
+
+  /// No description provided for @addWhichGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Which guide?'**
+  String get addWhichGuide;
+
+  /// No description provided for @addWhatStillWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'What still works?'**
+  String get addWhatStillWorks;
+
+  /// No description provided for @addWhichGuideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We use the official {make} {model} maintenance schedule (catalogue {catalogue}) and show the exact source on every reminder.'**
+  String addWhichGuideBody(String make, String model, String catalogue);
+
+  /// No description provided for @addCatalogueVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'verified'**
+  String get addCatalogueVerified;
+
+  /// No description provided for @addConfirmLaterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Car details → Edit any time to confirm your owner\'s manual and enable reminders. Until then, you can still log services and find mechanics Nkenten has assessed.'**
+  String get addConfirmLaterBody;
+
+  /// No description provided for @addStillWorksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still record every service, keep your odometer history in one place, and find mechanics Nkenten has assessed.'**
+  String get addStillWorksBody;
+
+  /// No description provided for @addOneMoreThing.
+  ///
+  /// In en, this message translates to:
+  /// **'One more thing'**
+  String get addOneMoreThing;
+
+  /// No description provided for @addLogLastServiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your last service so we know what\'s due.'**
+  String get addLogLastServiceBody;
+
+  /// No description provided for @addLogLastService.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your last service'**
+  String get addLogLastService;
+
+  /// No description provided for @addGoToGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to garage'**
+  String get addGoToGarage;
+
+  /// No description provided for @garageYourGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your garage'**
+  String get garageYourGarage;
+
+  /// No description provided for @garageAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another car'**
+  String get garageAddAnother;
+
+  /// No description provided for @garageHi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}'**
+  String garageHi(String name);
+
+  /// No description provided for @garageAddFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first car'**
+  String get garageAddFirst;
+
+  /// No description provided for @garageAddFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get reminders that say why a service is due.'**
+  String get garageAddFirstBody;
+
+  /// No description provided for @garageNoScheduleYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified schedule yet. Check your manual or ask a mechanic.'**
+  String get garageNoScheduleYet;
+
+  /// No description provided for @garageOpenCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your car to see reminders and log services.'**
+  String get garageOpenCar;
+
+  /// No description provided for @garageViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View car details'**
+  String get garageViewDetails;
+
+  /// No description provided for @garageMore.
+  ///
+  /// In en, this message translates to:
+  /// **', and {count} more'**
+  String garageMore(int count);
+
+  /// No description provided for @garageWhatsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s next · {count}'**
+  String garageWhatsNext(int count);
+
+  /// No description provided for @garageBucketNow.
+  ///
+  /// In en, this message translates to:
+  /// **'NOW'**
+  String get garageBucketNow;
+
+  /// No description provided for @garageBucketSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'SOON'**
+  String get garageBucketSoon;
+
+  /// No description provided for @garageBucketLater.
+  ///
+  /// In en, this message translates to:
+  /// **'LATER'**
+  String get garageBucketLater;
+
+  /// No description provided for @garageBucketUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'UNKNOWN'**
+  String get garageBucketUnknown;
+
+  /// No description provided for @garageOverdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String garageOverdueCount(int count);
+
+  /// No description provided for @garageApproachingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} approaching'**
+  String garageApproachingCount(int count);
 }
 
 class _AppLocalizationsDelegate

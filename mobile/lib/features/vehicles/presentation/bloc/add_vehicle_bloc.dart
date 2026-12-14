@@ -282,7 +282,7 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
           ),
         );
       case Err(:final failure):
-        emit(state.copyWith(isSubmitting: false, submitError: failure.message));
+        emit(state.copyWith(isSubmitting: false, submitFailure: failure));
     }
   }
 }

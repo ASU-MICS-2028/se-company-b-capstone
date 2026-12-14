@@ -503,4 +503,338 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleAdmin => 'Admin';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get commonYes => 'Yes';
+
+  @override
+  String get commonNotYet => 'Not yet';
+
+  @override
+  String commonPercent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String get findAMechanic => 'Find a mechanic';
+
+  @override
+  String get logAService => 'Log a service';
+
+  @override
+  String vehicleRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get vehicleRemoveBody =>
+      'This removes the car, its odometer history, and logged services from your garage.';
+
+  @override
+  String get vehicleLoadError => 'Could not load car details';
+
+  @override
+  String get vehicleScheduleSupported => 'Schedule supported';
+
+  @override
+  String get vehicleCarDetails => 'Car details';
+
+  @override
+  String get vehicleEditDetails => 'Edit car details';
+
+  @override
+  String get vehicleTabOverview => 'Overview';
+
+  @override
+  String get vehicleTabReminders => 'Reminders';
+
+  @override
+  String get vehicleTabHistory => 'History';
+
+  @override
+  String get vehicleRemindersLimited => 'Reminders limited';
+
+  @override
+  String get vehicleRemindersSupported => 'Reminders supported';
+
+  @override
+  String get vehicleConfirmManualForCar =>
+      'Confirm your details match your owner\'s manual to turn on reminders for this car.';
+
+  @override
+  String get vehicleNoVerifiedSchedule =>
+      'We don\'t have a verified maintenance schedule for this car yet, so we won\'t guess intervals. Check your owner\'s manual or ask a mechanic.';
+
+  @override
+  String get vehicleConfirmManualButton => 'Confirm owner\'s manual';
+
+  @override
+  String get vehicleNoServicesYet =>
+      'No services logged yet. Log your last service so we know what\'s due.';
+
+  @override
+  String get vehicleMakeAndModel => 'Make & model';
+
+  @override
+  String get vehicleModelYear => 'Model year';
+
+  @override
+  String get vehicleEngine => 'Engine';
+
+  @override
+  String get vehicleBodyStyle => 'Body style';
+
+  @override
+  String get vehicleFirstSoldIn => 'First sold in';
+
+  @override
+  String get vehicleDrivingConditions => 'Driving conditions';
+
+  @override
+  String get vehicleOdometer => 'Odometer';
+
+  @override
+  String get vehicleScheduleSource => 'Schedule source';
+
+  @override
+  String get vehicleManualEntry => 'Manual entry (reminders limited)';
+
+  @override
+  String vehicleCatalogue(String id) {
+    return 'Catalogue $id';
+  }
+
+  @override
+  String get vehicleManualConfirmed => 'Owner\'s manual confirmed';
+
+  @override
+  String get vehicleRemoveCar => 'Remove car';
+
+  @override
+  String get vehicleNickname => 'Nickname (optional)';
+
+  @override
+  String get vehicleNicknameHint => 'e.g. Family Corolla';
+
+  @override
+  String get vehicleManualCheckbox =>
+      'I\'ve checked these details match my owner\'s manual';
+
+  @override
+  String get vehicleSaveChanges => 'Save changes';
+
+  @override
+  String get addWhichCar => 'Which car is it?';
+
+  @override
+  String get vehicleMake => 'Make';
+
+  @override
+  String get vehicleModel => 'Model';
+
+  @override
+  String get addMakeHint => 'e.g. Nissan';
+
+  @override
+  String get addModelHint => 'e.g. Almera';
+
+  @override
+  String get addChooseMake => 'Choose make';
+
+  @override
+  String get addChooseModel => 'Choose model';
+
+  @override
+  String get addChooseYear => 'Choose year';
+
+  @override
+  String get addChooseListed => 'Choose from listed cars';
+
+  @override
+  String get addNotListed => 'My car isn\'t listed';
+
+  @override
+  String get addWhereSold => 'Where was it first sold?';
+
+  @override
+  String get addWhereSoldBody =>
+      'Schedules depend on this. Many cars in Ghana were first sold in the US or Canada. The sticker in the driver\'s door often says.';
+
+  @override
+  String get addEngineAndBody => 'Engine and body';
+
+  @override
+  String get addEngineBodyHelper =>
+      'Not sure? Choose \"I don\'t know\". We\'ll show \"Schedule unknown\" rather than guess.';
+
+  @override
+  String get addHowFar => 'How far has it driven?';
+
+  @override
+  String get addOdometerKm => 'Odometer (km)';
+
+  @override
+  String get addOdometerHelper =>
+      'The total on your dashboard, not the trip meter';
+
+  @override
+  String get addWhereFind => 'Where do I find this?';
+
+  @override
+  String get addPhotoTitle => 'Add a photo of your car';
+
+  @override
+  String get addPhotoBody =>
+      'Optional. Until you add one, we show an illustration of a similar car.';
+
+  @override
+  String get addPhotoComingSoon =>
+      'Photo upload is coming soon — saving with an illustration for now.';
+
+  @override
+  String get addTakePhoto => 'Take or choose a photo';
+
+  @override
+  String get addSkipForNow => 'Skip for now';
+
+  @override
+  String get addFindingOdometer => 'Finding your odometer';
+
+  @override
+  String get addOdometerHelpBody =>
+      '1. Turn the ignition on and look at the instrument cluster behind the steering wheel.\n\n2. Look for the total distance labelled ODO (not TRIP A or TRIP B, which reset).\n\n3. If your US-import car shows miles (mi), multiply by 1.61 to enter kilometres (for example, 30,000 mi ≈ 48,300 km).';
+
+  @override
+  String get addACar => 'Add a car';
+
+  @override
+  String addStepOf(int step) {
+    return 'Step $step of 4';
+  }
+
+  @override
+  String get addStandBack => 'Stand back so the whole car fits';
+
+  @override
+  String get addIllustration => 'Illustration of a similar car';
+
+  @override
+  String addCarAdded(String name) {
+    return '$name added';
+  }
+
+  @override
+  String addFollowingGuide(String make) {
+    return 'Following $make\'s guide for this car.';
+  }
+
+  @override
+  String get addConfirmManual =>
+      'Confirm your details match your owner\'s manual to turn on reminders.';
+
+  @override
+  String get addNoVerifiedSchedule =>
+      'No verified schedule, so reminders are limited.';
+
+  @override
+  String get addWhichGuide => 'Which guide?';
+
+  @override
+  String get addWhatStillWorks => 'What still works?';
+
+  @override
+  String addWhichGuideBody(String make, String model, String catalogue) {
+    return 'We use the official $make $model maintenance schedule (catalogue $catalogue) and show the exact source on every reminder.';
+  }
+
+  @override
+  String get addCatalogueVerified => 'verified';
+
+  @override
+  String get addConfirmLaterBody =>
+      'Open Car details → Edit any time to confirm your owner\'s manual and enable reminders. Until then, you can still log services and find mechanics Nkenten has assessed.';
+
+  @override
+  String get addStillWorksBody =>
+      'You can still record every service, keep your odometer history in one place, and find mechanics Nkenten has assessed.';
+
+  @override
+  String get addOneMoreThing => 'One more thing';
+
+  @override
+  String get addLogLastServiceBody =>
+      'Log your last service so we know what\'s due.';
+
+  @override
+  String get addLogLastService => 'Log your last service';
+
+  @override
+  String get addGoToGarage => 'Go to garage';
+
+  @override
+  String get garageYourGarage => 'Your garage';
+
+  @override
+  String get garageAddAnother => 'Add another car';
+
+  @override
+  String garageHi(String name) {
+    return 'Hi $name';
+  }
+
+  @override
+  String get garageAddFirst => 'Add your first car';
+
+  @override
+  String get garageAddFirstBody =>
+      'Get reminders that say why a service is due.';
+
+  @override
+  String get garageNoScheduleYet =>
+      'No verified schedule yet. Check your manual or ask a mechanic.';
+
+  @override
+  String get garageOpenCar =>
+      'Open your car to see reminders and log services.';
+
+  @override
+  String get garageViewDetails => 'View car details';
+
+  @override
+  String garageMore(int count) {
+    return ', and $count more';
+  }
+
+  @override
+  String garageWhatsNext(int count) {
+    return 'What\'s next · $count';
+  }
+
+  @override
+  String get garageBucketNow => 'NOW';
+
+  @override
+  String get garageBucketSoon => 'SOON';
+
+  @override
+  String get garageBucketLater => 'LATER';
+
+  @override
+  String get garageBucketUnknown => 'UNKNOWN';
+
+  @override
+  String garageOverdueCount(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String garageApproachingCount(int count) {
+    return '$count approaching';
+  }
 }

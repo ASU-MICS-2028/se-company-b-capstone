@@ -14,6 +14,8 @@ import '../cubit/garage_state.dart';
 import '../widgets/vehicle_artwork.dart';
 import '../../../../l10n/l10n.dart';
 import '../utils/vehicle_text.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// Section B Garage screen: B1 empty, B2 home, B3 timeline open, B4 multi-car.
 class GaragePage extends StatelessWidget {
@@ -64,30 +66,28 @@ class GaragePage extends StatelessWidget {
                 ),
                 children: [
                   if (state.status == GarageStatus.error &&
-                      state.errorMessage != null) ...[
+                      state.error != null) ...[
                     Text(
-                      _greeting(firstName, state.vehicles.length),
+                      _greeting(context, firstName, state.vehicles.length),
                       style: AppTypography.h1(c.ink),
                     ),
                     const SizedBox(height: AppSpacing.base),
                     AppBanner(
                       type: AppBannerType.error,
-                      message: state.errorMessage!,
-                      actionLabel: 'Retry',
+                      message: failureMessage(context.l10n, state.error!),
+                      actionLabel: context.l10n.commonRetry,
                       onAction: () => context.read<GarageCubit>().loadGarage(),
                     ),
                   ] else if (state.vehicles.isEmpty) ...[
                     Text(
-                      _greeting(firstName, 0),
+                      _greeting(context, firstName, 0),
                       style: AppTypography.h1(c.ink),
                     ),
                     const SizedBox(height: AppSpacing.base),
-                    _EmptyGarageCard(
-                      onAddCar: () => _openAddVehicle(context),
-                    ),
+                    _EmptyGarageCard(onAddCar: () => _openAddVehicle(context)),
                   ] else if (state.vehicles.length == 1) ...[
                     Text(
-                      _greeting(firstName, 1),
+                      _greeting(context, firstName, 1),
                       style: AppTypography.h1(c.ink),
                     ),
                     const SizedBox(height: AppSpacing.base),
@@ -110,7 +110,10 @@ class GaragePage extends StatelessWidget {
                       onAddAnother: () => _openAddVehicle(context),
                     ),
                   ] else ...[
-                    Text('Your garage', style: AppTypography.h1(c.ink)),
+                    Text(
+                      context.l10n.garageYourGarage,
+                      style: AppTypography.h1(c.ink),
+                    ),
                     const SizedBox(height: AppSpacing.base),
                     SyncStatusBanner(
                       onOpenVehicle: (id) => _openVehicleDetail(context, id),
@@ -125,7 +128,7 @@ class GaragePage extends StatelessWidget {
                       const SizedBox(height: AppSpacing.base),
                     ],
                     AppButton(
-                      label: 'Add another car',
+                      label: context.l10n.garageAddAnother,
                       variant: AppButtonVariant.secondary,
                       onPressed: () => _openAddVehicle(context),
                     ),
@@ -139,12 +142,13 @@ class GaragePage extends StatelessWidget {
     );
   }
 
-  String _greeting(String? firstName, int count) {
-    if (count > 1) return 'Your garage';
+  String _greeting(BuildContext context, String? firstName, int count) {
+    final l10n = context.l10n;
+    if (count > 1) return l10n.garageYourGarage;
     if (firstName != null && firstName.trim().isNotEmpty) {
-      return 'Hi ${firstName.trim()}';
+      return l10n.garageHi(firstName.trim());
     }
-    return 'Your garage';
+    return l10n.garageYourGarage;
   }
 }
 
@@ -193,20 +197,13 @@ class _EmptyGarageCard extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(
-              color: c.stage,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: c.stage, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Icon(
-              Icons.photo_camera_outlined,
-              size: 22,
-              color: c.accent,
-            ),
+            child: Icon(Icons.photo_camera_outlined, size: 22, color: c.accent),
           ),
           const SizedBox(height: 14),
           Text(
-            'Add your first car',
+            context.l10n.garageAddFirst,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: AppTypography.bodyFont,
@@ -218,12 +215,12 @@ class _EmptyGarageCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Get reminders that say why a service is due.',
+            context.l10n.garageAddFirstBody,
             textAlign: TextAlign.center,
             style: AppTypography.small(c.muted),
           ),
           const SizedBox(height: 18),
-          AppButton(label: 'Add a car', onPressed: onAddCar),
+          AppButton(label: context.l10n.addACar, onPressed: onAddCar),
         ],
       ),
     );
@@ -254,7 +251,9 @@ class _SingleCarGarageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final sorted = _sortByUrgency(reminders);
     final lead = sorted.isNotEmpty ? sorted.first : null;
-    final upcoming = sorted.length > 1 ? sorted.sublist(1) : const <VehicleReminderItemEntity>[];
+    final upcoming = sorted.length > 1
+        ? sorted.sublist(1)
+        : const <VehicleReminderItemEntity>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,7 +281,7 @@ class _SingleCarGarageView extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.base),
         AppButton(
-          label: 'Add another car',
+          label: context.l10n.garageAddAnother,
           variant: AppButtonVariant.secondary,
           onPressed: onAddAnother,
         ),
@@ -325,10 +324,13 @@ class _FocusStatusCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Schedule unknown', style: AppTypography.label(c.ink)),
+                      Text(
+                        context.l10n.statusScheduleUnknown,
+                        style: AppTypography.label(c.ink),
+                      ),
                       const SizedBox(height: 2),
                       Text(
-                        'No verified schedule yet. Check your manual or ask a mechanic.',
+                        context.l10n.garageNoScheduleYet,
                         style: AppTypography.small(c.muted),
                       ),
                     ],
@@ -337,7 +339,10 @@ class _FocusStatusCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.base),
-            AppButton(label: 'Find a mechanic', onPressed: onFindMechanic),
+            AppButton(
+              label: context.l10n.findAMechanic,
+              onPressed: onFindMechanic,
+            ),
           ],
         ),
       );
@@ -360,10 +365,13 @@ class _FocusStatusCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Reminders supported', style: AppTypography.label(c.ink)),
+                      Text(
+                        context.l10n.vehicleRemindersSupported,
+                        style: AppTypography.label(c.ink),
+                      ),
                       const SizedBox(height: 2),
                       Text(
-                        'Open your car to see reminders and log services.',
+                        context.l10n.garageOpenCar,
                         style: AppTypography.small(c.muted),
                       ),
                     ],
@@ -372,7 +380,10 @@ class _FocusStatusCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.base),
-            AppButton(label: 'View car details', onPressed: onOpenDetail),
+            AppButton(
+              label: context.l10n.garageViewDetails,
+              onPressed: onOpenDetail,
+            ),
           ],
         ),
       );
@@ -398,16 +409,33 @@ class _FocusStatusCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.label, style: AppTypography.label(c.ink)),
+                    Text(
+                      serviceKeyLabel(
+                        context.l10n,
+                        item.serviceKey,
+                        item.label,
+                      ),
+                      style: AppTypography.label(c.ink),
+                    ),
                     const SizedBox(height: 2),
-                    Text(item.stateLabel, style: AppTypography.small(style.fg)),
+                    Text(
+                      vehicleReminderStateLabel(
+                        context.l10n,
+                        item.status,
+                        item.stateLabel,
+                      ),
+                      style: AppTypography.small(style.fg),
+                    ),
                   ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.base),
-          AppButton(label: 'Find a mechanic', onPressed: onFindMechanic),
+          AppButton(
+            label: context.l10n.findAMechanic,
+            onPressed: onFindMechanic,
+          ),
         ],
       ),
     );
@@ -431,8 +459,10 @@ class _WhatsNextCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final preview = items.first.label;
-    final moreText = items.length > 1 ? ', and ${items.length - 1} more' : '';
+    final l10n = context.l10n;
+    final first = items.first;
+    final preview = serviceKeyLabel(l10n, first.serviceKey, first.label);
+    final moreText = items.length > 1 ? l10n.garageMore(items.length - 1) : '';
 
     return _CardShell(
       padding: EdgeInsets.zero,
@@ -450,7 +480,7 @@ class _WhatsNextCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "What's next · ${items.length}",
+                          l10n.garageWhatsNext(items.length),
                           style: AppTypography.label(c.ink),
                         ),
                         if (!expanded) ...[
@@ -516,10 +546,10 @@ class _TimelineRow extends StatelessWidget {
     final c = context.colors;
     final style = _statusVisual(c, item.status);
     final bucket = switch (item.status) {
-      VehicleReminderStatus.overdue => 'NOW',
-      VehicleReminderStatus.approaching => 'SOON',
-      VehicleReminderStatus.ok => 'LATER',
-      VehicleReminderStatus.unknown => 'UNKNOWN',
+      VehicleReminderStatus.overdue => context.l10n.garageBucketNow,
+      VehicleReminderStatus.approaching => context.l10n.garageBucketSoon,
+      VehicleReminderStatus.ok => context.l10n.garageBucketLater,
+      VehicleReminderStatus.unknown => context.l10n.garageBucketUnknown,
     };
 
     return InkWell(
@@ -560,14 +590,28 @@ class _TimelineRow extends StatelessWidget {
                   children: [
                     Text(
                       bucket,
-                      style: AppTypography.captionBold(style.fg).copyWith(
-                        letterSpacing: 1.2,
-                      ),
+                      style: AppTypography.captionBold(
+                        style.fg,
+                      ).copyWith(letterSpacing: 1.2),
                     ),
                     const SizedBox(height: 2),
-                    Text(item.label, style: AppTypography.label(c.ink)),
+                    Text(
+                      serviceKeyLabel(
+                        context.l10n,
+                        item.serviceKey,
+                        item.label,
+                      ),
+                      style: AppTypography.label(c.ink),
+                    ),
                     const SizedBox(height: 2),
-                    Text(item.stateLabel, style: AppTypography.small(c.muted)),
+                    Text(
+                      vehicleReminderStateLabel(
+                        context.l10n,
+                        item.status,
+                        item.stateLabel,
+                      ),
+                      style: AppTypography.small(c.muted),
+                    ),
                   ],
                 ),
               ),
@@ -594,7 +638,7 @@ class _MultiCarCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final summary = _summaryFor(c, vehicle, reminders);
+    final summary = _summaryFor(context.l10n, c, vehicle, reminders);
 
     return Container(
       decoration: BoxDecoration(
@@ -705,7 +749,9 @@ class _CardShell extends StatelessWidget {
   String? symbol,
   IconData? icon,
   String statusText,
-}) _summaryFor(
+})
+_summaryFor(
+  AppLocalizations l10n,
   AutoCareColors c,
   VehicleEntity vehicle,
   List<VehicleReminderItemEntity> reminders,
@@ -717,7 +763,7 @@ class _CardShell extends StatelessWidget {
       textColor: c.muted,
       symbol: '?',
       icon: null,
-      statusText: 'Schedule unknown',
+      statusText: l10n.statusScheduleUnknown,
     );
   }
   final overdueCount = reminders
@@ -730,7 +776,7 @@ class _CardShell extends StatelessWidget {
       textColor: c.overdue,
       symbol: '!!',
       icon: null,
-      statusText: '$overdueCount overdue',
+      statusText: l10n.garageOverdueCount(overdueCount),
     );
   }
   final approachingCount = reminders
@@ -743,7 +789,7 @@ class _CardShell extends StatelessWidget {
       textColor: c.warn,
       symbol: '!',
       icon: null,
-      statusText: '$approachingCount approaching',
+      statusText: l10n.garageApproachingCount(approachingCount),
     );
   }
   return (
@@ -752,7 +798,7 @@ class _CardShell extends StatelessWidget {
     textColor: c.ok,
     symbol: null,
     icon: Icons.check_rounded,
-    statusText: 'Up to date',
+    statusText: l10n.reminderStateOk,
   );
 }
 

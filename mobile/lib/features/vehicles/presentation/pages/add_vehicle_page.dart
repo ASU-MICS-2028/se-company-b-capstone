@@ -64,8 +64,8 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
               (next.stepError != null && next.stepError != prev.stepError) ||
               (next.odometerError != null &&
                   next.odometerError != prev.odometerError) ||
-              (next.submitError != null &&
-                  next.submitError != prev.submitError),
+              (next.submitFailure != null &&
+                  next.submitFailure != prev.submitFailure),
           listener: (context, state) => setState(() => _shakeTrigger++),
           builder: (context, state) {
             if (state.createdVehicle != null) {
@@ -151,7 +151,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
     final bloc = context.read<AddVehicleBloc>();
 
     return [
-      Text('Which car is it?', style: AppTypography.h1(c.ink)),
+      Text(context.l10n.addWhichCar, style: AppTypography.h1(c.ink)),
       const SizedBox(height: AppSpacing.base),
       if (state.stepError != null) ...[
         AppBanner(
@@ -169,25 +169,25 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       ] else if (state.isManual) ...[
         AppTextField(
           key: const Key('manual_make_field'),
-          label: 'Make',
+          label: context.l10n.vehicleMake,
           controller: _makeController,
-          hintText: 'e.g. Nissan',
+          hintText: context.l10n.addMakeHint,
           textInputAction: TextInputAction.next,
           onChanged: (v) => bloc.add(AddVehicleMakeChanged(v)),
         ),
         const SizedBox(height: AppSpacing.base),
         AppTextField(
           key: const Key('manual_model_field'),
-          label: 'Model',
+          label: context.l10n.vehicleModel,
           controller: _modelController,
-          hintText: 'e.g. Almera',
+          hintText: context.l10n.addModelHint,
           textInputAction: TextInputAction.next,
           onChanged: (v) => bloc.add(AddVehicleModelChanged(v)),
         ),
         const SizedBox(height: AppSpacing.base),
         AppTextField(
           key: const Key('manual_year_field'),
-          label: 'Model year',
+          label: context.l10n.vehicleModelYear,
           controller: _yearController,
           hintText: 'e.g. 2016',
           keyboardType: TextInputType.number,
@@ -202,11 +202,11 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       ] else ...[
         _PickerField(
           key: const Key('catalogue_make_picker'),
-          label: 'Make',
-          value: state.make.isEmpty ? 'Choose make' : state.make,
+          label: context.l10n.vehicleMake,
+          value: state.make.isEmpty ? context.l10n.addChooseMake : state.make,
           onTap: () => _pickOption<String>(
             context,
-            title: 'Make',
+            title: context.l10n.vehicleMake,
             options: state.availableMakes,
             selected: state.make,
             labelOf: (v) => v,
@@ -216,11 +216,13 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         const SizedBox(height: AppSpacing.base),
         _PickerField(
           key: const Key('catalogue_model_picker'),
-          label: 'Model',
-          value: state.model.isEmpty ? 'Choose model' : state.model,
+          label: context.l10n.vehicleModel,
+          value: state.model.isEmpty
+              ? context.l10n.addChooseModel
+              : state.model,
           onTap: () => _pickOption<String>(
             context,
-            title: 'Model',
+            title: context.l10n.vehicleModel,
             options: state.availableModels,
             selected: state.model,
             labelOf: (v) => v,
@@ -230,11 +232,11 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         const SizedBox(height: AppSpacing.base),
         _PickerField(
           key: const Key('catalogue_year_picker'),
-          label: 'Model year',
-          value: state.modelYear?.toString() ?? 'Choose year',
+          label: context.l10n.vehicleModelYear,
+          value: state.modelYear?.toString() ?? context.l10n.addChooseYear,
           onTap: () => _pickOption<int>(
             context,
-            title: 'Model year',
+            title: context.l10n.vehicleModelYear,
             options: state.availableYears,
             selected: state.modelYear,
             labelOf: (v) => v.toString(),
@@ -245,7 +247,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       const Spacer(),
       const SizedBox(height: AppSpacing.xl),
       AppButton(
-        label: 'Continue',
+        label: context.l10n.commonContinue,
         shakeTrigger: _shakeTrigger,
         onPressed: () {
           if (state.stepError != null) {
@@ -269,8 +271,8 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
           },
           child: Text(
             state.isManual && state.catalogue.isNotEmpty
-                ? 'Choose from listed cars'
-                : "My car isn't listed",
+                ? context.l10n.addChooseListed
+                : context.l10n.addNotListed,
             style: AppTypography.label(c.accent),
           ),
         ),
@@ -285,20 +287,17 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         '${powertrainLabel(context.l10n, state.powertrain)} · ${bodyStyleLabel(context.l10n, state.bodyStyle)}';
 
     return [
-      Text('Where was it first sold?', style: AppTypography.h1(c.ink)),
+      Text(context.l10n.addWhereSold, style: AppTypography.h1(c.ink)),
       const SizedBox(height: 8),
-      Text(
-        "Schedules depend on this. Many cars in Ghana were first sold in the US or Canada. The sticker in the driver's door often says.",
-        style: AppTypography.small(c.muted),
-      ),
+      Text(context.l10n.addWhereSoldBody, style: AppTypography.small(c.muted)),
       const SizedBox(height: AppSpacing.base),
       _PickerField(
         key: const Key('source_market_picker'),
-        label: 'First sold in',
+        label: context.l10n.vehicleFirstSoldIn,
         value: sourceMarketLabel(context.l10n, state.sourceMarket),
         onTap: () => _pickOption<SourceMarket>(
           context,
-          title: 'First sold in',
+          title: context.l10n.vehicleFirstSoldIn,
           options: SourceMarket.values,
           selected: state.sourceMarket,
           labelOf: (v) => sourceMarketLabel(context.l10n, v),
@@ -308,16 +307,15 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       const SizedBox(height: AppSpacing.base),
       _PickerField(
         key: const Key('engine_body_picker'),
-        label: 'Engine and body',
+        label: context.l10n.addEngineAndBody,
         value: engineBody,
-        helperText:
-            'Not sure? Choose "I don\'t know". We\'ll show "Schedule unknown" rather than guess.',
+        helperText: context.l10n.addEngineBodyHelper,
         onTap: () => _openEngineBodySheet(context, state),
       ),
       const Spacer(),
       const SizedBox(height: AppSpacing.xl),
       AppButton(
-        label: 'Continue',
+        label: context.l10n.commonContinue,
         shakeTrigger: _shakeTrigger,
         onPressed: () {
           if (state.stepError != null) {
@@ -334,14 +332,14 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
     final bloc = context.read<AddVehicleBloc>();
 
     return [
-      Text('How far has it driven?', style: AppTypography.h1(c.ink)),
+      Text(context.l10n.addHowFar, style: AppTypography.h1(c.ink)),
       const SizedBox(height: AppSpacing.base),
       AppTextField(
         key: const Key('add_vehicle_odometer_field'),
-        label: 'Odometer (km)',
+        label: context.l10n.addOdometerKm,
         controller: _odometerController,
         hintText: '53 000',
-        helperText: 'The total on your dashboard, not the trip meter',
+        helperText: context.l10n.addOdometerHelper,
         errorText: state.odometerError == null
             ? null
             : odometerErrorText(context.l10n, state.odometerError!),
@@ -357,7 +355,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         child: TextButton(
           onPressed: () => _showOdometerHelpSheet(context),
           child: Text(
-            'Where do I find this?',
+            context.l10n.addWhereFind,
             style: AppTypography.label(c.accent),
           ),
         ),
@@ -365,13 +363,13 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       const SizedBox(height: AppSpacing.base),
       AppCheckbox(
         checked: state.handbookConfirmed,
-        label: "I've checked these details match my owner's manual",
+        label: context.l10n.vehicleManualCheckbox,
         onChanged: (v) => bloc.add(AddVehicleHandbookConfirmedChanged(v)),
       ),
       const Spacer(),
       const SizedBox(height: AppSpacing.xl),
       AppButton(
-        label: 'Continue',
+        label: context.l10n.commonContinue,
         shakeTrigger: _shakeTrigger,
         onPressed: () {
           if (state.stepError != null) {
@@ -388,39 +386,33 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
     final bloc = context.read<AddVehicleBloc>();
 
     return [
-      Text('Add a photo of your car', style: AppTypography.h1(c.ink)),
+      Text(context.l10n.addPhotoTitle, style: AppTypography.h1(c.ink)),
       const SizedBox(height: 8),
-      Text(
-        'Optional. Until you add one, we show an illustration of a similar car.',
-        style: AppTypography.small(c.muted),
-      ),
+      Text(context.l10n.addPhotoBody, style: AppTypography.small(c.muted)),
       const SizedBox(height: AppSpacing.base),
-      if (state.submitError != null) ...[
-        AppBanner(type: AppBannerType.error, message: state.submitError!),
+      if (state.submitFailure != null) ...[
+        AppBanner(
+          type: AppBannerType.error,
+          message: failureMessage(context.l10n, state.submitFailure!),
+        ),
         const SizedBox(height: AppSpacing.base),
       ],
       _DashedPhotoDrop(
         onTap: state.isSubmitting
             ? null
             : () {
-                showAppSnackbar(
-                  context,
-                  'Photo upload is coming soon — saving with an illustration for now.',
-                );
+                showAppSnackbar(context, context.l10n.addPhotoComingSoon);
                 bloc.add(const AddVehicleSubmitted());
               },
       ),
       const Spacer(),
       const SizedBox(height: AppSpacing.xl),
       AppButton(
-        label: 'Take or choose a photo',
+        label: context.l10n.addTakePhoto,
         isLoading: state.isSubmitting,
         shakeTrigger: _shakeTrigger,
         onPressed: () {
-          showAppSnackbar(
-            context,
-            'Photo upload is coming soon — saving with an illustration for now.',
-          );
+          showAppSnackbar(context, context.l10n.addPhotoComingSoon);
           bloc.add(const AddVehicleSubmitted());
         },
       ),
@@ -430,7 +422,10 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
           onPressed: state.isSubmitting
               ? null
               : () => bloc.add(const AddVehicleSubmitted()),
-          child: Text('Skip for now', style: AppTypography.label(c.accent)),
+          child: Text(
+            context.l10n.addSkipForNow,
+            style: AppTypography.label(c.accent),
+          ),
         ),
       ),
     ];
@@ -560,9 +555,15 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.base),
-                    Text('Engine and body', style: AppTypography.h2(c.ink)),
+                    Text(
+                      context.l10n.addEngineAndBody,
+                      style: AppTypography.h2(c.ink),
+                    ),
                     const SizedBox(height: AppSpacing.base),
-                    Text('Engine', style: AppTypography.label(c.ink)),
+                    Text(
+                      context.l10n.vehicleEngine,
+                      style: AppTypography.label(c.ink),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -580,7 +581,10 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.base),
-                    Text('Body style', style: AppTypography.label(c.ink)),
+                    Text(
+                      context.l10n.vehicleBodyStyle,
+                      style: AppTypography.label(c.ink),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -599,7 +603,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                     ),
                     const SizedBox(height: AppSpacing.base),
                     Text(
-                      'Driving conditions',
+                      context.l10n.vehicleDrivingConditions,
                       style: AppTypography.label(c.ink),
                     ),
                     const SizedBox(height: 8),
@@ -620,7 +624,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     AppButton(
-                      label: 'Done',
+                      label: context.l10n.commonDone,
                       onPressed: () => Navigator.of(sheetContext).pop(),
                     ),
                   ],
@@ -668,17 +672,18 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                 ),
               ),
               const SizedBox(height: AppSpacing.base),
-              Text('Finding your odometer', style: AppTypography.h1(c.ink)),
+              Text(
+                context.l10n.addFindingOdometer,
+                style: AppTypography.h1(c.ink),
+              ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                '1. Turn the ignition on and look at the instrument cluster behind the steering wheel.\n\n'
-                '2. Look for the total distance labelled ODO (not TRIP A or TRIP B, which reset).\n\n'
-                '3. If your US-import car shows miles (mi), multiply by 1.61 to enter kilometres (for example, 30,000 mi ≈ 48,300 km).',
+                context.l10n.addOdometerHelpBody,
                 style: AppTypography.small(c.muted),
               ),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: 'Got it',
+                label: context.l10n.commonGotIt,
                 onPressed: () => Navigator.of(sheetContext).pop(),
               ),
             ],
@@ -702,7 +707,7 @@ class _WizardHeader extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: 'Back',
+          label: context.l10n.commonBack,
           child: Container(
             width: 44,
             height: 44,
@@ -726,8 +731,11 @@ class _WizardHeader extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Add a car', style: AppTypography.label(c.ink)),
-            Text('Step $step of 4', style: AppTypography.caption(c.muted)),
+            Text(context.l10n.addACar, style: AppTypography.label(c.ink)),
+            Text(
+              context.l10n.addStepOf(step),
+              style: AppTypography.caption(c.muted),
+            ),
           ],
         ),
       ],
@@ -802,7 +810,7 @@ class _PickerField extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      '$value  ▾',
+                      '$value  ▾', // l10n-ignore
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.body(c.ink),
@@ -859,7 +867,7 @@ class _DashedPhotoDrop extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Stand back so the whole car fits',
+                  context.l10n.addStandBack,
                   style: AppTypography.small(c.muted),
                 ),
               ],
@@ -992,7 +1000,7 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                               ),
                             ),
                             child: Text(
-                              'Illustration of a similar car',
+                              context.l10n.addIllustration,
                               style: AppTypography.caption(c.ink),
                             ),
                           ),
@@ -1024,7 +1032,7 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                   ],
                   const SizedBox(height: AppSpacing.base),
                   Text(
-                    '${vehicle.shortTitle} added',
+                    context.l10n.addCarAdded(vehicle.shortTitle),
                     style: AppTypography.h1(c.ink),
                   ),
                   const SizedBox(height: AppSpacing.base),
@@ -1056,17 +1064,19 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                                 children: [
                                   Text(
                                     supported
-                                        ? 'Reminders supported'
-                                        : 'Reminders limited',
+                                        ? context.l10n.vehicleRemindersSupported
+                                        : context.l10n.vehicleRemindersLimited,
                                     style: AppTypography.label(c.ink),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     supported
-                                        ? "Following ${vehicle.make}'s guide for this car."
+                                        ? context.l10n.addFollowingGuide(
+                                            vehicle.make,
+                                          )
                                         : needsHandbookConfirmation
-                                        ? "Confirm your details match your owner's manual to turn on reminders."
-                                        : 'No verified schedule, so reminders are limited.',
+                                        ? context.l10n.addConfirmManual
+                                        : context.l10n.addNoVerifiedSchedule,
                                     style: AppTypography.small(c.muted),
                                   ),
                                 ],
@@ -1085,8 +1095,8 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                                 Expanded(
                                   child: Text(
                                     supported
-                                        ? 'Which guide?'
-                                        : 'What still works?',
+                                        ? context.l10n.addWhichGuide
+                                        : context.l10n.addWhatStillWorks,
                                     style: AppTypography.label(c.accent),
                                   ),
                                 ),
@@ -1104,10 +1114,15 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                         if (_expanded) ...[
                           Text(
                             supported
-                                ? 'We use the official ${vehicle.make} ${vehicle.model} maintenance schedule (catalogue ${vehicle.catalogueId ?? "verified"}) and show the exact source on every reminder.'
+                                ? context.l10n.addWhichGuideBody(
+                                    vehicle.make,
+                                    vehicle.model,
+                                    vehicle.catalogueId ??
+                                        context.l10n.addCatalogueVerified,
+                                  )
                                 : needsHandbookConfirmation
-                                ? "Open Car details → Edit any time to confirm your owner's manual and enable reminders. Until then, you can still log services and find mechanics Nkenten has assessed."
-                                : 'You can still record every service, keep your odometer history in one place, and find mechanics Nkenten has assessed.',
+                                ? context.l10n.addConfirmLaterBody
+                                : context.l10n.addStillWorksBody,
                             style: AppTypography.small(c.muted),
                           ),
                         ],
@@ -1139,12 +1154,12 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'One more thing',
+                                  context.l10n.addOneMoreThing,
                                   style: AppTypography.label(c.ink),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  "Log your last service so we know what's due.",
+                                  context.l10n.addLogLastServiceBody,
                                   style: AppTypography.small(c.muted),
                                 ),
                               ],
@@ -1158,7 +1173,7 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                   const SizedBox(height: AppSpacing.xl),
                   if (supported) ...[
                     AppButton(
-                      label: 'Log your last service',
+                      label: context.l10n.addLogLastService,
                       onPressed: widget.onLogService,
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -1166,14 +1181,14 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                       child: TextButton(
                         onPressed: widget.onGoToGarage,
                         child: Text(
-                          'Go to garage',
+                          context.l10n.addGoToGarage,
                           style: AppTypography.label(c.accent),
                         ),
                       ),
                     ),
                   ] else ...[
                     AppButton(
-                      label: 'Go to garage',
+                      label: context.l10n.addGoToGarage,
                       onPressed: widget.onGoToGarage,
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -1181,7 +1196,7 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                       child: TextButton(
                         onPressed: widget.onLogService,
                         child: Text(
-                          'Log a service',
+                          context.l10n.logAService,
                           style: AppTypography.label(c.accent),
                         ),
                       ),

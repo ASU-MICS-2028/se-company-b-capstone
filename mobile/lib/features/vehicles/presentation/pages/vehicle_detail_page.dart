@@ -20,6 +20,7 @@ import '../widgets/vehicle_artwork.dart';
 import '../../../../l10n/enum_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../utils/vehicle_text.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// B5 · Car details & B6 · Car details, no schedule (Figma `48:159`, `49:252`).
 class VehicleDetailPage extends StatefulWidget {
@@ -117,19 +118,28 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: c.surface,
-        title: Text('Remove ${vehicle.displayTitle}?', style: AppTypography.h2(c.ink)),
+        title: Text(
+          context.l10n.vehicleRemoveTitle(vehicle.displayTitle),
+          style: AppTypography.h2(c.ink),
+        ),
         content: Text(
-          'This removes the car, its odometer history, and logged services from your garage.',
+          context.l10n.vehicleRemoveBody,
           style: AppTypography.small(c.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('Cancel', style: AppTypography.label(c.muted)),
+            child: Text(
+              context.l10n.commonCancel,
+              style: AppTypography.label(c.muted),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text('Remove', style: AppTypography.label(c.overdue)),
+            child: Text(
+              context.l10n.commonRemove,
+              style: AppTypography.label(c.overdue),
+            ),
           ),
         ],
       ),
@@ -186,8 +196,10 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
                     const SizedBox(height: AppSpacing.base),
                     AppBanner(
                       type: AppBannerType.error,
-                      message: state.errorMessage ?? 'Could not load car details',
-                      actionLabel: 'Retry',
+                      message: state.error == null
+                          ? context.l10n.vehicleLoadError
+                          : failureMessage(context.l10n, state.error!),
+                      actionLabel: context.l10n.commonRetry,
                       onAction: () => context
                           .read<VehicleDetailCubit>()
                           .loadVehicle(widget.vehicleId),
@@ -210,10 +222,10 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
                   onEdit: () => _openEditSheet(vehicle),
                 ),
                 const SizedBox(height: AppSpacing.base),
-                if (state.errorMessage != null) ...[
+                if (state.error != null) ...[
                   AppBanner(
                     type: AppBannerType.error,
-                    message: state.errorMessage!,
+                    message: failureMessage(context.l10n, state.error!),
                   ),
                   const SizedBox(height: AppSpacing.base),
                 ],
@@ -225,8 +237,8 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
                       : Icons.help_outline_rounded,
                   badgeIconColor: vehicle.isRemindersSupported ? c.ok : c.muted,
                   badgeLabel: vehicle.isRemindersSupported
-                      ? 'Schedule supported'
-                      : 'Schedule unknown',
+                      ? context.l10n.vehicleScheduleSupported
+                      : context.l10n.statusScheduleUnknown,
                 ),
                 const SizedBox(height: AppSpacing.base),
                 _DetailSegmentedTabs(
@@ -309,12 +321,12 @@ class _DetailTopBar extends StatelessWidget {
         _CircleIconButton(
           icon: Icons.chevron_left_rounded,
           size: 24,
-          label: 'Back',
+          label: context.l10n.commonBack,
           onTap: onBack,
         ),
         Expanded(
           child: Text(
-            'Car details',
+            context.l10n.vehicleCarDetails,
             textAlign: TextAlign.center,
             style: AppTypography.label(c.ink).copyWith(fontSize: 16),
           ),
@@ -323,7 +335,7 @@ class _DetailTopBar extends StatelessWidget {
           _CircleIconButton(
             icon: Icons.edit_outlined,
             size: 20,
-            label: 'Edit car details',
+            label: context.l10n.vehicleEditDetails,
             onTap: onEdit!,
           )
         else
@@ -365,7 +377,7 @@ class _CircleIconButton extends StatelessWidget {
           shape: const CircleBorder(),
           child: InkWell(
             onTap: onTap,
-            customBorder: const CircleBorder(),
+            customBorder: CircleBorder(),
             child: Icon(icon, size: size, color: c.ink),
           ),
         ),
@@ -375,10 +387,7 @@ class _CircleIconButton extends StatelessWidget {
 }
 
 class _DetailSegmentedTabs extends StatelessWidget {
-  const _DetailSegmentedTabs({
-    required this.activeTab,
-    required this.onSelected,
-  });
+  _DetailSegmentedTabs({required this.activeTab, required this.onSelected});
 
   final VehicleDetailTab activeTab;
   final ValueChanged<VehicleDetailTab> onSelected;
@@ -386,10 +395,13 @@ class _DetailSegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    const tabs = [
-      (tab: VehicleDetailTab.overview, label: 'Overview'),
-      (tab: VehicleDetailTab.reminders, label: 'Reminders'),
-      (tab: VehicleDetailTab.history, label: 'History'),
+    final tabs = [
+      (tab: VehicleDetailTab.overview, label: context.l10n.vehicleTabOverview),
+      (
+        tab: VehicleDetailTab.reminders,
+        label: context.l10n.vehicleTabReminders,
+      ),
+      (tab: VehicleDetailTab.history, label: context.l10n.vehicleTabHistory),
     ];
 
     return Container(
@@ -480,15 +492,15 @@ class _RemindersTabBody extends StatelessWidget {
                         children: [
                           Text(
                             needsManualConfirm
-                                ? 'Reminders limited'
-                                : 'Schedule unknown',
+                                ? context.l10n.vehicleRemindersLimited
+                                : context.l10n.statusScheduleUnknown,
                             style: AppTypography.label(c.ink),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             needsManualConfirm
-                                ? "Confirm your details match your owner's manual to turn on reminders for this car."
-                                : "We don't have a verified maintenance schedule for this car yet, so we won't guess intervals. Check your owner's manual or ask a mechanic.",
+                                ? context.l10n.vehicleConfirmManualForCar
+                                : context.l10n.vehicleNoVerifiedSchedule,
                             style: AppTypography.small(c.muted),
                           ),
                         ],
@@ -499,13 +511,13 @@ class _RemindersTabBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.base),
                 if (needsManualConfirm)
                   AppButton(
-                    label: "Confirm owner's manual",
+                    label: context.l10n.vehicleConfirmManualButton,
                     variant: AppButtonVariant.secondary,
                     onPressed: onEditCar,
                   )
                 else
                   AppButton(
-                    label: 'Find a mechanic',
+                    label: context.l10n.findAMechanic,
                     variant: AppButtonVariant.secondary,
                     onPressed: onFindMechanic,
                   ),
@@ -513,7 +525,7 @@ class _RemindersTabBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.base),
-          AppButton(label: 'Log a service', onPressed: onLogService),
+          AppButton(label: context.l10n.logAService, onPressed: onLogService),
         ],
       );
     }
@@ -530,12 +542,12 @@ class _RemindersTabBody extends StatelessWidget {
               boxShadow: AppShadows.card,
             ),
             child: Text(
-              "No services logged yet. Log your last service so we know what's due.",
+              context.l10n.vehicleNoServicesYet,
               style: AppTypography.small(c.muted),
             ),
           ),
           const SizedBox(height: AppSpacing.base),
-          AppButton(label: 'Log a service', onPressed: onLogService),
+          AppButton(label: context.l10n.logAService, onPressed: onLogService),
         ],
       );
     }
@@ -550,7 +562,7 @@ class _RemindersTabBody extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
         ],
         const SizedBox(height: AppSpacing.xs),
-        AppButton(label: 'Log a service', onPressed: onLogService),
+        AppButton(label: context.l10n.logAService, onPressed: onLogService),
       ],
     );
   }
@@ -561,15 +573,31 @@ class _RemindersTabBody extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: c.surface,
-        title: Text(item.label, style: AppTypography.h2(c.ink)),
+        title: Text(
+          serviceKeyLabel(context.l10n, item.serviceKey, item.label),
+          style: AppTypography.h2(c.ink),
+        ),
         content: Text(
-          item.explanation.isNotEmpty ? item.explanation : item.stateLabel,
+          item.explanation.isNotEmpty
+              ? item.explanation
+              : vehicleReminderStateLabel(
+                  context.l10n,
+                  item.status,
+                  vehicleReminderStateLabel(
+                    context.l10n,
+                    item.status,
+                    item.stateLabel,
+                  ),
+                ),
           style: AppTypography.small(c.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Close', style: AppTypography.label(c.accent)),
+            child: Text(
+              context.l10n.commonClose,
+              style: AppTypography.label(c.accent),
+            ),
           ),
         ],
       ),
@@ -599,11 +627,15 @@ class _ReminderProgressCard extends StatelessWidget {
         subtitleColor = c.overdue;
       case VehicleReminderStatus.approaching:
         ringColor = c.accent;
-        centerText = fraction != null ? '${(fraction * 100).round()}%' : '!';
+        centerText = fraction != null
+            ? context.l10n.commonPercent((fraction * 100).round())
+            : '!';
         subtitleColor = c.warn;
       case VehicleReminderStatus.ok:
         ringColor = c.ok;
-        centerText = fraction != null ? '${(fraction * 100).round()}%' : '✓';
+        centerText = fraction != null
+            ? context.l10n.commonPercent((fraction * 100).round())
+            : '✓';
         subtitleColor = c.ok;
       case VehicleReminderStatus.unknown:
         ringColor = c.line;
@@ -644,10 +676,7 @@ class _ReminderProgressCard extends StatelessWidget {
                           strokeCap: StrokeCap.round,
                         ),
                       ),
-                      Text(
-                        centerText,
-                        style: AppTypography.captionBold(c.ink),
-                      ),
+                      Text(centerText, style: AppTypography.captionBold(c.ink)),
                     ],
                   ),
                 ),
@@ -656,10 +685,21 @@ class _ReminderProgressCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.label, style: AppTypography.label(c.ink)),
+                      Text(
+                        serviceKeyLabel(
+                          context.l10n,
+                          item.serviceKey,
+                          item.label,
+                        ),
+                        style: AppTypography.label(c.ink),
+                      ),
                       const SizedBox(height: 2),
                       Text(
-                        item.stateLabel,
+                        vehicleReminderStateLabel(
+                          context.l10n,
+                          item.status,
+                          item.stateLabel,
+                        ),
                         style: AppTypography.small(subtitleColor),
                       ),
                     ],
@@ -690,22 +730,39 @@ class _OverviewTabBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final rows = <(String, String)>[
-      ('Make & model', '${vehicle.make} ${vehicle.model}'),
-      ('Model year', '${vehicle.modelYear}'),
-      ('Engine', powertrainLabel(context.l10n, vehicle.powertrain)),
-      ('Body style', bodyStyleLabel(context.l10n, vehicle.bodyStyle)),
-      ('First sold in', sourceMarketLabel(context.l10n, vehicle.sourceMarket)),
-      ('Driving conditions', drivingConditionLabel(context.l10n, vehicle.drivingCondition)),
-      ('Odometer', vehicleOdometerLabel(context.l10n, vehicle)),
+      (context.l10n.vehicleMakeAndModel, '${vehicle.make} ${vehicle.model}'),
+      (context.l10n.vehicleModelYear, '${vehicle.modelYear}'),
       (
-        'Schedule source',
-        vehicle.isManual
-            ? 'Manual entry (reminders limited)'
-            : 'Catalogue ${vehicle.catalogueId}',
+        context.l10n.vehicleEngine,
+        powertrainLabel(context.l10n, vehicle.powertrain),
       ),
       (
-        "Owner's manual confirmed",
-        vehicle.handbookConfirmed ? 'Yes' : 'Not yet',
+        context.l10n.vehicleBodyStyle,
+        bodyStyleLabel(context.l10n, vehicle.bodyStyle),
+      ),
+      (
+        context.l10n.vehicleFirstSoldIn,
+        sourceMarketLabel(context.l10n, vehicle.sourceMarket),
+      ),
+      (
+        context.l10n.vehicleDrivingConditions,
+        drivingConditionLabel(context.l10n, vehicle.drivingCondition),
+      ),
+      (
+        context.l10n.vehicleOdometer,
+        vehicleOdometerLabel(context.l10n, vehicle),
+      ),
+      (
+        context.l10n.vehicleScheduleSource,
+        vehicle.isManual
+            ? context.l10n.vehicleManualEntry
+            : context.l10n.vehicleCatalogue('${vehicle.catalogueId}'),
+      ),
+      (
+        context.l10n.vehicleManualConfirmed,
+        vehicle.handbookConfirmed
+            ? context.l10n.commonYes
+            : context.l10n.commonNotYet,
       ),
     ];
 
@@ -747,7 +804,7 @@ class _OverviewTabBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.base),
         AppButton(
-          label: 'Edit car details',
+          label: context.l10n.vehicleEditDetails,
           variant: AppButtonVariant.secondary,
           onPressed: onEdit,
         ),
@@ -755,7 +812,10 @@ class _OverviewTabBody extends StatelessWidget {
         Center(
           child: TextButton(
             onPressed: onDelete,
-            child: Text('Remove car', style: AppTypography.label(c.overdue)),
+            child: Text(
+              context.l10n.vehicleRemoveCar,
+              style: AppTypography.label(c.overdue),
+            ),
           ),
         ),
       ],
@@ -818,7 +878,8 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom +
+    final bottomInset =
+        MediaQuery.viewInsetsOf(context).bottom +
         MediaQuery.viewPaddingOf(context).bottom;
 
     return Container(
@@ -852,47 +913,68 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.base),
-                Text('Edit car details', style: AppTypography.h1(c.ink)),
-                const SizedBox(height: AppSpacing.base),
-                AppTextField(
-                  label: 'Nickname (optional)',
-                  controller: _nicknameController,
-                  hintText: 'e.g. Family Corolla',
+                Text(
+                  context.l10n.vehicleEditDetails,
+                  style: AppTypography.h1(c.ink),
                 ),
                 const SizedBox(height: AppSpacing.base),
-                Text('First sold in', style: AppTypography.label(c.ink)),
+                AppTextField(
+                  label: context.l10n.vehicleNickname,
+                  controller: _nicknameController,
+                  hintText: context.l10n.vehicleNicknameHint,
+                ),
+                const SizedBox(height: AppSpacing.base),
+                Text(
+                  context.l10n.vehicleFirstSoldIn,
+                  style: AppTypography.label(c.ink),
+                ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<SourceMarket>(
                   initialValue: _sourceMarket,
                   items: [
                     for (final m in SourceMarket.values)
-                      DropdownMenuItem(value: m, child: Text(sourceMarketLabel(context.l10n, m))),
+                      DropdownMenuItem(
+                        value: m,
+                        child: Text(sourceMarketLabel(context.l10n, m)),
+                      ),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _sourceMarket = v);
                   },
                 ),
                 const SizedBox(height: AppSpacing.base),
-                Text('Body style', style: AppTypography.label(c.ink)),
+                Text(
+                  context.l10n.vehicleBodyStyle,
+                  style: AppTypography.label(c.ink),
+                ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<BodyStyle>(
                   initialValue: _bodyStyle,
                   items: [
                     for (final b in BodyStyle.values)
-                      DropdownMenuItem(value: b, child: Text(bodyStyleLabel(context.l10n, b))),
+                      DropdownMenuItem(
+                        value: b,
+                        child: Text(bodyStyleLabel(context.l10n, b)),
+                      ),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _bodyStyle = v);
                   },
                 ),
                 const SizedBox(height: AppSpacing.base),
-                Text('Driving conditions', style: AppTypography.label(c.ink)),
+                Text(
+                  context.l10n.vehicleDrivingConditions,
+                  style: AppTypography.label(c.ink),
+                ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<DrivingCondition>(
                   initialValue: _drivingCondition,
                   items: [
                     for (final d in DrivingCondition.values)
-                      DropdownMenuItem(value: d, child: Text(drivingConditionLabel(context.l10n, d))),
+                      DropdownMenuItem(
+                        value: d,
+                        child: Text(drivingConditionLabel(context.l10n, d)),
+                      ),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _drivingCondition = v);
@@ -902,12 +984,12 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
                 AppCheckbox(
                   key: const Key('edit_handbook_confirmed_checkbox'),
                   checked: _handbookConfirmed,
-                  label: "I've checked these details match my owner's manual",
+                  label: context.l10n.vehicleManualCheckbox,
                   onChanged: (v) => setState(() => _handbookConfirmed = v),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppButton(
-                  label: 'Save changes',
+                  label: context.l10n.vehicleSaveChanges,
                   isLoading: state.isSaving,
                   shakeTrigger: _shakeTrigger,
                   onPressed: _save,
