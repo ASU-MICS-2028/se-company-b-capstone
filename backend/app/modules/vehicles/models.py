@@ -53,4 +53,7 @@ class Vehicle(Base):
     last_oil_meets_spec: Mapped[bool | None]
     handbook_confirmed: Mapped[bool] = mapped_column(default=False)
     nickname: Mapped[str | None] = mapped_column(String(40))
+    # Car photo in the shared toolkit's storage (US-19, #204). Private: served only to the owner.
+    photo_key: Mapped[str | None] = mapped_column(String(120))
+    photo_updated_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, server_default=func.now())
