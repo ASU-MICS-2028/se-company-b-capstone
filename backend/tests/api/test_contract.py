@@ -41,6 +41,9 @@ REAL = {
     ("get", "/mechanic/requests"),  # test_job_requests.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
+    ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
+    ("get", "/vehicles/1/photo"),
+    ("delete", "/vehicles/1/photo"),
 }
 
 ROUTES = [

@@ -97,6 +97,9 @@ class VehicleOut(BaseModel):
     last_oil_meets_spec: bool | None
     handbook_confirmed: bool
     nickname: str | None
+    photo_updated_at: datetime | None = Field(
+        None, description="Set when the car has a photo; use it to refresh a cached image"
+    )
     reminder_support: Literal["supported", "limited"] = Field(
         description="`limited` for manual or catalogue-only vehicles (US-02 message)"
     )
