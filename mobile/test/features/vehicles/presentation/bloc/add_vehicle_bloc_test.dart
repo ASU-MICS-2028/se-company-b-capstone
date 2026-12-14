@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
+import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
+import 'package:autocare_mobile/features/vehicles/data/models/vehicle_dto.dart';
 import 'package:autocare_mobile/features/vehicles/data/models/vehicle_model_dto.dart';
 import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_entity.dart';
 import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_enums.dart';
@@ -143,4 +147,80 @@ void main() {
       expect(bloc.state.stepError?.code, 'missing_make_model');
     },
   );
+
+  group('C5 photo (US-02, US-19)', () {
+    final photo = Uint8List.fromList([0xff, 0xd8, 0xff, 0xe0]);
+    final withPhoto = VehicleDto.fromJson({
+      'id': 10,
+      'catalogue_id': 'V03',
+      'make': 'Toyota',
+      'model': 'Corolla',
+      'model_year': 2025,
+      'powertrain': 'petrol',
+      'body_style': 'sedan',
+      'source_market': 'US',
+      'driving_condition': 'normal',
+      'reminder_support': 'supported',
+      'latest_odometer_km': 48000,
+      'photo_updated_at': '2026-12-14T16:00:00Z',
+    });
+
+    Future<void> submitWithPhoto(AddVehicleBloc bloc) async {
+      bloc.add(const AddVehicleCatalogueRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc
+        ..add(const AddVehicleStepContinued())
+        ..add(const AddVehicleStepContinued())
+        ..add(const AddVehicleOdometerChanged('48000'))
+        ..add(const AddVehicleStepContinued())
+        ..add(AddVehicleSubmitted(photo: photo));
+    }
+
+    setUp(() {
+      when(
+        () => repository.listVehicleModels(),
+      ).thenAnswer((_) async => const Success([v03]));
+      when(
+        () => repository.createVehicle(any()),
+      ).thenAnswer((_) async => const Success(createdCorolla));
+    });
+
+    test('parses photo_updated_at', () {
+      expect(withPhoto.hasPhoto, isTrue);
+      expect(withPhoto.photoUpdatedAt, DateTime.utc(2026, 12, 14, 16));
+      expect(createdCorolla.hasPhoto, isFalse);
+    });
+
+    blocTest<AddVehicleBloc, AddVehicleState>(
+      'saves the car, then uploads its photo',
+      build: () {
+        when(
+          () => repository.uploadPhoto(10, photo),
+        ).thenAnswer((_) async => Success(withPhoto));
+        return AddVehicleBloc(repository);
+      },
+      act: submitWithPhoto,
+      verify: (bloc) {
+        expect(bloc.state.createdVehicle, withPhoto);
+        expect(bloc.state.photoFailed, isFalse);
+        verify(() => repository.uploadPhoto(10, photo)).called(1);
+      },
+    );
+
+    blocTest<AddVehicleBloc, AddVehicleState>(
+      'keeps the saved car when the photo fails to upload',
+      build: () {
+        when(() => repository.uploadPhoto(10, photo)).thenAnswer(
+          (_) async => const Err(NetworkFailure('offline')),
+        );
+        return AddVehicleBloc(repository);
+      },
+      act: submitWithPhoto,
+      verify: (bloc) {
+        expect(bloc.state.createdVehicle, createdCorolla);
+        expect(bloc.state.photoFailed, isTrue);
+        expect(bloc.state.submitError, isNull);
+      },
+    );
+  });
 }

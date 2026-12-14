@@ -27,6 +27,7 @@ class AddVehicleState extends Equatable {
     this.isSubmitting = false,
     this.submitFailure,
     this.createdVehicle,
+    this.photoFailed = false,
   });
 
   final int step;
@@ -47,6 +48,9 @@ class AddVehicleState extends Equatable {
   final bool isSubmitting;
   final Failure? submitFailure;
   final VehicleEntity? createdVehicle;
+
+  /// The car was saved but its photo didn't upload; it shows the illustration.
+  final bool photoFailed;
 
   List<String> get availableMakes {
     final makes = catalogue.map((e) => e.make).toSet().toList()..sort();
@@ -122,6 +126,7 @@ class AddVehicleState extends Equatable {
     Failure? submitFailure,
     bool clearSubmitError = false,
     VehicleEntity? createdVehicle,
+    bool? photoFailed,
   }) {
     return AddVehicleState(
       step: step ?? this.step,
@@ -146,6 +151,7 @@ class AddVehicleState extends Equatable {
           ? null
           : (submitFailure ?? this.submitFailure),
       createdVehicle: createdVehicle ?? this.createdVehicle,
+      photoFailed: photoFailed ?? this.photoFailed,
     );
   }
 
@@ -169,5 +175,6 @@ class AddVehicleState extends Equatable {
     isSubmitting,
     submitFailure,
     createdVehicle,
+    photoFailed,
   ];
 }

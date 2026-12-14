@@ -13,6 +13,7 @@ import '../../domain/entities/vehicle_enums.dart';
 import '../bloc/add_vehicle_bloc.dart';
 import '../bloc/add_vehicle_event.dart';
 import '../bloc/add_vehicle_state.dart';
+import '../widgets/photo_source_sheet.dart';
 import '../widgets/vehicle_artwork.dart';
 import '../../../../l10n/enum_labels.dart';
 import '../../../../l10n/l10n.dart';
@@ -71,6 +72,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
             if (state.createdVehicle != null) {
               return _VehicleAddedResultView(
                 vehicle: state.createdVehicle!,
+                photoFailed: state.photoFailed,
                 onGoToGarage: () {
                   if (context.canPop()) {
                     context.pop(true);
@@ -381,6 +383,14 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
     ];
   }
 
+  /// C5: pick a photo, then save the car with it. Backing out of the picker
+  /// leaves the driver on this step, so they can try again or skip.
+  Future<void> _addWithPhoto(BuildContext context, AddVehicleBloc bloc) async {
+    final photo = await pickCarPhoto(context);
+    if (photo == null) return;
+    bloc.add(AddVehicleSubmitted(photo: photo));
+  }
+
   List<Widget> _buildStep4(BuildContext context, AddVehicleState state) {
     final c = context.colors;
     final bloc = context.read<AddVehicleBloc>();
@@ -398,12 +408,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         const SizedBox(height: AppSpacing.base),
       ],
       _DashedPhotoDrop(
-        onTap: state.isSubmitting
-            ? null
-            : () {
-                showAppSnackbar(context, context.l10n.addPhotoComingSoon);
-                bloc.add(const AddVehicleSubmitted());
-              },
+        onTap: state.isSubmitting ? null : () => _addWithPhoto(context, bloc),
       ),
       const Spacer(),
       const SizedBox(height: AppSpacing.xl),
@@ -411,10 +416,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         label: context.l10n.addTakePhoto,
         isLoading: state.isSubmitting,
         shakeTrigger: _shakeTrigger,
-        onPressed: () {
-          showAppSnackbar(context, context.l10n.addPhotoComingSoon);
-          bloc.add(const AddVehicleSubmitted());
-        },
+        onPressed: () => _addWithPhoto(context, bloc),
       ),
       const SizedBox(height: AppSpacing.sm),
       Center(
@@ -918,11 +920,13 @@ class _DashedRectPainter extends CustomPainter {
 class _VehicleAddedResultView extends StatefulWidget {
   const _VehicleAddedResultView({
     required this.vehicle,
+    this.photoFailed = false,
     required this.onGoToGarage,
     required this.onLogService,
   });
 
   final VehicleEntity vehicle;
+  final bool photoFailed;
   final VoidCallback onGoToGarage;
   final VoidCallback onLogService;
 
@@ -968,6 +972,15 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (widget.photoFailed) ...[
+                    const AppBanner(
+                      type: AppBannerType.warning,
+                      message:
+                          "Your car is saved, but the photo didn't upload. "
+                          'We show an illustration for now.',
+                    ),
+                    const SizedBox(height: AppSpacing.base),
+                  ],
                   Container(
                     height: 180,
                     width: double.infinity,
@@ -980,11 +993,7 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(
-                          vehicleIllustrationAsset(vehicle),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => ColoredBox(color: c.card),
-                        ),
+                        VehicleImage(vehicle: vehicle),
                         Positioned(
                           top: 12,
                           left: 12,
