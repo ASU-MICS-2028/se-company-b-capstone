@@ -39,11 +39,6 @@ class UserEntity extends Equatable {
 
   String get contactLabel => email ?? phone ?? '';
 
-  String get displayRole {
-    if (role.isEmpty) return 'Driver';
-    return '${role[0].toUpperCase()}${role.substring(1)}';
-  }
-
   @override
   List<Object?> get props => [id, fullName, email, phone, role];
 }

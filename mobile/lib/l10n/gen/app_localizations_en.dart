@@ -348,4 +348,159 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncNow => 'Sync now';
+
+  @override
+  String get authCreateAccountTitle => 'Create an account';
+
+  @override
+  String get authSignupSubtitle => 'We only ask for what we need.';
+
+  @override
+  String get authLogIn => 'Log in';
+
+  @override
+  String get authYourName => 'Your name';
+
+  @override
+  String get authEnterName => 'Enter your name';
+
+  @override
+  String get authEmailOrPhone => 'Email or phone number';
+
+  @override
+  String get authContactHelper => 'e.g. 024 123 4567 or +233 24 123 4567';
+
+  @override
+  String get authEnterContact => 'Enter an email or phone number';
+
+  @override
+  String get authInvalidEmail => 'Enter a valid email address';
+
+  @override
+  String get authInvalidPhone => 'Enter a valid phone number';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authPasswordHelper => 'At least 8 characters';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authPasswordTooShort => 'Password must be at least 8 characters';
+
+  @override
+  String get authCreateAccountButton => 'Create account';
+
+  @override
+  String get authAlreadyRegistered => 'Already registered? ';
+
+  @override
+  String get welcomeHeadline =>
+      'Your car\'s record, and a mechanic you can trust';
+
+  @override
+  String get welcomeSubtitle =>
+      'Know what\'s due and why. Find mechanics Nkenten has checked.';
+
+  @override
+  String get welcomeGetStarted => 'Get started';
+
+  @override
+  String get accountComfortHeading => 'COMFORT';
+
+  @override
+  String get accountDataHeading => 'YOUR DATA';
+
+  @override
+  String get accountWhatWeStore => 'What we store';
+
+  @override
+  String get accountWhatWeStoreBody =>
+      'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.';
+
+  @override
+  String get accountDeleteData => 'Ask us to delete your data';
+
+  @override
+  String get accountDeleteDataBody =>
+      'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.';
+
+  @override
+  String get accountLogOut => 'Log out';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get accountWhatWeStoreSummary =>
+      'Your car records. Location only while searching.';
+
+  @override
+  String get accountDeleteDataSummary =>
+      'Removes your account, photos and records';
+
+  @override
+  String accountCreatedTitle(String name) {
+    return 'You\'re in, $name';
+  }
+
+  @override
+  String get accountCreatedTitleNoName => 'You\'re in, there';
+
+  @override
+  String get accountCreatedBody =>
+      'Your account is ready. Next, add your car and we\'ll tell you what\'s due and why.';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get loginResetTitle => 'Reset your password';
+
+  @override
+  String get loginResetBody =>
+      'Self-service password reset is coming soon. For help accessing your account, contact Nkenten support with the email or phone number you registered with.';
+
+  @override
+  String get commonGotIt => 'Got it';
+
+  @override
+  String get loginWelcomeBack => 'Welcome back';
+
+  @override
+  String get loginContactHint => 'ama@example.com or 024 123 4567';
+
+  @override
+  String get loginEnterContact => 'Enter your email or phone number';
+
+  @override
+  String get loginEnterPassword => 'Enter your password';
+
+  @override
+  String get loginForgotPassword => 'Forgot your password?';
+
+  @override
+  String get loginNewHere => 'New here? ';
+
+  @override
+  String get loginMechanicNote =>
+      'Mechanic? Nkenten sets up your account. Use the link we texted you.';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get roleDriver => 'Driver';
+
+  @override
+  String get roleMechanic => 'Mechanic';
+
+  @override
+  String get roleAdmin => 'Admin';
 }

@@ -359,4 +359,162 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncNow => 'Synchroniser';
+
+  @override
+  String get authCreateAccountTitle => 'Créer un compte';
+
+  @override
+  String get authSignupSubtitle => 'Nous ne demandons que l\'essentiel.';
+
+  @override
+  String get authLogIn => 'Se connecter';
+
+  @override
+  String get authYourName => 'Votre nom';
+
+  @override
+  String get authEnterName => 'Saisissez votre nom';
+
+  @override
+  String get authEmailOrPhone => 'E-mail ou numéro de téléphone';
+
+  @override
+  String get authContactHelper => 'ex. 024 123 4567 ou +233 24 123 4567';
+
+  @override
+  String get authEnterContact =>
+      'Saisissez un e-mail ou un numéro de téléphone';
+
+  @override
+  String get authInvalidEmail => 'Saisissez une adresse e-mail valide';
+
+  @override
+  String get authInvalidPhone => 'Saisissez un numéro de téléphone valide';
+
+  @override
+  String get authPassword => 'Mot de passe';
+
+  @override
+  String get authPasswordHelper => 'Au moins 8 caractères';
+
+  @override
+  String get authShowPassword => 'Afficher le mot de passe';
+
+  @override
+  String get authHidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get authPasswordTooShort =>
+      'Le mot de passe doit contenir au moins 8 caractères';
+
+  @override
+  String get authCreateAccountButton => 'Créer le compte';
+
+  @override
+  String get authAlreadyRegistered => 'Déjà inscrit ? ';
+
+  @override
+  String get welcomeHeadline =>
+      'Le carnet de votre voiture, et un mécanicien de confiance';
+
+  @override
+  String get welcomeSubtitle =>
+      'Sachez ce qui est à faire et pourquoi. Trouvez des mécaniciens vérifiés par Nkenten.';
+
+  @override
+  String get welcomeGetStarted => 'Commencer';
+
+  @override
+  String get accountComfortHeading => 'CONFORT';
+
+  @override
+  String get accountDataHeading => 'VOS DONNÉES';
+
+  @override
+  String get accountWhatWeStore => 'Ce que nous conservons';
+
+  @override
+  String get accountWhatWeStoreBody =>
+      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité.';
+
+  @override
+  String get accountDeleteData => 'Demander la suppression de vos données';
+
+  @override
+  String get accountDeleteDataBody =>
+      'La suppression de vos données efface votre compte, vos voitures, vos entretiens et vos photos. Contactez l\'assistance Nkenten depuis l\'e-mail ou le numéro de téléphone enregistré pour la finaliser.';
+
+  @override
+  String get accountLogOut => 'Se déconnecter';
+
+  @override
+  String get commonClose => 'Fermer';
+
+  @override
+  String get accountWhatWeStoreSummary =>
+      'Les dossiers de votre voiture. Position uniquement pendant la recherche.';
+
+  @override
+  String get accountDeleteDataSummary =>
+      'Supprime votre compte, vos photos et vos dossiers';
+
+  @override
+  String accountCreatedTitle(String name) {
+    return 'C\'est parti, $name !';
+  }
+
+  @override
+  String get accountCreatedTitleNoName => 'C\'est parti !';
+
+  @override
+  String get accountCreatedBody =>
+      'Votre compte est prêt. Ajoutez maintenant votre voiture et nous vous dirons ce qui est à faire et pourquoi.';
+
+  @override
+  String get commonContinue => 'Continuer';
+
+  @override
+  String get loginResetTitle => 'Réinitialiser votre mot de passe';
+
+  @override
+  String get loginResetBody =>
+      'La réinitialisation du mot de passe en libre-service arrive bientôt. Pour accéder à votre compte, contactez l\'assistance Nkenten avec l\'e-mail ou le numéro de téléphone utilisé lors de l\'inscription.';
+
+  @override
+  String get commonGotIt => 'Compris';
+
+  @override
+  String get loginWelcomeBack => 'Bon retour';
+
+  @override
+  String get loginContactHint => 'ama@example.com ou 024 123 4567';
+
+  @override
+  String get loginEnterContact =>
+      'Saisissez votre e-mail ou numéro de téléphone';
+
+  @override
+  String get loginEnterPassword => 'Saisissez votre mot de passe';
+
+  @override
+  String get loginForgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get loginNewHere => 'Nouveau ? ';
+
+  @override
+  String get loginMechanicNote =>
+      'Mécanicien ? Nkenten crée votre compte. Utilisez le lien envoyé par SMS.';
+
+  @override
+  String get commonBack => 'Retour';
+
+  @override
+  String get roleDriver => 'Conducteur';
+
+  @override
+  String get roleMechanic => 'Mécanicien';
+
+  @override
+  String get roleAdmin => 'Administrateur';
 }

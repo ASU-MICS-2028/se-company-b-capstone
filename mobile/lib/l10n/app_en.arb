@@ -148,5 +148,60 @@
       }
     }
   },
-  "syncNow": "Sync now"
+  "syncNow": "Sync now",
+  "authCreateAccountTitle": "Create an account",
+  "authSignupSubtitle": "We only ask for what we need.",
+  "authLogIn": "Log in",
+  "authYourName": "Your name",
+  "authEnterName": "Enter your name",
+  "authEmailOrPhone": "Email or phone number",
+  "authContactHelper": "e.g. 024 123 4567 or +233 24 123 4567",
+  "authEnterContact": "Enter an email or phone number",
+  "authInvalidEmail": "Enter a valid email address",
+  "authInvalidPhone": "Enter a valid phone number",
+  "authPassword": "Password",
+  "authPasswordHelper": "At least 8 characters",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authPasswordTooShort": "Password must be at least 8 characters",
+  "authCreateAccountButton": "Create account",
+  "authAlreadyRegistered": "Already registered? ",
+  "welcomeHeadline": "Your car's record, and a mechanic you can trust",
+  "welcomeSubtitle": "Know what's due and why. Find mechanics Nkenten has checked.",
+  "welcomeGetStarted": "Get started",
+  "accountComfortHeading": "COMFORT",
+  "accountDataHeading": "YOUR DATA",
+  "accountWhatWeStore": "What we store",
+  "accountWhatWeStoreBody": "We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.",
+  "accountDeleteData": "Ask us to delete your data",
+  "accountDeleteDataBody": "Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.",
+  "accountLogOut": "Log out",
+  "commonClose": "Close",
+  "accountWhatWeStoreSummary": "Your car records. Location only while searching.",
+  "accountDeleteDataSummary": "Removes your account, photos and records",
+  "accountCreatedTitle": "You're in, {name}",
+  "@accountCreatedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCreatedTitleNoName": "You're in, there",
+  "accountCreatedBody": "Your account is ready. Next, add your car and we'll tell you what's due and why.",
+  "commonContinue": "Continue",
+  "loginResetTitle": "Reset your password",
+  "loginResetBody": "Self-service password reset is coming soon. For help accessing your account, contact Nkenten support with the email or phone number you registered with.",
+  "commonGotIt": "Got it",
+  "loginWelcomeBack": "Welcome back",
+  "loginContactHint": "ama@example.com or 024 123 4567",
+  "loginEnterContact": "Enter your email or phone number",
+  "loginEnterPassword": "Enter your password",
+  "loginForgotPassword": "Forgot your password?",
+  "loginNewHere": "New here? ",
+  "loginMechanicNote": "Mechanic? Nkenten sets up your account. Use the link we texted you.",
+  "commonBack": "Back",
+  "roleDriver": "Driver",
+  "roleMechanic": "Mechanic",
+  "roleAdmin": "Admin"
 }

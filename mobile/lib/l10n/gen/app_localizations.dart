@@ -694,6 +694,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync now'**
   String get syncNow;
+
+  /// No description provided for @authCreateAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get authCreateAccountTitle;
+
+  /// No description provided for @authSignupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We only ask for what we need.'**
+  String get authSignupSubtitle;
+
+  /// No description provided for @authLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get authLogIn;
+
+  /// No description provided for @authYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get authYourName;
+
+  /// No description provided for @authEnterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get authEnterName;
+
+  /// No description provided for @authEmailOrPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or phone number'**
+  String get authEmailOrPhone;
+
+  /// No description provided for @authContactHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 024 123 4567 or +233 24 123 4567'**
+  String get authContactHelper;
+
+  /// No description provided for @authEnterContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email or phone number'**
+  String get authEnterContact;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get authInvalidPhone;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// No description provided for @authPasswordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get authPasswordHelper;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authCreateAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authCreateAccountButton;
+
+  /// No description provided for @authAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Already registered? '**
+  String get authAlreadyRegistered;
+
+  /// No description provided for @welcomeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car\'s record, and a mechanic you can trust'**
+  String get welcomeHeadline;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Know what\'s due and why. Find mechanics Nkenten has checked.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @welcomeGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get welcomeGetStarted;
+
+  /// No description provided for @accountComfortHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'COMFORT'**
+  String get accountComfortHeading;
+
+  /// No description provided for @accountDataHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR DATA'**
+  String get accountDataHeading;
+
+  /// No description provided for @accountWhatWeStore.
+  ///
+  /// In en, this message translates to:
+  /// **'What we store'**
+  String get accountWhatWeStore;
+
+  /// No description provided for @accountWhatWeStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.'**
+  String get accountWhatWeStoreBody;
+
+  /// No description provided for @accountDeleteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask us to delete your data'**
+  String get accountDeleteData;
+
+  /// No description provided for @accountDeleteDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.'**
+  String get accountDeleteDataBody;
+
+  /// No description provided for @accountLogOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get accountLogOut;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// No description provided for @accountWhatWeStoreSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car records. Location only while searching.'**
+  String get accountWhatWeStoreSummary;
+
+  /// No description provided for @accountDeleteDataSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes your account, photos and records'**
+  String get accountDeleteDataSummary;
+
+  /// No description provided for @accountCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in, {name}'**
+  String accountCreatedTitle(String name);
+
+  /// No description provided for @accountCreatedTitleNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in, there'**
+  String get accountCreatedTitleNoName;
+
+  /// No description provided for @accountCreatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is ready. Next, add your car and we\'ll tell you what\'s due and why.'**
+  String get accountCreatedBody;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @loginResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get loginResetTitle;
+
+  /// No description provided for @loginResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-service password reset is coming soon. For help accessing your account, contact Nkenten support with the email or phone number you registered with.'**
+  String get loginResetBody;
+
+  /// No description provided for @commonGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get commonGotIt;
+
+  /// No description provided for @loginWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get loginWelcomeBack;
+
+  /// No description provided for @loginContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ama@example.com or 024 123 4567'**
+  String get loginContactHint;
+
+  /// No description provided for @loginEnterContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email or phone number'**
+  String get loginEnterContact;
+
+  /// No description provided for @loginEnterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get loginEnterPassword;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? '**
+  String get loginNewHere;
+
+  /// No description provided for @loginMechanicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanic? Nkenten sets up your account. Use the link we texted you.'**
+  String get loginMechanicNote;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @roleDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get roleDriver;
+
+  /// No description provided for @roleMechanic.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanic'**
+  String get roleMechanic;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
 }
 
 class _AppLocalizationsDelegate

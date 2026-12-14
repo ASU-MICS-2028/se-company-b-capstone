@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/comfort/comfort_settings_sheet.dart';
 import '../../../../core/widgets/design_system.dart';
+import '../../../../l10n/l10n.dart';
 
 /// A0 · Welcome screen (Figma `48:68`).
 class WelcomePage extends StatelessWidget {
@@ -22,7 +23,8 @@ class WelcomePage extends StatelessWidget {
             'assets/images/welcome_hero.png',
             fit: BoxFit.cover,
             alignment: Alignment.center,
-            errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF1A2527)),
+            errorBuilder: (_, _, _) =>
+                const ColoredBox(color: Color(0xFF1A2527)),
           ),
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -45,7 +47,9 @@ class WelcomePage extends StatelessWidget {
               builder: (context, constraints) {
                 return SingleChildScrollView(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
                     child: IntrinsicHeight(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
@@ -69,8 +73,8 @@ class WelcomePage extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.lg),
-                            const Text(
-                              "Your car's record, and a mechanic you can trust",
+                            Text(
+                              context.l10n.welcomeHeadline,
                               style: TextStyle(
                                 fontFamily: AppTypography.displayFont,
                                 fontSize: 34,
@@ -81,7 +85,7 @@ class WelcomePage extends StatelessWidget {
                             ),
                             const SizedBox(height: AppSpacing.md),
                             Text(
-                              "Know what's due and why. Find mechanics Nkenten has checked.",
+                              context.l10n.welcomeSubtitle,
                               style: AppTypography.body(
                                 Colors.white.withValues(alpha: 0.92),
                               ),
@@ -97,17 +101,20 @@ class WelcomePage extends StatelessWidget {
                                 onPressed: () => context.push(AppRoutes.login),
                                 style: TextButton.styleFrom(
                                   foregroundColor: Colors.white,
-                                  minimumSize: const Size(48, 44),
+                                  minimumSize: Size(48, 44),
                                 ),
                                 child: Text.rich(
                                   TextSpan(
                                     style: AppTypography.small(
                                       Colors.white.withValues(alpha: 0.9),
                                     ),
-                                    children: const [
-                                      TextSpan(text: 'Already registered? '),
+                                    children: [
                                       TextSpan(
-                                        text: 'Log in',
+                                        text:
+                                            context.l10n.authAlreadyRegistered,
+                                      ),
+                                      TextSpan(
+                                        text: context.l10n.authLogIn,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           color: Colors.white,
@@ -150,7 +157,7 @@ class _BrandLockup extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         const Text(
-          'NKENTEN',
+          'NKENTEN', // l10n-ignore: brand
           style: TextStyle(
             fontFamily: AppTypography.displayFont,
             fontSize: 20,
@@ -166,7 +173,7 @@ class _BrandLockup extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         const Text(
-          'AutoCare',
+          'AutoCare', // l10n-ignore: brand
           style: TextStyle(
             fontFamily: AppTypography.bodyFont,
             fontSize: 15,
@@ -221,10 +228,10 @@ class _GetStartedPill extends StatelessWidget {
                       size: 20,
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Center(
                       child: Text(
-                        'Get started',
+                        context.l10n.welcomeGetStarted,
                         style: TextStyle(
                           fontFamily: AppTypography.bodyFont,
                           fontSize: 16,
