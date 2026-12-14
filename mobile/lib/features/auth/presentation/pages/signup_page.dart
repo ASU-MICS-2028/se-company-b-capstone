@@ -75,8 +75,7 @@ class _SignupPageState extends State<SignupPage> {
       backgroundColor: c.stage,
       body: SafeArea(
         child: BlocConsumer<AuthBloc, AuthState>(
-          listenWhen: (prev, next) =>
-              next is AuthFailureState && prev != next,
+          listenWhen: (prev, next) => next is AuthFailureState && prev != next,
           listener: (context, state) => _triggerShake(),
           builder: (context, state) {
             final isSubmitting = state is AuthSubmitting;
@@ -152,7 +151,8 @@ class _SignupPageState extends State<SignupPage> {
                               label: 'Email or phone number',
                               controller: _contactController,
                               hintText: 'ama@example.com',
-                              helperText: 'e.g. 024 123 4567 or +233 24 123 4567',
+                              helperText:
+                                  'e.g. 024 123 4567 or +233 24 123 4567',
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
                               enabled: !isSubmitting,

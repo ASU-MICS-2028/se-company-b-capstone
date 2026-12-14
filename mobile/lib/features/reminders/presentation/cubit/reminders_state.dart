@@ -21,8 +21,7 @@ class RemindersState extends Equatable {
   final bool isBusy;
   final String? errorMessage;
 
-  List<ReminderEntity> get reminders =>
-      vehicleReminders?.reminders ?? const [];
+  List<ReminderEntity> get reminders => vehicleReminders?.reminders ?? const [];
 
   bool get isScheduleSupported =>
       vehicleReminders?.isScheduleSupported ?? false;

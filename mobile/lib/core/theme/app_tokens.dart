@@ -83,29 +83,17 @@ class AppShadows {
 
   /// Figma `shadow/card`: (0, 2), blur 10, #4F331F at 5%.
   static const List<BoxShadow> card = [
-    BoxShadow(
-      color: Color(0x0D4F331F),
-      offset: Offset(0, 2),
-      blurRadius: 10,
-    ),
+    BoxShadow(color: Color(0x0D4F331F), offset: Offset(0, 2), blurRadius: 10),
   ];
 
   /// Figma `shadow/button`: (0, 4), blur 12, #A8451F at 18%.
   static const List<BoxShadow> button = [
-    BoxShadow(
-      color: Color(0x2EA8451F),
-      offset: Offset(0, 4),
-      blurRadius: 12,
-    ),
+    BoxShadow(color: Color(0x2EA8451F), offset: Offset(0, 4), blurRadius: 12),
   ];
 
   /// Figma `shadow/float`: (0, 6), blur 20, #4F331F at 10%.
   static const List<BoxShadow> float = [
-    BoxShadow(
-      color: Color(0x1A4F331F),
-      offset: Offset(0, 6),
-      blurRadius: 20,
-    ),
+    BoxShadow(color: Color(0x1A4F331F), offset: Offset(0, 6), blurRadius: 20),
   ];
 }
 

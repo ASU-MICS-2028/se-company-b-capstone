@@ -43,8 +43,7 @@ class AutoCareApp extends StatefulWidget {
   State<AutoCareApp> createState() => _AutoCareAppState();
 }
 
-class _AutoCareAppState extends State<AutoCareApp>
-    with WidgetsBindingObserver {
+class _AutoCareAppState extends State<AutoCareApp> with WidgetsBindingObserver {
   late final SessionCubit _sessionCubit;
   late final ComfortCubit _comfortCubit;
   late final bool _ownsComfortCubit;
@@ -125,8 +124,10 @@ class _AutoCareAppState extends State<AutoCareApp>
     final systemScale = mediaQuery.textScaler.scale(1.0);
     final effectiveScaler = comfort.largerText
         ? (systemScale >= comfort.textScaleFactor
-            ? mediaQuery.textScaler
-            : TextScaler.linear(math.max(systemScale, comfort.textScaleFactor)))
+              ? mediaQuery.textScaler
+              : TextScaler.linear(
+                  math.max(systemScale, comfort.textScaleFactor),
+                ))
         : mediaQuery.textScaler;
 
     final updatedMediaQuery = mediaQuery.copyWith(

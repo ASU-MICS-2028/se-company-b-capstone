@@ -70,10 +70,7 @@ class ReminderSourceEntity extends Equatable {
 }
 
 class ReminderLastServiceEntity extends Equatable {
-  const ReminderLastServiceEntity({
-    required this.serviceDate,
-    this.odometerKm,
-  });
+  const ReminderLastServiceEntity({required this.serviceDate, this.odometerKm});
 
   final DateTime serviceDate;
   final int? odometerKm;

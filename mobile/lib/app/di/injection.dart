@@ -7,6 +7,8 @@ import '../../core/config/env.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/network_info.dart';
 import '../../core/session/session_cubit.dart';
+import '../../core/session/session_refresher.dart';
+import '../../core/storage/refresh_token_store.dart';
 import '../../core/storage/token_storage.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_cubit.dart';
@@ -32,8 +34,21 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
   // Core
   sl.registerLazySingleton<http.Client>(http.Client.new);
   sl.registerLazySingleton<TokenStorage>(SecureTokenStorage.new);
+  sl.registerLazySingleton<RefreshTokenStore>(RefreshTokenStore.new);
+  sl.registerLazySingleton<SessionRefresher>(
+    () => SessionRefresher(
+      client: sl<http.Client>(),
+      baseUrl: baseUrl,
+      store: sl<RefreshTokenStore>(),
+      session: () => sl<SessionCubit>(),
+    ),
+  );
   sl.registerLazySingleton<SessionCubit>(
-    () => SessionCubit(sl<TokenStorage>()),
+    () => SessionCubit(
+      sl<TokenStorage>(),
+      refreshStore: sl<RefreshTokenStore>(),
+      revoke: (token) => sl<SessionRefresher>().revoke(token),
+    ),
   );
   sl.registerLazySingleton<ComfortStorage>(PrefsComfortStorage.new);
   sl.registerLazySingleton<ComfortCubit>(
@@ -47,14 +62,13 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
       networkInfo: sl<NetworkInfo>(),
     ),
   );
-  sl.registerLazySingleton<SyncCubit>(
-    () => SyncCubit(sl<SyncQueueService>()),
-  );
+  sl.registerLazySingleton<SyncCubit>(() => SyncCubit(sl<SyncQueueService>()));
   sl.registerLazySingleton<ApiClient>(
     () => ApiClient(
       client: sl<http.Client>(),
       baseUrl: baseUrl,
       tokenProvider: () => sl<TokenStorage>().readToken(),
+      onRefresh: () => sl<SessionRefresher>().refresh(),
       onUnauthorized: () => sl<SessionCubit>().signedOut(),
     ),
   );

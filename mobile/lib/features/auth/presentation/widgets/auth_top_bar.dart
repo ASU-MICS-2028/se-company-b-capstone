@@ -5,10 +5,7 @@ import '../../../../core/widgets/design_system.dart';
 
 /// Shared top navigation bar for A1 (Log in) and A3 (Sign up).
 class AuthTopBar extends StatelessWidget {
-  const AuthTopBar({
-    super.key,
-    required this.onBack,
-  });
+  const AuthTopBar({super.key, required this.onBack});
 
   final VoidCallback onBack;
 
@@ -35,11 +32,7 @@ class AuthTopBar extends StatelessWidget {
               child: InkWell(
                 onTap: onBack,
                 customBorder: const CircleBorder(),
-                child: Icon(
-                  Icons.chevron_left_rounded,
-                  size: 24,
-                  color: c.ink,
-                ),
+                child: Icon(Icons.chevron_left_rounded, size: 24, color: c.ink),
               ),
             ),
           ),

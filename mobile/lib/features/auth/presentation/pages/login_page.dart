@@ -87,8 +87,7 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: c.stage,
       body: SafeArea(
         child: BlocConsumer<AuthBloc, AuthState>(
-          listenWhen: (prev, next) =>
-              next is AuthFailureState && prev != next,
+          listenWhen: (prev, next) => next is AuthFailureState && prev != next,
           listener: (context, state) => _triggerShake(),
           builder: (context, state) {
             final isSubmitting = state is AuthSubmitting;

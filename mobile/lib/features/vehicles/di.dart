@@ -15,9 +15,7 @@ void registerVehiclesFeature(GetIt sl) {
   sl.registerLazySingleton<VehiclesRepository>(
     () => VehiclesRepositoryImpl(sl<VehiclesRemoteDataSource>()),
   );
-  sl.registerFactory<GarageCubit>(
-    () => GarageCubit(sl<VehiclesRepository>()),
-  );
+  sl.registerFactory<GarageCubit>(() => GarageCubit(sl<VehiclesRepository>()));
   sl.registerFactory<VehicleDetailCubit>(
     () => VehicleDetailCubit(sl<VehiclesRepository>()),
   );

@@ -37,11 +37,7 @@ class RemindersRouteArgs {
 /// E1 · Reminders, E3 · Odometer out of date, E4 · No verified schedule,
 /// & E7 · Honda CR-V Maintenance Minder standalone page.
 class RemindersPage extends StatelessWidget {
-  const RemindersPage({
-    super.key,
-    required this.vehicleId,
-    required this.args,
-  });
+  const RemindersPage({super.key, required this.vehicleId, required this.args});
 
   final int vehicleId;
   final RemindersRouteArgs args;
@@ -103,7 +99,9 @@ class RemindersPage extends StatelessWidget {
                     children: [
                       Text(
                         'Reminders',
-                        style: AppTypography.label(c.ink).copyWith(fontSize: 18),
+                        style: AppTypography.label(
+                          c.ink,
+                        ).copyWith(fontSize: 18),
                       ),
                       if (subtitleParts.isNotEmpty)
                         Text(
@@ -224,15 +222,16 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
       builder: (_) => UpdateOdometerSheet(
         latestOdometerKm: widget.latestOdometerKm,
         latestOdometerDate: widget.latestOdometerDate,
-        onSave: ({
-          required int odometerKm,
-          required bool confirmLower,
-          required bool confirmJump,
-        }) => cubit.updateOdometer(
-          odometerKm: odometerKm,
-          confirmLower: confirmLower,
-          confirmJump: confirmJump,
-        ),
+        onSave:
+            ({
+              required int odometerKm,
+              required bool confirmLower,
+              required bool confirmJump,
+            }) => cubit.updateOdometer(
+              odometerKm: odometerKm,
+              confirmLower: confirmLower,
+              confirmJump: confirmJump,
+            ),
       ),
     );
     if (result != null && mounted) {
@@ -385,10 +384,8 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                   title: extra.label,
                   statusLine: _rowSubtitle(extra),
                   status: toChipStatus(extra.state),
-                  onTap: () => _openReminderDetail(
-                    extra,
-                    vehicleReminders.evaluatedOn,
-                  ),
+                  onTap: () =>
+                      _openReminderDetail(extra, vehicleReminders.evaluatedOn),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
@@ -406,10 +403,8 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                   title: item.label,
                   statusLine: _rowSubtitle(item),
                   status: toChipStatus(item.state),
-                  onTap: () => _openReminderDetail(
-                    item,
-                    vehicleReminders.evaluatedOn,
-                  ),
+                  onTap: () =>
+                      _openReminderDetail(item, vehicleReminders.evaluatedOn),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
@@ -424,20 +419,15 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                   HapticFeedback.selectionClick();
                   setState(() => _fineExpanded = !_fineExpanded);
                 },
-                onSelect: (item) => _openReminderDetail(
-                  item,
-                  vehicleReminders.evaluatedOn,
-                ),
+                onSelect: (item) =>
+                    _openReminderDetail(item, vehicleReminders.evaluatedOn),
               ),
               const SizedBox(height: AppSpacing.base),
             ],
 
             // Secondary utility row: Log a service & Update odometer
             if (!vehicleReminders.hasStaleOdometer) ...[
-              AppButton(
-                label: 'Log a service',
-                onPressed: widget.onLogService,
-              ),
+              AppButton(label: 'Log a service', onPressed: widget.onLogService),
               const SizedBox(height: AppSpacing.xs),
               Center(
                 child: TextButton(
@@ -490,9 +480,9 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                 alignment: Alignment.center,
                 child: Text(
                   '?',
-                  style: AppTypography.label(c.muted).copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.label(
+                    c.muted,
+                  ).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(width: 12),
@@ -578,10 +568,7 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
             onPressed: widget.onConfirmManual,
           )
         else
-          AppButton(
-            label: 'Find a mechanic',
-            onPressed: widget.onFindMechanic,
-          ),
+          AppButton(label: 'Find a mechanic', onPressed: widget.onFindMechanic),
         const SizedBox(height: AppSpacing.md),
         AppButton(
           label: 'Log a service',
@@ -661,9 +648,9 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       '!!',
-                      style: AppTypography.label(c.overdue).copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(
+                        c.overdue,
+                      ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -673,9 +660,9 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                       children: [
                         Text(
                           reminder.label,
-                          style: AppTypography.label(c.ink).copyWith(
-                            fontSize: 18,
-                          ),
+                          style: AppTypography.label(
+                            c.ink,
+                          ).copyWith(fontSize: 18),
                         ),
                         const SizedBox(height: 4),
                         AppStatusChip(
@@ -689,10 +676,7 @@ class _LeadOverdueFocusCard extends StatelessWidget {
               ),
               if (reminder.hasMechanicSearch) ...[
                 const SizedBox(height: 12),
-                AppButton(
-                  label: 'Find a mechanic',
-                  onPressed: onFindMechanic,
-                ),
+                AppButton(label: 'Find a mechanic', onPressed: onFindMechanic),
               ],
               const SizedBox(height: 12),
               Row(
@@ -868,11 +852,7 @@ class _MinderHeroCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  Icons.speed_rounded,
-                  size: 20,
-                  color: c.accent,
-                ),
+                child: Icon(Icons.speed_rounded, size: 20, color: c.accent),
               ),
               const SizedBox(width: 12),
               Expanded(

@@ -15,7 +15,8 @@ enum OdometerConfirmationReason {
 
   static OdometerConfirmationReason? fromCode(String? code) {
     return switch (code) {
-      'odometer_lower_than_latest' => OdometerConfirmationReason.lowerThanLatest,
+      'odometer_lower_than_latest' =>
+        OdometerConfirmationReason.lowerThanLatest,
       'odometer_jump_unusual' => OdometerConfirmationReason.unusualJump,
       _ => null,
     };
@@ -59,7 +60,8 @@ class CreateServiceLogInput extends Equatable {
       if (oilMeetsSpec != null) 'oil_meets_spec': oilMeetsSpec,
       if (minderResetOn != null)
         'minder_reset_on': _formatIsoDate(minderResetOn!),
-      if (trimmedNotes != null && trimmedNotes.isNotEmpty) 'notes': trimmedNotes,
+      if (trimmedNotes != null && trimmedNotes.isNotEmpty)
+        'notes': trimmedNotes,
     };
   }
 

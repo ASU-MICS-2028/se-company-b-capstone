@@ -38,7 +38,10 @@ class ServiceHistorySection extends StatelessWidget {
           builder: (context, setState) {
             return AlertDialog(
               backgroundColor: c.surface,
-              title: Text('Change odometer reading', style: AppTypography.h2(c.ink)),
+              title: Text(
+                'Change odometer reading',
+                style: AppTypography.h2(c.ink),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +80,10 @@ class ServiceHistorySection extends StatelessWidget {
                     }
                     Navigator.of(dialogContext).pop(parsed.value);
                   },
-                  child: Text('Save & sync', style: AppTypography.label(c.accent)),
+                  child: Text(
+                    'Save & sync',
+                    style: AppTypography.label(c.accent),
+                  ),
                 ),
               ],
             );
@@ -117,7 +123,8 @@ class ServiceHistorySection extends StatelessWidget {
             children: [
               AppBanner(
                 type: AppBannerType.error,
-                message: state.errorMessage ?? 'Could not load service history.',
+                message:
+                    state.errorMessage ?? 'Could not load service history.',
                 actionLabel: 'Retry',
                 onAction: onRetry,
               ),
@@ -158,9 +165,7 @@ class ServiceHistorySection extends StatelessWidget {
         final attentionLogs = state.logs
             .where((l) => l.needsAttention)
             .toList();
-        final regularLogs = state.logs
-            .where((l) => !l.needsAttention)
-            .toList();
+        final regularLogs = state.logs.where((l) => !l.needsAttention).toList();
 
         // Deduplicate conflict cards by clientId (a multi-service log shares one queue item).
         final seenClients = <String>{};

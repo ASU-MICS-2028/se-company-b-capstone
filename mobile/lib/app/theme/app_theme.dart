@@ -18,12 +18,13 @@ class AppTheme {
     borderWidth: highContrast ? 2.0 : 1.5,
   );
 
-  static final AutoCareColors _highContrastLight = AutoCareColors.light.copyWith(
-    ink: const Color(0xFF000000),
-    muted: const Color(0xFF232D30),
-    line: const Color(0xFF6B7B7E),
-    accent: const Color(0xFF12454A),
-  );
+  static final AutoCareColors _highContrastLight = AutoCareColors.light
+      .copyWith(
+        ink: const Color(0xFF000000),
+        muted: const Color(0xFF232D30),
+        line: const Color(0xFF6B7B7E),
+        accent: const Color(0xFF12454A),
+      );
 
   static final AutoCareColors _highContrastDark = AutoCareColors.dark.copyWith(
     ink: const Color(0xFFFFFFFF),
@@ -74,7 +75,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         hintStyle: AppTypography.body(c.muted),
         errorStyle: AppTypography.small(c.overdue),
         border: OutlineInputBorder(

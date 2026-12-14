@@ -128,10 +128,7 @@ class _AppButtonState extends State<AppButton>
       case AppButtonVariant.secondary:
         bg = c.surface;
         fg = enabled ? c.accent : c.muted;
-        border = Border.all(
-          color: enabled ? c.accent : c.line,
-          width: 1.5,
-        );
+        border = Border.all(color: enabled ? c.accent : c.line, width: 1.5);
         shadow = const [];
       case AppButtonVariant.ghost:
         bg = c.surface;

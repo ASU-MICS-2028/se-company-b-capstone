@@ -114,7 +114,10 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: c.surface,
-        title: Text('Remove ${vehicle.displayTitle}?', style: AppTypography.h2(c.ink)),
+        title: Text(
+          'Remove ${vehicle.displayTitle}?',
+          style: AppTypography.h2(c.ink),
+        ),
         content: Text(
           'This removes the car, its odometer history, and logged services from your garage.',
           style: AppTypography.small(c.muted),
@@ -183,7 +186,8 @@ class _VehicleDetailPageState extends State<VehicleDetailPage> {
                     const SizedBox(height: AppSpacing.base),
                     AppBanner(
                       type: AppBannerType.error,
-                      message: state.errorMessage ?? 'Could not load car details',
+                      message:
+                          state.errorMessage ?? 'Could not load car details',
                       actionLabel: 'Retry',
                       onAction: () => context
                           .read<VehicleDetailCubit>()
@@ -641,10 +645,7 @@ class _ReminderProgressCard extends StatelessWidget {
                           strokeCap: StrokeCap.round,
                         ),
                       ),
-                      Text(
-                        centerText,
-                        style: AppTypography.captionBold(c.ink),
-                      ),
+                      Text(centerText, style: AppTypography.captionBold(c.ink)),
                     ],
                   ),
                 ),
@@ -815,7 +816,8 @@ class _EditVehicleSheetState extends State<_EditVehicleSheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom +
+    final bottomInset =
+        MediaQuery.viewInsetsOf(context).bottom +
         MediaQuery.viewPaddingOf(context).bottom;
 
     return Container(

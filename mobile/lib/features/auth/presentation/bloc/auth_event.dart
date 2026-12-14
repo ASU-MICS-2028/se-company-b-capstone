@@ -8,10 +8,7 @@ sealed class AuthEvent extends Equatable {
 }
 
 class AuthLoginSubmitted extends AuthEvent {
-  const AuthLoginSubmitted({
-    required this.login,
-    required this.password,
-  });
+  const AuthLoginSubmitted({required this.login, required this.password});
 
   final String login;
   final String password;

@@ -80,9 +80,7 @@ class GaragePage extends StatelessWidget {
                       style: AppTypography.h1(c.ink),
                     ),
                     const SizedBox(height: AppSpacing.base),
-                    _EmptyGarageCard(
-                      onAddCar: () => _openAddVehicle(context),
-                    ),
+                    _EmptyGarageCard(onAddCar: () => _openAddVehicle(context)),
                   ] else if (state.vehicles.length == 1) ...[
                     Text(
                       _greeting(firstName, 1),
@@ -191,16 +189,9 @@ class _EmptyGarageCard extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(
-              color: c.stage,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: c.stage, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Icon(
-              Icons.photo_camera_outlined,
-              size: 22,
-              color: c.accent,
-            ),
+            child: Icon(Icons.photo_camera_outlined, size: 22, color: c.accent),
           ),
           const SizedBox(height: 14),
           Text(
@@ -252,7 +243,9 @@ class _SingleCarGarageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final sorted = _sortByUrgency(reminders);
     final lead = sorted.isNotEmpty ? sorted.first : null;
-    final upcoming = sorted.length > 1 ? sorted.sublist(1) : const <VehicleReminderItemEntity>[];
+    final upcoming = sorted.length > 1
+        ? sorted.sublist(1)
+        : const <VehicleReminderItemEntity>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,7 +316,10 @@ class _FocusStatusCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Schedule unknown', style: AppTypography.label(c.ink)),
+                      Text(
+                        'Schedule unknown',
+                        style: AppTypography.label(c.ink),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         'No verified schedule yet. Check your manual or ask a mechanic.',
@@ -358,7 +354,10 @@ class _FocusStatusCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Reminders supported', style: AppTypography.label(c.ink)),
+                      Text(
+                        'Reminders supported',
+                        style: AppTypography.label(c.ink),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         'Open your car to see reminders and log services.',
@@ -558,9 +557,9 @@ class _TimelineRow extends StatelessWidget {
                   children: [
                     Text(
                       bucket,
-                      style: AppTypography.captionBold(style.fg).copyWith(
-                        letterSpacing: 1.2,
-                      ),
+                      style: AppTypography.captionBold(
+                        style.fg,
+                      ).copyWith(letterSpacing: 1.2),
                     ),
                     const SizedBox(height: 2),
                     Text(item.label, style: AppTypography.label(c.ink)),
@@ -703,7 +702,8 @@ class _CardShell extends StatelessWidget {
   String? symbol,
   IconData? icon,
   String statusText,
-}) _summaryFor(
+})
+_summaryFor(
   AutoCareColors c,
   VehicleEntity vehicle,
   List<VehicleReminderItemEntity> reminders,

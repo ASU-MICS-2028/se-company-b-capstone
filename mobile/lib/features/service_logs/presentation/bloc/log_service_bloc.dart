@@ -11,11 +11,9 @@ import 'log_service_state.dart';
 
 /// 4-step Log a Service wizard BLoC (Figma D1–D4, D6, G8; US-04 & ADR-007).
 class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
-  LogServiceBloc(
-    this._repository, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now,
-       super(const LogServiceState()) {
+  LogServiceBloc(this._repository, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const LogServiceState()) {
     on<LogServiceInitialized>(_onInitialized);
     on<LogServiceKeyToggled>(_onKeyToggled);
     on<LogServiceStep1Submitted>(_onStep1Submitted);
@@ -71,9 +69,7 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
   ) {
     if (state.selectedServices.isEmpty) {
       emit(
-        state.copyWith(
-          errorMessage: 'Pick at least one service to continue.',
-        ),
+        state.copyWith(errorMessage: 'Pick at least one service to continue.'),
       );
       return;
     }
@@ -275,10 +271,7 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
     Emitter<LogServiceState> emit,
   ) {
     emit(
-      state.copyWith(
-        clearPendingConfirmation: true,
-        clearOdometerError: true,
-      ),
+      state.copyWith(clearPendingConfirmation: true, clearOdometerError: true),
     );
   }
 

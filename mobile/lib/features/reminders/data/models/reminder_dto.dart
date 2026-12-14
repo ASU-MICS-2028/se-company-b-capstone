@@ -109,7 +109,7 @@ class VehicleRemindersDto extends VehicleRemindersEntity {
       vehicleId: (json['vehicle_id'] as int?) ?? 0,
       evaluatedOn: json['evaluated_on'] != null
           ? (DateTime.tryParse(json['evaluated_on'] as String) ??
-              DateTime.now())
+                DateTime.now())
           : DateTime.now(),
       schedule: VehicleScheduleStatus.fromWire(json['schedule'] as String?),
       reminders: List<ReminderEntity>.unmodifiable(reminders),
@@ -131,7 +131,7 @@ class MinderPromptDto extends MinderPromptEntity {
       code: (json['code'] as String?) ?? '',
       reportedAt: json['reported_at'] != null
           ? (DateTime.tryParse(json['reported_at'] as String) ??
-              DateTime.now().toUtc())
+                DateTime.now().toUtc())
           : DateTime.now().toUtc(),
       clearedAt: json['cleared_at'] != null
           ? DateTime.tryParse(json['cleared_at'] as String)

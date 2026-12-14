@@ -171,9 +171,7 @@ class _LogServicePageState extends State<LogServicePage> {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight:
-                          constraints.maxHeight -
-                          AppSpacing.md -
-                          AppSpacing.xl,
+                          constraints.maxHeight - AppSpacing.md - AppSpacing.xl,
                     ),
                     child: IntrinsicHeight(
                       child: Column(
@@ -217,7 +215,9 @@ class _LogServicePageState extends State<LogServicePage> {
   /// D1 · Log a service: what was done (Figma `48:212`).
   Widget _buildStep1(BuildContext context, LogServiceState state) {
     final c = context.colors;
-    final primaryKeys = ServiceKey.values.where((k) => k.isPrimaryTile).toList();
+    final primaryKeys = ServiceKey.values
+        .where((k) => k.isPrimaryTile)
+        .toList();
     final extraKeys = ServiceKey.values.where((k) => !k.isPrimaryTile).toList();
 
     return Column(
@@ -408,17 +408,16 @@ class _LogServicePageState extends State<LogServicePage> {
       children: [
         Text('What did the odometer say?', style: AppTypography.h1(c.ink)),
         const SizedBox(height: AppSpacing.base),
-        Text(
-          'Odometer at the service (km)',
-          style: AppTypography.label(c.ink),
-        ),
+        Text('Odometer at the service (km)', style: AppTypography.label(c.ink)),
         const SizedBox(height: 6),
         TextField(
           key: const Key('service_odometer_input'),
           controller: _odometerController,
           focusNode: _odometerFocusNode,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]'))],
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]')),
+          ],
           style: AppTypography.body(c.ink),
           onChanged: (value) {
             context.read<LogServiceBloc>().add(
@@ -437,18 +436,14 @@ class _LogServicePageState extends State<LogServicePage> {
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(
-                color: hasError
-                    ? c.overdue
-                    : (confirming ? c.warn : c.line),
+                color: hasError ? c.overdue : (confirming ? c.warn : c.line),
                 width: (hasError || confirming) ? 2 : 1.5,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(
-                color: hasError
-                    ? c.overdue
-                    : (confirming ? c.warn : c.accent),
+                color: hasError ? c.overdue : (confirming ? c.warn : c.accent),
                 width: 2,
               ),
             ),
@@ -873,8 +868,7 @@ class _OdometerConfirmationCard extends StatelessWidget {
           : '';
       subtitle = 'Last reading: $latestLabel$datePart.';
     } else {
-      subtitle =
-          serverMessage ?? 'Double-check this reading before saving.';
+      subtitle = serverMessage ?? 'Double-check this reading before saving.';
     }
 
     return Container(
@@ -1005,8 +999,8 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
       if (state.vehicleTitle.isNotEmpty) state.vehicleTitle,
     ];
 
-    final subtitle = state.includesOilService &&
-            state.oilSpecAnswer == OilSpecAnswer.yes
+    final subtitle =
+        state.includesOilService && state.oilSpecAnswer == OilSpecAnswer.yes
         ? 'Engine oil is up to date. Your reminders have been refreshed.'
         : 'Your service history and reminders have been updated.';
 

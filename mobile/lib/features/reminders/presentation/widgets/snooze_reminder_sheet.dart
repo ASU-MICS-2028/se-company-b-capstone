@@ -6,11 +6,7 @@ import '../../../service_logs/domain/validators/service_log_validator.dart';
 
 /// E5 · Snooze a reminder bottom sheet (Figma `52:428`, D-005 max 30 days).
 class SnoozeReminderSheet extends StatefulWidget {
-  const SnoozeReminderSheet({
-    super.key,
-    required this.onConfirm,
-    this.now,
-  });
+  const SnoozeReminderSheet({super.key, required this.onConfirm, this.now});
 
   final Future<String?> Function(DateTime until) onConfirm;
   final DateTime? now;

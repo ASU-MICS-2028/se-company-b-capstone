@@ -55,10 +55,7 @@ class AppStatusChip extends StatelessWidget {
         children: [
           Text(status.symbol, style: AppTypography.captionBold(fg)),
           const SizedBox(width: 6),
-          Text(
-            labelOverride ?? status.label,
-            style: AppTypography.caption(fg),
-          ),
+          Text(labelOverride ?? status.label, style: AppTypography.caption(fg)),
         ],
       ),
     );

@@ -73,8 +73,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
     final parsed = ServiceLogValidator.parseOptionalOdometer(raw);
     if (parsed.error != null || parsed.value == null) {
       setState(() {
-        _fieldError =
-            parsed.error ?? 'Enter a whole number in kilometres.';
+        _fieldError = parsed.error ?? 'Enter a whole number in kilometres.';
         _shakeTrigger++;
       });
       return;
@@ -127,7 +126,10 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: c.surface,
-        title: Text('Where to find your odometer', style: AppTypography.h2(c.ink)),
+        title: Text(
+          'Where to find your odometer',
+          style: AppTypography.h2(c.ink),
+        ),
         content: Text(
           'Look at the total kilometres on your dashboard behind the steering wheel — usually marked ODO (not Trip A or Trip B). Enter the whole number without decimals.',
           style: AppTypography.small(c.muted),
