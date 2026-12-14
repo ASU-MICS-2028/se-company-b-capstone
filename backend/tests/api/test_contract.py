@@ -44,6 +44,10 @@ REAL = {
     ("get", "/mechanic/listing"),  # test_my_listing.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
+    ("post", "/admin/mechanics"),  # test_invites.py (#162)
+    ("post", "/admin/mechanics/M01/invite"),
+    ("post", "/auth/invites/check"),
+    ("post", "/auth/invites/accept"),
     ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
     ("get", "/vehicles/1/photo"),
     ("delete", "/vehicles/1/photo"),

@@ -287,6 +287,9 @@ def _admin_out(
         **_profile_out(m, labels, now).model_dump(),
         published=m.published,
         suspension_reason=m.suspension_reason,
+        owner_name=m.owner_name,
+        owner_phone=m.owner_phone,
+        references=m.owner_references,
         history=[MechanicChangeOut.model_validate(c, from_attributes=True) for c in history],
     )
 
@@ -381,5 +384,15 @@ def update_assessment(
             },
             new_row,
         )
+    # H6 (#162): a listing an admin added reaches drivers when a service is first assessed.
+    # Seed listings have no owner phone, so their `published` flag is left alone.
+    if (
+        m.owner_phone
+        and not m.published
+        and m.assessment_status != "suspended"
+        and any(s.verification == "assessed" for s in m.services)
+    ):
+        repository.log_change(db, m.id, "published", False, True, admin.id, now)
+        m.published = True
     db.commit()
     return admin_get(db, m.id, now=now)
