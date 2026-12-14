@@ -1145,4 +1145,209 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get minderCodeHint => 'ex. 0 ou B1';
+
+  @override
+  String commonYesIsRight(String value) {
+    return 'Oui, $value est correct';
+  }
+
+  @override
+  String get commonNext => 'Suivant';
+
+  @override
+  String get commonNo => 'Non';
+
+  @override
+  String get commonNotSure => 'Pas sûr';
+
+  @override
+  String get logDateOfService => 'Date de l\'entretien';
+
+  @override
+  String get logSavedOil => 'Entretien enregistré. L\'huile moteur est à jour.';
+
+  @override
+  String logSavedOne(String service) {
+    return 'Entretien enregistré. $service enregistré.';
+  }
+
+  @override
+  String get logSaved => 'Entretien enregistré.';
+
+  @override
+  String get logWhatWasDone => 'Qu\'est-ce qui a été fait ?';
+
+  @override
+  String get logPickEverything =>
+      'Sélectionnez tout ce qui figure sur la facture.';
+
+  @override
+  String get logFewerServices => 'Moins d\'entretiens';
+
+  @override
+  String get logMoreServices => 'Plus d\'entretiens';
+
+  @override
+  String get logWhenDone => 'Quand a-t-il été fait ?';
+
+  @override
+  String get logDateOnReceipt => 'La date figurant sur la facture';
+
+  @override
+  String get logMuchHigher => 'Bien plus élevé que votre dernier relevé';
+
+  @override
+  String get logLower => 'Inférieur à votre dernier relevé';
+
+  @override
+  String logOptionalLastReading(String km) {
+    return 'Facultatif. Dernier relevé : $km km';
+  }
+
+  @override
+  String logOptionalLastReadingOn(String km, String date) {
+    return 'Facultatif. Dernier relevé : $km km le $date';
+  }
+
+  @override
+  String get logOptionalEnterKm =>
+      'Facultatif. Saisissez le nombre entier de kilomètres affiché au tableau de bord.';
+
+  @override
+  String get logWhatOdometerSaid => 'Qu\'indiquait le compteur ?';
+
+  @override
+  String get logOdometerAtService => 'Compteur lors de l\'entretien (km)';
+
+  @override
+  String get logChangeReading => 'Modifier le relevé';
+
+  @override
+  String get logSkipDontKnow => 'Passer, je ne sais pas';
+
+  @override
+  String get logOneLastQuestion => 'Une dernière question';
+
+  @override
+  String get logCheckAndSave => 'Vérifier et enregistrer';
+
+  @override
+  String get logOilGradeQuestion =>
+      'L\'huile était-elle de la qualité indiquée dans votre manuel du propriétaire ?';
+
+  @override
+  String get logReviewDetails =>
+      'Vérifiez les détails de l\'entretien avant d\'enregistrer.';
+
+  @override
+  String get logOilYesHint => 'Les rappels utilisent l\'intervalle normal';
+
+  @override
+  String get logOilNoHint =>
+      'Nous n\'utiliserons pas l\'intervalle de vidange normal. Consultez votre manuel pour savoir quand la refaire.';
+
+  @override
+  String get logOilNotSureHint =>
+      'Nous n\'utiliserons pas l\'intervalle de vidange normal. Nous vous demanderons de consulter votre manuel.';
+
+  @override
+  String get logYoureSaving => 'VOUS ENREGISTREZ';
+
+  @override
+  String get logNotes => 'Notes (facultatif)';
+
+  @override
+  String get logNotesHint => 'ex. Nom du garage ou pièces utilisées';
+
+  @override
+  String get logSaveService => 'Enregistrer l\'entretien';
+
+  @override
+  String get logYourLastReading => 'votre dernier relevé';
+
+  @override
+  String logIsMuchHigher(String entered, String latest) {
+    return '$entered, c\'est bien plus que $latest';
+  }
+
+  @override
+  String logIsLower(String entered, String latest) {
+    return '$entered, c\'est moins que $latest';
+  }
+
+  @override
+  String logLastReadingShort(String km) {
+    return 'Dernier relevé : $km.';
+  }
+
+  @override
+  String logLastReadingShortOn(String km, String date) {
+    return 'Dernier relevé : $km le $date.';
+  }
+
+  @override
+  String get logDoubleCheck => 'Vérifiez ce relevé avant d\'enregistrer.';
+
+  @override
+  String get logService => 'Entretien';
+
+  @override
+  String get logOilUpToDateRefreshed =>
+      'L\'huile moteur est à jour. Vos rappels ont été actualisés.';
+
+  @override
+  String get logHistoryUpdated =>
+      'Votre historique d\'entretien et vos rappels ont été mis à jour.';
+
+  @override
+  String get logServiceLogged => 'Entretien enregistré';
+
+  @override
+  String get historyChangeOdometer => 'Modifier le relevé du compteur';
+
+  @override
+  String historyEnterRightReading(String service) {
+    return 'Saisissez le bon relevé du compteur (km) pour $service.';
+  }
+
+  @override
+  String get historySaveAndSync => 'Enregistrer et synchroniser';
+
+  @override
+  String get historyLoadError =>
+      'Impossible de charger l\'historique d\'entretien.';
+
+  @override
+  String get historyEmptyTitle => 'Aucun entretien enregistré';
+
+  @override
+  String get historyEmptyBody =>
+      'Vos vidanges, permutations de pneus et contrôles passés s\'afficheront ici, du plus récent au plus ancien.';
+
+  @override
+  String get historySyncing => 'Synchronisation des entretiens enregistrés…';
+
+  @override
+  String get historyHeading => 'HISTORIQUE D\'ENTRETIEN';
+
+  @override
+  String get historyWaitingToSync => 'En attente de synchronisation';
+
+  @override
+  String get historyThisReading => 'ce relevé';
+
+  @override
+  String historyNeedsAttention(String service) {
+    return 'À vérifier · $service';
+  }
+
+  @override
+  String get historyNeedsConfirmation =>
+      'Ce relevé enregistré doit être confirmé avant la synchronisation.';
+
+  @override
+  String get historyChangeReading => 'Modifier le relevé';
+
+  @override
+  String get historyDiscard => 'Supprimer';
 }

@@ -635,5 +635,145 @@
   "minderAnotherCode": "Another code",
   "minderAnotherCodeHint": "We'll note it. Check your manual for its meaning.",
   "minderDashboardCode": "Dashboard code",
-  "minderCodeHint": "e.g. 0 or B1"
+  "minderCodeHint": "e.g. 0 or B1",
+  "commonYesIsRight": "Yes, {value} is right",
+  "@commonYesIsRight": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "commonNext": "Next",
+  "commonNo": "No",
+  "commonNotSure": "Not sure",
+  "logDateOfService": "Date of service",
+  "logSavedOil": "Service saved. Engine oil is up to date.",
+  "logSavedOne": "Service saved. {service} logged.",
+  "@logSavedOne": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "logSaved": "Service saved.",
+  "logWhatWasDone": "What was done?",
+  "logPickEverything": "Pick everything on the receipt.",
+  "logFewerServices": "Fewer services",
+  "logMoreServices": "More services",
+  "logWhenDone": "When was it done?",
+  "logDateOnReceipt": "The date on the receipt",
+  "logMuchHigher": "Much higher than your last reading",
+  "logLower": "Lower than your last reading",
+  "logOptionalLastReading": "Optional. Last reading: {km} km",
+  "@logOptionalLastReading": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "logOptionalLastReadingOn": "Optional. Last reading: {km} km on {date}",
+  "@logOptionalLastReadingOn": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logOptionalEnterKm": "Optional. Enter whole kilometres from your dashboard.",
+  "logWhatOdometerSaid": "What did the odometer say?",
+  "logOdometerAtService": "Odometer at the service (km)",
+  "logChangeReading": "Change the reading",
+  "logSkipDontKnow": "Skip, I don't know",
+  "logOneLastQuestion": "One last question",
+  "logCheckAndSave": "Check and save",
+  "logOilGradeQuestion": "Was the oil the grade in your owner's manual?",
+  "logReviewDetails": "Review your service details before saving.",
+  "logOilYesHint": "Reminders use the normal interval",
+  "logOilNoHint": "We won't use the normal oil interval. Check your manual for when to change it next.",
+  "logOilNotSureHint": "We won't use the normal oil interval. We'll ask you to check your manual.",
+  "logYoureSaving": "YOU'RE SAVING",
+  "logNotes": "Notes (optional)",
+  "logNotesHint": "e.g. Garage name or parts used",
+  "logSaveService": "Save service",
+  "logYourLastReading": "your last reading",
+  "logIsMuchHigher": "{entered} is much higher than {latest}",
+  "@logIsMuchHigher": {
+    "placeholders": {
+      "entered": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "logIsLower": "{entered} is lower than {latest}",
+  "@logIsLower": {
+    "placeholders": {
+      "entered": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "logLastReadingShort": "Last reading: {km}.",
+  "@logLastReadingShort": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "logLastReadingShortOn": "Last reading: {km} on {date}.",
+  "@logLastReadingShortOn": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logDoubleCheck": "Double-check this reading before saving.",
+  "logService": "Service",
+  "logOilUpToDateRefreshed": "Engine oil is up to date. Your reminders have been refreshed.",
+  "logHistoryUpdated": "Your service history and reminders have been updated.",
+  "logServiceLogged": "Service logged",
+  "historyChangeOdometer": "Change odometer reading",
+  "historyEnterRightReading": "Enter the right odometer reading (km) for {service}.",
+  "@historyEnterRightReading": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "historySaveAndSync": "Save & sync",
+  "historyLoadError": "Could not load service history.",
+  "historyEmptyTitle": "No services logged yet",
+  "historyEmptyBody": "Your past oil changes, tyre rotations, and inspections will show here newest first.",
+  "historySyncing": "Syncing saved services...",
+  "historyHeading": "SERVICE HISTORY",
+  "historyWaitingToSync": "Waiting to sync",
+  "historyThisReading": "this reading",
+  "historyNeedsAttention": "Needs attention · {service}",
+  "@historyNeedsAttention": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNeedsConfirmation": "This saved reading needs your confirmation before syncing.",
+  "historyChangeReading": "Change reading",
+  "historyDiscard": "Discard"
 }

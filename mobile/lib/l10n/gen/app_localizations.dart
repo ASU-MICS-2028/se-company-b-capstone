@@ -1978,6 +1978,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g. 0 or B1'**
   String get minderCodeHint;
+
+  /// No description provided for @commonYesIsRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, {value} is right'**
+  String commonYesIsRight(String value);
+
+  /// No description provided for @commonNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get commonNext;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get commonNo;
+
+  /// No description provided for @commonNotSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get commonNotSure;
+
+  /// No description provided for @logDateOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of service'**
+  String get logDateOfService;
+
+  /// No description provided for @logSavedOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Service saved. Engine oil is up to date.'**
+  String get logSavedOil;
+
+  /// No description provided for @logSavedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Service saved. {service} logged.'**
+  String logSavedOne(String service);
+
+  /// No description provided for @logSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Service saved.'**
+  String get logSaved;
+
+  /// No description provided for @logWhatWasDone.
+  ///
+  /// In en, this message translates to:
+  /// **'What was done?'**
+  String get logWhatWasDone;
+
+  /// No description provided for @logPickEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick everything on the receipt.'**
+  String get logPickEverything;
+
+  /// No description provided for @logFewerServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer services'**
+  String get logFewerServices;
+
+  /// No description provided for @logMoreServices.
+  ///
+  /// In en, this message translates to:
+  /// **'More services'**
+  String get logMoreServices;
+
+  /// No description provided for @logWhenDone.
+  ///
+  /// In en, this message translates to:
+  /// **'When was it done?'**
+  String get logWhenDone;
+
+  /// No description provided for @logDateOnReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'The date on the receipt'**
+  String get logDateOnReceipt;
+
+  /// No description provided for @logMuchHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'Much higher than your last reading'**
+  String get logMuchHigher;
+
+  /// No description provided for @logLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower than your last reading'**
+  String get logLower;
+
+  /// No description provided for @logOptionalLastReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Last reading: {km} km'**
+  String logOptionalLastReading(String km);
+
+  /// No description provided for @logOptionalLastReadingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Last reading: {km} km on {date}'**
+  String logOptionalLastReadingOn(String km, String date);
+
+  /// No description provided for @logOptionalEnterKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Enter whole kilometres from your dashboard.'**
+  String get logOptionalEnterKm;
+
+  /// No description provided for @logWhatOdometerSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'What did the odometer say?'**
+  String get logWhatOdometerSaid;
+
+  /// No description provided for @logOdometerAtService.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer at the service (km)'**
+  String get logOdometerAtService;
+
+  /// No description provided for @logChangeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the reading'**
+  String get logChangeReading;
+
+  /// No description provided for @logSkipDontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip, I don\'t know'**
+  String get logSkipDontKnow;
+
+  /// No description provided for @logOneLastQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'One last question'**
+  String get logOneLastQuestion;
+
+  /// No description provided for @logCheckAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and save'**
+  String get logCheckAndSave;
+
+  /// No description provided for @logOilGradeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Was the oil the grade in your owner\'s manual?'**
+  String get logOilGradeQuestion;
+
+  /// No description provided for @logReviewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your service details before saving.'**
+  String get logReviewDetails;
+
+  /// No description provided for @logOilYesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders use the normal interval'**
+  String get logOilYesHint;
+
+  /// No description provided for @logOilNoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We won\'t use the normal oil interval. Check your manual for when to change it next.'**
+  String get logOilNoHint;
+
+  /// No description provided for @logOilNotSureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We won\'t use the normal oil interval. We\'ll ask you to check your manual.'**
+  String get logOilNotSureHint;
+
+  /// No description provided for @logYoureSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'YOU\'RE SAVING'**
+  String get logYoureSaving;
+
+  /// No description provided for @logNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get logNotes;
+
+  /// No description provided for @logNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Garage name or parts used'**
+  String get logNotesHint;
+
+  /// No description provided for @logSaveService.
+  ///
+  /// In en, this message translates to:
+  /// **'Save service'**
+  String get logSaveService;
+
+  /// No description provided for @logYourLastReading.
+  ///
+  /// In en, this message translates to:
+  /// **'your last reading'**
+  String get logYourLastReading;
+
+  /// No description provided for @logIsMuchHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'{entered} is much higher than {latest}'**
+  String logIsMuchHigher(String entered, String latest);
+
+  /// No description provided for @logIsLower.
+  ///
+  /// In en, this message translates to:
+  /// **'{entered} is lower than {latest}'**
+  String logIsLower(String entered, String latest);
+
+  /// No description provided for @logLastReadingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading: {km}.'**
+  String logLastReadingShort(String km);
+
+  /// No description provided for @logLastReadingShortOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading: {km} on {date}.'**
+  String logLastReadingShortOn(String km, String date);
+
+  /// No description provided for @logDoubleCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-check this reading before saving.'**
+  String get logDoubleCheck;
+
+  /// No description provided for @logService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get logService;
+
+  /// No description provided for @logOilUpToDateRefreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine oil is up to date. Your reminders have been refreshed.'**
+  String get logOilUpToDateRefreshed;
+
+  /// No description provided for @logHistoryUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your service history and reminders have been updated.'**
+  String get logHistoryUpdated;
+
+  /// No description provided for @logServiceLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Service logged'**
+  String get logServiceLogged;
+
+  /// No description provided for @historyChangeOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change odometer reading'**
+  String get historyChangeOdometer;
+
+  /// No description provided for @historyEnterRightReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the right odometer reading (km) for {service}.'**
+  String historyEnterRightReading(String service);
+
+  /// No description provided for @historySaveAndSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & sync'**
+  String get historySaveAndSync;
+
+  /// No description provided for @historyLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load service history.'**
+  String get historyLoadError;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No services logged yet'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your past oil changes, tyre rotations, and inspections will show here newest first.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @historySyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing saved services...'**
+  String get historySyncing;
+
+  /// No description provided for @historyHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'SERVICE HISTORY'**
+  String get historyHeading;
+
+  /// No description provided for @historyWaitingToSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get historyWaitingToSync;
+
+  /// No description provided for @historyThisReading.
+  ///
+  /// In en, this message translates to:
+  /// **'this reading'**
+  String get historyThisReading;
+
+  /// No description provided for @historyNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention · {service}'**
+  String historyNeedsAttention(String service);
+
+  /// No description provided for @historyNeedsConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'This saved reading needs your confirmation before syncing.'**
+  String get historyNeedsConfirmation;
+
+  /// No description provided for @historyChangeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reading'**
+  String get historyChangeReading;
+
+  /// No description provided for @historyDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get historyDiscard;
 }
 
 class _AppLocalizationsDelegate

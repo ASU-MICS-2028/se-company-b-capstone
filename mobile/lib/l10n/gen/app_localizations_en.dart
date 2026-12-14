@@ -1117,4 +1117,206 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get minderCodeHint => 'e.g. 0 or B1';
+
+  @override
+  String commonYesIsRight(String value) {
+    return 'Yes, $value is right';
+  }
+
+  @override
+  String get commonNext => 'Next';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get commonNotSure => 'Not sure';
+
+  @override
+  String get logDateOfService => 'Date of service';
+
+  @override
+  String get logSavedOil => 'Service saved. Engine oil is up to date.';
+
+  @override
+  String logSavedOne(String service) {
+    return 'Service saved. $service logged.';
+  }
+
+  @override
+  String get logSaved => 'Service saved.';
+
+  @override
+  String get logWhatWasDone => 'What was done?';
+
+  @override
+  String get logPickEverything => 'Pick everything on the receipt.';
+
+  @override
+  String get logFewerServices => 'Fewer services';
+
+  @override
+  String get logMoreServices => 'More services';
+
+  @override
+  String get logWhenDone => 'When was it done?';
+
+  @override
+  String get logDateOnReceipt => 'The date on the receipt';
+
+  @override
+  String get logMuchHigher => 'Much higher than your last reading';
+
+  @override
+  String get logLower => 'Lower than your last reading';
+
+  @override
+  String logOptionalLastReading(String km) {
+    return 'Optional. Last reading: $km km';
+  }
+
+  @override
+  String logOptionalLastReadingOn(String km, String date) {
+    return 'Optional. Last reading: $km km on $date';
+  }
+
+  @override
+  String get logOptionalEnterKm =>
+      'Optional. Enter whole kilometres from your dashboard.';
+
+  @override
+  String get logWhatOdometerSaid => 'What did the odometer say?';
+
+  @override
+  String get logOdometerAtService => 'Odometer at the service (km)';
+
+  @override
+  String get logChangeReading => 'Change the reading';
+
+  @override
+  String get logSkipDontKnow => 'Skip, I don\'t know';
+
+  @override
+  String get logOneLastQuestion => 'One last question';
+
+  @override
+  String get logCheckAndSave => 'Check and save';
+
+  @override
+  String get logOilGradeQuestion =>
+      'Was the oil the grade in your owner\'s manual?';
+
+  @override
+  String get logReviewDetails => 'Review your service details before saving.';
+
+  @override
+  String get logOilYesHint => 'Reminders use the normal interval';
+
+  @override
+  String get logOilNoHint =>
+      'We won\'t use the normal oil interval. Check your manual for when to change it next.';
+
+  @override
+  String get logOilNotSureHint =>
+      'We won\'t use the normal oil interval. We\'ll ask you to check your manual.';
+
+  @override
+  String get logYoureSaving => 'YOU\'RE SAVING';
+
+  @override
+  String get logNotes => 'Notes (optional)';
+
+  @override
+  String get logNotesHint => 'e.g. Garage name or parts used';
+
+  @override
+  String get logSaveService => 'Save service';
+
+  @override
+  String get logYourLastReading => 'your last reading';
+
+  @override
+  String logIsMuchHigher(String entered, String latest) {
+    return '$entered is much higher than $latest';
+  }
+
+  @override
+  String logIsLower(String entered, String latest) {
+    return '$entered is lower than $latest';
+  }
+
+  @override
+  String logLastReadingShort(String km) {
+    return 'Last reading: $km.';
+  }
+
+  @override
+  String logLastReadingShortOn(String km, String date) {
+    return 'Last reading: $km on $date.';
+  }
+
+  @override
+  String get logDoubleCheck => 'Double-check this reading before saving.';
+
+  @override
+  String get logService => 'Service';
+
+  @override
+  String get logOilUpToDateRefreshed =>
+      'Engine oil is up to date. Your reminders have been refreshed.';
+
+  @override
+  String get logHistoryUpdated =>
+      'Your service history and reminders have been updated.';
+
+  @override
+  String get logServiceLogged => 'Service logged';
+
+  @override
+  String get historyChangeOdometer => 'Change odometer reading';
+
+  @override
+  String historyEnterRightReading(String service) {
+    return 'Enter the right odometer reading (km) for $service.';
+  }
+
+  @override
+  String get historySaveAndSync => 'Save & sync';
+
+  @override
+  String get historyLoadError => 'Could not load service history.';
+
+  @override
+  String get historyEmptyTitle => 'No services logged yet';
+
+  @override
+  String get historyEmptyBody =>
+      'Your past oil changes, tyre rotations, and inspections will show here newest first.';
+
+  @override
+  String get historySyncing => 'Syncing saved services...';
+
+  @override
+  String get historyHeading => 'SERVICE HISTORY';
+
+  @override
+  String get historyWaitingToSync => 'Waiting to sync';
+
+  @override
+  String get historyThisReading => 'this reading';
+
+  @override
+  String historyNeedsAttention(String service) {
+    return 'Needs attention · $service';
+  }
+
+  @override
+  String get historyNeedsConfirmation =>
+      'This saved reading needs your confirmation before syncing.';
+
+  @override
+  String get historyChangeReading => 'Change reading';
+
+  @override
+  String get historyDiscard => 'Discard';
 }

@@ -21,6 +21,10 @@ import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_remind
 import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
+import 'package:autocare_mobile/core/comfort/app_language.dart';
+import 'package:autocare_mobile/core/comfort/comfort_cubit.dart';
+import 'package:autocare_mobile/core/comfort/comfort_state.dart';
+import 'package:autocare_mobile/core/comfort/comfort_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -97,12 +101,12 @@ void main() {
     sessionCubit = SessionCubit(_MemoryTokenStorage());
     await sessionCubit.restore();
 
-    when(() => vehiclesRepo.listVehicles()).thenAnswer(
-      (_) async => Success([_corolla]),
-    );
-    when(() => vehiclesRepo.getVehicle(10)).thenAnswer(
-      (_) async => Success(_corolla),
-    );
+    when(
+      () => vehiclesRepo.listVehicles(),
+    ).thenAnswer((_) async => Success([_corolla]));
+    when(
+      () => vehiclesRepo.getVehicle(10),
+    ).thenAnswer((_) async => Success(_corolla));
     when(() => vehiclesRepo.listVehicleReminders(10)).thenAnswer(
       (_) async => const Success<List<VehicleReminderItemEntity>>([]),
     );
@@ -115,7 +119,7 @@ void main() {
     await sessionCubit.close();
   });
 
-  Widget buildApp() {
+  Widget buildApp({ComfortCubit? comfortCubit}) {
     final router = AppRouter.create(
       sessionCubit: sessionCubit,
       initialLocation: '/vehicles/10',
@@ -129,6 +133,7 @@ void main() {
       router: router,
       sessionCubit: sessionCubit,
       syncCubit: syncCubit,
+      comfortCubit: comfortCubit,
     );
   }
 
@@ -215,9 +220,9 @@ void main() {
     'offline save shows G8 snackbar and displays pending row in History tab',
     (tester) async {
       network.connected = false;
-      when(() => remote.listServiceLogs(10)).thenThrow(
-        const NetworkException('Offline'),
-      );
+      when(
+        () => remote.listServiceLogs(10),
+      ).thenThrow(const NetworkException('Offline'));
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
@@ -277,7 +282,8 @@ void main() {
           throw const ApiException(
             statusCode: 409,
             code: 'odometer_lower_than_latest',
-            message: 'This mileage is lower than the previous reading. Is it correct?',
+            message:
+                'This mileage is lower than the previous reading. Is it correct?',
             details: {'latest_odometer_km': 53000},
           );
         }
@@ -337,4 +343,28 @@ void main() {
       expect(find.text('Engine oil and filter'), findsOneWidget);
     },
   );
+
+  testWidgets('the service log wizard reads in French with larger text', (
+    tester,
+  ) async {
+    final frenchComfort = ComfortCubit(
+      InMemoryComfortStorage(
+        const ComfortState(language: AppLanguage.french, largerText: true),
+      ),
+    );
+    addTearDown(frenchComfort.close);
+    await frenchComfort.load();
+
+    await tester.pumpWidget(buildApp(comfortCubit: frenchComfort));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Enregistrer un entretien').first);
+    await tester.tap(find.text('Enregistrer un entretien').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text("Qu'est-ce qui a été fait\u00a0?"), findsOneWidget);
+    expect(find.text('Permutation des pneus'), findsOneWidget);
+    expect(find.text('Étape 1 sur 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
