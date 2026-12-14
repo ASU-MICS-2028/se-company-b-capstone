@@ -254,7 +254,7 @@
   "reminderSnoozedBanner": "Reporté jusqu'au {date}. Revient plus tôt en cas de retard.",
   "reminderSource": "Source : {title}",
   "reminderEveryKm": "tous les {km} km",
-  "reminderEveryMonths": "tous les {months} mois",
+  "reminderEveryMonths": "{months, plural, one{chaque mois} other{tous les {months} mois}}",
   "reminderSchedule": "Calendrier : {parts}.",
   "reminderLastServiceAt": "Dernier entretien : {date} à {km} km.",
   "reminderLastService": "Dernier entretien : {date}.",
@@ -320,7 +320,7 @@
   "commonNotSure": "Pas sûr",
   "logDateOfService": "Date de l'entretien",
   "logSavedOil": "Entretien enregistré. L'huile moteur est à jour.",
-  "logSavedOne": "Entretien enregistré. {service} enregistré.",
+  "logSavedOne": "Entretien enregistré : {service}.",
   "logSaved": "Entretien enregistré.",
   "logWhatWasDone": "Qu'est-ce qui a été fait ?",
   "logPickEverything": "Sélectionnez tout ce qui figure sur la facture.",
@@ -442,5 +442,7 @@
   "mechWhatDoYouNeed": "De quoi avez-vous besoin ?",
   "mechWhatDoYouNeedValue": "De quoi avez-vous besoin ? {value}",
   "mechNotSearchableYet": "Pas encore disponible à la recherche",
-  "mechChooseService": "Choisir un service"
+  "mechChooseService": "Choisir un service",
+  "commonOdometerHint": "ex. 53 400",
+  "addYearHint": "ex. 2016"
 }

@@ -20,6 +20,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../fixtures.dart';
 import '../../../helpers/localized_material_app.dart';
+import '../../../helpers/phone_size.dart';
 
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
@@ -287,6 +288,7 @@ void main() {
     testWidgets('reads in French: headings, distances and availability', (
       tester,
     ) async {
+      usePhoneSize(tester);
       final now = DateTime.now();
       when(() => searchMechanics(any())).thenAnswer(
         (_) async => Success(

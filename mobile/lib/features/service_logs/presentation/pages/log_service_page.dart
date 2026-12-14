@@ -258,11 +258,13 @@ class _LogServicePageState extends State<LogServicePage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  _showMoreServices
-                      ? context.l10n.logFewerServices
-                      : context.l10n.logMoreServices,
-                  style: AppTypography.label(c.accent),
+                Flexible(
+                  child: Text(
+                    _showMoreServices
+                        ? context.l10n.logFewerServices
+                        : context.l10n.logMoreServices,
+                    style: AppTypography.label(c.accent),
+                  ),
                 ),
                 const SizedBox(width: 4),
                 Icon(
@@ -455,7 +457,7 @@ class _LogServicePageState extends State<LogServicePage> {
             );
           },
           decoration: InputDecoration(
-            hintText: 'e.g. 53 400',
+            hintText: context.l10n.commonOdometerHint,
             hintStyle: AppTypography.body(c.muted),
             filled: true,
             fillColor: c.surface,

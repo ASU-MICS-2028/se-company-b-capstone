@@ -442,7 +442,7 @@
       }
     }
   },
-  "reminderEveryMonths": "every {months} months",
+  "reminderEveryMonths": "{months, plural, =1{every month} other{every {months} months}}",
   "@reminderEveryMonths": {
     "placeholders": {
       "months": {
@@ -993,5 +993,7 @@
     }
   },
   "mechNotSearchableYet": "Not available to search yet",
-  "mechChooseService": "Choose a service"
+  "mechChooseService": "Choose a service",
+  "commonOdometerHint": "e.g. 53 400",
+  "addYearHint": "e.g. 2016"
 }

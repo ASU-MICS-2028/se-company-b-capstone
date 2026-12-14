@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/phone_size.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? token;
@@ -477,6 +478,7 @@ void main() {
   testWidgets('Welcome and Log in read in French with larger text', (
     tester,
   ) async {
+    usePhoneSize(tester);
     await sessionCubit.restore();
     final router = buildRouter();
     addTearDown(router.dispose);
@@ -500,7 +502,11 @@ void main() {
     expect(find.text('Commencer'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.textContaining('Se connecter', findRichText: true));
+    // The welcome page scrolls; with Larger text the link is below the fold.
+    final logIn = find.textContaining('Se connecter', findRichText: true);
+    await tester.ensureVisible(logIn);
+    await tester.pumpAndSettle();
+    await tester.tap(logIn);
     await tester.pumpAndSettle();
     expect(find.text('Bon retour'), findsOneWidget);
     expect(tester.takeException(), isNull);

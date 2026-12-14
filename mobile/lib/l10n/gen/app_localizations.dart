@@ -1622,7 +1622,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderEveryMonths.
   ///
   /// In en, this message translates to:
-  /// **'every {months} months'**
+  /// **'{months, plural, =1{every month} other{every {months} months}}'**
   String reminderEveryMonths(int months);
 
   /// No description provided for @reminderSchedule.
@@ -2752,6 +2752,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a service'**
   String get mechChooseService;
+
+  /// No description provided for @commonOdometerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 53 400'**
+  String get commonOdometerHint;
+
+  /// No description provided for @addYearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2016'**
+  String get addYearHint;
 }
 
 class _AppLocalizationsDelegate

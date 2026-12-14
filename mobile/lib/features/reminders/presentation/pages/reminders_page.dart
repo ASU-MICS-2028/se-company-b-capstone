@@ -742,11 +742,16 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  TextButton(
-                    onPressed: onMarkDone,
-                    child: Text(
-                      context.l10n.reminderMarkDone,
-                      style: AppTypography.label(c.accent),
+                  // Flexible so longer translations wrap instead of
+                  // pushing the row past a narrow phone's edge.
+                  Flexible(
+                    child: TextButton(
+                      onPressed: onMarkDone,
+                      child: Text(
+                        context.l10n.reminderMarkDone,
+                        textAlign: TextAlign.end,
+                        style: AppTypography.label(c.accent),
+                      ),
                     ),
                   ),
                 ],

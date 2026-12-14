@@ -64,7 +64,15 @@ class WelcomePage extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const _BrandLockup(),
+                                // Scales down rather than overflowing on a
+                                // narrow phone with Larger text on.
+                                const Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: _BrandLockup(),
+                                  ),
+                                ),
                                 ComfortChipButton(
                                   onDarkOverlay: true,
                                   onPressed: () =>

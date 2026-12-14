@@ -29,20 +29,31 @@ class AuthSuccess extends AuthState {
 }
 
 class AuthFailureState extends AuthState {
-  const AuthFailureState({required this.message, this.code, this.field});
+  const AuthFailureState({
+    required this.message,
+    this.code,
+    this.field,
+    this.source,
+  });
 
   final String message;
   final String? code;
   final String? field;
 
+  /// The original failure, kept so its type (e.g. [NetworkFailure]) still
+  /// picks the right translation. Not part of equality.
+  final Failure? source;
+
   bool get isAccountExists => code == 'account_exists';
 
   /// The failure behind this state, for [failureMessage].
-  Failure get failure => ValidationFailure(
-    message,
-    code: code,
-    details: field == null ? null : {'field': field},
-  );
+  Failure get failure =>
+      source ??
+      ValidationFailure(
+        message,
+        code: code,
+        details: field == null ? null : {'field': field},
+      );
 
   @override
   List<Object?> get props => [message, code, field];

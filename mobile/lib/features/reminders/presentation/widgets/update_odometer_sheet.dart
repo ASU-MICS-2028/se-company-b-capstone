@@ -243,7 +243,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
                 }
               },
               decoration: InputDecoration(
-                hintText: 'e.g. 53 400',
+                hintText: context.l10n.commonOdometerHint,
                 hintStyle: AppTypography.body(c.muted),
                 filled: true,
                 fillColor: c.surface,

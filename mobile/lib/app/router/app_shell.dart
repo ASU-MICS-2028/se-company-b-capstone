@@ -87,21 +87,29 @@ class _BottomTabItem extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.navPill),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                color: active ? c.card : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadii.pill),
+        // The bar has a fixed height: with Larger text the icon and label
+        // scale down to fit instead of overflowing it.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: active ? c.card : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                ),
+                child: Icon(icon, size: 22, color: color),
               ),
-              child: Icon(icon, size: 22, color: color),
-            ),
-            const SizedBox(height: 2),
-            Text(label, style: AppTypography.caption(color)),
-          ],
+              const SizedBox(height: 2),
+              Text(label, style: AppTypography.caption(color)),
+            ],
+          ),
         ),
       ),
     );

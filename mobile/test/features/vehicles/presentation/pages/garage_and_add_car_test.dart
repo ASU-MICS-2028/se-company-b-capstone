@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/phone_size.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? token;
@@ -512,6 +513,7 @@ void main() {
   );
 
   testWidgets('the garage reads in French with larger text', (tester) async {
+    usePhoneSize(tester);
     when(
       () => vehiclesRepository.listVehicles(),
     ).thenAnswer((_) async => const Success([corolla2025]));

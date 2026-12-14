@@ -880,7 +880,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderEveryMonths(int months) {
-    return 'every $months months';
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'every $months months',
+      one: 'every month',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1592,4 +1598,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mechChooseService => 'Choose a service';
+
+  @override
+  String get commonOdometerHint => 'e.g. 53 400';
+
+  @override
+  String get addYearHint => 'e.g. 2016';
 }

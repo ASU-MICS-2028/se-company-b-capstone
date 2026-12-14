@@ -28,6 +28,7 @@ import 'package:autocare_mobile/core/comfort/comfort_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/phone_size.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   String? _token = 'test-token';
@@ -347,6 +348,7 @@ void main() {
   testWidgets('the service log wizard reads in French with larger text', (
     tester,
   ) async {
+    usePhoneSize(tester);
     final frenchComfort = ComfortCubit(
       InMemoryComfortStorage(
         const ComfortState(language: AppLanguage.french, largerText: true),

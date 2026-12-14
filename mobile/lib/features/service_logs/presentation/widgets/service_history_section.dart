@@ -64,7 +64,7 @@ class ServiceHistorySection extends StatelessWidget {
                       FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]')),
                     ],
                     decoration: InputDecoration(
-                      hintText: 'e.g. 53 400',
+                      hintText: context.l10n.commonOdometerHint,
                       errorText: errorText,
                     ),
                   ),

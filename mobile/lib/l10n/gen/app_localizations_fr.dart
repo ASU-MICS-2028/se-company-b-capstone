@@ -903,7 +903,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String reminderEveryMonths(int months) {
-    return 'tous les $months mois';
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'tous les $months mois',
+      one: 'chaque mois',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1168,7 +1174,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String logSavedOne(String service) {
-    return 'Entretien enregistré. $service enregistré.';
+    return 'Entretien enregistré : $service.';
   }
 
   @override
@@ -1626,4 +1632,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mechChooseService => 'Choisir un service';
+
+  @override
+  String get commonOdometerHint => 'ex. 53 400';
+
+  @override
+  String get addYearHint => 'ex. 2016';
 }

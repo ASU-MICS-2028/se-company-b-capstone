@@ -189,7 +189,7 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
           key: const Key('manual_year_field'),
           label: context.l10n.vehicleModelYear,
           controller: _yearController,
-          hintText: 'e.g. 2016',
+          hintText: context.l10n.addYearHint,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (v) {

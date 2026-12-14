@@ -20,6 +20,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/localized_material_app.dart';
+import '../../../../helpers/phone_size.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   String? _token = 'test-token';
@@ -458,6 +459,7 @@ void main() {
   testWidgets('the reminders list reads in French with larger text', (
     tester,
   ) async {
+    usePhoneSize(tester);
     final overdue = ReminderEntity(
       ruleId: 'R02',
       serviceKey: 'tyre_rotation',
