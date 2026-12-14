@@ -106,6 +106,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get errorGeneric;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
+  /// No description provided for @comfortButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfort settings'**
+  String get comfortButtonLabel;
+
+  /// No description provided for @comfortSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the app comfortable'**
+  String get comfortSheetTitle;
+
+  /// No description provided for @comfortSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change these any time in Account.'**
+  String get comfortSheetSubtitle;
+
+  /// No description provided for @comfortLargerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger text'**
+  String get comfortLargerText;
+
+  /// No description provided for @comfortLargerTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes every word bigger'**
+  String get comfortLargerTextHint;
+
+  /// No description provided for @comfortHighContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get comfortHighContrast;
+
+  /// No description provided for @comfortHighContrastHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Darker text and stronger outlines'**
+  String get comfortHighContrastHint;
+
+  /// No description provided for @comfortReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read screens aloud'**
+  String get comfortReadAloud;
+
+  /// No description provided for @comfortReadAloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the speaker on any screen to hear it'**
+  String get comfortReadAloudHint;
+
+  /// No description provided for @comfortReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get comfortReduceMotion;
+
+  /// No description provided for @comfortReduceMotionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No animations, only messages'**
+  String get comfortReduceMotionHint;
+
+  /// No description provided for @comfortDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get comfortDarkMode;
+
+  /// No description provided for @comfortDarkModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier on the eyes at night'**
+  String get comfortDarkModeHint;
+
+  /// No description provided for @comfortLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get comfortLanguage;
+
+  /// No description provided for @comfortLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone setting'**
+  String get comfortLanguageSystem;
+
+  /// No description provided for @comfortLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get comfortLanguageEnglish;
+
+  /// No description provided for @comfortLanguageFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'Français'**
+  String get comfortLanguageFrench;
 }
 
 class _AppLocalizationsDelegate

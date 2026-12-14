@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../l10n/l10n.dart';
 import '../widgets/design_system.dart';
+import 'app_language.dart';
 import 'comfort_cubit.dart';
 import 'comfort_state.dart';
 
@@ -45,9 +47,9 @@ class ComfortChipButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Comfort settings',
+      label: context.l10n.comfortButtonLabel,
       child: Tooltip(
-        message: 'Comfort settings',
+        message: context.l10n.comfortButtonLabel,
         child: InkWell(
           onTap: () {
             HapticFeedback.selectionClick();
@@ -88,10 +90,7 @@ class ComfortChipButton extends StatelessWidget {
 
 /// Reusable card containing the comfort toggle rows (shared by A5 sheet & G4 Account).
 class ComfortSettingsCard extends StatelessWidget {
-  const ComfortSettingsCard({
-    super.key,
-    this.includeReadAloud = true,
-  });
+  const ComfortSettingsCard({super.key, this.includeReadAloud = true});
 
   final bool includeReadAloud;
 
@@ -101,35 +100,36 @@ class ComfortSettingsCard extends StatelessWidget {
     return BlocBuilder<ComfortCubit, ComfortState>(
       builder: (context, state) {
         final cubit = context.read<ComfortCubit>();
+        final l10n = context.l10n;
         final items = <_ComfortToggleItem>[
           _ComfortToggleItem(
-            title: 'Larger text',
-            subtitle: 'Makes every word bigger',
+            title: l10n.comfortLargerText,
+            subtitle: l10n.comfortLargerTextHint,
             value: state.largerText,
             onChanged: cubit.setLargerText,
           ),
           _ComfortToggleItem(
-            title: 'High contrast',
-            subtitle: 'Darker text and stronger outlines',
+            title: l10n.comfortHighContrast,
+            subtitle: l10n.comfortHighContrastHint,
             value: state.highContrast,
             onChanged: cubit.setHighContrast,
           ),
           if (includeReadAloud)
             _ComfortToggleItem(
-              title: 'Read screens aloud',
-              subtitle: 'Tap the speaker on any screen to hear it',
+              title: l10n.comfortReadAloud,
+              subtitle: l10n.comfortReadAloudHint,
               value: state.readAloud,
               onChanged: cubit.setReadAloud,
             ),
           _ComfortToggleItem(
-            title: 'Reduce motion',
-            subtitle: 'No animations, only messages',
+            title: l10n.comfortReduceMotion,
+            subtitle: l10n.comfortReduceMotionHint,
             value: state.reduceMotion,
             onChanged: cubit.setReduceMotion,
           ),
           _ComfortToggleItem(
-            title: 'Dark mode',
-            subtitle: 'Easier on the eyes at night',
+            title: l10n.comfortDarkMode,
+            subtitle: l10n.comfortDarkModeHint,
             value: state.darkMode,
             onChanged: cubit.setDarkMode,
           ),
@@ -146,6 +146,10 @@ class ComfortSettingsCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final item in items) _ComfortToggleRow(item: item),
+              _ComfortLanguageRow(
+                value: state.language,
+                onChanged: cubit.setLanguage,
+              ),
             ],
           ),
         );
@@ -194,17 +198,20 @@ class ComfortSettingsSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.base),
-              Text('Make the app comfortable', style: AppTypography.h1(c.ink)),
+              Text(
+                context.l10n.comfortSheetTitle,
+                style: AppTypography.h1(c.ink),
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Change these any time in Account.',
+                context.l10n.comfortSheetSubtitle,
                 style: AppTypography.small(c.muted),
               ),
               const SizedBox(height: AppSpacing.base),
               const ComfortSettingsCard(includeReadAloud: false),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: 'Done',
+                label: context.l10n.commonDone,
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -271,6 +278,53 @@ class _ComfortToggleRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ComfortLanguageRow extends StatelessWidget {
+  const _ComfortLanguageRow({required this.value, required this.onChanged});
+
+  final AppLanguage value;
+  final ValueChanged<AppLanguage> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final options = {
+      AppLanguage.system: l10n.comfortLanguageSystem,
+      AppLanguage.english: l10n.comfortLanguageEnglish,
+      AppLanguage.french: l10n.comfortLanguageFrench,
+    };
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.base,
+        vertical: 14,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.comfortLanguage, style: AppTypography.label(c.ink)),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final entry in options.entries)
+                ChoiceChip(
+                  label: Text(entry.value),
+                  selected: value == entry.key,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    onChanged(entry.key);
+                  },
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

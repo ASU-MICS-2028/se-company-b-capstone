@@ -159,6 +159,7 @@ class _AutoCareAppState extends State<AutoCareApp> with WidgetsBindingObserver {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: kSupportedLocales,
+            locale: comfort.language.locale,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(highContrast: comfort.highContrast),
             darkTheme: AppTheme.dark(highContrast: comfort.highContrast),

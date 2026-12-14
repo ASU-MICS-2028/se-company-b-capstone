@@ -1,5 +1,23 @@
 {
   "@@locale": "en",
   "appTitle": "Nkenten AutoCare",
-  "errorGeneric": "Something went wrong. Please try again."
+  "errorGeneric": "Something went wrong. Please try again.",
+  "commonDone": "Done",
+  "comfortButtonLabel": "Comfort settings",
+  "comfortSheetTitle": "Make the app comfortable",
+  "comfortSheetSubtitle": "Change these any time in Account.",
+  "comfortLargerText": "Larger text",
+  "comfortLargerTextHint": "Makes every word bigger",
+  "comfortHighContrast": "High contrast",
+  "comfortHighContrastHint": "Darker text and stronger outlines",
+  "comfortReadAloud": "Read screens aloud",
+  "comfortReadAloudHint": "Tap the speaker on any screen to hear it",
+  "comfortReduceMotion": "Reduce motion",
+  "comfortReduceMotionHint": "No animations, only messages",
+  "comfortDarkMode": "Dark mode",
+  "comfortDarkModeHint": "Easier on the eyes at night",
+  "comfortLanguage": "Language",
+  "comfortLanguageSystem": "Phone setting",
+  "comfortLanguageEnglish": "English",
+  "comfortLanguageFrench": "Français"
 }

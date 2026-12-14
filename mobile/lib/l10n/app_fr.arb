@@ -1,5 +1,23 @@
 {
   "@@locale": "fr",
   "appTitle": "Nkenten AutoCare",
-  "errorGeneric": "Une erreur s'est produite. Veuillez réessayer."
+  "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
+  "commonDone": "Terminé",
+  "comfortButtonLabel": "Réglages de confort",
+  "comfortSheetTitle": "Rendez l'application confortable",
+  "comfortSheetSubtitle": "Modifiez-les à tout moment dans Compte.",
+  "comfortLargerText": "Gros caractères",
+  "comfortLargerTextHint": "Agrandit tous les mots",
+  "comfortHighContrast": "Contraste élevé",
+  "comfortHighContrastHint": "Texte plus foncé et contours plus marqués",
+  "comfortReadAloud": "Lire les écrans à voix haute",
+  "comfortReadAloudHint": "Touchez le haut-parleur d'un écran pour l'écouter",
+  "comfortReduceMotion": "Réduire les animations",
+  "comfortReduceMotionHint": "Pas d'animations, seulement des messages",
+  "comfortDarkMode": "Mode sombre",
+  "comfortDarkModeHint": "Plus doux pour les yeux la nuit",
+  "comfortLanguage": "Langue",
+  "comfortLanguageSystem": "Réglage du téléphone",
+  "comfortLanguageEnglish": "English",
+  "comfortLanguageFrench": "Français"
 }
