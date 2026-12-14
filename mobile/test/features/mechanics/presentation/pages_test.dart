@@ -186,9 +186,13 @@ void main() {
 
     setUp(() => searchMechanics = _MockSearchMechanics());
 
-    Future<void> pumpResults(WidgetTester tester) async {
+    Future<void> pumpResults(
+      WidgetTester tester, {
+      Locale locale = const Locale('en'),
+    }) async {
       await tester.pumpWidget(
         localizedMaterialApp(
+          locale: locale,
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(
@@ -279,6 +283,41 @@ void main() {
         );
       },
     );
+
+    testWidgets('reads in French: headings, distances and availability', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      when(() => searchMechanics(any())).thenAnswer(
+        (_) async => Success(
+          SearchResults(
+            radiusKm: 10,
+            assessed: [
+              match(reportedAt: now.subtract(const Duration(hours: 2))),
+              match(
+                id: 'M02',
+                name: 'DEMO - Labone Brake & Tyre',
+                neighbourhood: 'Labone',
+                distanceKm: 1.7,
+                status: AvailabilityStatus.busy,
+                reportedAt: now.subtract(const Duration(hours: 3)),
+              ),
+            ],
+            notAssessed: const [],
+          ),
+        ),
+      );
+
+      await pumpResults(tester, locale: const Locale('fr'));
+
+      expect(find.text('Près de Osu · dans un rayon de 10 km'), findsOneWidget);
+      expect(find.text('MEILLEUR CHOIX'), findsOneWidget);
+      expect(find.text('Disponible · signalé il y a 2 h'), findsOneWidget);
+      expect(find.text('AUTRES OPTIONS'), findsOneWidget);
+      expect(find.text('Labone · environ 1,7 km'), findsOneWidget);
+      expect(find.text('Occupé · signalé il y a 3 h'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('F4: offers the next radius and searches wider', (
       tester,

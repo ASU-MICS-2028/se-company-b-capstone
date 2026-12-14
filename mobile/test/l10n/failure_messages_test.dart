@@ -85,4 +85,24 @@ void main() {
     );
     expect(failureMessage(fr, failure), contains('2027'));
   });
+
+  test('location failures are explained in French by code', () {
+    final frL10n = lookupAppLocalizations(const Locale('fr'));
+    expect(
+      failureMessage(
+        frL10n,
+        const LocationFailure('Location is off.', code: 'location_denied'),
+      ),
+      'Nkenten ne peut pas utiliser votre position. '
+      'Saisissez plutôt votre quartier.',
+    );
+    expect(
+      failureMessage(
+        frL10n,
+        const LocationFailure('Timed out.', code: 'location_timeout'),
+      ),
+      "Nous n'avons pas pu trouver votre position. "
+      'Saisissez plutôt votre quartier.',
+    );
+  });
 }

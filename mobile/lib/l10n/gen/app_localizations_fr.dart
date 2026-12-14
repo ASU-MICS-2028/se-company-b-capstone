@@ -1350,4 +1350,280 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyDiscard => 'Supprimer';
+
+  @override
+  String mechDistance(String place, String km) {
+    return '$place · environ $km km';
+  }
+
+  @override
+  String get mechJustNow => 'à l\'instant';
+
+  @override
+  String mechMinutesAgo(int minutes) {
+    return 'il y a $minutes min';
+  }
+
+  @override
+  String mechHoursAgo(int hours) {
+    return 'il y a $hours h';
+  }
+
+  @override
+  String mechDaysAgo(int days) {
+    return 'il y a $days jours';
+  }
+
+  @override
+  String get mechAvailable => 'Disponible';
+
+  @override
+  String get mechBusy => 'Occupé';
+
+  @override
+  String get mechUnavailable => 'Indisponible';
+
+  @override
+  String get mechAvailabilityUnknown => 'Disponibilité inconnue';
+
+  @override
+  String mechUnknownLastReport(String ago) {
+    return 'Disponibilité inconnue · dernier signalement $ago';
+  }
+
+  @override
+  String mechReported(String status, String ago) {
+    return '$status · signalé $ago';
+  }
+
+  @override
+  String mechNotChecked(int count, String service) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non vérifiés pour $service',
+      one: '$count non vérifié pour $service',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mechServiceArea(String place, String km) {
+    return '$place · intervient dans un rayon de $km km';
+  }
+
+  @override
+  String mechProfileAgo(String status, String ago) {
+    return '$status · $ago (pas une heure d\'arrivée)';
+  }
+
+  @override
+  String get mechUnknownCallFirst =>
+      'Disponibilité inconnue. Appelez avant de vous déplacer.';
+
+  @override
+  String mechAssessedBy(String date) {
+    return 'Évalué le $date par un évaluateur Nkenten.';
+  }
+
+  @override
+  String mechMoreSkills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres compétences, non vérifiées',
+      one: '$count autre compétence, non vérifiée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorLocationOff =>
+      'La localisation est désactivée sur votre téléphone. Saisissez plutôt votre quartier.';
+
+  @override
+  String get errorLocationDenied =>
+      'Nkenten ne peut pas utiliser votre position. Saisissez plutôt votre quartier.';
+
+  @override
+  String get errorLocationBlocked =>
+      'La localisation est bloquée pour Nkenten dans les réglages de votre téléphone. Saisissez plutôt votre quartier.';
+
+  @override
+  String get errorLocationNotFound =>
+      'Nous n\'avons pas pu trouver votre position. Saisissez plutôt votre quartier.';
+
+  @override
+  String get commonHide => 'Masquer';
+
+  @override
+  String get commonShow => 'Afficher';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonNotNow => 'Pas maintenant';
+
+  @override
+  String get mechYou => 'vous';
+
+  @override
+  String mechNearWithin(String origin, String km) {
+    return 'Près de $origin · dans un rayon de $km km';
+  }
+
+  @override
+  String get mechSearching => 'Recherche…';
+
+  @override
+  String mechUnknownNeighbourhood(String place) {
+    return 'Nous ne couvrons pas encore $place. Vouliez-vous dire l\'un de ces quartiers ?';
+  }
+
+  @override
+  String get mechBestMatch => 'MEILLEUR CHOIX';
+
+  @override
+  String get mechOtherOptions => 'AUTRES OPTIONS';
+
+  @override
+  String get mechNoAssessedHere => 'Pas encore de mécanicien évalué ici';
+
+  @override
+  String get mechAllUnavailableTitle =>
+      'Les mécaniciens à proximité sont actuellement indisponibles';
+
+  @override
+  String get mechChangeSearch => 'Changer de service ou de zone';
+
+  @override
+  String mechNoneWithin(String km, String origin) {
+    return 'Aucun mécanicien vérifié à moins de $km km de $origin.';
+  }
+
+  @override
+  String mechSearchWithinKm(String km) {
+    return 'Chercher dans un rayon de $km km';
+  }
+
+  @override
+  String get mechAllUnavailableBody =>
+      'Les mécaniciens vérifiés à proximité se sont déclarés indisponibles.';
+
+  @override
+  String get mechIncludeUnavailable => 'Inclure les indisponibles';
+
+  @override
+  String get mechWidest => '40 km est le rayon de recherche maximal.';
+
+  @override
+  String mechNotCheckedForHeading(String service) {
+    return 'NON VÉRIFIÉS POUR $service';
+  }
+
+  @override
+  String get mechSkillsNotChecked =>
+      'Nkenten n\'a pas vérifié ces compétences.';
+
+  @override
+  String get mechLoading => 'Chargement du mécanicien…';
+
+  @override
+  String get mechBackToResults => 'Retour aux résultats';
+
+  @override
+  String get mechCheckedByNkentenHeading => 'VÉRIFIÉ PAR NKENTEN';
+
+  @override
+  String get mechSkillsNotCheckedYet =>
+      'Nkenten n\'a pas encore vérifié les compétences de ce mécanicien.';
+
+  @override
+  String get mechChecked => 'Vérifié';
+
+  @override
+  String get mechContactGarage => 'Contacter ce garage';
+
+  @override
+  String get mechNotCheckedYet => 'Pas encore vérifié par Nkenten';
+
+  @override
+  String get mechListingUnavailable => 'Cette fiche n\'est pas disponible';
+
+  @override
+  String get mechUnderReview =>
+      'Elle est peut-être en cours de vérification. Choisissez un autre mécanicien.';
+
+  @override
+  String get mechMechanic => 'Mécanicien';
+
+  @override
+  String get mechLoadingServices => 'Chargement des services…';
+
+  @override
+  String get mechServicesLoadError => 'Impossible de charger les services.';
+
+  @override
+  String get mechWeList =>
+      'Nous listons les mécaniciens dont Nkenten a vérifié les compétences en personne.';
+
+  @override
+  String get mechSearchWithin => 'Chercher dans un rayon de';
+
+  @override
+  String get mechSearch => 'Rechercher';
+
+  @override
+  String get mechFindingLocation => 'Recherche de votre position…';
+
+  @override
+  String get mechUseMyLocationInstead => 'Utiliser plutôt ma position';
+
+  @override
+  String get mechNotCheckedByNkenten => 'Non vérifié par Nkenten';
+
+  @override
+  String mechContactName(String name) {
+    return 'Contacter $name';
+  }
+
+  @override
+  String get mechDemoContact =>
+      'Garage de démonstration, inventé pour les tests. Dans l\'application réelle, vous appelleriez ou enverriez un message d\'ici. Aucun appel ni message n\'est envoyé.';
+
+  @override
+  String get mechNoContactDetails =>
+      'Les coordonnées de ce garage ne sont pas encore dans l\'application.';
+
+  @override
+  String get mechLocationTitle =>
+      'Utiliser votre position pour cette recherche ?';
+
+  @override
+  String get mechLocationBody =>
+      'Utilisée une seule fois pour cette recherche. Jamais enregistrée ni partagée.';
+
+  @override
+  String get mechUseMyLocation => 'Utiliser ma position';
+
+  @override
+  String get mechNeighbourhood => 'Quartier';
+
+  @override
+  String get mechNeighbourhoodHint => 'ex. Osu';
+
+  @override
+  String get mechWhatDoYouNeed => 'De quoi avez-vous besoin ?';
+
+  @override
+  String mechWhatDoYouNeedValue(String value) {
+    return 'De quoi avez-vous besoin ? $value';
+  }
+
+  @override
+  String get mechNotSearchableYet => 'Pas encore disponible à la recherche';
+
+  @override
+  String get mechChooseService => 'Choisir un service';
 }

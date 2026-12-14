@@ -62,7 +62,7 @@ void main() {
       ).thenAnswer((_) async => const Err(NetworkFailure('offline'))),
       build: cubit,
       act: (c) => c.load(),
-      expect: () => [const MechanicProfileError('offline')],
+      expect: () => [const MechanicProfileError(NetworkFailure('offline'))],
     );
   });
 

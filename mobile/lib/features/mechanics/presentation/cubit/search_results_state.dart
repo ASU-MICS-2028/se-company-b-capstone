@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/error/failures.dart';
+
 import '../../domain/entities/search_query.dart';
 import '../../domain/entities/search_results.dart';
 
@@ -30,19 +32,18 @@ final class SearchResultsLoaded extends SearchResultsState {
 final class SearchResultsError extends SearchResultsState {
   const SearchResultsError(
     super.query,
-    this.message, {
-    this.code,
+    this.failure, {
     this.suggestions = const [],
   });
 
-  final String message;
+  final Failure failure;
 
   /// Server error code, e.g. `unknown_neighbourhood`.
-  final String? code;
+  String? get code => failure.code;
 
   /// For `unknown_neighbourhood`: supported names to try instead (F6).
   final List<String> suggestions;
 
   @override
-  List<Object?> get props => [query, message, code, suggestions];
+  List<Object?> get props => [query, failure, suggestions];
 }

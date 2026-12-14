@@ -2326,6 +2326,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get historyDiscard;
+
+  /// No description provided for @mechDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · about {km} km'**
+  String mechDistance(String place, String km);
+
+  /// No description provided for @mechJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get mechJustNow;
+
+  /// No description provided for @mechMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String mechMinutesAgo(int minutes);
+
+  /// No description provided for @mechHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h ago'**
+  String mechHoursAgo(int hours);
+
+  /// No description provided for @mechDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days ago'**
+  String mechDaysAgo(int days);
+
+  /// No description provided for @mechAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get mechAvailable;
+
+  /// No description provided for @mechBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy'**
+  String get mechBusy;
+
+  /// No description provided for @mechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get mechUnavailable;
+
+  /// No description provided for @mechAvailabilityUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability unknown'**
+  String get mechAvailabilityUnknown;
+
+  /// No description provided for @mechUnknownLastReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability unknown · last report {ago}'**
+  String mechUnknownLastReport(String ago);
+
+  /// No description provided for @mechReported.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · reported {ago}'**
+  String mechReported(String status, String ago);
+
+  /// No description provided for @mechNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} not checked for {service}}}'**
+  String mechNotChecked(int count, String service);
+
+  /// No description provided for @mechServiceArea.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · works within {km} km'**
+  String mechServiceArea(String place, String km);
+
+  /// No description provided for @mechProfileAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · {ago} (not an arrival time)'**
+  String mechProfileAgo(String status, String ago);
+
+  /// No description provided for @mechUnknownCallFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability unknown. Call before you go.'**
+  String get mechUnknownCallFirst;
+
+  /// No description provided for @mechAssessedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessed {date} by a Nkenten assessor.'**
+  String mechAssessedBy(String date);
+
+  /// No description provided for @mechMoreSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more skill, not checked} other{{count} more skills, not checked}}'**
+  String mechMoreSkills(int count);
+
+  /// No description provided for @errorLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on your phone. Type your neighbourhood instead.'**
+  String get errorLocationOff;
+
+  /// No description provided for @errorLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nkenten can\'t use your location. Type your neighbourhood instead.'**
+  String get errorLocationDenied;
+
+  /// No description provided for @errorLocationBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is blocked for Nkenten in your phone settings. Type your neighbourhood instead.'**
+  String get errorLocationBlocked;
+
+  /// No description provided for @errorLocationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find your location. Type your neighbourhood instead.'**
+  String get errorLocationNotFound;
+
+  /// No description provided for @commonHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get commonHide;
+
+  /// No description provided for @commonShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get commonShow;
+
+  /// No description provided for @commonOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// No description provided for @commonNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get commonNotNow;
+
+  /// No description provided for @mechYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get mechYou;
+
+  /// No description provided for @mechNearWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Near {origin} · within {km} km'**
+  String mechNearWithin(String origin, String km);
+
+  /// No description provided for @mechSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get mechSearching;
+
+  /// No description provided for @mechUnknownNeighbourhood.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t cover {place} yet. Did you mean one of these?'**
+  String mechUnknownNeighbourhood(String place);
+
+  /// No description provided for @mechBestMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'BEST MATCH'**
+  String get mechBestMatch;
+
+  /// No description provided for @mechOtherOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'OTHER OPTIONS'**
+  String get mechOtherOptions;
+
+  /// No description provided for @mechNoAssessedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No assessed mechanics here yet'**
+  String get mechNoAssessedHere;
+
+  /// No description provided for @mechAllUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanics nearby are currently unavailable'**
+  String get mechAllUnavailableTitle;
+
+  /// No description provided for @mechChangeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Change service or area'**
+  String get mechChangeSearch;
+
+  /// No description provided for @mechNoneWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'No checked mechanic within {km} km of {origin}.'**
+  String mechNoneWithin(String km, String origin);
+
+  /// No description provided for @mechSearchWithinKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Search within {km} km'**
+  String mechSearchWithinKm(String km);
+
+  /// No description provided for @mechAllUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked mechanics nearby reported they are unavailable.'**
+  String get mechAllUnavailableBody;
+
+  /// No description provided for @mechIncludeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Include unavailable'**
+  String get mechIncludeUnavailable;
+
+  /// No description provided for @mechWidest.
+  ///
+  /// In en, this message translates to:
+  /// **'40 km is the widest search.'**
+  String get mechWidest;
+
+  /// No description provided for @mechNotCheckedForHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'NOT CHECKED FOR {service}'**
+  String mechNotCheckedForHeading(String service);
+
+  /// No description provided for @mechSkillsNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Nkenten hasn\'t checked these skills.'**
+  String get mechSkillsNotChecked;
+
+  /// No description provided for @mechLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading mechanic…'**
+  String get mechLoading;
+
+  /// No description provided for @mechBackToResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to results'**
+  String get mechBackToResults;
+
+  /// No description provided for @mechCheckedByNkentenHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'CHECKED BY NKENTEN'**
+  String get mechCheckedByNkentenHeading;
+
+  /// No description provided for @mechSkillsNotCheckedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nkenten hasn\'t checked this mechanic\'s skills yet.'**
+  String get mechSkillsNotCheckedYet;
+
+  /// No description provided for @mechChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get mechChecked;
+
+  /// No description provided for @mechContactGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact this garage'**
+  String get mechContactGarage;
+
+  /// No description provided for @mechNotCheckedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked by Nkenten yet'**
+  String get mechNotCheckedYet;
+
+  /// No description provided for @mechListingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing isn\'t available'**
+  String get mechListingUnavailable;
+
+  /// No description provided for @mechUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'It may be under review. Pick another mechanic.'**
+  String get mechUnderReview;
+
+  /// No description provided for @mechMechanic.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanic'**
+  String get mechMechanic;
+
+  /// No description provided for @mechLoadingServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading services…'**
+  String get mechLoadingServices;
+
+  /// No description provided for @mechServicesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load services.'**
+  String get mechServicesLoadError;
+
+  /// No description provided for @mechWeList.
+  ///
+  /// In en, this message translates to:
+  /// **'We list mechanics whose skills Nkenten has checked in person.'**
+  String get mechWeList;
+
+  /// No description provided for @mechSearchWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Search within'**
+  String get mechSearchWithin;
+
+  /// No description provided for @mechSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get mechSearch;
+
+  /// No description provided for @mechFindingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get mechFindingLocation;
+
+  /// No description provided for @mechUseMyLocationInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location instead'**
+  String get mechUseMyLocationInstead;
+
+  /// No description provided for @mechNotCheckedByNkenten.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked by Nkenten'**
+  String get mechNotCheckedByNkenten;
+
+  /// No description provided for @mechContactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact {name}'**
+  String mechContactName(String name);
+
+  /// No description provided for @mechDemoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.'**
+  String get mechDemoContact;
+
+  /// No description provided for @mechNoContactDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details for this garage aren\'t in the app yet.'**
+  String get mechNoContactDetails;
+
+  /// No description provided for @mechLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your location for this search?'**
+  String get mechLocationTitle;
+
+  /// No description provided for @mechLocationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Used once for this search. Never saved or shared.'**
+  String get mechLocationBody;
+
+  /// No description provided for @mechUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get mechUseMyLocation;
+
+  /// No description provided for @mechNeighbourhood.
+  ///
+  /// In en, this message translates to:
+  /// **'Neighbourhood'**
+  String get mechNeighbourhood;
+
+  /// No description provided for @mechNeighbourhoodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Osu'**
+  String get mechNeighbourhoodHint;
+
+  /// No description provided for @mechWhatDoYouNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you need?'**
+  String get mechWhatDoYouNeed;
+
+  /// No description provided for @mechWhatDoYouNeedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you need? {value}'**
+  String mechWhatDoYouNeedValue(String value);
+
+  /// No description provided for @mechNotSearchableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available to search yet'**
+  String get mechNotSearchableYet;
+
+  /// No description provided for @mechChooseService.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a service'**
+  String get mechChooseService;
 }
 
 class _AppLocalizationsDelegate

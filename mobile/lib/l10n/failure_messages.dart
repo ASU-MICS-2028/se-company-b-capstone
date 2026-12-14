@@ -31,6 +31,10 @@ String failureMessage(AppLocalizations l10n, Failure failure) {
     'year_out_of_range' => _yearOutOfRange(l10n, failure),
     'snooze_date_in_past' => l10n.errorSnoozeDateInPast,
     'missing_dashboard_code' => l10n.errorMissingDashboardCode,
+    'location_off' => l10n.errorLocationOff,
+    'location_denied' => l10n.errorLocationDenied,
+    'location_blocked' => l10n.errorLocationBlocked,
+    'location_timeout' || 'location_error' => l10n.errorLocationNotFound,
     _ => l10n.errorGeneric,
   };
 }

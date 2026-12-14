@@ -775,5 +775,223 @@
   },
   "historyNeedsConfirmation": "This saved reading needs your confirmation before syncing.",
   "historyChangeReading": "Change reading",
-  "historyDiscard": "Discard"
+  "historyDiscard": "Discard",
+  "mechDistance": "{place} · about {km} km",
+  "@mechDistance": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mechJustNow": "just now",
+  "mechMinutesAgo": "{minutes} min ago",
+  "@mechMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mechHoursAgo": "{hours} h ago",
+  "@mechHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "mechDaysAgo": "{days} days ago",
+  "@mechDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "mechAvailable": "Available",
+  "mechBusy": "Busy",
+  "mechUnavailable": "Unavailable",
+  "mechAvailabilityUnknown": "Availability unknown",
+  "mechUnknownLastReport": "Availability unknown · last report {ago}",
+  "@mechUnknownLastReport": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mechReported": "{status} · reported {ago}",
+  "@mechReported": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mechNotChecked": "{count, plural, other{{count} not checked for {service}}}",
+  "@mechNotChecked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "mechServiceArea": "{place} · works within {km} km",
+  "@mechServiceArea": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mechProfileAgo": "{status} · {ago} (not an arrival time)",
+  "@mechProfileAgo": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mechUnknownCallFirst": "Availability unknown. Call before you go.",
+  "mechAssessedBy": "Assessed {date} by a Nkenten assessor.",
+  "@mechAssessedBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mechMoreSkills": "{count, plural, =1{1 more skill, not checked} other{{count} more skills, not checked}}",
+  "@mechMoreSkills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLocationOff": "Location is turned off on your phone. Type your neighbourhood instead.",
+  "errorLocationDenied": "Nkenten can't use your location. Type your neighbourhood instead.",
+  "errorLocationBlocked": "Location is blocked for Nkenten in your phone settings. Type your neighbourhood instead.",
+  "errorLocationNotFound": "We couldn't find your location. Type your neighbourhood instead.",
+  "commonHide": "Hide",
+  "commonShow": "Show",
+  "commonOk": "OK",
+  "commonNotNow": "Not now",
+  "mechYou": "you",
+  "mechNearWithin": "Near {origin} · within {km} km",
+  "@mechNearWithin": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mechSearching": "Searching…",
+  "mechUnknownNeighbourhood": "We don't cover {place} yet. Did you mean one of these?",
+  "@mechUnknownNeighbourhood": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "mechBestMatch": "BEST MATCH",
+  "mechOtherOptions": "OTHER OPTIONS",
+  "mechNoAssessedHere": "No assessed mechanics here yet",
+  "mechAllUnavailableTitle": "Mechanics nearby are currently unavailable",
+  "mechChangeSearch": "Change service or area",
+  "mechNoneWithin": "No checked mechanic within {km} km of {origin}.",
+  "@mechNoneWithin": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "mechSearchWithinKm": "Search within {km} km",
+  "@mechSearchWithinKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mechAllUnavailableBody": "Checked mechanics nearby reported they are unavailable.",
+  "mechIncludeUnavailable": "Include unavailable",
+  "mechWidest": "40 km is the widest search.",
+  "mechNotCheckedForHeading": "NOT CHECKED FOR {service}",
+  "@mechNotCheckedForHeading": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "mechSkillsNotChecked": "Nkenten hasn't checked these skills.",
+  "mechLoading": "Loading mechanic…",
+  "mechBackToResults": "Back to results",
+  "mechCheckedByNkentenHeading": "CHECKED BY NKENTEN",
+  "mechSkillsNotCheckedYet": "Nkenten hasn't checked this mechanic's skills yet.",
+  "mechChecked": "Checked",
+  "mechContactGarage": "Contact this garage",
+  "mechNotCheckedYet": "Not checked by Nkenten yet",
+  "mechListingUnavailable": "This listing isn't available",
+  "mechUnderReview": "It may be under review. Pick another mechanic.",
+  "mechMechanic": "Mechanic",
+  "mechLoadingServices": "Loading services…",
+  "mechServicesLoadError": "Could not load services.",
+  "mechWeList": "We list mechanics whose skills Nkenten has checked in person.",
+  "mechSearchWithin": "Search within",
+  "mechSearch": "Search",
+  "mechFindingLocation": "Finding your location…",
+  "mechUseMyLocationInstead": "Use my location instead",
+  "mechNotCheckedByNkenten": "Not checked by Nkenten",
+  "mechContactName": "Contact {name}",
+  "@mechContactName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mechDemoContact": "Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.",
+  "mechNoContactDetails": "Contact details for this garage aren't in the app yet.",
+  "mechLocationTitle": "Use your location for this search?",
+  "mechLocationBody": "Used once for this search. Never saved or shared.",
+  "mechUseMyLocation": "Use my location",
+  "mechNeighbourhood": "Neighbourhood",
+  "mechNeighbourhoodHint": "e.g. Osu",
+  "mechWhatDoYouNeed": "What do you need?",
+  "mechWhatDoYouNeedValue": "What do you need? {value}",
+  "@mechWhatDoYouNeedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mechNotSearchableYet": "Not available to search yet",
+  "mechChooseService": "Choose a service"
 }

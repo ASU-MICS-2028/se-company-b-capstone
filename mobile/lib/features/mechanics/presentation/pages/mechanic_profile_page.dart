@@ -5,17 +5,20 @@ import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/availability.dart';
 import '../../domain/entities/mechanic_profile.dart';
 import '../../domain/mechanic_display.dart';
+import '../utils/mechanic_text.dart';
 import '../cubit/mechanic_profile_cubit.dart';
 import '../cubit/mechanic_profile_state.dart';
 import '../widgets/contact_sheet.dart';
 import '../widgets/not_checked_section.dart' show verificationTag;
+import '../../../../l10n/failure_messages.dart';
+import '../../../../l10n/l10n.dart';
 
 /// F7 · Mechanic profile, F8 · Contact (sheet), F9 · Not available,
 /// F10 · Availability unknown (US-11).
 class MechanicProfilePage extends StatelessWidget {
   const MechanicProfilePage({super.key, this.onBack, this.now});
 
-  /// Back to results (also F9's "Back to results").
+  /// Back to results (also F9's context.l10n.mechBackToResults).
   final VoidCallback? onBack;
 
   /// For tests; defaults to the current time.
@@ -33,20 +36,23 @@ class MechanicProfilePage extends StatelessWidget {
               _Header(onBack: back),
               const SizedBox(height: 14),
               ...switch (state) {
-                MechanicProfileLoading() => const [
+                MechanicProfileLoading() => [
                   SizedBox(height: AppSpacing.xxl),
-                  AppLoadingIndicator(message: 'Loading mechanic…'),
+                  AppLoadingIndicator(message: context.l10n.mechLoading),
                 ],
-                MechanicProfileError(:final message) => [
+                MechanicProfileError(:final failure) => [
                   AppErrorBanner(
-                    message: message,
+                    message: failureMessage(context.l10n, failure),
                     onRetry: context.read<MechanicProfileCubit>().load,
                   ),
                 ],
                 MechanicProfileNotAvailable() => [
                   const _NotAvailableCard(),
                   const SizedBox(height: 14),
-                  AppButton(label: 'Back to results', onPressed: back),
+                  AppButton(
+                    label: context.l10n.mechBackToResults,
+                    onPressed: back,
+                  ),
                 ],
                 MechanicProfileLoaded(:final profile) => _profile(
                   context,
@@ -73,12 +79,12 @@ class MechanicProfilePage extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 14),
-      const _Overline('CHECKED BY NKENTEN'),
+      _Overline(context.l10n.mechCheckedByNkentenHeading),
       const SizedBox(height: 14),
       _Card(
         child: profile.assessedServices.isEmpty
             ? Text(
-                "Nkenten hasn't checked this mechanic's skills yet.",
+                context.l10n.mechSkillsNotCheckedYet,
                 style: AppTypography.small(c.muted),
               )
             : Column(
@@ -91,7 +97,7 @@ class MechanicProfilePage extends StatelessWidget {
                           Icons.check,
                           size: 16,
                           color: c.ok,
-                          semanticLabel: 'Checked',
+                          semanticLabel: context.l10n.mechChecked,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -106,7 +112,7 @@ class MechanicProfilePage extends StatelessWidget {
                   ],
                   if (profile.assessedOn != null)
                     Text(
-                      assessedByLine(profile.assessedOn!),
+                      assessedByLine(context.l10n, profile.assessedOn!),
                       style: AppTypography.caption(c.muted),
                     ),
                 ],
@@ -182,6 +188,7 @@ class _SummaryCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       serviceAreaLine(
+                        context.l10n,
                         profile.neighbourhood,
                         profile.serviceRadiusKm,
                       ),
@@ -208,14 +215,21 @@ class _SummaryCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  profileAvailabilityLine(profile.availability, now),
+                  profileAvailabilityLine(
+                    context.l10n,
+                    profile.availability,
+                    now,
+                  ),
                   style: AppTypography.caption(c.muted),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          AppButton(label: 'Contact this garage', onPressed: onContact),
+          AppButton(
+            label: context.l10n.mechContactGarage,
+            onPressed: onContact,
+          ),
         ],
       ),
     );
@@ -257,12 +271,12 @@ class _SelfReportedSectionState extends State<_SelfReportedSection> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          moreSkillsLabel(widget.services.length),
+                          moreSkillsLabel(context.l10n, widget.services.length),
                           style: AppTypography.label(c.ink),
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          'Not checked by Nkenten yet',
+                          context.l10n.mechNotCheckedYet,
                           style: AppTypography.caption(c.muted),
                         ),
                       ],
@@ -271,7 +285,9 @@ class _SelfReportedSectionState extends State<_SelfReportedSection> {
                   Icon(
                     _expanded ? Icons.expand_less : Icons.expand_more,
                     color: c.ink,
-                    semanticLabel: _expanded ? 'Hide' : 'Show',
+                    semanticLabel: _expanded
+                        ? context.l10n.commonHide
+                        : context.l10n.commonShow,
                   ),
                 ],
               ),
@@ -309,13 +325,13 @@ class _NotAvailableCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            "This listing isn't available",
+            context.l10n.mechListingUnavailable,
             textAlign: TextAlign.center,
             style: AppTypography.h2(c.ink),
           ),
           const SizedBox(height: 10),
           Text(
-            'It may be under review. Pick another mechanic.',
+            context.l10n.mechUnderReview,
             textAlign: TextAlign.center,
             style: AppTypography.small(c.muted),
           ),
@@ -340,12 +356,12 @@ class _Header extends StatelessWidget {
           shape: const CircleBorder(),
           child: IconButton(
             onPressed: onBack,
-            tooltip: 'Back',
+            tooltip: context.l10n.commonBack,
             icon: Icon(Icons.chevron_left, color: c.ink),
           ),
         ),
         const SizedBox(width: AppSpacing.md),
-        Text('Mechanic', style: AppTypography.label(c.ink)),
+        Text(context.l10n.mechMechanic, style: AppTypography.label(c.ink)),
       ],
     );
   }
