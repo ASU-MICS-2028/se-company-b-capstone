@@ -38,7 +38,7 @@ C4Context
 
   System_Ext(manuals, "Manufacturer maintenance guides", "Toyota US and Honda Canada schedules. Curated into the rule seed, not called at runtime.")
   System_Ext(geo, "Phone location services", "Optional, consent-based device location.")
-  System_Ext(sms, "SMS / WhatsApp gateway (future)", "Reminder notifications and mechanic contact. Not in MVP.")
+  System_Ext(kit, "Shared class toolkit", "kit.mesorablocks.online. SMS (Nalo) and file storage (Cloudflare R2) behind one app id and secret.")
   System_Ext(maps, "Maps / geocoding service (future)", "Map view and address lookup. MVP uses a fixed neighbourhood list.")
 
   Rel(driver, autocare, "Uses the Flutter app", "iOS / Android, HTTPS")
@@ -46,7 +46,7 @@ C4Context
   Rel(mechanic, autocare, "Is listed in; contacted via demo dialog", "")
   Rel(autocare, geo, "App requests location after user action", "iOS / Android location API")
   Rel(manuals, autocare, "Thresholds and sources, curated by G&I", "Seed JSON")
-  Rel(autocare, sms, "Sends reminders (future)", "HTTPS API")
+  Rel(autocare, kit, "Sends job SMS, stores car photos", "HTTPS API, X-App-Secret")
   Rel(autocare, maps, "Geocodes, shows maps (future)", "HTTPS API")
 ```
 
