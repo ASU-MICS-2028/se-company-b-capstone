@@ -7,6 +7,7 @@ import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/storage/token_storage.dart';
+import 'package:autocare_mobile/core/widgets/design_system.dart';
 import 'package:autocare_mobile/features/auth/domain/entities/auth_session_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
@@ -117,6 +118,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Get started'), findsOneWidget);
+    // A plain button: nothing on Welcome suggests a slide (#189).
+    expect(
+      find.ancestor(
+        of: find.text('Get started'),
+        matching: find.byType(AppButton),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('›››'), findsNothing);
 
     await tester.tap(find.text('Aa'));
     await tester.pumpAndSettle();

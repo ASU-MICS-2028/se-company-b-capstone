@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/comfort/comfort_settings_sheet.dart';
 import '../../../../core/widgets/design_system.dart';
-import '../widgets/slide_to_start.dart';
 
 /// A0 · Welcome screen (Figma `48:68`).
 class WelcomePage extends StatelessWidget {
@@ -91,9 +90,9 @@ class WelcomePage extends StatelessWidget {
                             ),
                             const Spacer(),
                             const SizedBox(height: AppSpacing.xl),
-                            SlideToStart(
+                            AppButton(
                               label: 'Get started',
-                              onCompleted: () => context.push(AppRoutes.signup),
+                              onPressed: () => context.push(AppRoutes.signup),
                             ),
                             const SizedBox(height: AppSpacing.base),
                             Center(
