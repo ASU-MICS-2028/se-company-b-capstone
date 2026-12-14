@@ -40,3 +40,8 @@ class ValidationFailure extends Failure {
 class CacheFailure extends Failure {
   const CacheFailure(super.message);
 }
+
+/// The phone's location could not be used: off, denied, or not found in time.
+class LocationFailure extends Failure {
+  const LocationFailure(super.message, {super.code});
+}

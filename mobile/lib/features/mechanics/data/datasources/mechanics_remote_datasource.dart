@@ -1,4 +1,5 @@
 import '../../../../core/network/api_client.dart';
+import '../../domain/entities/mechanic_profile.dart';
 import '../../domain/entities/search_query.dart';
 import '../../domain/entities/search_results.dart';
 import '../../domain/entities/service_category.dart';
@@ -10,6 +11,8 @@ abstract interface class MechanicsRemoteDataSource {
   Future<List<String>> fetchNeighbourhoods();
 
   Future<SearchResults> search(SearchQuery query);
+
+  Future<MechanicProfile> fetchProfile(String mechanicId);
 }
 
 class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
@@ -39,10 +42,25 @@ class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
       '/api/v1/mechanics/search',
       queryParameters: {
         'service': query.serviceId,
-        'neighbourhood': query.neighbourhood,
+        // Exactly one origin. Three decimals (about 100 m) is plenty for
+        // matching by the kilometre, and shares less.
+        if (query.location case final at?) ...{
+          'lat': at.lat.toStringAsFixed(3),
+          'lng': at.lng.toStringAsFixed(3),
+        } else
+          'neighbourhood': query.neighbourhood,
         'radius_km': '${query.radiusKm}',
+        if (query.includeUnavailable) 'include_unavailable': 'true',
       },
     );
     return searchResultsFromJson(json);
+  }
+
+  @override
+  Future<MechanicProfile> fetchProfile(String mechanicId) async {
+    final json = await _apiClient.getJson(
+      '/api/v1/mechanics/${Uri.encodeComponent(mechanicId)}',
+    );
+    return mechanicProfileFromJson(json);
   }
 }

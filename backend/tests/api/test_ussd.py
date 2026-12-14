@@ -87,7 +87,7 @@ def test_brakes_in_osu_lists_checked_mechanics_then_details(client, db):
     assert "1. DEMO Kojo Auto Works 0km\n" in results["message"]  # available: no flag
     detail = screen(client, *osu, "1")
     assert detail["end"] is True
-    assert detail["message"].startswith("DEMO Kojo Auto Works\nOsu, 0 km\nAvailable now")
+    assert detail["message"].startswith("DEMO Kojo Auto Works\nOsu, 0 km\nAvailable, reported ")
     assert "no call or SMS is sent" in detail["message"]
 
 
@@ -105,7 +105,9 @@ def test_search_widens_to_20_km(client, db):
 def test_nothing_nearby_ends_politely(client, db):
     # Gearbox is only assessed at East Legon; Kasoa is more than 40 km away.
     body = screen(client, *area_path(client, "8", "Kasoa"))
-    assert body["end"] is True and "No checked mechanic" in body["message"]
+    assert body["end"] is True
+    assert body["message"].startswith("No assessed ")
+    assert " mechanics within 40 km yet" in body["message"]
 
 
 @pytest.mark.parametrize("path", [["99"], ["1", "9"], ["1", "1", "7"], ["x"]])

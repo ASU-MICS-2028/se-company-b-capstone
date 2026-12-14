@@ -9,6 +9,7 @@ from app.core import errors, log_redaction
 from app.core.config import get_settings
 from app.core.db import DbSession
 from app.modules.auth.router import router as auth_router
+from app.modules.job_requests.router import router as job_requests_router
 from app.modules.mechanics.router import admin as admin_router
 from app.modules.mechanics.router import router as mechanics_router
 from app.modules.reminders.router import prompts as minder_prompts_router
@@ -32,6 +33,7 @@ for r in (
     reminders_router,
     minder_prompts_router,
     mechanics_router,
+    job_requests_router,
     admin_router,
     ussd_router,
 ):

@@ -29,7 +29,7 @@ SERVICES: tuple[tuple[str, str], ...] = (
 )
 
 AVAILABILITY = {
-    "available": "Available now",
+    "available": "Available",
     "busy": "Busy",
     "unavailable": "Unavailable",
     "unknown": "Availability unknown",
@@ -44,11 +44,12 @@ class Found:
     neighbourhood: str
     distance_km: float
     availability: str
+    reported_ago: str | None
     assessed_on: str | None
     is_demo: bool
 
 
-Finder = Callable[[str, str], tuple[int, list[Found]]]  # (service, area) -> (radius, matches)
+Finder = Callable[[str, str], tuple[int, list[Found], str | None]]
 
 
 def screen(path: Sequence[str], areas: Sequence[str], find: Finder) -> tuple[str, bool]:
@@ -60,7 +61,7 @@ def screen(path: Sequence[str], areas: Sequence[str], find: Finder) -> tuple[str
     service = _pick(path[0], len(SERVICES))
     if service is None:
         return "Invalid choice. Dial again to start over.", True
-    service_id, service_label = SERVICES[service]
+    service_id, _ = SERVICES[service]
 
     # Area pages: each "0" moves to the next page; the first other key picks an area.
     page, rest = 0, list(path[1:])
@@ -79,13 +80,12 @@ def screen(path: Sequence[str], areas: Sequence[str], find: Finder) -> tuple[str
         return "Invalid choice. Dial again to start over.", True
     area_name = on_page[area]
 
-    radius, found = find(service_id, area_name)
+    radius, found, message = find(service_id, area_name)
     found = found[:SHOWN]
     if not found:
-        return (
-            f"No checked mechanic for {service_label.lower()} within 40 km of {area_name} yet. "
-            "Try a nearby area."
-        ), True
+        message = message or "No assessed mechanics here yet"
+        hint = " Try a nearby area."
+        return (message + hint if len(message + hint) <= MAX_CHARS else message), True
 
     if len(rest) == 1:
         lines = [f"{i}. {_line(m)}" for i, m in enumerate(found, 1)]
@@ -114,11 +114,11 @@ def _line(m: Found) -> str:
 
 
 def _detail(m: Found) -> str:
-    lines = [
-        _short(m.name),
-        f"{m.neighbourhood}, {m.distance_km:g} km",
-        AVAILABILITY.get(m.availability, AVAILABILITY["unknown"]),
-    ]
+    availability = AVAILABILITY.get(m.availability, AVAILABILITY["unknown"])
+    if m.reported_ago:
+        label = "last report" if m.availability == "unknown" else "reported"
+        availability = f"{availability}, {label} {m.reported_ago}"
+    lines = [_short(m.name), f"{m.neighbourhood}, {m.distance_km:g} km", availability]
     if m.assessed_on:
         lines.append(f"Checked by Nkenten {m.assessed_on}")
     lines.append(

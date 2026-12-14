@@ -47,6 +47,14 @@ class MechanicMatch extends Equatable {
   ];
 }
 
+/// The server's wording when checked mechanics exist but all reported
+/// unavailable (`MSG_ALL_UNAVAILABLE` in backend matching.py, agreed on #33).
+///
+/// `hidden_unavailable` also counts unchecked mechanics, so it can't tell
+/// this case apart from F5. The message is the only reliable signal until
+/// the API sends a checked-only count.
+const allUnavailableMessage = 'Mechanics nearby are currently unavailable';
+
 /// `GET /mechanics/search` (US-08, US-10).
 class SearchResults extends Equatable {
   const SearchResults({
@@ -74,6 +82,10 @@ class SearchResults extends Equatable {
 
   /// Agreed empty-result wording (#33). Shown as-is.
   final String? message;
+
+  /// Checked mechanics matched, but every one reported unavailable.
+  bool get allCheckedUnavailable =>
+      assessed.isEmpty && message == allUnavailableMessage;
 
   @override
   List<Object?> get props => [

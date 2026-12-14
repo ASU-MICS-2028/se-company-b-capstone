@@ -7,6 +7,7 @@ older than five minutes gets 401. The phone number is not stored or logged (MT-1
 import hashlib
 import hmac
 import time
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Request
@@ -55,6 +56,20 @@ def _verify(raw: bytes, timestamp: str | None, signature: str | None) -> None:
         raise ApiError(401, "invalid_signature", "Gateway signature does not match")
 
 
+def _time_ago(reported_at: datetime | None, now: datetime) -> str | None:
+    if reported_at is None:
+        return None
+    minutes = int((now - reported_at).total_seconds() // 60)
+    if minutes < 1:
+        return "just now"
+    if minutes < 60:
+        return f"{minutes} min ago"
+    hours = minutes // 60
+    if hours < 48:
+        return f"{hours} h ago"
+    return f"{hours // 24} days ago"
+
+
 @router.post("/ussd")
 def ussd(
     db: DbSession,
@@ -70,7 +85,7 @@ def ussd(
     body = UssdIn.model_validate_json(raw)
     demo_mode = get_settings().demo_mode
 
-    def find(service_id: str, area: str) -> tuple[int, list[menu.Found]]:
+    def find(service_id: str, area: str) -> tuple[int, list[menu.Found], str | None]:
         for radius in (10, 20, 40):  # US-10: widen until someone is found
             res = service.search(
                 db,
@@ -90,13 +105,14 @@ def ussd(
                         neighbourhood=m.neighbourhood,
                         distance_km=m.distance_km,
                         availability=m.availability.status,
+                        reported_ago=_time_ago(m.availability.reported_at, now),
                         assessed_on=f"{m.assessed_on:%d %b %Y}" if m.assessed_on else None,
                         is_demo=m.is_demo,
                     )
                     for m in res.assessed
                 ]
-                return radius, found
-        return 40, []
+                return radius, found, None
+        return 40, [], res.message
 
     areas = [n.name for n in repository.list_neighbourhoods(db)]
     message, end = menu.screen(body.path, areas, find)
