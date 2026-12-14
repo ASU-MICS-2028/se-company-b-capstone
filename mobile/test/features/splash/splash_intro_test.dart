@@ -4,6 +4,7 @@ import 'package:autocare_mobile/app/theme/app_theme.dart';
 import 'package:autocare_mobile/features/splash/presentation/widgets/splash_intro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../helpers/localized_material_app.dart';
 
 void main() {
   final overlay = find.byKey(SplashIntro.overlayKey);
@@ -14,7 +15,7 @@ void main() {
     VoidCallback? onFinished,
     ThemeMode themeMode = ThemeMode.light,
   }) {
-    return MaterialApp(
+    return localizedMaterialApp(
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
@@ -27,7 +28,9 @@ void main() {
     );
   }
 
-  testWidgets('first screen is built underneath from the start', (tester) async {
+  testWidgets('first screen is built underneath from the start', (
+    tester,
+  ) async {
     await tester.pumpWidget(harness());
 
     expect(find.text('First screen'), findsOneWidget);

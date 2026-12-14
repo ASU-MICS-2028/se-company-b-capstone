@@ -2,9 +2,10 @@ import 'package:autocare_mobile/app/theme/app_theme.dart';
 import 'package:autocare_mobile/core/widgets/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../helpers/localized_material_app.dart';
 
 Widget _wrap(Widget child, {ThemeData? theme}) {
-  return MaterialApp(
+  return localizedMaterialApp(
     theme: theme ?? AppTheme.light(),
     home: Scaffold(body: SingleChildScrollView(child: child)),
   );

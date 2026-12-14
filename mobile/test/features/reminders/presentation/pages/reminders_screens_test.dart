@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/localized_material_app.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   String? _token = 'test-token';
@@ -205,7 +206,9 @@ void main() {
       );
 
       // Open E5 Snooze sheet and snooze for 1 week -> E5d banner appears.
-      await tester.ensureVisible(find.byKey(const Key('reminder_snooze_button')));
+      await tester.ensureVisible(
+        find.byKey(const Key('reminder_snooze_button')),
+      );
       await tester.tap(find.byKey(const Key('reminder_snooze_button')));
       await tester.pumpAndSettle();
 
@@ -377,9 +380,9 @@ void main() {
           ),
         ),
       );
-      when(() => remindersRepo.listMinderPrompts(30)).thenAnswer(
-        (_) async => const Success<List<MinderPromptEntity>>([]),
-      );
+      when(
+        () => remindersRepo.listMinderPrompts(30),
+      ).thenAnswer((_) async => const Success<List<MinderPromptEntity>>([]));
       when(
         () => remindersRepo.reportMinderPrompt(vehicleId: 30, code: '7'),
       ).thenAnswer(
@@ -399,7 +402,7 @@ void main() {
       )..loadReminders(30, isMinderVehicle: true);
 
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider<RemindersCubit>.value(
             value: crvCubit,

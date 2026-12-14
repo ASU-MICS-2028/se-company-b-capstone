@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +15,7 @@ import '../core/sync/local_sync_database.dart';
 import '../core/sync/sync_cubit.dart';
 import '../core/sync/sync_queue_service.dart';
 import '../features/splash/presentation/widgets/splash_intro.dart';
+import '../l10n/l10n.dart';
 import 'di/injection.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
@@ -43,8 +45,7 @@ class AutoCareApp extends StatefulWidget {
   State<AutoCareApp> createState() => _AutoCareAppState();
 }
 
-class _AutoCareAppState extends State<AutoCareApp>
-    with WidgetsBindingObserver {
+class _AutoCareAppState extends State<AutoCareApp> with WidgetsBindingObserver {
   late final SessionCubit _sessionCubit;
   late final ComfortCubit _comfortCubit;
   late final bool _ownsComfortCubit;
@@ -125,8 +126,10 @@ class _AutoCareAppState extends State<AutoCareApp>
     final systemScale = mediaQuery.textScaler.scale(1.0);
     final effectiveScaler = comfort.largerText
         ? (systemScale >= comfort.textScaleFactor
-            ? mediaQuery.textScaler
-            : TextScaler.linear(math.max(systemScale, comfort.textScaleFactor)))
+              ? mediaQuery.textScaler
+              : TextScaler.linear(
+                  math.max(systemScale, comfort.textScaleFactor),
+                ))
         : mediaQuery.textScaler;
 
     final updatedMediaQuery = mediaQuery.copyWith(
@@ -148,7 +151,14 @@ class _AutoCareAppState extends State<AutoCareApp>
       child: BlocBuilder<ComfortCubit, ComfortState>(
         builder: (context, comfort) {
           return MaterialApp.router(
-            title: 'AutoCare',
+            onGenerateTitle: (context) => context.l10n.appTitle,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: kSupportedLocales,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(highContrast: comfort.highContrast),
             darkTheme: AppTheme.dark(highContrast: comfort.highContrast),
