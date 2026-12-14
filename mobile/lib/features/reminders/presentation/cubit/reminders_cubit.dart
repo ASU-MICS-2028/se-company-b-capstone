@@ -79,7 +79,7 @@ class RemindersCubit extends Cubit<RemindersState> {
             status: RemindersStatus.error,
             vehicleId: vehicleId,
             isBusy: false,
-            errorMessage: failure.message,
+            error: failure,
           ),
         );
     }

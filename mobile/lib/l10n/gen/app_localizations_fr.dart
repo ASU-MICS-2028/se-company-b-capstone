@@ -860,4 +860,289 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commonOr => ' ou ';
+
+  @override
+  String get commonSavedOffline =>
+      'Enregistré sur votre téléphone. La synchronisation se fera dès votre retour en ligne.';
+
+  @override
+  String reminderSnoozedUntil(String date) {
+    return 'Reporté jusqu\'au $date.';
+  }
+
+  @override
+  String reminderDueNowParts(String parts) {
+    return 'À faire maintenant ($parts).';
+  }
+
+  @override
+  String get reminderDueNow => 'À faire maintenant.';
+
+  @override
+  String reminderDueBy(String parts) {
+    return 'À faire avant $parts.';
+  }
+
+  @override
+  String reminderSnoozedBanner(String date) {
+    return 'Reporté jusqu\'au $date. Revient plus tôt en cas de retard.';
+  }
+
+  @override
+  String reminderSource(String title) {
+    return 'Source : $title';
+  }
+
+  @override
+  String reminderEveryKm(String km) {
+    return 'tous les $km km';
+  }
+
+  @override
+  String reminderEveryMonths(int months) {
+    return 'tous les $months mois';
+  }
+
+  @override
+  String reminderSchedule(String parts) {
+    return 'Calendrier : $parts.';
+  }
+
+  @override
+  String reminderLastServiceAt(String date, String km) {
+    return 'Dernier entretien : $date à $km km.';
+  }
+
+  @override
+  String reminderLastService(String date) {
+    return 'Dernier entretien : $date.';
+  }
+
+  @override
+  String get reminderWhyDue => 'Pourquoi est-ce dû ?';
+
+  @override
+  String get reminderCalculatedFrom =>
+      'Calculé à partir de votre calendrier d\'entretien vérifié et de l\'historique de vos entretiens.';
+
+  @override
+  String get reminderMarkDone => 'Marquer comme fait';
+
+  @override
+  String get reminderChangeSnooze => 'Modifier le report';
+
+  @override
+  String get reminderSnooze => 'Reporter';
+
+  @override
+  String get reminderCannotSnoozeHelp =>
+      'Les rappels en retard ne peuvent pas être reportés. Trouvez un mécanicien, ou marquez-le comme fait s\'il a été fait.';
+
+  @override
+  String get remindersOdometerSaved =>
+      'Compteur enregistré. Rappels mis à jour.';
+
+  @override
+  String remindersCodeReported(String code) {
+    return 'Code du tableau de bord $code signalé.';
+  }
+
+  @override
+  String get remindersLoadError => 'Impossible de charger les rappels.';
+
+  @override
+  String get remindersOdometerStale =>
+      'Votre relevé de compteur date de plus de 30 jours.';
+
+  @override
+  String get remindersUpdateOdometer => 'Mettre à jour le compteur';
+
+  @override
+  String remindersThingsNeedDoing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choses à faire',
+      one: '$count chose à faire',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersAllUpToDate => 'Tout est à jour';
+
+  @override
+  String get remindersComingUp => 'À venir';
+
+  @override
+  String get remindersNoVerifiedSchedule =>
+      'Pas de calendrier vérifié pour cette voiture.';
+
+  @override
+  String get remindersWhatCanIDo => 'Que puis-je faire ?';
+
+  @override
+  String get remindersConfirmToUnlock =>
+      'Consultez votre manuel du propriétaire et confirmez les informations de votre voiture pour débloquer des rappels vérifiés. Vous pouvez toujours enregistrer des entretiens et trouver des mécaniciens évalués par Nkenten.';
+
+  @override
+  String get remindersNoGuessing =>
+      'Nous ne devinons pas les intervalles sans calendrier vérifié pour votre voiture. Consultez votre manuel du propriétaire, continuez à enregistrer vos entretiens ici ou demandez à un mécanicien évalué par Nkenten.';
+
+  @override
+  String remindersRowSnoozed(String state, String date) {
+    return '$state · reporté jusqu\'au $date';
+  }
+
+  @override
+  String remindersRowUpdateOdometer(String state) {
+    return '$state · mettre à jour le compteur';
+  }
+
+  @override
+  String remindersRowDueBy(String state, String date) {
+    return '$state · à faire avant le $date';
+  }
+
+  @override
+  String remindersRowDueAt(String state, String km) {
+    return '$state · à faire à $km km';
+  }
+
+  @override
+  String remindersUpToDateHeading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres sont à jour',
+      one: '$count est à jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersDashboardFirst =>
+      'Votre tableau de bord passe en premier';
+
+  @override
+  String get remindersDashboardSooner =>
+      'Votre tableau de bord peut demander un entretien plus tôt.';
+
+  @override
+  String remindersCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get remindersReportCode => 'Signaler un code du tableau de bord';
+
+  @override
+  String get snoozeOneWeek => 'Pendant 1 semaine';
+
+  @override
+  String get snoozeTwoWeeks => 'Pendant 2 semaines';
+
+  @override
+  String get snoozeOneMonth => 'Pendant 1 mois';
+
+  @override
+  String get snoozeTitle => 'Reporter ce rappel';
+
+  @override
+  String get snoozeBody =>
+      'Il revient à la date choisie. S\'il passe en retard avant, il revient immédiatement.';
+
+  @override
+  String snoozeUntil(String date) {
+    return 'Jusqu\'au $date';
+  }
+
+  @override
+  String get odometerEnterCurrent =>
+      'Saisissez le kilométrage actuel du compteur.';
+
+  @override
+  String get odometerWhereToFind => 'Où trouver votre compteur';
+
+  @override
+  String get odometerWhereToFindBody =>
+      'Regardez le total de kilomètres au tableau de bord derrière le volant — généralement indiqué ODO (pas Trip A ou Trip B). Saisissez le nombre entier sans décimales.';
+
+  @override
+  String odometerLastReading(String km) {
+    return 'Dernier relevé : $km km';
+  }
+
+  @override
+  String odometerLastReadingOn(String km, String date) {
+    return 'Dernier relevé : $km km le $date';
+  }
+
+  @override
+  String get odometerEnterTotal =>
+      'Saisissez le total de kilomètres affiché au tableau de bord.';
+
+  @override
+  String get odometerReadingToday => 'Relevé du jour (km)';
+
+  @override
+  String get odometerMuchHigher =>
+      'Ce kilométrage est bien plus élevé que votre relevé précédent. Est-ce correct ?';
+
+  @override
+  String get odometerLower =>
+      'Ce kilométrage est inférieur à votre relevé précédent. Est-ce correct ?';
+
+  @override
+  String odometerYesRight(String km) {
+    return 'Oui, $km km est correct';
+  }
+
+  @override
+  String get odometerSaveReading => 'Enregistrer le relevé';
+
+  @override
+  String get minderReportCode => 'Signaler le code';
+
+  @override
+  String minderReportCodeValue(String code) {
+    return 'Signaler le code $code';
+  }
+
+  @override
+  String get minderEnterCode =>
+      'Saisissez le code affiché au tableau de bord de votre voiture.';
+
+  @override
+  String get minderWhichCode => 'Quel code s\'affiche au tableau de bord ?';
+
+  @override
+  String get minderWhichCodeBody =>
+      'Choisissez le code affiché avec le symbole de clé. Le rappel correspondant devient à faire maintenant.';
+
+  @override
+  String get minderCode7Hint => 'Remplacer le liquide de frein';
+
+  @override
+  String get minderCodeAHint => 'Remplacer l\'huile moteur';
+
+  @override
+  String get minderCode2Hint =>
+      'Remplacer les filtres à air du moteur et de l\'habitacle';
+
+  @override
+  String get minderAnotherCode => 'Un autre code';
+
+  @override
+  String get minderAnotherCodeHint =>
+      'Nous le noterons. Consultez votre manuel pour sa signification.';
+
+  @override
+  String get minderDashboardCode => 'Code du tableau de bord';
+
+  @override
+  String get minderCodeHint => 'ex. 0 ou B1';
 }

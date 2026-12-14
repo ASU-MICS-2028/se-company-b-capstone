@@ -390,5 +390,250 @@
         "type": "int"
       }
     }
-  }
+  },
+  "commonOr": " or ",
+  "commonSavedOffline": "Saved on your phone. It'll sync when you're back online.",
+  "reminderSnoozedUntil": "Snoozed until {date}.",
+  "@reminderSnoozedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDueNowParts": "Due now ({parts}).",
+  "@reminderDueNowParts": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDueNow": "Due now.",
+  "reminderDueBy": "Due by {parts}.",
+  "@reminderDueBy": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSnoozedBanner": "Snoozed until {date}. Back sooner if overdue.",
+  "@reminderSnoozedBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSource": "Source: {title}",
+  "@reminderSource": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEveryKm": "every {km} km",
+  "@reminderEveryKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEveryMonths": "every {months} months",
+  "@reminderEveryMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderSchedule": "Schedule: {parts}.",
+  "@reminderSchedule": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderLastServiceAt": "Last service: {date} at {km} km.",
+  "@reminderLastServiceAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderLastService": "Last service: {date}.",
+  "@reminderLastService": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderWhyDue": "Why is this due?",
+  "reminderCalculatedFrom": "Calculated from your verified maintenance schedule and logged service history.",
+  "reminderMarkDone": "Mark as done",
+  "reminderChangeSnooze": "Change snooze",
+  "reminderSnooze": "Snooze",
+  "reminderCannotSnoozeHelp": "Overdue reminders can't be snoozed. Find a mechanic, or mark it done if it's been done.",
+  "remindersOdometerSaved": "Odometer saved. Reminders updated.",
+  "remindersCodeReported": "Dashboard code {code} reported.",
+  "@remindersCodeReported": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersLoadError": "Could not load reminders.",
+  "remindersOdometerStale": "Your odometer reading is over 30 days old.",
+  "remindersUpdateOdometer": "Update odometer",
+  "remindersThingsNeedDoing": "{count, plural, =1{1 thing needs doing} other{{count} things need doing}}",
+  "@remindersThingsNeedDoing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersAllUpToDate": "All up to date",
+  "remindersComingUp": "Coming up",
+  "remindersNoVerifiedSchedule": "No verified schedule for this car.",
+  "remindersWhatCanIDo": "What can I do?",
+  "remindersConfirmToUnlock": "Check your owner's manual and confirm your car details to unlock verified reminders. You can still log services and find mechanics Nkenten has assessed.",
+  "remindersNoGuessing": "We don't guess intervals when we don't have a verified schedule for your car. Check your owner's manual, keep logging services here, or ask a mechanic Nkenten has assessed.",
+  "remindersRowSnoozed": "{state} · snoozed until {date}",
+  "@remindersRowSnoozed": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersRowUpdateOdometer": "{state} · update odometer",
+  "@remindersRowUpdateOdometer": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersRowDueBy": "{state} · due by {date}",
+  "@remindersRowDueBy": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersRowDueAt": "{state} · due at {km} km",
+  "@remindersRowDueAt": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersUpToDateHeading": "{count, plural, =1{1 is up to date} other{{count} more are fine}}",
+  "@remindersUpToDateHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersDashboardFirst": "Your dashboard comes first",
+  "remindersDashboardSooner": "Your dashboard may ask for a service sooner.",
+  "remindersCode": "Code {code}",
+  "@remindersCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersReportCode": "Report a dashboard code",
+  "snoozeOneWeek": "For 1 week",
+  "snoozeTwoWeeks": "For 2 weeks",
+  "snoozeOneMonth": "For 1 month",
+  "snoozeTitle": "Snooze this reminder",
+  "snoozeBody": "It comes back on the date you pick. If it becomes overdue first, it comes back straight away.",
+  "snoozeUntil": "Until {date}",
+  "@snoozeUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerEnterCurrent": "Enter your current odometer reading.",
+  "odometerWhereToFind": "Where to find your odometer",
+  "odometerWhereToFindBody": "Look at the total kilometres on your dashboard behind the steering wheel — usually marked ODO (not Trip A or Trip B). Enter the whole number without decimals.",
+  "odometerLastReading": "Last reading: {km} km",
+  "@odometerLastReading": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerLastReadingOn": "Last reading: {km} km on {date}",
+  "@odometerLastReadingOn": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerEnterTotal": "Enter the total kilometres shown on your dashboard.",
+  "odometerReadingToday": "Reading today (km)",
+  "odometerMuchHigher": "This mileage is much higher than your previous reading. Is it correct?",
+  "odometerLower": "This mileage is lower than your previous reading. Is it correct?",
+  "odometerYesRight": "Yes, {km} km is right",
+  "@odometerYesRight": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerSaveReading": "Save reading",
+  "minderReportCode": "Report code",
+  "minderReportCodeValue": "Report code {code}",
+  "@minderReportCodeValue": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "minderEnterCode": "Enter the dashboard code shown on your car.",
+  "minderWhichCode": "Which code is on your dashboard?",
+  "minderWhichCodeBody": "Choose the code shown with the spanner symbol. The matching reminder becomes due now.",
+  "minderCode7Hint": "Replace brake fluid",
+  "minderCodeAHint": "Replace engine oil",
+  "minderCode2Hint": "Replace engine and cabin air filters",
+  "minderAnotherCode": "Another code",
+  "minderAnotherCodeHint": "We'll note it. Check your manual for its meaning.",
+  "minderDashboardCode": "Dashboard code",
+  "minderCodeHint": "e.g. 0 or B1"
 }

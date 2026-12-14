@@ -46,6 +46,14 @@ String serviceKeyLabel(
 String reminderLabel(AppLocalizations l10n, ReminderEntity reminder) =>
     serviceKeyLabel(l10n, reminder.serviceKey, reminder.label);
 
+/// A reminder's state as text. English keeps the backend's state label.
+String reminderStateText(AppLocalizations l10n, ReminderEntity reminder) {
+  if (l10n.localeName == 'en' && reminder.stateLabel.trim().isNotEmpty) {
+    return reminder.stateLabel;
+  }
+  return reminderStateLabel(l10n, reminder.state);
+}
+
 String reminderStateLabel(AppLocalizations l10n, ReminderStateKind state) =>
     switch (state) {
       ReminderStateKind.ok => l10n.reminderStateOk,

@@ -1564,6 +1564,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} approaching'**
   String garageApproachingCount(int count);
+
+  /// No description provided for @commonOr.
+  ///
+  /// In en, this message translates to:
+  /// **' or '**
+  String get commonOr;
+
+  /// No description provided for @commonSavedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on your phone. It\'ll sync when you\'re back online.'**
+  String get commonSavedOffline;
+
+  /// No description provided for @reminderSnoozedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until {date}.'**
+  String reminderSnoozedUntil(String date);
+
+  /// No description provided for @reminderDueNowParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now ({parts}).'**
+  String reminderDueNowParts(String parts);
+
+  /// No description provided for @reminderDueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now.'**
+  String get reminderDueNow;
+
+  /// No description provided for @reminderDueBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Due by {parts}.'**
+  String reminderDueBy(String parts);
+
+  /// No description provided for @reminderSnoozedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until {date}. Back sooner if overdue.'**
+  String reminderSnoozedBanner(String date);
+
+  /// No description provided for @reminderSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {title}'**
+  String reminderSource(String title);
+
+  /// No description provided for @reminderEveryKm.
+  ///
+  /// In en, this message translates to:
+  /// **'every {km} km'**
+  String reminderEveryKm(String km);
+
+  /// No description provided for @reminderEveryMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'every {months} months'**
+  String reminderEveryMonths(int months);
+
+  /// No description provided for @reminderSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule: {parts}.'**
+  String reminderSchedule(String parts);
+
+  /// No description provided for @reminderLastServiceAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last service: {date} at {km} km.'**
+  String reminderLastServiceAt(String date, String km);
+
+  /// No description provided for @reminderLastService.
+  ///
+  /// In en, this message translates to:
+  /// **'Last service: {date}.'**
+  String reminderLastService(String date);
+
+  /// No description provided for @reminderWhyDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is this due?'**
+  String get reminderWhyDue;
+
+  /// No description provided for @reminderCalculatedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated from your verified maintenance schedule and logged service history.'**
+  String get reminderCalculatedFrom;
+
+  /// No description provided for @reminderMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get reminderMarkDone;
+
+  /// No description provided for @reminderChangeSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Change snooze'**
+  String get reminderChangeSnooze;
+
+  /// No description provided for @reminderSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get reminderSnooze;
+
+  /// No description provided for @reminderCannotSnoozeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue reminders can\'t be snoozed. Find a mechanic, or mark it done if it\'s been done.'**
+  String get reminderCannotSnoozeHelp;
+
+  /// No description provided for @remindersOdometerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer saved. Reminders updated.'**
+  String get remindersOdometerSaved;
+
+  /// No description provided for @remindersCodeReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard code {code} reported.'**
+  String remindersCodeReported(String code);
+
+  /// No description provided for @remindersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load reminders.'**
+  String get remindersLoadError;
+
+  /// No description provided for @remindersOdometerStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Your odometer reading is over 30 days old.'**
+  String get remindersOdometerStale;
+
+  /// No description provided for @remindersUpdateOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Update odometer'**
+  String get remindersUpdateOdometer;
+
+  /// No description provided for @remindersThingsNeedDoing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing needs doing} other{{count} things need doing}}'**
+  String remindersThingsNeedDoing(int count);
+
+  /// No description provided for @remindersAllUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'All up to date'**
+  String get remindersAllUpToDate;
+
+  /// No description provided for @remindersComingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get remindersComingUp;
+
+  /// No description provided for @remindersNoVerifiedSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified schedule for this car.'**
+  String get remindersNoVerifiedSchedule;
+
+  /// No description provided for @remindersWhatCanIDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What can I do?'**
+  String get remindersWhatCanIDo;
+
+  /// No description provided for @remindersConfirmToUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your owner\'s manual and confirm your car details to unlock verified reminders. You can still log services and find mechanics Nkenten has assessed.'**
+  String get remindersConfirmToUnlock;
+
+  /// No description provided for @remindersNoGuessing.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t guess intervals when we don\'t have a verified schedule for your car. Check your owner\'s manual, keep logging services here, or ask a mechanic Nkenten has assessed.'**
+  String get remindersNoGuessing;
+
+  /// No description provided for @remindersRowSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'{state} · snoozed until {date}'**
+  String remindersRowSnoozed(String state, String date);
+
+  /// No description provided for @remindersRowUpdateOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'{state} · update odometer'**
+  String remindersRowUpdateOdometer(String state);
+
+  /// No description provided for @remindersRowDueBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{state} · due by {date}'**
+  String remindersRowDueBy(String state, String date);
+
+  /// No description provided for @remindersRowDueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{state} · due at {km} km'**
+  String remindersRowDueAt(String state, String km);
+
+  /// No description provided for @remindersUpToDateHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 is up to date} other{{count} more are fine}}'**
+  String remindersUpToDateHeading(int count);
+
+  /// No description provided for @remindersDashboardFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dashboard comes first'**
+  String get remindersDashboardFirst;
+
+  /// No description provided for @remindersDashboardSooner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dashboard may ask for a service sooner.'**
+  String get remindersDashboardSooner;
+
+  /// No description provided for @remindersCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String remindersCode(String code);
+
+  /// No description provided for @remindersReportCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a dashboard code'**
+  String get remindersReportCode;
+
+  /// No description provided for @snoozeOneWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'For 1 week'**
+  String get snoozeOneWeek;
+
+  /// No description provided for @snoozeTwoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'For 2 weeks'**
+  String get snoozeTwoWeeks;
+
+  /// No description provided for @snoozeOneMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'For 1 month'**
+  String get snoozeOneMonth;
+
+  /// No description provided for @snoozeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze this reminder'**
+  String get snoozeTitle;
+
+  /// No description provided for @snoozeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It comes back on the date you pick. If it becomes overdue first, it comes back straight away.'**
+  String get snoozeBody;
+
+  /// No description provided for @snoozeUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String snoozeUntil(String date);
+
+  /// No description provided for @odometerEnterCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current odometer reading.'**
+  String get odometerEnterCurrent;
+
+  /// No description provided for @odometerWhereToFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to find your odometer'**
+  String get odometerWhereToFind;
+
+  /// No description provided for @odometerWhereToFindBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the total kilometres on your dashboard behind the steering wheel — usually marked ODO (not Trip A or Trip B). Enter the whole number without decimals.'**
+  String get odometerWhereToFindBody;
+
+  /// No description provided for @odometerLastReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading: {km} km'**
+  String odometerLastReading(String km);
+
+  /// No description provided for @odometerLastReadingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading: {km} km on {date}'**
+  String odometerLastReadingOn(String km, String date);
+
+  /// No description provided for @odometerEnterTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the total kilometres shown on your dashboard.'**
+  String get odometerEnterTotal;
+
+  /// No description provided for @odometerReadingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading today (km)'**
+  String get odometerReadingToday;
+
+  /// No description provided for @odometerMuchHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'This mileage is much higher than your previous reading. Is it correct?'**
+  String get odometerMuchHigher;
+
+  /// No description provided for @odometerLower.
+  ///
+  /// In en, this message translates to:
+  /// **'This mileage is lower than your previous reading. Is it correct?'**
+  String get odometerLower;
+
+  /// No description provided for @odometerYesRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, {km} km is right'**
+  String odometerYesRight(String km);
+
+  /// No description provided for @odometerSaveReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reading'**
+  String get odometerSaveReading;
+
+  /// No description provided for @minderReportCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Report code'**
+  String get minderReportCode;
+
+  /// No description provided for @minderReportCodeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report code {code}'**
+  String minderReportCodeValue(String code);
+
+  /// No description provided for @minderEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the dashboard code shown on your car.'**
+  String get minderEnterCode;
+
+  /// No description provided for @minderWhichCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Which code is on your dashboard?'**
+  String get minderWhichCode;
+
+  /// No description provided for @minderWhichCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the code shown with the spanner symbol. The matching reminder becomes due now.'**
+  String get minderWhichCodeBody;
+
+  /// No description provided for @minderCode7Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace brake fluid'**
+  String get minderCode7Hint;
+
+  /// No description provided for @minderCodeAHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace engine oil'**
+  String get minderCodeAHint;
+
+  /// No description provided for @minderCode2Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace engine and cabin air filters'**
+  String get minderCode2Hint;
+
+  /// No description provided for @minderAnotherCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Another code'**
+  String get minderAnotherCode;
+
+  /// No description provided for @minderAnotherCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll note it. Check your manual for its meaning.'**
+  String get minderAnotherCodeHint;
+
+  /// No description provided for @minderDashboardCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard code'**
+  String get minderDashboardCode;
+
+  /// No description provided for @minderCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 0 or B1'**
+  String get minderCodeHint;
 }
 
 class _AppLocalizationsDelegate
