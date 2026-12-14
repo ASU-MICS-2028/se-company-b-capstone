@@ -16,6 +16,7 @@ import '../bloc/log_service_state.dart';
 import '../../../../l10n/enum_labels.dart';
 import '../../../../l10n/formatters.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// Result returned when [LogServicePage] finishes and pops back to the caller.
 class LogServiceResult {
@@ -112,15 +113,14 @@ class _LogServicePageState extends State<LogServicePage> {
       listenWhen: (prev, next) =>
           prev.status != next.status ||
           prev.odometerText != next.odometerText ||
-          (next.errorMessage != null &&
-              next.errorMessage != prev.errorMessage) ||
-          (next.dateError != null && next.dateError != prev.dateError) ||
+          (next.error != null && next.error != prev.error) ||
+          (next.dateInFuture && !prev.dateInFuture) ||
           (next.odometerError != null &&
               next.odometerError != prev.odometerError) ||
           (next.needsConfirmation && !prev.needsConfirmation),
       listener: (context, state) {
-        if (state.errorMessage != null ||
-            state.dateError != null ||
+        if (state.error != null ||
+            state.dateInFuture ||
             state.odometerError != null ||
             state.needsConfirmation) {
           setState(() => _shakeTrigger++);
@@ -174,9 +174,7 @@ class _LogServicePageState extends State<LogServicePage> {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight:
-                          constraints.maxHeight -
-                          AppSpacing.md -
-                          AppSpacing.xl,
+                          constraints.maxHeight - AppSpacing.md - AppSpacing.xl,
                     ),
                     child: IntrinsicHeight(
                       child: Column(
@@ -189,10 +187,13 @@ class _LogServicePageState extends State<LogServicePage> {
                           const SizedBox(height: AppSpacing.base),
                           _StepProgressBar(currentStep: state.step, total: 4),
                           const SizedBox(height: AppSpacing.base),
-                          if (state.errorMessage != null) ...[
+                          if (state.error != null) ...[
                             AppBanner(
                               type: AppBannerType.error,
-                              message: state.errorMessage!,
+                              message: failureMessage(
+                                context.l10n,
+                                state.error!,
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.base),
                           ],
@@ -220,7 +221,9 @@ class _LogServicePageState extends State<LogServicePage> {
   /// D1 · Log a service: what was done (Figma `48:212`).
   Widget _buildStep1(BuildContext context, LogServiceState state) {
     final c = context.colors;
-    final primaryKeys = ServiceKey.values.where((k) => k.isPrimaryTile).toList();
+    final primaryKeys = ServiceKey.values
+        .where((k) => k.isPrimaryTile)
+        .toList();
     final extraKeys = ServiceKey.values.where((k) => !k.isPrimaryTile).toList();
 
     return Column(
@@ -286,7 +289,7 @@ class _LogServicePageState extends State<LogServicePage> {
           label: 'Next',
           shakeTrigger: _shakeTrigger,
           onPressed: () {
-            if (state.selectedServices.isEmpty && state.errorMessage != null) {
+            if (state.selectedServices.isEmpty && state.error != null) {
               setState(() => _shakeTrigger++);
             }
             context.read<LogServiceBloc>().add(
@@ -302,7 +305,7 @@ class _LogServicePageState extends State<LogServicePage> {
   Widget _buildStep2(BuildContext context, LogServiceState state) {
     final c = context.colors;
     final selectedDate = state.serviceDate ?? DateTime.now();
-    final hasError = state.dateError != null;
+    final hasError = state.dateInFuture;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,7 +317,10 @@ class _LogServicePageState extends State<LogServicePage> {
         Semantics(
           button: true,
           label: 'Date of service',
-          value: formatDisplayDate(Localizations.localeOf(context), selectedDate),
+          value: formatDisplayDate(
+            Localizations.localeOf(context),
+            selectedDate,
+          ),
           child: InkWell(
             key: const Key('service_date_picker_field'),
             onTap: () => _pickDate(state),
@@ -335,7 +341,10 @@ class _LogServicePageState extends State<LogServicePage> {
                 children: [
                   Expanded(
                     child: Text(
-                      formatDisplayDate(Localizations.localeOf(context), selectedDate),
+                      formatDisplayDate(
+                        Localizations.localeOf(context),
+                        selectedDate,
+                      ),
                       style: AppTypography.body(c.ink),
                     ),
                   ),
@@ -351,7 +360,7 @@ class _LogServicePageState extends State<LogServicePage> {
         ),
         const SizedBox(height: 6),
         Text(
-          hasError ? state.dateError! : 'The date on the receipt',
+          hasError ? context.l10n.errorFutureDate : 'The date on the receipt',
           style: AppTypography.small(hasError ? c.overdue : c.muted),
         ),
         const Spacer(),
@@ -359,7 +368,7 @@ class _LogServicePageState extends State<LogServicePage> {
           label: 'Next',
           shakeTrigger: _shakeTrigger,
           onPressed: () {
-            if (state.dateError != null) {
+            if (state.dateInFuture) {
               setState(() => _shakeTrigger++);
             }
             context.read<LogServiceBloc>().add(
@@ -381,7 +390,11 @@ class _LogServicePageState extends State<LogServicePage> {
     final String helperText;
     final Color helperColor;
     if (hasError) {
-      helperText = state.odometerError!;
+      helperText = odometerErrorText(
+        context.l10n,
+        state.odometerError!,
+        serviceLog: true,
+      );
       helperColor = c.overdue;
     } else if (confirming) {
       helperText =
@@ -411,17 +424,16 @@ class _LogServicePageState extends State<LogServicePage> {
       children: [
         Text('What did the odometer say?', style: AppTypography.h1(c.ink)),
         const SizedBox(height: AppSpacing.base),
-        Text(
-          'Odometer at the service (km)',
-          style: AppTypography.label(c.ink),
-        ),
+        Text('Odometer at the service (km)', style: AppTypography.label(c.ink)),
         const SizedBox(height: 6),
         TextField(
           key: const Key('service_odometer_input'),
           controller: _odometerController,
           focusNode: _odometerFocusNode,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]'))],
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]')),
+          ],
           style: AppTypography.body(c.ink),
           onChanged: (value) {
             context.read<LogServiceBloc>().add(
@@ -440,18 +452,14 @@ class _LogServicePageState extends State<LogServicePage> {
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(
-                color: hasError
-                    ? c.overdue
-                    : (confirming ? c.warn : c.line),
+                color: hasError ? c.overdue : (confirming ? c.warn : c.line),
                 width: (hasError || confirming) ? 2 : 1.5,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(
-                color: hasError
-                    ? c.overdue
-                    : (confirming ? c.warn : c.accent),
+                color: hasError ? c.overdue : (confirming ? c.warn : c.accent),
                 width: 2,
               ),
             ),
@@ -625,7 +633,8 @@ class _LogServicePageState extends State<LogServicePage> {
     final services = state.selectedServices
         .map((k) => serviceHistoryLabel(context.l10n, k))
         .join(', ');
-    final date = formatDisplayDate(Localizations.localeOf(context), 
+    final date = formatDisplayDate(
+      Localizations.localeOf(context),
       state.serviceDate ?? DateTime.now(),
     );
     final parts = <String>[
@@ -829,7 +838,10 @@ class _ServiceCardTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(serviceTileLabel(context.l10n, serviceKey), style: AppTypography.label(c.ink)),
+                Text(
+                  serviceTileLabel(context.l10n, serviceKey),
+                  style: AppTypography.label(c.ink),
+                ),
               ],
             ),
           ),
@@ -876,8 +888,7 @@ class _OdometerConfirmationCard extends StatelessWidget {
           : '';
       subtitle = 'Last reading: $latestLabel$datePart.';
     } else {
-      subtitle =
-          serverMessage ?? 'Double-check this reading before saving.';
+      subtitle = serverMessage ?? 'Double-check this reading before saving.';
     }
 
     return Container(
@@ -996,9 +1007,12 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
     );
 
     final primaryService = state.selectedServices.isNotEmpty
-        ? state.selectedServices.map((k) => serviceHistoryLabel(context.l10n, k)).join(', ')
+        ? state.selectedServices
+              .map((k) => serviceHistoryLabel(context.l10n, k))
+              .join(', ')
         : 'Service';
-    final dateLabel = formatDisplayDate(Localizations.localeOf(context), 
+    final dateLabel = formatDisplayDate(
+      Localizations.localeOf(context),
       state.serviceDate ?? DateTime.now(),
     );
     final metaParts = <String>[
@@ -1008,8 +1022,8 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
       if (state.vehicleTitle.isNotEmpty) state.vehicleTitle,
     ];
 
-    final subtitle = state.includesOilService &&
-            state.oilSpecAnswer == OilSpecAnswer.yes
+    final subtitle =
+        state.includesOilService && state.oilSpecAnswer == OilSpecAnswer.yes
         ? 'Engine oil is up to date. Your reminders have been refreshed.'
         : 'Your service history and reminders have been updated.';
 

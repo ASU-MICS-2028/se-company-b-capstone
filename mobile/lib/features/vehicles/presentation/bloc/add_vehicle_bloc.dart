@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/failures.dart';
+
 import '../../../../core/result/result.dart';
 import '../../domain/entities/vehicle_inputs.dart';
 import '../../domain/repositories/vehicles_repository.dart';
@@ -28,10 +30,7 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
     );
     on<AddVehicleOdometerChanged>(
       (e, emit) => emit(
-        state.copyWith(
-          odometerRaw: e.rawOdometer,
-          clearOdometerError: true,
-        ),
+        state.copyWith(odometerRaw: e.rawOdometer, clearOdometerError: true),
       ),
     );
     on<AddVehicleHandbookConfirmedChanged>(
@@ -184,7 +183,14 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
     if (state.step == 1) {
       final latestAllowed = DateTime.now().year + 1;
       if (state.make.trim().isEmpty || state.model.trim().isEmpty) {
-        emit(state.copyWith(stepError: 'Enter both make and model'));
+        emit(
+          state.copyWith(
+            stepError: const ValidationFailure(
+              'Enter both make and model',
+              code: 'missing_make_model',
+            ),
+          ),
+        );
         return;
       }
       if (state.modelYear == null ||
@@ -192,7 +198,11 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
           state.modelYear! > latestAllowed) {
         emit(
           state.copyWith(
-            stepError: 'Choose a model year from 1980 to $latestAllowed',
+            stepError: ValidationFailure(
+              'Choose a model year from 1980 to $latestAllowed',
+              code: 'year_out_of_range',
+              details: {'latest': latestAllowed},
+            ),
           ),
         );
         return;
@@ -272,12 +282,7 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
           ),
         );
       case Err(:final failure):
-        emit(
-          state.copyWith(
-            isSubmitting: false,
-            submitError: failure.message,
-          ),
-        );
+        emit(state.copyWith(isSubmitting: false, submitError: failure.message));
     }
   }
 }

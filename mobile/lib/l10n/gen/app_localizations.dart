@@ -526,6 +526,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Odometer not set'**
   String get vehicleOdometerNotSet;
+
+  /// No description provided for @odometerErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the odometer reading'**
+  String get odometerErrorEmpty;
+
+  /// No description provided for @odometerErrorNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer can\'t be negative'**
+  String get odometerErrorNegative;
+
+  /// No description provided for @odometerErrorRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter whole kilometres from 0 to 1,000,000'**
+  String get odometerErrorRange;
+
+  /// No description provided for @serviceLogOdometerErrorNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 or more.'**
+  String get serviceLogOdometerErrorNegative;
+
+  /// No description provided for @serviceLogOdometerErrorWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number in kilometres.'**
+  String get serviceLogOdometerErrorWhole;
+
+  /// No description provided for @serviceLogOdometerErrorRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number between 0 and 1 000 000 km.'**
+  String get serviceLogOdometerErrorRange;
+
+  /// No description provided for @errorNoServiceSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one service to continue.'**
+  String get errorNoServiceSelected;
+
+  /// No description provided for @errorMissingMakeModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both make and model'**
+  String get errorMissingMakeModel;
+
+  /// No description provided for @errorYearOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model year from 1980 to {latest}'**
+  String errorYearOutOfRange(String latest);
+
+  /// No description provided for @errorSnoozeDateInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a future date.'**
+  String get errorSnoozeDateInPast;
+
+  /// No description provided for @errorMissingDashboardCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a dashboard code.'**
+  String get errorMissingDashboardCode;
 }
 
 class _AppLocalizationsDelegate

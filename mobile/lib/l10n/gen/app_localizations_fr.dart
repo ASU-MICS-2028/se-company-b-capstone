@@ -248,4 +248,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vehicleOdometerNotSet => 'Compteur non renseigné';
+
+  @override
+  String get odometerErrorEmpty => 'Saisissez le kilométrage du compteur';
+
+  @override
+  String get odometerErrorNegative => 'Le compteur ne peut pas être négatif';
+
+  @override
+  String get odometerErrorRange =>
+      'Saisissez un nombre entier de kilomètres entre 0 et 1 000 000';
+
+  @override
+  String get serviceLogOdometerErrorNegative => 'Saisissez 0 ou plus.';
+
+  @override
+  String get serviceLogOdometerErrorWhole =>
+      'Saisissez un nombre entier de kilomètres.';
+
+  @override
+  String get serviceLogOdometerErrorRange =>
+      'Saisissez un nombre entre 0 et 1 000 000 km.';
+
+  @override
+  String get errorNoServiceSelected =>
+      'Choisissez au moins un entretien pour continuer.';
+
+  @override
+  String get errorMissingMakeModel => 'Saisissez la marque et le modèle';
+
+  @override
+  String errorYearOutOfRange(String latest) {
+    return 'Choisissez une année de modèle entre 1980 et $latest';
+  }
+
+  @override
+  String get errorSnoozeDateInPast => 'Choisissez une date future.';
+
+  @override
+  String get errorMissingDashboardCode =>
+      'Saisissez un code du tableau de bord.';
 }

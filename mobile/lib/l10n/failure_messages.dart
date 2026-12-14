@@ -26,8 +26,19 @@ String failureMessage(AppLocalizations l10n, Failure failure) {
     'unsupported_service' => l10n.errorUnsupportedService,
     'unknown_neighbourhood' => l10n.errorUnknownNeighbourhood,
     'validation_error' => l10n.errorValidation,
+    'no_service_selected' => l10n.errorNoServiceSelected,
+    'missing_make_model' => l10n.errorMissingMakeModel,
+    'year_out_of_range' => _yearOutOfRange(l10n, failure),
+    'snooze_date_in_past' => l10n.errorSnoozeDateInPast,
+    'missing_dashboard_code' => l10n.errorMissingDashboardCode,
     _ => l10n.errorGeneric,
   };
+}
+
+String _yearOutOfRange(AppLocalizations l10n, Failure failure) {
+  final details = failure is ValidationFailure ? failure.details : null;
+  final latest = details is Map ? details['latest'] : null;
+  return l10n.errorYearOutOfRange('${latest ?? DateTime.now().year + 1}');
 }
 
 String _accountExists(AppLocalizations l10n, Failure failure) {

@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/error/failures.dart';
+import '../../../../core/validation/odometer_input_error.dart';
+
 import '../../domain/entities/vehicle_entity.dart';
 import '../../domain/entities/vehicle_enums.dart';
 import '../../domain/entities/vehicle_model_entity.dart';
@@ -38,9 +41,9 @@ class AddVehicleState extends Equatable {
   final BodyStyle bodyStyle;
   final DrivingCondition drivingCondition;
   final String odometerRaw;
-  final String? odometerError;
+  final OdometerInputError? odometerError;
   final bool handbookConfirmed;
-  final String? stepError;
+  final ValidationFailure? stepError;
   final bool isSubmitting;
   final String? submitError;
   final VehicleEntity? createdVehicle;
@@ -52,12 +55,13 @@ class AddVehicleState extends Equatable {
 
   List<String> get availableModels {
     if (make.isEmpty) return const [];
-    final models = catalogue
-        .where((e) => e.make.toLowerCase() == make.toLowerCase())
-        .map((e) => e.model)
-        .toSet()
-        .toList()
-      ..sort();
+    final models =
+        catalogue
+            .where((e) => e.make.toLowerCase() == make.toLowerCase())
+            .map((e) => e.model)
+            .toSet()
+            .toList()
+          ..sort();
     return models;
   }
 
@@ -109,10 +113,10 @@ class AddVehicleState extends Equatable {
     BodyStyle? bodyStyle,
     DrivingCondition? drivingCondition,
     String? odometerRaw,
-    String? odometerError,
+    OdometerInputError? odometerError,
     bool clearOdometerError = false,
     bool? handbookConfirmed,
-    String? stepError,
+    ValidationFailure? stepError,
     bool clearStepError = false,
     bool? isSubmitting,
     String? submitError,

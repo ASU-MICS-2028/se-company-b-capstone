@@ -16,6 +16,7 @@ import '../bloc/add_vehicle_state.dart';
 import '../widgets/vehicle_artwork.dart';
 import '../../../../l10n/enum_labels.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// Section C Add a Car wizard: C1 → C2 → C3/C4 → C5 → C6/C7.
 class AddVehiclePage extends StatefulWidget {
@@ -153,7 +154,10 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       Text('Which car is it?', style: AppTypography.h1(c.ink)),
       const SizedBox(height: AppSpacing.base),
       if (state.stepError != null) ...[
-        AppBanner(type: AppBannerType.error, message: state.stepError!),
+        AppBanner(
+          type: AppBannerType.error,
+          message: failureMessage(context.l10n, state.stepError!),
+        ),
         const SizedBox(height: AppSpacing.base),
       ],
       if (state.loadingCatalogue) ...[
@@ -338,7 +342,9 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         controller: _odometerController,
         hintText: '53 000',
         helperText: 'The total on your dashboard, not the trip meter',
-        errorText: state.odometerError,
+        errorText: state.odometerError == null
+            ? null
+            : odometerErrorText(context.l10n, state.odometerError!),
         keyboardType: const TextInputType.numberWithOptions(
           decimal: true,
           signed: true,

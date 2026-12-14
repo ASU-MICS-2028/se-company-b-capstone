@@ -1,3 +1,4 @@
+import '../core/validation/odometer_input_error.dart';
 import '../features/reminders/domain/entities/reminder_entity.dart';
 import '../features/service_logs/domain/entities/service_key.dart';
 import '../features/vehicles/domain/entities/vehicle_enums.dart';
@@ -89,5 +90,28 @@ String vehicleTypeLabel(
     BodyStyle.hatchback => l10n.vehicleTypeHatchback(inPhrase),
     BodyStyle.suv => l10n.vehicleTypeSuv(inPhrase),
     BodyStyle.other || BodyStyle.unknown => p,
+  };
+}
+
+/// Odometer error text. Service logs and the add-car wizard word these
+/// differently, so pass [serviceLog] from the service-log screens.
+String odometerErrorText(
+  AppLocalizations l10n,
+  OdometerInputError error, {
+  bool serviceLog = false,
+}) {
+  if (serviceLog) {
+    return switch (error) {
+      OdometerInputError.empty ||
+      OdometerInputError.notWholeNumber => l10n.serviceLogOdometerErrorWhole,
+      OdometerInputError.negative => l10n.serviceLogOdometerErrorNegative,
+      OdometerInputError.outOfRange => l10n.serviceLogOdometerErrorRange,
+    };
+  }
+  return switch (error) {
+    OdometerInputError.empty => l10n.odometerErrorEmpty,
+    OdometerInputError.negative => l10n.odometerErrorNegative,
+    OdometerInputError.notWholeNumber ||
+    OdometerInputError.outOfRange => l10n.odometerErrorRange,
   };
 }

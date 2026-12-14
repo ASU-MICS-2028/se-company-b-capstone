@@ -22,6 +22,12 @@ void main() {
     'unknown_catalogue_id',
     'unsupported_service',
     'validation_error',
+    'unknown_neighbourhood',
+    'no_service_selected',
+    'missing_make_model',
+    'year_out_of_range',
+    'snooze_date_in_past',
+    'missing_dashboard_code',
   ];
 
   test('no connection gets the translated network message', () {
@@ -69,5 +75,14 @@ void main() {
       failureMessage(en, const ServerFailure('', code: 'brand_new_code')),
       en.errorGeneric,
     );
+  });
+
+  test('year_out_of_range names the latest allowed year', () {
+    const failure = ValidationFailure(
+      'x',
+      code: 'year_out_of_range',
+      details: {'latest': 2027},
+    );
+    expect(failureMessage(fr, failure), contains('2027'));
   });
 }

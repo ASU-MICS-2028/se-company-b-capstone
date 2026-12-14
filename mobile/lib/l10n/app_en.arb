@@ -99,5 +99,23 @@
   "errorUnsupportedService": "That service isn't supported yet.",
   "errorUnknownNeighbourhood": "We don't know that neighbourhood yet.",
   "errorValidation": "Check the details and try again.",
-  "vehicleOdometerNotSet": "Odometer not set"
+  "vehicleOdometerNotSet": "Odometer not set",
+  "odometerErrorEmpty": "Enter the odometer reading",
+  "odometerErrorNegative": "Odometer can't be negative",
+  "odometerErrorRange": "Enter whole kilometres from 0 to 1,000,000",
+  "serviceLogOdometerErrorNegative": "Enter 0 or more.",
+  "serviceLogOdometerErrorWhole": "Enter a whole number in kilometres.",
+  "serviceLogOdometerErrorRange": "Enter a number between 0 and 1 000 000 km.",
+  "errorNoServiceSelected": "Pick at least one service to continue.",
+  "errorMissingMakeModel": "Enter both make and model",
+  "errorYearOutOfRange": "Choose a model year from 1980 to {latest}",
+  "@errorYearOutOfRange": {
+    "placeholders": {
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSnoozeDateInPast": "Choose a future date.",
+  "errorMissingDashboardCode": "Enter a dashboard code."
 }

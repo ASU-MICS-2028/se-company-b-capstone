@@ -241,4 +241,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vehicleOdometerNotSet => 'Odometer not set';
+
+  @override
+  String get odometerErrorEmpty => 'Enter the odometer reading';
+
+  @override
+  String get odometerErrorNegative => 'Odometer can\'t be negative';
+
+  @override
+  String get odometerErrorRange => 'Enter whole kilometres from 0 to 1,000,000';
+
+  @override
+  String get serviceLogOdometerErrorNegative => 'Enter 0 or more.';
+
+  @override
+  String get serviceLogOdometerErrorWhole =>
+      'Enter a whole number in kilometres.';
+
+  @override
+  String get serviceLogOdometerErrorRange =>
+      'Enter a number between 0 and 1 000 000 km.';
+
+  @override
+  String get errorNoServiceSelected => 'Pick at least one service to continue.';
+
+  @override
+  String get errorMissingMakeModel => 'Enter both make and model';
+
+  @override
+  String errorYearOutOfRange(String latest) {
+    return 'Choose a model year from 1980 to $latest';
+  }
+
+  @override
+  String get errorSnoozeDateInPast => 'Choose a future date.';
+
+  @override
+  String get errorMissingDashboardCode => 'Enter a dashboard code.';
 }

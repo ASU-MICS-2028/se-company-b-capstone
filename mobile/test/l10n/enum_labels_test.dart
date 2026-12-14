@@ -1,3 +1,4 @@
+import 'package:autocare_mobile/core/validation/odometer_input_error.dart';
 import 'package:autocare_mobile/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:autocare_mobile/features/service_logs/domain/entities/service_key.dart';
 import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_enums.dart';
@@ -90,6 +91,25 @@ void main() {
       for (final v in DrivingCondition.values) {
         expect(drivingConditionLabel(l10n, v), isNotEmpty);
       }
+    }
+  });
+
+  test("odometer errors keep each screen's English wording", () {
+    expect(
+      odometerErrorText(en, OdometerInputError.outOfRange),
+      'Enter whole kilometres from 0 to 1,000,000',
+    );
+    expect(
+      odometerErrorText(en, OdometerInputError.outOfRange, serviceLog: true),
+      'Enter a number between 0 and 1 000 000 km.',
+    );
+    expect(
+      odometerErrorText(fr, OdometerInputError.negative),
+      isNot(odometerErrorText(en, OdometerInputError.negative)),
+    );
+    for (final e in OdometerInputError.values) {
+      expect(odometerErrorText(fr, e), isNotEmpty);
+      expect(odometerErrorText(fr, e, serviceLog: true), isNotEmpty);
     }
   });
 }
