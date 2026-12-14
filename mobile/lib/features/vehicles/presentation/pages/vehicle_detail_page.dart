@@ -387,7 +387,10 @@ class _CircleIconButton extends StatelessWidget {
 }
 
 class _DetailSegmentedTabs extends StatelessWidget {
-  _DetailSegmentedTabs({required this.activeTab, required this.onSelected});
+  const _DetailSegmentedTabs({
+    required this.activeTab,
+    required this.onSelected,
+  });
 
   final VehicleDetailTab activeTab;
   final ValueChanged<VehicleDetailTab> onSelected;

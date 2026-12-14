@@ -251,6 +251,7 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
 
   Future<void> _openReportCodeSheet() async {
     final cubit = context.read<RemindersCubit>();
+    final l10n = context.l10n;
     final code = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -263,7 +264,7 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
             case Success():
               return null;
             case Err(:final failure):
-              return failureMessage(context.l10n, failure);
+              return failureMessage(l10n, failure);
           }
         },
       ),

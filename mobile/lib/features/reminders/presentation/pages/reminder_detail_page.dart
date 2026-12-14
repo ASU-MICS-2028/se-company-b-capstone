@@ -73,6 +73,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
   Future<void> _openSnoozeSheet() async {
     if (!_reminder.canSnooze) return;
     final cubit = context.read<RemindersCubit>();
+    final l10n = context.l10n;
     final until = await showModalBottomSheet<DateTime>(
       context: context,
       isScrollControlled: true,
@@ -92,7 +93,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
               }
               return null;
             case Err(:final failure):
-              return failureMessage(context.l10n, failure);
+              return failureMessage(l10n, failure);
           }
         },
       ),
