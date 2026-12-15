@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/design_system.dart';
+import '../../../../l10n/l10n.dart';
 
-/// "Neighbourhood" field from F1, suggesting supported names as the driver types.
+/// context.l10n.mechNeighbourhood field from F1, suggesting supported names as the driver types.
 /// When we don't cover the name, it shows the F6 message and suggestion chips.
 class NeighbourhoodField extends StatefulWidget {
   const NeighbourhoodField({
@@ -61,7 +62,7 @@ class _NeighbourhoodFieldState extends State<NeighbourhoodField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Neighbourhood', style: AppTypography.label(c.ink)),
+        Text(context.l10n.mechNeighbourhood, style: AppTypography.label(c.ink)),
         const SizedBox(height: 6),
         RawAutocomplete<String>(
           textEditingController: _controller,
@@ -86,10 +87,10 @@ class _NeighbourhoodFieldState extends State<NeighbourhoodField> {
                 textCapitalization: TextCapitalization.words,
                 style: AppTypography.body(c.ink),
                 decoration: InputDecoration(
-                  hintText: 'e.g. Osu',
+                  hintText: context.l10n.mechNeighbourhoodHint,
                   errorText: unknown == null
                       ? null
-                      : "We don't cover $unknown yet. Did you mean one of these?",
+                      : context.l10n.mechUnknownNeighbourhood(unknown),
                   errorMaxLines: 3,
                 ),
               ),

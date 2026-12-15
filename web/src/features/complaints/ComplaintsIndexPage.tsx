@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { errorText } from '../../i18n/errors'
+import { useT } from '../../i18n/i18nContext'
 import { displayName } from '../../domain/mechanics'
 import { AssessmentChip, DemoTag } from '../mechanics/StatusChips'
 import { useMechanics } from '../mechanics/useMechanics'
@@ -6,6 +8,7 @@ import { useMechanics } from '../mechanics/useMechanics'
 /** Complaints are kept per listing (contract), so this page picks the listing first. */
 export function ComplaintsIndexPage() {
   const { state, retry } = useMechanics(1, 100, undefined)
+  const t = useT()
 
   return (
     <>
@@ -15,7 +18,7 @@ export function ComplaintsIndexPage() {
       {state.kind === 'loading' && <p role="status">Loading listings…</p>}
       {state.kind === 'error' && (
         <div role="alert" className="error">
-          {state.message}{' '}
+          {errorText(t, state.error, t.loadListingsError)}{' '}
           <button type="button" className="link" onClick={retry}>
             Try again
           </button>

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/sync/sync_cubit.dart';
 import '../../../../core/sync/sync_queue_item.dart';
 import '../../../../core/widgets/design_system.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Compact Garage-level banner surfaced when offline writes are queued or need attention.
 class SyncStatusBanner extends StatelessWidget {
@@ -26,10 +27,12 @@ class SyncStatusBanner extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.base),
             child: AppBanner(
               type: AppBannerType.warning,
-              message: snapshot.needsAttentionCount == 1
-                  ? '1 saved service needs your confirmation before it can sync.'
-                  : '${snapshot.needsAttentionCount} saved services need your confirmation.',
-              actionLabel: onOpenVehicle != null ? 'Review' : null,
+              message: context.l10n.syncNeedsAttention(
+                snapshot.needsAttentionCount,
+              ),
+              actionLabel: onOpenVehicle != null
+                  ? context.l10n.commonReview
+                  : null,
               onAction: onOpenVehicle != null
                   ? () => onOpenVehicle!(first.vehicleId)
                   : null,
@@ -42,11 +45,9 @@ class SyncStatusBanner extends StatelessWidget {
           child: AppBanner(
             type: AppBannerType.offline,
             message: snapshot.isSyncing
-                ? 'Syncing saved changes...'
-                : snapshot.pendingCount == 1
-                    ? "1 service saved on your phone. It'll sync when you're back online."
-                    : "${snapshot.pendingCount} services saved on your phone. They'll sync when you're back online.",
-            actionLabel: snapshot.isSyncing ? null : 'Sync now',
+                ? context.l10n.syncInProgress
+                : context.l10n.syncPending(snapshot.pendingCount),
+            actionLabel: snapshot.isSyncing ? null : context.l10n.syncNow,
             onAction: snapshot.isSyncing
                 ? null
                 : () {

@@ -53,7 +53,7 @@ export function ComplaintsPage() {
   if (listing.state.kind === 'error') {
     return (
       <div role="alert" className="error">
-        {listing.state.notFound ? 'This listing does not exist.' : listing.state.message}{' '}
+        {listing.state.notFound ? 'This listing does not exist.' : message(listing.state.error)}{' '}
         <Link to="/complaints">Back to complaints</Link>
       </div>
     )

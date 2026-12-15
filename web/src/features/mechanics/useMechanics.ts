@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { listMechanics } from '../../api/admin'
-import { ApiError } from '../../api/client'
 import type { AdminMechanic, AssessmentStatus, Page } from '../../domain/types'
 import { useAuth } from '../auth/authContext'
 
 export type MechanicsState =
   | { kind: 'loading' }
-  | { kind: 'error'; message: string }
+  | { kind: 'error'; error: unknown } // turned into text when shown, in the current language
   | { kind: 'ready'; page: Page<AdminMechanic> }
 
 /**
@@ -31,7 +30,7 @@ export function useMechanics(page: number, pageSize: number, status: AssessmentS
         !cancelled &&
         setResult({
           key: requestKey,
-          state: { kind: 'error', message: err instanceof ApiError ? err.message : 'Could not load listings.' },
+          state: { kind: 'error', error: err },
         }),
     )
     return () => {

@@ -26,17 +26,8 @@ class GarageCubit extends Cubit<GarageState> {
           ),
         );
       case Err(:final failure):
-        emit(
-          state.copyWith(
-            status: GarageStatus.error,
-            errorMessage: failure.message,
-          ),
-        );
+        emit(state.copyWith(status: GarageStatus.error, error: failure));
     }
-  }
-
-  void toggleTimeline() {
-    emit(state.copyWith(timelineExpanded: !state.timelineExpanded));
   }
 
   Future<Map<int, List<VehicleReminderItemEntity>>> _loadRemindersFor(

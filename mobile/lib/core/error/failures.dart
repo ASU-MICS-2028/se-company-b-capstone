@@ -12,7 +12,9 @@ sealed class Failure extends Equatable {
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure([super.message = 'Unable to reach the server']);
+  const NetworkFailure([
+    super.message = 'Unable to reach the server',
+  ]); // l10n-ignore: shown via failureMessage
 }
 
 class ServerFailure extends Failure {

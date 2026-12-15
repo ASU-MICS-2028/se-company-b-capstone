@@ -1,15 +1,13 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/error/failures.dart';
+import '../../../../core/validation/odometer_input_error.dart';
+
 import '../../domain/entities/service_key.dart';
 import '../../domain/entities/service_log_entity.dart';
 import '../../domain/entities/service_log_inputs.dart';
 
-enum LogServiceStatus {
-  editing,
-  submitting,
-  savedOnline,
-  savedOffline,
-}
+enum LogServiceStatus { editing, submitting, savedOnline, savedOffline }
 
 /// Driver answer to *"Was the oil the grade in your owner's manual?"* (D4 / R01).
 enum OilSpecAnswer {
@@ -30,7 +28,7 @@ class LogServiceState extends Equatable {
     this.status = LogServiceStatus.editing,
     this.selectedServices = const [],
     this.serviceDate,
-    this.dateError,
+    this.dateInFuture = false,
     this.odometerText = '',
     this.parsedOdometerKm,
     this.odometerError,
@@ -43,7 +41,7 @@ class LogServiceState extends Equatable {
     this.confirmJump = false,
     this.oilSpecAnswer = OilSpecAnswer.yes,
     this.notes = '',
-    this.errorMessage,
+    this.error,
     this.savedLogs = const [],
   });
 
@@ -55,10 +53,10 @@ class LogServiceState extends Equatable {
   final LogServiceStatus status;
   final List<ServiceKey> selectedServices;
   final DateTime? serviceDate;
-  final String? dateError;
+  final bool dateInFuture;
   final String odometerText;
   final int? parsedOdometerKm;
-  final String? odometerError;
+  final OdometerInputError? odometerError;
   final int? latestOdometerKm;
   final DateTime? latestOdometerDate;
   final OdometerConfirmationReason? pendingConfirmationReason;
@@ -68,7 +66,7 @@ class LogServiceState extends Equatable {
   final bool confirmJump;
   final OilSpecAnswer oilSpecAnswer;
   final String notes;
-  final String? errorMessage;
+  final Failure? error;
   final List<ServiceLogEntity> savedLogs;
 
   bool get includesOilService => selectedServices.any((k) => k.isOilService);
@@ -87,12 +85,12 @@ class LogServiceState extends Equatable {
     LogServiceStatus? status,
     List<ServiceKey>? selectedServices,
     DateTime? serviceDate,
-    String? dateError,
+    bool? dateInFuture,
     bool clearDateError = false,
     String? odometerText,
     int? parsedOdometerKm,
     bool clearParsedOdometerKm = false,
-    String? odometerError,
+    OdometerInputError? odometerError,
     bool clearOdometerError = false,
     int? latestOdometerKm,
     DateTime? latestOdometerDate,
@@ -104,7 +102,7 @@ class LogServiceState extends Equatable {
     bool? confirmJump,
     OilSpecAnswer? oilSpecAnswer,
     String? notes,
-    String? errorMessage,
+    Failure? error,
     bool clearError = false,
     List<ServiceLogEntity>? savedLogs,
   }) {
@@ -115,7 +113,9 @@ class LogServiceState extends Equatable {
       status: status ?? this.status,
       selectedServices: selectedServices ?? this.selectedServices,
       serviceDate: serviceDate ?? this.serviceDate,
-      dateError: clearDateError ? null : (dateError ?? this.dateError),
+      dateInFuture: clearDateError
+          ? false
+          : (dateInFuture ?? this.dateInFuture),
       odometerText: odometerText ?? this.odometerText,
       parsedOdometerKm: clearParsedOdometerKm
           ? null
@@ -138,7 +138,7 @@ class LogServiceState extends Equatable {
       confirmJump: confirmJump ?? this.confirmJump,
       oilSpecAnswer: oilSpecAnswer ?? this.oilSpecAnswer,
       notes: notes ?? this.notes,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      error: clearError ? null : (error ?? this.error),
       savedLogs: savedLogs ?? this.savedLogs,
     );
   }
@@ -151,7 +151,7 @@ class LogServiceState extends Equatable {
     status,
     selectedServices,
     serviceDate,
-    dateError,
+    dateInFuture,
     odometerText,
     parsedOdometerKm,
     odometerError,
@@ -164,7 +164,7 @@ class LogServiceState extends Equatable {
     confirmJump,
     oilSpecAnswer,
     notes,
-    errorMessage,
+    error,
     savedLogs,
   ];
 }

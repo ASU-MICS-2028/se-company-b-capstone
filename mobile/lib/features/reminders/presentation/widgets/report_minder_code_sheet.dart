@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/widgets/design_system.dart';
+import '../../../../l10n/l10n.dart';
 
 /// E8 · Report dashboard code bottom sheet for Honda Maintenance Minder (Figma `52:525`).
 class ReportMinderCodeSheet extends StatefulWidget {
@@ -36,9 +37,11 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
   String get _buttonLabel {
     if (_selectedOption == 'other') {
       final custom = _customController.text.trim().toUpperCase();
-      return custom.isEmpty ? 'Report code' : 'Report code $custom';
+      return custom.isEmpty
+          ? context.l10n.minderReportCode
+          : context.l10n.minderReportCodeValue(custom);
     }
-    return 'Report code $_selectedOption';
+    return context.l10n.minderReportCodeValue(_selectedOption);
   }
 
   Future<void> _submit() async {
@@ -46,7 +49,7 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
     final code = _effectiveCode;
     if (code.isEmpty) {
       setState(() {
-        _error = 'Enter the dashboard code shown on your car.';
+        _error = context.l10n.minderEnterCode;
         _shakeTrigger++;
       });
       return;
@@ -108,12 +111,12 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Which code is on your dashboard?',
+              context.l10n.minderWhichCode,
               style: AppTypography.label(c.ink).copyWith(fontSize: 18),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Choose the code shown with the spanner symbol. The matching reminder becomes due now.',
+              context.l10n.minderWhichCodeBody,
               style: AppTypography.small(c.muted),
             ),
             if (_error != null) ...[
@@ -122,8 +125,8 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
             ],
             const SizedBox(height: AppSpacing.md),
             AppOptionTile(
-              label: 'Code 7',
-              hint: 'Replace brake fluid',
+              label: context.l10n.remindersCode('7'),
+              hint: context.l10n.minderCode7Hint,
               selected: _selectedOption == '7',
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -135,8 +138,8 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             AppOptionTile(
-              label: 'Code A',
-              hint: 'Replace engine oil',
+              label: context.l10n.remindersCode('A'),
+              hint: context.l10n.minderCodeAHint,
               selected: _selectedOption == 'A',
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -148,8 +151,8 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             AppOptionTile(
-              label: 'Code 2',
-              hint: 'Replace engine and cabin air filters',
+              label: context.l10n.remindersCode('2'),
+              hint: context.l10n.minderCode2Hint,
               selected: _selectedOption == '2',
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -161,8 +164,8 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             AppOptionTile(
-              label: 'Another code',
-              hint: "We'll note it. Check your manual for its meaning.",
+              label: context.l10n.minderAnotherCode,
+              hint: context.l10n.minderAnotherCodeHint,
               selected: _selectedOption == 'other',
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -176,9 +179,9 @@ class _ReportMinderCodeSheetState extends State<ReportMinderCodeSheet> {
               const SizedBox(height: AppSpacing.md),
               AppTextField(
                 key: const Key('custom_minder_code_input'),
-                label: 'Dashboard code',
+                label: context.l10n.minderDashboardCode,
                 controller: _customController,
-                hintText: 'e.g. 0 or B1',
+                hintText: context.l10n.minderCodeHint,
                 onChanged: (_) => setState(() => _error = null),
               ),
             ],

@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/localized_material_app.dart';
 
 class _MockGetHealthStatus extends Mock implements GetHealthStatus {}
 
@@ -25,7 +26,7 @@ void main() {
   });
 
   Widget buildApp() {
-    return MaterialApp(
+    return localizedMaterialApp(
       theme: AppTheme.light(),
       home: BlocProvider<HealthBloc>(
         create: (_) =>
