@@ -52,11 +52,13 @@ def send_code(
 
 
 @router.post("/verify")
-def verify(body: CodeIn, user: SignedInUser, db: DbSession, now: Now) -> UserOut:
+def verify(
+    body: CodeIn, user: SignedInUser, db: DbSession, now: Now, background: BackgroundTasks
+) -> UserOut:
     """Confirm the account with the code. 400 `invalid_code` (`details.tries_left`), 410
     `code_expired` (10 minutes, 5 wrong tries, or replaced by a newer code), 409
     `already_verified`."""
-    return service.confirm(db, user, body.code, now)
+    return service.confirm(db, user, body.code, now, background)
 
 
 @router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
@@ -70,10 +72,10 @@ def forgot_password(
 
 
 @router.post("/password/reset")
-def reset_password(body: ResetIn, db: DbSession, now: Now) -> TokenOut:
+def reset_password(body: ResetIn, db: DbSession, now: Now, background: BackgroundTasks) -> TokenOut:
     """New password with the reset code. Signs out every other device and logs this one in.
     400 `invalid_code`, 410 `code_expired`, 422 (password under 8)."""
-    return service.reset_password(db, body, now)
+    return service.reset_password(db, body, now, background)
 
 
 @router.post("/refresh")

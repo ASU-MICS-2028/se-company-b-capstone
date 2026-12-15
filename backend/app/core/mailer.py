@@ -1,5 +1,5 @@
-"""Plain-text email through any SMTP provider (STARTTLS), stdlib only. Used for sign-up and
-password-reset codes when the account has no phone number."""
+"""Email through any SMTP provider (STARTTLS), stdlib only. The branded templates are in
+app/emails; this only builds and sends the message."""
 
 import logging
 import smtplib
@@ -16,14 +16,29 @@ def enabled() -> bool:
     return bool(s.smtp_host and s.smtp_from)
 
 
-def send(to: str, subject: str, body: str) -> bool:
-    """Best effort: True if the server accepted it. Never raises."""
+def send(
+    to: str,
+    subject: str,
+    body: str,
+    html: str | None = None,
+    images: dict[str, tuple[bytes, str]] | None = None,
+) -> bool:
+    """Best effort: True if the server accepted it. Never raises. `body` is the plain-text
+    part; `html`, if given, is the alternative, with `images` ({cid: (bytes, subtype)})
+    attached inline so `<img src="cid:…">` works without a public link."""
     if not enabled():
         return False
     s = get_settings()
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = s.smtp_from, to, subject
     msg.set_content(body)
+    if html:
+        msg.add_alternative(html, subtype="html")
+        html_part = msg.get_payload()[1]
+        for cid, (data, subtype) in (images or {}).items():
+            html_part.add_related(
+                data, "image", subtype, cid=f"<{cid}>", disposition="inline", filename=cid
+            )
     try:
         with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=TIMEOUT) as smtp:
             smtp.starttls()

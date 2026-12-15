@@ -8,6 +8,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, object_session
 
+from app import emails
 from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.modules.auth import repository, verification
@@ -189,12 +190,17 @@ def send_code(db: Session, user: User, now: datetime, background: BackgroundTask
     return CodeSentOut(channel=kind, sent_to=masked)
 
 
-def confirm(db: Session, user: User, code: str, now: datetime) -> UserOut:
+def confirm(
+    db: Session, user: User, code: str, now: datetime, background: BackgroundTasks
+) -> UserOut:
+    """Confirms the account; an account with an email address also gets the welcome email."""
     if not user.pending_verification:
         raise ApiError(409, "already_verified", "This account is already confirmed")
     verification.check(db, user, "verify", code, now)
     user.pending_verification = None
     db.commit()
+    if user.email:
+        background.add_task(emails.send, user.email, "welcome", name=user.full_name)
     return UserOut.model_validate(user, from_attributes=True)
 
 
@@ -210,7 +216,9 @@ def forgot_password(db: Session, login_id: str, now: datetime, background: Backg
         pass
 
 
-def reset_password(db: Session, body: ResetIn, now: datetime) -> TokenOut:
+def reset_password(
+    db: Session, body: ResetIn, now: datetime, background: BackgroundTasks
+) -> TokenOut:
     """Sets the new password, signs out every other device, unlocks sign-in, and logs in.
     Receiving the code also proves the phone or email, so the account counts as confirmed.
     An unknown login gets the same 400 as a wrong code."""
@@ -226,4 +234,6 @@ def reset_password(db: Session, body: ResetIn, now: datetime) -> TokenOut:
         .values(revoked_at=now)
     )
     db.commit()
+    if user.email:  # always tell the owner, in case it wasn't them
+        background.add_task(emails.send, user.email, "password_changed", when=now)
     return issue_token(user)

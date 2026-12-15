@@ -186,3 +186,19 @@ def test_five_wrong_passwords_lock_sign_in_for_5_minutes(client, at):
 def test_masking():
     assert verification.mask("sms", "+233241234567") == "+233 •••• 4567"
     assert verification.mask("email", "ama@example.com") == "a•••@example.com"
+
+
+def test_email_accounts_get_a_welcome_and_a_password_changed_notice(client, at, monkeypatch):
+    sent = []
+    monkeypatch.setattr("app.emails.send", lambda to, kind, **ctx: sent.append((to, kind)))
+    _, auth = sign_up(client, phone=None, email="ama@example.com")
+    assert verify(client, auth, at["sent"][-1][3]).status_code == 200
+    assert sent == [("ama@example.com", "welcome")]
+    at["now"] += timedelta(minutes=2)
+    client.post(f"{V}/auth/password/forgot", json={"login": "ama@example.com"})
+    res = client.post(
+        f"{V}/auth/password/reset",
+        json={"login": "ama@example.com", "code": at["sent"][-1][3], "password": "New-pass-2026"},
+    )
+    assert res.status_code == 200
+    assert sent[-1] == ("ama@example.com", "password_changed")
