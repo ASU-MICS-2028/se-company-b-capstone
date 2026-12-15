@@ -412,6 +412,8 @@ Response:
 - **Errors:** 401 · 404
 
 
+**Toolkit limits (#204):** the shared toolkit allows each app **50 SMS a day** and **100 MB of storage**. Past the SMS limit, texts are skipped: the action they belong to still succeeds, and nothing is retried. Past the storage limit, an upload gets `503 storage_unavailable` ("Photo upload isn't available right now") and the car keeps its current photo or illustration.
+
 ### PUT `/api/v1/vehicles/{vehicle_id}/photo` — Upload car photo
 
 - **Purpose:** Stores or replaces the car's photo in the shared toolkit's storage (#204). The **request body is the image itself**, not JSON or a form. The server checks the file's own bytes, so a wrong `Content-Type` doesn't matter. The photo is private: it's never given a public link, and only the owner can fetch it.
