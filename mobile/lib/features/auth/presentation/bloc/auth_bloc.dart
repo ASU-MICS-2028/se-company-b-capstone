@@ -80,6 +80,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       message: failure.message,
       code: failure.code,
       field: field,
+      source: failure,
     );
   }
 }

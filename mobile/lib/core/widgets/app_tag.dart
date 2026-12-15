@@ -2,22 +2,31 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
+import '../../l10n/l10n.dart';
 
 /// Tag kinds from Figma `7:948` (`Tag`, node `8:1122`).
 ///
 /// Assessed is solid green with a tick; self-reported is dashed grey.
 /// They must never look alike.
 enum AppTagKind {
-  assessed('Assessed by Nkenten', dashed: false, icon: Icons.check),
-  selfReported('Self-reported, not checked', dashed: true),
-  pending('Assessment pending', dashed: true, icon: Icons.schedule),
-  demo('DEMO', dashed: false),
-  unavailable('Unavailable', dashed: false),
-  suspended('Suspended', dashed: false);
+  assessed(dashed: false, icon: Icons.check),
+  selfReported(dashed: true),
+  pending(dashed: true, icon: Icons.schedule),
+  demo(dashed: false),
+  unavailable(dashed: false),
+  suspended(dashed: false);
 
-  const AppTagKind(this.defaultLabel, {required this.dashed, this.icon});
+  const AppTagKind({required this.dashed, this.icon});
 
-  final String defaultLabel;
+  String defaultLabel(AppLocalizations l10n) => switch (this) {
+    AppTagKind.assessed => l10n.tagAssessed,
+    AppTagKind.selfReported => l10n.tagSelfReported,
+    AppTagKind.pending => l10n.tagPending,
+    AppTagKind.demo => l10n.tagDemo,
+    AppTagKind.unavailable => l10n.tagUnavailable,
+    AppTagKind.suspended => l10n.tagSuspended,
+  };
+
   final bool dashed;
   final IconData? icon;
 
@@ -48,7 +57,10 @@ class AppTag extends StatelessWidget {
             Icon(kind.icon, size: 14, color: color),
             const SizedBox(width: 4),
           ],
-          Text(label ?? kind.defaultLabel, style: AppTypography.caption(color)),
+          Text(
+            label ?? kind.defaultLabel(context.l10n),
+            style: AppTypography.caption(color),
+          ),
         ],
       ),
     );

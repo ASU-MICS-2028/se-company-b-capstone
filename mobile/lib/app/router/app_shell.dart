@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_typography.dart';
+import '../../l10n/l10n.dart';
 
 /// Persistent floating pill bottom navigation matching Figma `7:948` (`Bottom tabs`, `8:1089`):
 /// Garage (cars, reminders, history), Mechanics (search), Account.
@@ -23,10 +24,11 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    const items = [
-      (icon: Icons.directions_car_outlined, label: 'Garage'),
-      (icon: Icons.build_outlined, label: 'Mechanics'),
-      (icon: Icons.person_outline, label: 'Account'),
+    final l10n = context.l10n;
+    final items = [
+      (icon: Icons.directions_car_outlined, label: l10n.navGarage),
+      (icon: Icons.build_outlined, label: l10n.navMechanics),
+      (icon: Icons.person_outline, label: l10n.navAccount),
     ];
 
     return Scaffold(
@@ -85,21 +87,29 @@ class _BottomTabItem extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.navPill),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                color: active ? c.card : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadii.pill),
+        // The bar has a fixed height: with Larger text the icon and label
+        // scale down to fit instead of overflowing it.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: active ? c.card : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                ),
+                child: Icon(icon, size: 22, color: color),
               ),
-              child: Icon(icon, size: 22, color: color),
-            ),
-            const SizedBox(height: 2),
-            Text(label, style: AppTypography.caption(color)),
-          ],
+              const SizedBox(height: 2),
+              Text(label, style: AppTypography.caption(color)),
+            ],
+          ),
         ),
       ),
     );

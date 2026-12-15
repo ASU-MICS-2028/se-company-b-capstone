@@ -11,11 +11,9 @@ import 'log_service_state.dart';
 
 /// 4-step Log a Service wizard BLoC (Figma D1–D4, D6, G8; US-04 & ADR-007).
 class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
-  LogServiceBloc(
-    this._repository, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now,
-       super(const LogServiceState()) {
+  LogServiceBloc(this._repository, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const LogServiceState()) {
     on<LogServiceInitialized>(_onInitialized);
     on<LogServiceKeyToggled>(_onKeyToggled);
     on<LogServiceStep1Submitted>(_onStep1Submitted);
@@ -72,7 +70,10 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
     if (state.selectedServices.isEmpty) {
       emit(
         state.copyWith(
-          errorMessage: 'Pick at least one service to continue.',
+          error: const ValidationFailure(
+            'Pick at least one service to continue.',
+            code: 'no_service_selected',
+          ),
         ),
       );
       return;
@@ -92,7 +93,7 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
     LogServiceDateChanged event,
     Emitter<LogServiceState> emit,
   ) {
-    final error = ServiceLogValidator.validateServiceDate(
+    final inFuture = ServiceLogValidator.isFutureDate(
       event.serviceDate,
       now: _clock(),
     );
@@ -103,8 +104,7 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
           event.serviceDate.month,
           event.serviceDate.day,
         ),
-        dateError: error,
-        clearDateError: error == null,
+        dateInFuture: inFuture,
         confirmLower: false,
         confirmJump: false,
         clearPendingConfirmation: true,
@@ -120,9 +120,8 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
     final now = _clock();
     final selected =
         state.serviceDate ?? DateTime(now.year, now.month, now.day);
-    final error = ServiceLogValidator.validateServiceDate(selected, now: now);
-    if (error != null) {
-      emit(state.copyWith(dateError: error, clearError: true));
+    if (ServiceLogValidator.isFutureDate(selected, now: now)) {
+      emit(state.copyWith(dateInFuture: true, clearError: true));
       return;
     }
     emit(
@@ -275,10 +274,7 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
     Emitter<LogServiceState> emit,
   ) {
     emit(
-      state.copyWith(
-        clearPendingConfirmation: true,
-        clearOdometerError: true,
-      ),
+      state.copyWith(clearPendingConfirmation: true, clearOdometerError: true),
     );
   }
 
@@ -305,12 +301,8 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
     final serviceDate =
         state.serviceDate ?? DateTime(now.year, now.month, now.day);
 
-    final dateError = ServiceLogValidator.validateServiceDate(
-      serviceDate,
-      now: now,
-    );
-    if (dateError != null) {
-      emit(state.copyWith(step: 2, dateError: dateError, clearError: true));
+    if (ServiceLogValidator.isFutureDate(serviceDate, now: now)) {
+      emit(state.copyWith(step: 2, dateInFuture: true, clearError: true));
       return;
     }
 
@@ -360,18 +352,13 @@ class LogServiceBloc extends Bloc<LogServiceEvent, LogServiceState> {
             state.copyWith(
               step: 2,
               status: LogServiceStatus.editing,
-              dateError: "The date can't be in the future.",
+              dateInFuture: true,
               clearError: true,
             ),
           );
           return;
         }
-        emit(
-          state.copyWith(
-            status: LogServiceStatus.editing,
-            errorMessage: failure.message,
-          ),
-        );
+        emit(state.copyWith(status: LogServiceStatus.editing, error: failure));
     }
   }
 

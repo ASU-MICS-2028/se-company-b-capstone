@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getMechanic, updateAssessment, updateAvailability } from '../../api/admin'
-import { ApiError } from '../../api/client'
 import {
   buildAssessment,
   canSave,
@@ -11,14 +10,16 @@ import {
   isSuspended,
   reinstateInput,
   saveTitle,
+  serviceName,
   summarize,
   suspendInput,
   toDrafts,
-  VERIFICATION_LABELS,
   type ServiceDraft,
 } from '../../domain/assessment'
 import { displayName, formatDate } from '../../domain/mechanics'
 import type { AdminMechanic, AssessmentInput } from '../../domain/types'
+import { errorText } from '../../i18n/errors'
+import { useT } from '../../i18n/i18nContext'
 import { useAuth } from '../auth/authContext'
 import { AvailabilityCard } from './AvailabilityCard'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -28,10 +29,9 @@ import { ServiceAssessmentCard } from './ServiceAssessmentCard'
 import { SuspendDialog } from './SuspendDialog'
 import { useMechanic } from './useMechanic'
 
-const message = (err: unknown) => (err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
-
 /** Figma H2 / H2s / H4: one listing, its assessment by service, availability and history (US-12). */
 export function MechanicDetailPage() {
+  const t = useT()
   const { id = '' } = useParams()
   const { state, reload, replace } = useMechanic(id)
   const [toast, setToast] = useState<string | null>(null)
@@ -49,12 +49,18 @@ export function MechanicDetailPage() {
     </div>
   )
 
-  if (state.kind === 'loading') return <p role="status">Loading listing…</p>
+  if (state.kind === 'loading') return <p role="status">{t.loadingListing}</p>
   if (state.kind === 'error') {
     return (
       <div role="alert" className="error">
-        {state.notFound ? 'This listing does not exist.' : state.message}{' '}
-        {state.notFound ? <Link to="/">Back to listings</Link> : <button type="button" className="link" onClick={reload}>Try again</button>}
+        {state.notFound ? t.listingNotFound : errorText(t, state.error, t.loadListingError)}{' '}
+        {state.notFound ? (
+          <Link to="/">{t.backToListings}</Link>
+        ) : (
+          <button type="button" className="link" onClick={reload}>
+            {t.tryAgain}
+          </button>
+        )}
       </div>
     )
   }
@@ -80,12 +86,13 @@ type EditorProps = {
 }
 
 function Editor({ mechanic: m, onSaved }: EditorProps) {
+  const t = useT()
   const { session } = useAuth()
   const token = session?.token ?? ''
   const [original] = useState<ServiceDraft[]>(() => toDrafts(m))
   const [drafts, setDrafts] = useState<ServiceDraft[]>(original)
   const [busy, setBusy] = useState<null | 'save' | 'suspend' | 'reinstate' | 'availability'>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<unknown>(null)
   // Only actions that change what drivers see are confirmed: save, suspend, lift suspension.
   const [dialog, setDialog] = useState<null | 'save' | 'suspend' | 'reinstate'>(null)
   const suspended = isSuspended(m)
@@ -98,7 +105,7 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
       const updated = await updateAssessment(token, m.id, body)
       onSaved(updated, done)
     } catch (err) {
-      setError(message(err))
+      setError(err ?? new Error('unknown'))
       setBusy(null)
     }
   }
@@ -106,8 +113,8 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
   function save() {
     const done =
       changed.length === 1
-        ? `Saved. ${changed[0].label} is now ${VERIFICATION_LABELS[changed[0].verification]}.`
-        : 'Saved. The assessment is updated and search reflects it.'
+        ? t.savedOne(serviceName(t, changed[0].category, changed[0].label), t.verificationLabels[changed[0].verification])
+        : t.savedMany
     void send('save', buildAssessment(m, original, drafts), done)
   }
 
@@ -117,21 +124,25 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
     try {
       await updateAvailability(token, m.id, status)
       // Fetch again so the new status and its time come from the server.
-      onSaved(await getMechanic(token, m.id), 'Availability updated. Drivers see the new status now.')
+      onSaved(await getMechanic(token, m.id), t.availabilityUpdated)
     } catch (err) {
-      setError(message(err))
+      setError(err ?? new Error('unknown'))
       setBusy(null)
     }
   }
 
   const labels = historyLabels(m)
   const name = displayName(m)
-  const subline = [m.neighbourhood, `works within ${m.service_radius_km} km`, m.contact.phone ?? 'contact through the demo dialog']
+  const subline = [
+    m.neighbourhood,
+    t.worksWithin(m.service_radius_km.toLocaleString(t.locale)),
+    m.contact.phone ?? t.contactViaDemo,
+  ]
 
   return (
     <>
       <Link to="/" className="back">
-        ← All listings
+        {t.allListings}
       </Link>
 
       <div className="detail-head">
@@ -144,7 +155,7 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
         <div className="head-actions">
           <AssessmentChip status={m.assessment_status} />
           <MoreMenu
-            items={suspended ? [] : [{ label: 'Suspend listing…', danger: true, onSelect: () => setDialog('suspend') }]}
+            items={suspended ? [] : [{ label: t.suspendListingMenu, danger: true, onSelect: () => setDialog('suspend') }]}
           />
         </div>
       </div>
@@ -152,7 +163,7 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
       {suspended && (
         <div className="suspended-banner" role="status">
           <p>
-            <strong>Suspended.</strong> {m.suspension_reason} Drivers can't find this listing or open its profile.
+            <strong>{t.suspendedLead}</strong> {m.suspension_reason} {t.suspendedTail}
           </p>
           <button
             type="button"
@@ -160,25 +171,23 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
             disabled={busy !== null}
             onClick={() => setDialog('reinstate')}
           >
-            Lift suspension
+            {t.liftSuspension}
           </button>
         </div>
       )}
 
-      {error && (
+      {error !== null && (
         <p role="alert" className="error">
-          {error}
+          {errorText(t, error)}
         </p>
       )}
 
       <div className="detail-grid">
         <section aria-labelledby="assessment-title">
-          <h2 id="assessment-title">Assessment by service</h2>
-          <p className="muted small">
-            A service is only "Assessed" once someone has checked the work in person. Assessor and date are required.
-          </p>
+          <h2 id="assessment-title">{t.assessmentTitle}</h2>
+          <p className="muted small">{t.assessmentHelp}</p>
 
-          {drafts.length === 0 && <p className="empty">This listing has no services yet.</p>}
+          {drafts.length === 0 && <p className="empty">{t.noServices}</p>}
           {drafts.map((d, i) => (
             <ServiceAssessmentCard
               key={d.category}
@@ -191,11 +200,11 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
 
           <div className="actions">
             <button type="button" disabled={!canSave(original, drafts) || busy !== null} onClick={() => setDialog('save')}>
-              Save assessment
+              {t.saveAssessment}
             </button>
             {changed.length > 0 && (
               <button type="button" className="link" disabled={busy !== null} onClick={() => setDrafts(original)}>
-                Discard changes
+                {t.discardChanges}
               </button>
             )}
           </div>
@@ -205,16 +214,16 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
           <AvailabilityCard availability={m.availability} busy={busy === 'availability'} onUpdate={setAvailability} />
 
           <section aria-labelledby="history-title">
-            <h2 id="history-title">Change history</h2>
-            {m.history.length === 0 && <p className="muted small">No changes recorded yet.</p>}
+            <h2 id="history-title">{t.historyTitle}</h2>
+            {m.history.length === 0 && <p className="muted small">{t.noHistory}</p>}
             <ol className="history">
               {m.history.map((c, i) => (
                 <li key={`${c.changed_at}-${c.field}-${i}`}>
                   <span className="muted small">
-                    {formatDate(c.changed_at.slice(0, 10))} ·{' '}
-                    {c.actor_id === null ? 'System' : c.actor_id === session?.user.id ? 'You' : `Admin #${c.actor_id}`}
+                    {formatDate(c.changed_at.slice(0, 10), t)} ·{' '}
+                    {c.actor_id === null ? t.actorSystem : c.actor_id === session?.user.id ? t.actorYou : t.actorAdmin(c.actor_id)}
                   </span>
-                  <span>{describeChange(c, labels)}</span>
+                  <span>{describeChange(c, labels, t)}</span>
                 </li>
               ))}
             </ol>
@@ -224,19 +233,19 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
 
       {dialog === 'save' && (
         <ConfirmDialog
-          title={saveTitle(changed)}
-          confirmLabel="Save assessment"
-          busyLabel="Saving…"
+          title={saveTitle(changed, t)}
+          confirmLabel={t.saveAssessment}
+          busyLabel={t.saving}
           busy={busy === 'save'}
           onConfirm={save}
           onCancel={() => setDialog(null)}
         >
           <ul className="summary">
             {changed.map((d) => (
-              <li key={d.category}>{summarize(d)}</li>
+              <li key={d.category}>{summarize(d, t)}</li>
             ))}
           </ul>
-          <p>Drivers see the change in search straight away.</p>
+          <p>{t.driversSeeChange}</p>
         </ConfirmDialog>
       )}
 
@@ -245,20 +254,20 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
           name={name}
           busy={busy === 'suspend'}
           onCancel={() => setDialog(null)}
-          onConfirm={(reason) => send('suspend', suspendInput(reason), `${name} is suspended and hidden from search.`)}
+          onConfirm={(reason) => send('suspend', suspendInput(reason), t.suspendedToast(name))}
         />
       )}
 
       {dialog === 'reinstate' && (
         <ConfirmDialog
-          title={`Lift the suspension on ${name}?`}
-          confirmLabel="Lift suspension"
-          busyLabel="Lifting…"
+          title={t.liftTitle(name)}
+          confirmLabel={t.liftSuspension}
+          busyLabel={t.lifting}
           busy={busy === 'reinstate'}
-          onConfirm={() => send('reinstate', reinstateInput(m), `${name} is back in search.`)}
+          onConfirm={() => send('reinstate', reinstateInput(m), t.reinstatedToast(name))}
           onCancel={() => setDialog(null)}
         >
-          <p>They appear in search again, and drivers can open their profile.</p>
+          <p>{t.liftBody}</p>
         </ConfirmDialog>
       )}
 

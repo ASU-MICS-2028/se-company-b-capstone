@@ -7,6 +7,10 @@ import '../../domain/entities/service_log_entity.dart';
 import '../../domain/validators/service_log_validator.dart';
 import '../cubit/service_history_cubit.dart';
 import '../cubit/service_history_state.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/formatters.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// Car Details → History tab body matching Figma D5 & G8 (`51:404`, `170:761`).
 class ServiceHistorySection extends StatelessWidget {
@@ -38,13 +42,18 @@ class ServiceHistorySection extends StatelessWidget {
           builder: (context, setState) {
             return AlertDialog(
               backgroundColor: c.surface,
-              title: Text('Change odometer reading', style: AppTypography.h2(c.ink)),
+              title: Text(
+                context.l10n.historyChangeOdometer,
+                style: AppTypography.h2(c.ink),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Enter the right odometer reading (km) for ${log.serviceKey.historyLabel}.',
+                    context.l10n.historyEnterRightReading(
+                      serviceHistoryLabel(context.l10n, log.serviceKey),
+                    ),
                     style: AppTypography.small(c.muted),
                   ),
                   const SizedBox(height: 12),
@@ -55,7 +64,7 @@ class ServiceHistorySection extends StatelessWidget {
                       FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]')),
                     ],
                     decoration: InputDecoration(
-                      hintText: 'e.g. 53 400',
+                      hintText: context.l10n.commonOdometerHint,
                       errorText: errorText,
                     ),
                   ),
@@ -64,7 +73,10 @@ class ServiceHistorySection extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(-1),
-                  child: Text('Cancel', style: AppTypography.label(c.muted)),
+                  child: Text(
+                    context.l10n.commonCancel,
+                    style: AppTypography.label(c.muted),
+                  ),
                 ),
                 TextButton(
                   onPressed: () {
@@ -72,12 +84,21 @@ class ServiceHistorySection extends StatelessWidget {
                       controller.text,
                     );
                     if (parsed.error != null) {
-                      setState(() => errorText = parsed.error);
+                      setState(
+                        () => errorText = odometerErrorText(
+                          context.l10n,
+                          parsed.error!,
+                          serviceLog: true,
+                        ),
+                      );
                       return;
                     }
                     Navigator.of(dialogContext).pop(parsed.value);
                   },
-                  child: Text('Save & sync', style: AppTypography.label(c.accent)),
+                  child: Text(
+                    context.l10n.historySaveAndSync,
+                    style: AppTypography.label(c.accent),
+                  ),
                 ),
               ],
             );
@@ -117,12 +138,17 @@ class ServiceHistorySection extends StatelessWidget {
             children: [
               AppBanner(
                 type: AppBannerType.error,
-                message: state.errorMessage ?? 'Could not load service history.',
-                actionLabel: 'Retry',
+                message: state.error == null
+                    ? context.l10n.historyLoadError
+                    : failureMessage(context.l10n, state.error!),
+                actionLabel: context.l10n.commonRetry,
                 onAction: onRetry,
               ),
               const SizedBox(height: AppSpacing.base),
-              AppButton(label: 'Log a service', onPressed: onLogService),
+              AppButton(
+                label: context.l10n.logAService,
+                onPressed: onLogService,
+              ),
             ],
           );
         }
@@ -139,17 +165,20 @@ class ServiceHistorySection extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  'No services logged yet',
+                  context.l10n.historyEmptyTitle,
                   style: AppTypography.label(c.ink),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Your past oil changes, tyre rotations, and inspections will show here newest first.',
+                  context.l10n.historyEmptyBody,
                   textAlign: TextAlign.center,
                   style: AppTypography.small(c.muted),
                 ),
                 const SizedBox(height: AppSpacing.base),
-                AppButton(label: 'Log a service', onPressed: onLogService),
+                AppButton(
+                  label: context.l10n.logAService,
+                  onPressed: onLogService,
+                ),
               ],
             ),
           );
@@ -158,9 +187,7 @@ class ServiceHistorySection extends StatelessWidget {
         final attentionLogs = state.logs
             .where((l) => l.needsAttention)
             .toList();
-        final regularLogs = state.logs
-            .where((l) => !l.needsAttention)
-            .toList();
+        final regularLogs = state.logs.where((l) => !l.needsAttention).toList();
 
         // Deduplicate conflict cards by clientId (a multi-service log shares one queue item).
         final seenClients = <String>{};
@@ -179,9 +206,9 @@ class ServiceHistorySection extends StatelessWidget {
               AppBanner(
                 type: AppBannerType.offline,
                 message: state.isSyncing
-                    ? 'Syncing saved services...'
-                    : "Saved on your phone. It'll sync when you're back online.",
-                actionLabel: state.isSyncing ? null : 'Sync now',
+                    ? context.l10n.historySyncing
+                    : context.l10n.commonSavedOffline,
+                actionLabel: state.isSyncing ? null : context.l10n.syncNow,
                 onAction: state.isSyncing
                     ? null
                     : () {
@@ -218,7 +245,10 @@ class ServiceHistorySection extends StatelessWidget {
               const SizedBox(height: AppSpacing.base),
             ],
             if (regularLogs.isNotEmpty) ...[
-              Text('SERVICE HISTORY', style: AppTypography.overline(c.muted)),
+              Text(
+                context.l10n.historyHeading,
+                style: AppTypography.overline(c.muted),
+              ),
               const SizedBox(height: AppSpacing.sm),
               Container(
                 width: double.infinity,
@@ -244,7 +274,7 @@ class ServiceHistorySection extends StatelessWidget {
               ),
             ],
             const SizedBox(height: AppSpacing.base),
-            AppButton(label: 'Log a service', onPressed: onLogService),
+            AppButton(label: context.l10n.logAService, onPressed: onLogService),
           ],
         );
       },
@@ -260,12 +290,15 @@ class _ServiceHistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final dateText = ServiceLogValidator.formatDisplayDate(log.serviceDate);
+    final dateText = formatDisplayDate(
+      Localizations.localeOf(context),
+      log.serviceDate,
+    );
     final parts = <String>[
       dateText,
       if (log.odometerKm != null)
         '${ServiceLogValidator.formatKm(log.odometerKm!)} km',
-      if (log.isPending) 'Waiting to sync',
+      if (log.isPending) context.l10n.historyWaitingToSync,
     ];
 
     return Row(
@@ -290,7 +323,7 @@ class _ServiceHistoryRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                log.serviceKey.historyLabel,
+                serviceHistoryLabel(context.l10n, log.serviceKey),
                 style: AppTypography.label(c.ink),
               ),
               const SizedBox(height: 2),
@@ -333,7 +366,7 @@ class _NeedsAttentionCard extends StatelessWidget {
     final c = context.colors;
     final kmLabel = log.odometerKm != null
         ? '${ServiceLogValidator.formatKm(log.odometerKm!)} km'
-        : 'this reading';
+        : context.l10n.historyThisReading;
     final isConflict409 =
         log.conflictCode == 'odometer_lower_than_latest' ||
         log.conflictCode == 'odometer_jump_unusual';
@@ -369,13 +402,17 @@ class _NeedsAttentionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Needs attention · ${log.serviceKey.historyLabel}',
+                      context.l10n.historyNeedsAttention(
+                        serviceHistoryLabel(context.l10n, log.serviceKey),
+                      ),
                       style: AppTypography.label(c.ink),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      log.conflictMessage ??
-                          'This saved reading needs your confirmation before syncing.',
+                      (context.l10n.localeName == 'en'
+                              ? log.conflictMessage
+                              : null) ??
+                          context.l10n.historyNeedsConfirmation,
                       style: AppTypography.small(c.muted),
                     ),
                   ],
@@ -386,7 +423,7 @@ class _NeedsAttentionCard extends StatelessWidget {
           const SizedBox(height: 12),
           if (isConflict409 && onConfirm != null) ...[
             AppButton(
-              label: 'Yes, $kmLabel is right',
+              label: context.l10n.commonYesIsRight(kmLabel),
               variant: AppButtonVariant.secondary,
               onPressed: onConfirm,
             ),
@@ -397,7 +434,7 @@ class _NeedsAttentionCard extends StatelessWidget {
               if (onChange != null)
                 Expanded(
                   child: AppButton(
-                    label: 'Change reading',
+                    label: context.l10n.historyChangeReading,
                     onPressed: onChange,
                   ),
                 ),
@@ -406,7 +443,10 @@ class _NeedsAttentionCard extends StatelessWidget {
               if (onDiscard != null)
                 TextButton(
                   onPressed: onDiscard,
-                  child: Text('Discard', style: AppTypography.label(c.overdue)),
+                  child: Text(
+                    context.l10n.historyDiscard,
+                    style: AppTypography.label(c.overdue),
+                  ),
                 ),
             ],
           ),

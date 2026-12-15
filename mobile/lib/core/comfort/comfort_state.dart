@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
+import 'app_language.dart';
+
 /// User-selected comfort and accessibility preferences (Figma A5 & G4).
 class ComfortState extends Equatable {
   const ComfortState({
@@ -9,6 +11,7 @@ class ComfortState extends Equatable {
     this.readAloud = false,
     this.reduceMotion = false,
     this.darkMode = false,
+    this.language = AppLanguage.system,
   });
 
   final bool largerText;
@@ -16,6 +19,7 @@ class ComfortState extends Equatable {
   final bool readAloud;
   final bool reduceMotion;
   final bool darkMode;
+  final AppLanguage language;
 
   ThemeMode get themeMode => darkMode ? ThemeMode.dark : ThemeMode.light;
 
@@ -27,6 +31,7 @@ class ComfortState extends Equatable {
     bool? readAloud,
     bool? reduceMotion,
     bool? darkMode,
+    AppLanguage? language,
   }) {
     return ComfortState(
       largerText: largerText ?? this.largerText,
@@ -34,6 +39,7 @@ class ComfortState extends Equatable {
       readAloud: readAloud ?? this.readAloud,
       reduceMotion: reduceMotion ?? this.reduceMotion,
       darkMode: darkMode ?? this.darkMode,
+      language: language ?? this.language,
     );
   }
 
@@ -44,5 +50,6 @@ class ComfortState extends Equatable {
     readAloud,
     reduceMotion,
     darkMode,
+    language,
   ];
 }

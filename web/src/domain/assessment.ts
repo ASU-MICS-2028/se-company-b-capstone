@@ -1,4 +1,5 @@
-import { ASSESSMENT_LABELS, formatDate } from './mechanics'
+import { en, type Messages } from '../i18n/en'
+import { formatDate } from './mechanics'
 import type {
   AdminMechanic,
   AssessmentInput,
@@ -20,15 +21,19 @@ export type ServiceDraft = {
   basis: string
 }
 
-export const VERIFICATION_LABELS: Record<Verification, string> = {
-  assessed: 'Assessed',
-  pending: 'Pending',
-  self_reported: 'Self-reported',
-}
-
 /** Today in Accra (UTC all year), as "YYYY-MM-DD". */
 export function today(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10)
+}
+
+/** A service's name: French names the known categories; otherwise the server's label. */
+export function serviceName(t: Messages, category: string, label: string): string {
+  return t.categoryNames[category] ?? label
+}
+
+/** The message for a draft problem, in the current language. */
+export function problemText(problem: DraftProblem, t: Messages = en): string {
+  return problem === 'missing' ? t.problemMissing : t.problemFuture
 }
 
 export function servicesOf(m: AdminMechanic): MechanicService[] {
@@ -55,11 +60,6 @@ export function withVerification(d: ServiceDraft, verification: Verification, no
 }
 
 export type DraftProblem = 'missing' | 'future'
-
-export const PROBLEM_TEXT: Record<DraftProblem, string> = {
-  missing: 'Assessor and date are required to mark a service Assessed.',
-  future: "The assessment date can't be in the future.",
-}
 
 export function problemOf(d: ServiceDraft, now = new Date()): DraftProblem | null {
   if (d.verification !== 'assessed') return null
@@ -150,15 +150,19 @@ export function buildAssessment(m: AdminMechanic, original: ServiceDraft[], draf
 }
 
 /** One line per change for the Save confirm: "Battery and electrical: Assessed by Efua Owusu, 6 Dec 2026". */
-export function summarize(d: ServiceDraft): string {
-  if (d.verification !== 'assessed') return `${d.label}: ${VERIFICATION_LABELS[d.verification]}`
-  return `${d.label}: Assessed by ${d.assessor.trim()}, ${formatDate(d.assessedOn)}`
+export function summarize(d: ServiceDraft, t: Messages = en): string {
+  const name = serviceName(t, d.category, d.label)
+  if (d.verification !== 'assessed') return t.summaryOther(name, t.verificationLabels[d.verification])
+  return t.summaryAssessed(name, d.assessor.trim(), formatDate(d.assessedOn, t))
 }
 
 /** "Mark Battery and electrical as Assessed?" for one change, otherwise "Save 2 changes?". */
-export function saveTitle(changed: ServiceDraft[]): string {
-  if (changed.length === 1) return `Mark ${changed[0].label} as ${VERIFICATION_LABELS[changed[0].verification]}?`
-  return `Save ${changed.length} changes?`
+export function saveTitle(changed: ServiceDraft[], t: Messages = en): string {
+  if (changed.length === 1) {
+    const [d] = changed
+    return t.saveTitleOne(serviceName(t, d.category, d.label), t.verificationLabels[d.verification])
+  }
+  return t.saveTitleMany(changed.length)
 }
 
 export function suspendInput(reason: string): AssessmentInput {
@@ -176,26 +180,27 @@ export function isSuspended(m: Pick<AdminMechanic, 'assessment_status'>): boolea
 
 // ---- Change history ----
 
-const words = (value: string | null, labels: Record<string, string> = VERIFICATION_LABELS): string =>
-  value === null || value === '' ? 'none' : (labels[value] ?? value)
+const fieldName = (t: Messages, field: string): string => t.fieldNames[field] ?? field.replace(/_/g, ' ')
 
 /** "Battery and electrical: Pending → Assessed" from "services.battery_electrical.verification". */
-export function describeChange(change: MechanicChange, labels: Record<string, string>): string {
+export function describeChange(change: MechanicChange, labels: Record<string, string>, t: Messages = en): string {
+  const words = (value: string | null, names: Record<string, string> = t.verificationLabels): string =>
+    value === null || value === '' ? t.none : (names[value] ?? value)
   const parts = change.field.split('.')
   if (parts[0] === 'services' && parts.length === 3) {
-    const service = labels[parts[1]] ?? parts[1]
-    const what = parts[2] === 'verification' ? '' : ` ${parts[2].replace(/_/g, ' ')}`
-    return `${service}${what}: ${words(change.old_value)} → ${words(change.new_value)}`
+    const service = serviceName(t, parts[1], labels[parts[1]] ?? parts[1])
+    const what = parts[2] === 'verification' ? service : t.serviceField(service, fieldName(t, parts[2]))
+    return t.historyChange(what, words(change.old_value), words(change.new_value))
   }
   if (change.field === 'assessment_status') {
-    return `Status: ${words(change.old_value, ASSESSMENT_LABELS)} → ${words(change.new_value, ASSESSMENT_LABELS)}`
+    return t.historyStatus(words(change.old_value, t.assessmentLabels), words(change.new_value, t.assessmentLabels))
   }
-  if (change.field === 'published') return change.new_value === 'true' ? 'Shown in search again' : 'Hidden from search'
+  if (change.field === 'published') return change.new_value === 'true' ? t.shownAgain : t.hiddenFromSearch
   if (change.field === 'suspension_reason') {
-    return change.new_value ? `Suspended: ${change.new_value}` : 'Suspension lifted'
+    return change.new_value ? t.suspendedWith(change.new_value) : t.suspensionLifted
   }
-  const field = change.field.replace(/_/g, ' ')
-  return `${field[0].toUpperCase()}${field.slice(1)}: ${words(change.old_value)} → ${words(change.new_value)}`
+  const field = fieldName(t, change.field)
+  return t.historyChange(`${field[0].toUpperCase()}${field.slice(1)}`, words(change.old_value), words(change.new_value))
 }
 
 /** Newest first, as the API sends them. */

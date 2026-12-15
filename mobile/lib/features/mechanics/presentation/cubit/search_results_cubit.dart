@@ -27,8 +27,7 @@ class SearchResultsCubit extends Cubit<SearchResultsState> {
         emit(
           SearchResultsError(
             query,
-            failure.message,
-            code: failure.code,
+            failure,
             suggestions: _suggestions(failure),
           ),
         );

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/reminder_entity.dart';
+import '../../../../core/error/failures.dart';
 
 enum RemindersStatus { initial, loading, loaded, error }
 
@@ -11,7 +12,7 @@ class RemindersState extends Equatable {
     this.vehicleReminders,
     this.minderPrompts = const [],
     this.isBusy = false,
-    this.errorMessage,
+    this.error,
   });
 
   final RemindersStatus status;
@@ -19,10 +20,9 @@ class RemindersState extends Equatable {
   final VehicleRemindersEntity? vehicleReminders;
   final List<MinderPromptEntity> minderPrompts;
   final bool isBusy;
-  final String? errorMessage;
+  final Failure? error;
 
-  List<ReminderEntity> get reminders =>
-      vehicleReminders?.reminders ?? const [];
+  List<ReminderEntity> get reminders => vehicleReminders?.reminders ?? const [];
 
   bool get isScheduleSupported =>
       vehicleReminders?.isScheduleSupported ?? false;
@@ -38,7 +38,7 @@ class RemindersState extends Equatable {
     VehicleRemindersEntity? vehicleReminders,
     List<MinderPromptEntity>? minderPrompts,
     bool? isBusy,
-    String? errorMessage,
+    Failure? error,
     bool clearError = false,
   }) {
     return RemindersState(
@@ -47,7 +47,7 @@ class RemindersState extends Equatable {
       vehicleReminders: vehicleReminders ?? this.vehicleReminders,
       minderPrompts: minderPrompts ?? this.minderPrompts,
       isBusy: isBusy ?? this.isBusy,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      error: clearError ? null : (error ?? this.error),
     );
   }
 
@@ -58,6 +58,6 @@ class RemindersState extends Equatable {
     vehicleReminders,
     minderPrompts,
     isBusy,
-    errorMessage,
+    error,
   ];
 }

@@ -1,5 +1,6 @@
-import { PROBLEM_TEXT, problemOf, today, VERIFICATION_LABELS, withVerification, type ServiceDraft } from '../../domain/assessment'
+import { problemOf, problemText, serviceName, today, withVerification, type ServiceDraft } from '../../domain/assessment'
 import type { Verification } from '../../domain/types'
+import { useT } from '../../i18n/i18nContext'
 import { AssessmentChip } from './StatusChips'
 
 const OPTIONS: Verification[] = ['assessed', 'pending', 'self_reported']
@@ -13,6 +14,8 @@ type Props = {
 
 /** One service on the H2 screen: Assessed / Pending / Self-reported, and who, when and how. */
 export function ServiceAssessmentCard({ draft, onChange, disabled, changed = true }: Props) {
+  const t = useT()
+  const name = serviceName(t, draft.category, draft.label)
   const problem = changed ? problemOf(draft) : null
   const id = `svc-${draft.category}`
   const errorId = `${id}-error`
@@ -20,12 +23,12 @@ export function ServiceAssessmentCard({ draft, onChange, disabled, changed = tru
   return (
     <fieldset className="service-card" disabled={disabled}>
       {/* The legend must be the fieldset's first child so screen readers name the group. */}
-      <legend>{draft.label}</legend>
+      <legend>{name}</legend>
       <div className="service-card-chip">
         <AssessmentChip status={draft.verification} />
       </div>
 
-      <div className="segmented" role="radiogroup" aria-label={`${draft.label} assessment`}>
+      <div className="segmented" role="radiogroup" aria-label={t.serviceAssessmentAria(name)}>
         {OPTIONS.map((option) => (
           <label key={option} className={draft.verification === option ? 'selected' : undefined}>
             <input
@@ -35,7 +38,7 @@ export function ServiceAssessmentCard({ draft, onChange, disabled, changed = tru
               checked={draft.verification === option}
               onChange={() => onChange(withVerification(draft, option))}
             />
-            {VERIFICATION_LABELS[option]}
+            {t.verificationLabels[option]}
           </label>
         ))}
       </div>
@@ -43,7 +46,7 @@ export function ServiceAssessmentCard({ draft, onChange, disabled, changed = tru
       {draft.verification === 'assessed' && (
         <div className="service-fields">
           <div className="field">
-            <label htmlFor={`${id}-assessor`}>Assessor</label>
+            <label htmlFor={`${id}-assessor`}>{t.assessor}</label>
             <input
               id={`${id}-assessor`}
               value={draft.assessor}
@@ -54,7 +57,7 @@ export function ServiceAssessmentCard({ draft, onChange, disabled, changed = tru
             />
           </div>
           <div className="field">
-            <label htmlFor={`${id}-date`}>Date</label>
+            <label htmlFor={`${id}-date`}>{t.date}</label>
             <input
               id={`${id}-date`}
               type="date"
@@ -68,16 +71,16 @@ export function ServiceAssessmentCard({ draft, onChange, disabled, changed = tru
           {problem && (
             <p id={errorId} className="field-error">
               <span aria-hidden="true">⚠ </span>
-              {PROBLEM_TEXT[problem]}
+              {problemText(problem, t)}
             </p>
           )}
           <div className="field wide">
-            <label htmlFor={`${id}-basis`}>Basis</label>
+            <label htmlFor={`${id}-basis`}>{t.basis}</label>
             <input
               id={`${id}-basis`}
               value={draft.basis}
               maxLength={500}
-              placeholder="What was checked, e.g. diagnosed and fixed a charging fault on a test car"
+              placeholder={t.basisPlaceholder}
               onChange={(e) => onChange({ ...draft, basis: e.target.value })}
             />
           </div>

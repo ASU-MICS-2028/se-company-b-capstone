@@ -928,3 +928,37 @@ tbody td:last-child {
   font-size: 14px;
   box-shadow: 0 6px 20px rgb(79 51 31 / 10%);
 }
+
+/* EN / FR switch: sidebar foot, log-in card and no-access card. */
+.lang-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--soft);
+  border-radius: 999px;
+}
+
+.login-card .lang-toggle,
+.no-access-card .lang-toggle {
+  display: flex;
+  width: fit-content;
+  margin: 0 0 16px auto;
+}
+
+.lang-toggle button,
+.no-access-card .lang-toggle button {
+  width: auto;
+  min-height: 44px; /* NFR-04 touch target */
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: none;
+  color: var(--accent);
+  box-shadow: none;
+  font-size: 12px;
+}
+
+.lang-toggle button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}

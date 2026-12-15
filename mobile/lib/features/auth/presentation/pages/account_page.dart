@@ -7,6 +7,8 @@ import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/user_entity.dart';
 import '../cubit/account_cubit.dart';
 import '../cubit/account_state.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// G4 · Account screen (Figma `54:568`).
 class AccountPage extends StatelessWidget {
@@ -30,31 +32,29 @@ class AccountPage extends StatelessWidget {
                 112,
               ),
               children: [
-                Text('Account', style: AppTypography.h1(c.ink)),
+                Text(context.l10n.navAccount, style: AppTypography.h1(c.ink)),
                 const SizedBox(height: AppSpacing.base),
                 _ProfileCard(
                   state: state,
                   onRetry: () => context.read<AccountCubit>().loadProfile(),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                const _SectionHeading('COMFORT'),
+                _SectionHeading(context.l10n.accountComfortHeading),
                 const SizedBox(height: AppSpacing.sm),
                 const ComfortSettingsCard(includeReadAloud: false),
                 const SizedBox(height: AppSpacing.xl),
-                const _SectionHeading('YOUR DATA'),
+                _SectionHeading(context.l10n.accountDataHeading),
                 const SizedBox(height: AppSpacing.sm),
                 _YourDataCard(
                   onWhatWeStore: () => _showInfoDialog(
                     context,
-                    title: 'What we store',
-                    body:
-                        'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.',
+                    title: context.l10n.accountWhatWeStore,
+                    body: context.l10n.accountWhatWeStoreBody,
                   ),
                   onDeleteRequest: () => _showInfoDialog(
                     context,
-                    title: 'Ask us to delete your data',
-                    body:
-                        'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.',
+                    title: context.l10n.accountDeleteData,
+                    body: context.l10n.accountDeleteDataBody,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -68,7 +68,7 @@ class AccountPage extends StatelessWidget {
                       minimumSize: const Size(120, 48),
                     ),
                     child: Text(
-                      'Log out',
+                      context.l10n.accountLogOut,
                       style: AppTypography.label(c.accent),
                     ),
                   ),
@@ -96,7 +96,10 @@ class AccountPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Close', style: AppTypography.label(c.accent)),
+            child: Text(
+              context.l10n.commonClose,
+              style: AppTypography.label(c.accent),
+            ),
           ),
         ],
       ),
@@ -129,10 +132,7 @@ class _SectionHeading extends StatelessWidget {
 }
 
 class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({
-    required this.state,
-    required this.onRetry,
-  });
+  const _ProfileCard({required this.state, required this.onRetry});
 
   final AccountState state;
   final VoidCallback onRetry;
@@ -173,13 +173,12 @@ class _ProfileCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (user != null) _ProfileSummaryCard(user: user),
-        if (state.status == AccountStatus.error &&
-            state.errorMessage != null) ...[
+        if (state.status == AccountStatus.error && state.error != null) ...[
           if (user != null) const SizedBox(height: AppSpacing.md),
           AppBanner(
             type: AppBannerType.warning,
-            message: state.errorMessage!,
-            actionLabel: 'Retry',
+            message: failureMessage(context.l10n, state.error!),
+            actionLabel: context.l10n.commonRetry,
             onAction: onRetry,
           ),
         ],
@@ -198,7 +197,7 @@ class _ProfileSummaryCard extends StatelessWidget {
     final c = context.colors;
     final subtitleParts = [
       if (user.contactLabel.isNotEmpty) user.contactLabel,
-      user.displayRole,
+      _roleLabel(context.l10n, user.role),
     ];
 
     return Container(
@@ -213,15 +212,9 @@ class _ProfileSummaryCard extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(
-              color: c.card,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: c.card, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Text(
-              user.initials,
-              style: AppTypography.label(c.accent),
-            ),
+            child: Text(user.initials, style: AppTypography.label(c.accent)),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -266,14 +259,14 @@ class _YourDataCard extends StatelessWidget {
         children: [
           _DataActionRow(
             icon: Icons.info_outline_rounded,
-            title: 'What we store',
-            subtitle: 'Your car records. Location only while searching.',
+            title: context.l10n.accountWhatWeStore,
+            subtitle: context.l10n.accountWhatWeStoreSummary,
             onTap: onWhatWeStore,
           ),
           _DataActionRow(
             icon: Icons.warning_amber_rounded,
-            title: 'Ask us to delete your data',
-            subtitle: 'Removes your account, photos and records',
+            title: context.l10n.accountDeleteData,
+            subtitle: context.l10n.accountDeleteDataSummary,
             onTap: onDeleteRequest,
           ),
         ],
@@ -311,10 +304,7 @@ class _DataActionRow extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
-                color: c.card,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: c.card, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: Icon(icon, size: 20, color: c.ink),
             ),
@@ -337,3 +327,10 @@ class _DataActionRow extends StatelessWidget {
     );
   }
 }
+
+String _roleLabel(AppLocalizations l10n, String role) => switch (role) {
+  '' || 'driver' => l10n.roleDriver,
+  'mechanic' => l10n.roleMechanic,
+  'admin' => l10n.roleAdmin,
+  _ => '${role[0].toUpperCase()}${role.substring(1)}',
+};

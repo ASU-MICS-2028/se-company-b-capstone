@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../fixtures.dart';
+import '../../../helpers/localized_material_app.dart';
 
 class _MockGetMechanicProfile extends Mock implements GetMechanicProfile {}
 
@@ -61,7 +62,7 @@ void main() {
       ).thenAnswer((_) async => const Err(NetworkFailure('offline'))),
       build: cubit,
       act: (c) => c.load(),
-      expect: () => [const MechanicProfileError('offline')],
+      expect: () => [const MechanicProfileError(NetworkFailure('offline'))],
     );
   });
 
@@ -73,7 +74,7 @@ void main() {
     }) async {
       when(() => getProfile('M01')).thenAnswer((_) async => result);
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => cubit()..load(),
