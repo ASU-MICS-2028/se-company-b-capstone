@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/comfort/comfort_cubit.dart';
 import '../../../../core/session/session_cubit.dart';
@@ -72,11 +71,7 @@ class _AccountCreatedPageState extends State<AccountCreatedPage>
       (ComfortCubit cubit) => cubit.state.reduceMotion,
     );
 
-    final burst = SvgPicture.asset(
-      'assets/images/success_burst.svg',
-      width: 168,
-      height: 168,
-    );
+    const burst = AppIllustrationView(AppIllustration.accountCreated);
 
     return Scaffold(
       backgroundColor: c.stage,

@@ -194,13 +194,7 @@ class _EmptyGarageCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(color: c.stage, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: Icon(Icons.photo_camera_outlined, size: 22, color: c.accent),
-          ),
+          const AppIllustrationView(AppIllustration.garageEmpty),
           const SizedBox(height: 14),
           Text(
             context.l10n.garageAddFirst,

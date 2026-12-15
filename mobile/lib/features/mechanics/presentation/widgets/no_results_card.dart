@@ -21,12 +21,7 @@ class NoResultsCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(color: c.stage, shape: BoxShape.circle),
-            child: Icon(Icons.search, size: 20, color: c.muted),
-          ),
+          const AppIllustrationView(AppIllustration.noResults),
           const SizedBox(height: 10),
           Text(
             title,

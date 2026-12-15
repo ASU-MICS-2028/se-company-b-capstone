@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/comfort/comfort_cubit.dart';
@@ -1053,11 +1052,7 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
         ? context.l10n.logOilUpToDateRefreshed
         : context.l10n.logHistoryUpdated;
 
-    final burst = SvgPicture.asset(
-      'assets/images/success_burst.svg',
-      width: 168,
-      height: 168,
-    );
+    const burst = AppIllustrationView(AppIllustration.serviceLogged);
 
     return Scaffold(
       backgroundColor: c.stage,
