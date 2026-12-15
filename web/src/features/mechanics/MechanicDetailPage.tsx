@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getMechanic, updateAssessment, updateAvailability } from '../../api/admin'
 import {
@@ -21,6 +21,7 @@ import type { AdminMechanic, AssessmentInput } from '../../domain/types'
 import { errorText } from '../../i18n/errors'
 import { useT } from '../../i18n/i18nContext'
 import { useAuth } from '../auth/authContext'
+import { useToast } from '../common/useToast'
 import { AvailabilityCard } from './AvailabilityCard'
 import { ConfirmDialog } from './ConfirmDialog'
 import { MoreMenu } from './MoreMenu'
@@ -34,20 +35,7 @@ export function MechanicDetailPage() {
   const t = useT()
   const { id = '' } = useParams()
   const { state, reload, replace } = useMechanic(id)
-  const [toast, setToast] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(null), 5000)
-    return () => clearTimeout(timer)
-  }, [toast])
-
-  const toastBox = toast && (
-    <div className="toast" role="status">
-      <span aria-hidden="true">✓ </span>
-      {toast}
-    </div>
-  )
+  const { toast, showToast } = useToast()
 
   if (state.kind === 'loading') return <p role="status">{t.loadingListing}</p>
   if (state.kind === 'error') {
@@ -72,10 +60,10 @@ export function MechanicDetailPage() {
         mechanic={state.mechanic}
         onSaved={(updated, done) => {
           replace(updated)
-          setToast(done)
+          showToast(done)
         }}
       />
-      {toastBox}
+      {toast}
     </>
   )
 }
@@ -151,6 +139,9 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
             {name} {m.is_demo && <DemoTag />}
           </h1>
           <p className="muted">{subline.join(' · ')}</p>
+          <Link to={`/mechanics/${encodeURIComponent(m.id)}/complaints`} className="small">
+            View complaints
+          </Link>
         </div>
         <div className="head-actions">
           <AssessmentChip status={m.assessment_status} />

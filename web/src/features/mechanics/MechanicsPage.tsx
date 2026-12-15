@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { availabilityLabel, displayName, formatDate, listingState } from '../../domain/mechanics'
 import type { AssessmentStatus } from '../../domain/types'
 import { errorText } from '../../i18n/errors'
 import { useT } from '../../i18n/i18nContext'
 import { AssessmentChip, DemoTag, ListingChip } from './StatusChips'
+import { useToast } from '../common/useToast'
 import { useMechanics } from './useMechanics'
 import { useStatusCounts } from './useStatusCounts'
 
@@ -20,6 +21,9 @@ export function MechanicsPage() {
   const [attempt, setAttempt] = useState(0)
   const { state, retry } = useMechanics(page, PAGE_SIZE, status)
   const counts = useStatusCounts(attempt)
+  const location = useLocation()
+  // A toast handed over by another page, e.g. "Listing created…" after Add a mechanic (H6s).
+  const { toast } = useToast((location.state as { toast?: string } | null)?.toast ?? null)
 
   const total = state.kind === 'ready' ? state.page.total : 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -33,6 +37,9 @@ export function MechanicsPage() {
             <p className="muted">{t.listingCount(total)}</p>
           )}
         </div>
+        <Link to="/mechanics/new" className="button-link">
+          Add a mechanic
+        </Link>
       </div>
 
       <div className="filter-chips" role="group" aria-label={t.filterAria}>
@@ -137,6 +144,7 @@ export function MechanicsPage() {
           </button>
         </nav>
       )}
+      {toast}
     </>
   )
 }
