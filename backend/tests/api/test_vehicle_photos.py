@@ -95,6 +95,16 @@ def test_rejects_non_images_and_big_files(client, storage):
     assert storage.files == {}
 
 
+def test_a_non_numeric_content_length_is_400_not_500(client, storage):
+    auth, vid = driver(client)
+    res = client.put(
+        f"{V}/vehicles/{vid}/photo",
+        content=JPEG,
+        headers={**auth, "Content-Type": "image/jpeg", "Content-Length": "lots"},
+    )
+    assert res.status_code == 400 and res.json()["error"]["code"] == "invalid_content_length"
+
+
 def test_deleting_the_car_deletes_its_photo(client, storage):
     auth, vid = driver(client)
     put(client, auth, vid, JPEG)

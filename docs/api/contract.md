@@ -287,7 +287,7 @@ Response:
       "last_oil_meets_spec": true,
       "handbook_confirmed": true,
       "nickname": null,
-  "photo_updated_at": null,
+      "photo_updated_at": null,
       "reminder_support": "supported",
       "latest_odometer_km": 48000.0,
       "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -442,7 +442,7 @@ Response:
 - **Supports:** US-02, US-19 · C5
 - **Implemented in:** #204
 - **Success:** `200` with the vehicle, where `photo_updated_at` is now set
-- **Errors:** 401 · 404 not yours · 413 `photo_too_large` (over 5 MB) · 415 `unsupported_photo` (not JPEG, PNG or WebP) · 503 `storage_unavailable` (storage not configured in this environment, or down)
+- **Errors:** 400 `invalid_content_length` (a `Content-Length` that isn't a number) · 401 · 404 not yours · 413 `photo_too_large` (over 5 MB) · 415 `unsupported_photo` (not JPEG, PNG or WebP) · 503 `storage_unavailable` (storage not configured in this environment, or down)
 
 ```http
 PUT /api/v1/vehicles/1/photo
