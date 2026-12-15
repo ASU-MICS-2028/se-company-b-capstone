@@ -9,12 +9,15 @@ from app.core import errors, log_redaction
 from app.core.config import get_settings
 from app.core.db import DbSession
 from app.modules.auth.router import router as auth_router
+from app.modules.insights.router import router as insights_router
 from app.modules.job_requests.router import router as job_requests_router
 from app.modules.mechanics.router import admin as admin_router
 from app.modules.mechanics.router import router as mechanics_router
 from app.modules.reminders.router import prompts as minder_prompts_router
 from app.modules.reminders.router import router as reminders_router
 from app.modules.service_logs.router import router as service_logs_router
+from app.modules.staff.router import admin as staff_admin_router
+from app.modules.staff.router import public as staff_invites_router
 from app.modules.ussd.router import router as ussd_router
 from app.modules.vehicles.router import router as vehicles_router
 
@@ -35,6 +38,9 @@ for r in (
     mechanics_router,
     job_requests_router,
     admin_router,
+    staff_admin_router,
+    staff_invites_router,
+    insights_router,
     ussd_router,
 ):
     app.include_router(r, prefix="/api/v1")

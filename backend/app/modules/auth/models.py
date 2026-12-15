@@ -23,6 +23,8 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(120))
     role: Mapped[str] = mapped_column(choice("user_role", *ROLES), default="driver")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, server_default=func.now())
+    # #226: only the latest sign-in, no history, IP or device. Shown to Owners on the Users page.
+    last_sign_in_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class RefreshToken(Base):

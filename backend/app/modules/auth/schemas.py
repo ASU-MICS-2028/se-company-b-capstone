@@ -78,6 +78,9 @@ class UserOut(BaseModel):
     email: EmailStr | None
     phone: str | None
     role: str = Field(examples=["driver"])
+    staff_role: str | None = Field(
+        None, description="Console role for admins: owner, reviewer or viewer (#226)"
+    )
 
 
 class TokenOut(BaseModel):

@@ -18,6 +18,7 @@ from app.modules.auth.schemas import (
     normalise_phone,
 )
 from app.modules.auth.security import DUMMY_HASH, create_token, hash_password, verify_password
+from app.modules.staff import rbac
 
 ACCOUNT_EXISTS = {
     "email": "An account with this email exists",  # US-01 wording
@@ -26,8 +27,12 @@ ACCOUNT_EXISTS = {
 INVALID_MESSAGE = "Incorrect email, phone number or password"  # same for unknown login
 
 
-def issue_token(user: User, family: str | None = None) -> TokenOut:
-    """Access token plus a new refresh token, stored (hashed) in the user's session."""
+def issue_token(
+    user: User, family: str | None = None, *, staff_role: str | None = None
+) -> TokenOut:
+    """Access token plus a new refresh token, stored (hashed) in the user's session.
+    `staff_role` is the console role for admins (#226); it's keyword-only, so it can never
+    be mistaken for the refresh token `family`."""
     s = get_settings()
     token = create_token(user.id, user.role, s.secret_key, s.token_ttl_minutes * 60)
     refresh = secrets.token_urlsafe(32)
@@ -45,7 +50,9 @@ def issue_token(user: User, family: str | None = None) -> TokenOut:
         access_token=token,
         expires_in=s.token_ttl_minutes * 60,
         refresh_token=refresh,
-        user=UserOut.model_validate(user, from_attributes=True),
+        user=UserOut.model_validate(user, from_attributes=True).model_copy(
+            update={"staff_role": staff_role}
+        ),
     )
 
 
@@ -75,7 +82,12 @@ def refresh(db: Session, raw: str) -> TokenOut:
         raise ApiError(401, "invalid_refresh_token", REFRESH_INVALID)
     db.commit()
     user = repository.get(db, row.user_id)
-    return issue_token(user, family=row.family)
+    staff = rbac.staff_role_of(db, user)
+    if user.role == "admin" and staff is None:  # access removed by an Owner (#226)
+        _revoke_family(db, row.family, now)
+        db.commit()
+        raise ApiError(401, "invalid_refresh_token", REFRESH_INVALID)
+    return issue_token(user, family=row.family, staff_role=staff)
 
 
 def logout(db: Session, raw: str) -> None:
@@ -94,7 +106,9 @@ def _revoke_family(db: Session, family: str, now: datetime) -> None:
     )
 
 
-def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenOut:
+def register(
+    db: Session, body: RegisterRequest, role: str = "driver", now: datetime | None = None
+) -> TokenOut:
     """Self sign-up always creates a driver; other roles come from create_user (CLI)."""
     if body.email and repository.get_by_email(db, body.email):
         raise ApiError(409, "account_exists", ACCOUNT_EXISTS["email"], {"field": "email"})
@@ -106,6 +120,7 @@ def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenO
         phone=body.phone,
         password_hash=hash_password(body.password),
         role=role,
+        last_sign_in_at=now,
     )
     try:
         repository.add(db, user)
@@ -119,7 +134,7 @@ def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenO
     return issue_token(user)
 
 
-def login(db: Session, body: LoginRequest) -> TokenOut:
+def login(db: Session, body: LoginRequest, now: datetime | None = None) -> TokenOut:
     login_id = body.login.strip()
     if "@" in login_id:
         user = repository.get_by_email(db, login_id.lower())
@@ -127,4 +142,10 @@ def login(db: Session, body: LoginRequest) -> TokenOut:
         user = repository.get_by_phone(db, normalise_phone(login_id))
     if not verify_password(body.password, user.password_hash if user else DUMMY_HASH) or not user:
         raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
-    return issue_token(user)
+    staff = rbac.staff_role_of(db, user)
+    if user.role == "admin" and staff is None:  # access removed by an Owner (#226)
+        raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
+    if now is not None:
+        user.last_sign_in_at = now  # #226: latest sign-in only, no history
+        db.commit()
+    return issue_token(user, staff_role=staff)
