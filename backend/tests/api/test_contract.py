@@ -38,6 +38,7 @@ REAL = {
     ("post", "/vehicles/1/minder-prompts"),
     ("post", "/vehicles/1/minder-prompts/1/clear"),
     ("get", "/mechanic/requests"),  # test_job_requests.py (#194)
+    ("get", "/mechanic/listing"),  # test_my_listing.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
 }

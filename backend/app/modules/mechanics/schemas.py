@@ -190,3 +190,25 @@ class AdminMechanicOut(MechanicProfile):
     published: bool
     suspension_reason: str | None
     history: list[MechanicChangeOut]
+
+
+class MyServiceOut(BaseModel):
+    category: str
+    label: str
+    verification: Verification
+
+
+class MyListingOut(BaseModel):
+    """M1-M3 (#194): the signed-in mechanic's own listing. `paused_reason` is only ever sent
+    to this mechanic and to admins, never on a driver route (Figma H4)."""
+
+    id: str
+    name: str
+    neighbourhood: str
+    service_radius_km: float
+    services: list[MyServiceOut]
+    availability: AvailabilityOut
+    published: bool = Field(description="False until Nkenten assesses a first service (H6)")
+    paused: bool = Field(description="True while the listing is suspended (US-27, M3)")
+    paused_reason: str | None
+    is_demo: bool
