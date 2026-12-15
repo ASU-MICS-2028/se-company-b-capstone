@@ -23,6 +23,10 @@ class AutoCareMascotFab extends StatefulWidget {
   final double height;
   final String tooltip;
 
+  /// Off in widget tests (test/flutter_test_config.dart): the face loops
+  /// forever, so pumpAndSettle would never settle.
+  static bool animate = true;
+
   @override
   State<AutoCareMascotFab> createState() => _AutoCareMascotFabState();
 }
@@ -46,7 +50,9 @@ class _AutoCareMascotFabState extends State<AutoCareMascotFab>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion =
+        !AutoCareMascotFab.animate ||
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     if (reduceMotion) {
       _face
         ..stop()
