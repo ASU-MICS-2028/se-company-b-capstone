@@ -163,6 +163,7 @@ def search(
         not_assessed=[out(m) for m in result.not_assessed],
         suggest_radius_km=result.suggest_radius_km,
         hidden_unavailable=result.hidden_unavailable,
+        hidden_assessed=result.hidden_assessed,
         message=result.message,
     )
 
@@ -201,6 +202,7 @@ def _profile_out(m: Mechanic, labels: dict[str, str], now: datetime) -> Mechanic
             label=labels.get(s.category_id, s.category_id),
             verification=s.verification,
             assessed_on=s.assessed_on,
+            assessor=s.assessor if s.verification == "assessed" else None,
             basis=s.basis,
         )
         for s in sorted(m.services, key=lambda s: labels.get(s.category_id, s.category_id))

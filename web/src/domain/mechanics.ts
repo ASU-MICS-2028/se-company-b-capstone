@@ -18,6 +18,11 @@ export const ASSESSMENT_SYMBOLS: Record<AssessmentStatus, string> = {
   suspended: '⊘',
 }
 
+/** "Kojo Auto Works" from the seed's "DEMO - Kojo Auto Works": the DEMO tag already says it (Figma H1). */
+export function displayName(m: { name: string; is_demo: boolean }): string {
+  return m.is_demo ? m.name.replace(/^DEMO\s*[-–]\s*/i, '') : m.name
+}
+
 /** "15 Nov 2026" from "2026-11-15". Dates are shown in Accra time. */
 export function formatDate(isoDate: string | null): string {
   if (!isoDate) return '—'

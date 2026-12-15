@@ -25,11 +25,15 @@ export type LoginResponse = {
 export type AssessmentStatus = 'assessed' | 'pending' | 'self_reported' | 'suspended'
 export type AvailabilityStatus = 'available' | 'busy' | 'unavailable' | 'unknown'
 
+export type Verification = 'assessed' | 'self_reported' | 'pending'
+
 export type MechanicService = {
   category: string
   label: string
-  verification: 'assessed' | 'self_reported' | 'pending'
+  verification: Verification
   assessed_on: string | null // "YYYY-MM-DD"
+  assessor?: string | null // who assessed this service; null unless assessed (#184)
+  basis?: string | null
 }
 
 export type Availability = {
@@ -64,6 +68,24 @@ export type AdminMechanic = {
   published: boolean
   suspension_reason: string | null
   history: MechanicChange[]
+}
+
+/** PUT /admin/mechanics/{id}/assessment. Omitted fields keep their stored value (#157). */
+export type ServiceAssessmentInput = {
+  category: string
+  verification: Verification
+  assessor: string | null
+  assessed_on: string | null
+  basis: string | null // ignored by the API until per-service basis lands (#157)
+}
+
+export type AssessmentInput = {
+  assessment_status: AssessmentStatus
+  assessor?: string | null
+  assessed_on?: string | null
+  assessment_basis?: string | null
+  suspension_reason?: string | null
+  services?: ServiceAssessmentInput[]
 }
 
 /** The contract's paginated list shape. `Page<AdminMechanic>` works like Dart generics. */

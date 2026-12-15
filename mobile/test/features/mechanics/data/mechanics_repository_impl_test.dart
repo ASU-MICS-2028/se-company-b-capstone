@@ -6,6 +6,8 @@ import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/mechanics/data/datasources/mechanics_remote_datasource.dart';
 import 'package:autocare_mobile/features/mechanics/data/repositories/mechanics_repository_impl.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/availability.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/geo_point.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/mechanic_profile.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_query.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_results.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/service_category.dart';
@@ -131,6 +133,26 @@ void main() {
     },
   );
 
+  test(
+    'asks for unavailable mechanics only when the driver chose to',
+    () async {
+      final requested = <Uri>[];
+      final repo = repositoryFor((request) async {
+        requested.add(request.url);
+        return http.Response(jsonEncode(searchJson), 200);
+      });
+
+      await repo.search(query);
+      await repo.search(query.copyWith(includeUnavailable: true));
+
+      expect(
+        requested[0].queryParameters.containsKey('include_unavailable'),
+        isFalse,
+      );
+      expect(requested[1].queryParameters['include_unavailable'], 'true');
+    },
+  );
+
   test('no connection becomes a NetworkFailure', () async {
     final repo = repositoryFor(
       (_) async => throw http.ClientException('offline'),
@@ -140,4 +162,85 @@ void main() {
 
     expect((result as Err<SearchResults>).failure, isA<NetworkFailure>());
   });
+
+  test(
+    'fetches a profile and keeps assessed and self-reported apart',
+    () async {
+      late Uri requested;
+      final repo = repositoryFor((request) async {
+        requested = request.url;
+        return http.Response(jsonEncode(profileJson), 200);
+      });
+
+      final result = await repo.getProfile('M01');
+
+      expect(requested.path, '/api/v1/mechanics/M01');
+      final p = (result as Success<MechanicProfile>).value;
+      expect(p.name, 'DEMO - Kojo Auto Works');
+      expect(p.serviceRadiusKm, 10);
+      expect(p.assessedOn, DateTime.parse('2026-11-15'));
+      expect(p.assessedServices.map((s) => s.label), ['Brake service']);
+      expect(
+        p.assessedServices.single.verification,
+        ServiceVerification.assessed,
+      );
+      expect(p.otherServices.map((s) => (s.label, s.verification)), [
+        ('Diagnostics', ServiceVerification.selfReported),
+        ('Electrical', ServiceVerification.pending),
+      ]);
+      expect(p.otherServices.every((s) => s.assessedOn == null), isTrue);
+      expect(p.availability.reportedAt, DateTime.utc(2026, 11, 23, 6));
+      expect(p.contactMode, ContactMode.demoDialog);
+      expect(p.isDemo, isTrue);
+      expect(p.usesDemoContact, isTrue);
+    },
+  );
+
+  test('a hidden or missing listing (404) is a ServerFailure 404', () async {
+    final repo = repositoryFor(
+      (_) async => http.Response(
+        jsonEncode({
+          'error': {
+            'code': 'not_found',
+            'message': "This mechanic isn't available",
+            'details': null,
+          },
+        }),
+        404,
+      ),
+    );
+
+    final result = await repo.getProfile('M99');
+
+    final failure = (result as Err<MechanicProfile>).failure;
+    expect(failure, isA<ServerFailure>());
+    expect((failure as ServerFailure).statusCode, 404);
+    expect(failure.code, 'not_found');
+  });
+
+  test(
+    'a location search sends rounded lat/lng and no neighbourhood',
+    () async {
+      late Uri requested;
+      final repo = repositoryFor((request) async {
+        requested = request.url;
+        return http.Response(jsonEncode(searchJson), 200);
+      });
+
+      await repo.search(
+        const SearchQuery(
+          serviceId: 'brake_service',
+          neighbourhood: '',
+          location: GeoPoint(5.55612345, -0.18234567),
+        ),
+      );
+
+      expect(requested.queryParameters, {
+        'service': 'brake_service',
+        'lat': '5.556',
+        'lng': '-0.182',
+        'radius_km': '10',
+      });
+    },
+  );
 }

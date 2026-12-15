@@ -14,10 +14,13 @@ import '../../features/auth/presentation/pages/account_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
+import '../../features/mechanics/domain/entities/geo_point.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
+import '../../features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
 import '../../features/mechanics/presentation/cubit/search_results_cubit.dart';
 import '../../features/mechanics/presentation/pages/find_mechanic_page.dart';
+import '../../features/mechanics/presentation/pages/mechanic_profile_page.dart';
 import '../../features/mechanics/presentation/pages/search_results_page.dart';
 import '../../features/reminders/presentation/cubit/reminders_cubit.dart';
 import '../../features/reminders/presentation/pages/reminders_page.dart';
@@ -54,6 +57,10 @@ class AppRoutes {
   static const String vehicleReminders = '/vehicles/:id/reminders';
   static const String mechanics = '/mechanics';
   static const String mechanicResults = '/mechanics/results';
+
+  /// F7 · Mechanic profile, e.g. `/mechanics/M01`.
+  static String mechanicProfile(String id) =>
+      '$mechanics/${Uri.encodeComponent(id)}';
   static const String account = '/account';
   static const String reminders = '/reminders';
 
@@ -80,7 +87,9 @@ class AppRouter {
     ServiceHistoryCubit Function()? serviceHistoryCubitFactory,
     RemindersCubit Function()? remindersCubitFactory,
     FindMechanicCubit Function()? findMechanicCubitFactory,
-    SearchResultsCubit Function()? searchResultsCubitFactory,
+    SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
+    MechanicProfileCubit Function(String mechanicId)?
+    mechanicProfileCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -105,7 +114,11 @@ class AppRouter {
     final createFindMechanicCubit =
         findMechanicCubitFactory ?? () => sl<FindMechanicCubit>();
     final createSearchResultsCubit =
-        searchResultsCubitFactory ?? () => sl<SearchResultsCubit>();
+        searchResultsCubitFactory ??
+        (query) => sl<SearchResultsCubit>(param1: query);
+    final createMechanicProfileCubit =
+        mechanicProfileCubitFactory ??
+        (id) => sl<MechanicProfileCubit>(param1: id);
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -253,31 +266,63 @@ class AppRouter {
                           queryParameters: {
                             'service': query.serviceId,
                             'label': serviceLabel,
-                            'neighbourhood': query.neighbourhood,
+                            // US-09: coordinates travel in `extra`, never
+                            // in the route URL.
+                            if (query.location == null)
+                              'neighbourhood': query.neighbourhood
+                            else
+                              'near': 'me',
                             'radius': '${query.radiusKm}',
                           },
                         ).toString(),
+                        extra: query.location,
                       ),
                     ),
                   ),
                   routes: [
                     GoRoute(
                       path: 'results',
+                      // A "near me" link without a position (e.g. restored
+                      // after the app was killed) starts again at F1.
+                      redirect: (context, state) =>
+                          state.uri.queryParameters['near'] == 'me' &&
+                              state.extra is! GeoPoint
+                          ? AppRoutes.mechanics
+                          : null,
                       builder: (context, state) {
                         final params = state.uri.queryParameters;
+                        final location = state.extra is GeoPoint
+                            ? state.extra! as GeoPoint
+                            : null;
                         final query = SearchQuery(
                           serviceId: params['service'] ?? '',
                           neighbourhood: params['neighbourhood'] ?? '',
                           radiusKm: int.tryParse(params['radius'] ?? '') ?? 10,
+                          location: location,
                         );
                         return BlocProvider<SearchResultsCubit>(
                           create: (_) =>
-                              createSearchResultsCubit()..search(query),
+                              createSearchResultsCubit(query)..search(query),
                           child: SearchResultsPage(
                             serviceLabel: params['label'] ?? 'Mechanics',
-                            neighbourhood: query.neighbourhood,
-                            radiusKm: query.radiusKm,
                             onBack: () => context.pop(),
+                            onOpenMechanic: (id) =>
+                                context.push(AppRoutes.mechanicProfile(id)),
+                          ),
+                        );
+                      },
+                    ),
+                    // After 'results', so "results" is never read as an id.
+                    GoRoute(
+                      path: ':mechanicId',
+                      builder: (context, state) {
+                        final id = state.pathParameters['mechanicId']!;
+                        return BlocProvider<MechanicProfileCubit>(
+                          create: (_) => createMechanicProfileCubit(id)..load(),
+                          child: MechanicProfilePage(
+                            onBack: () => context.canPop()
+                                ? context.pop()
+                                : context.go(AppRoutes.mechanics),
                           ),
                         );
                       },

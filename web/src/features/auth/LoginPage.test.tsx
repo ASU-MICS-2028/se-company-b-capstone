@@ -39,9 +39,9 @@ function renderApp(path = '/') {
 }
 
 function submit(loginId = 'kofi@example.com', password = 'Demo-pass-2026') {
-  fireEvent.change(screen.getByLabelText('Email or phone'), { target: { value: loginId } })
+  fireEvent.change(screen.getByLabelText('Work email'), { target: { value: loginId } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } })
-  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
 }
 
 afterEach(() => {
@@ -53,7 +53,7 @@ describe('admin log-in', () => {
   it('sends a signed-out visitor to the log-in page', () => {
     stubApi(loginAs('admin'))
     renderApp('/')
-    expect(screen.getByRole('heading', { name: 'AutoCare Admin' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Staff log in' })).toBeInTheDocument()
   })
 
   it('lets an admin in and shows the listings page', async () => {
@@ -67,14 +67,34 @@ describe('admin log-in', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/auth/login', expect.objectContaining({ method: 'POST' }))
   })
 
-  it('refuses a driver with a clear message and stores nothing', async () => {
+  it('refuses a driver with the no-access screen (H00) and stores nothing', async () => {
     stubApi(loginAs('driver'))
     renderApp('/login')
 
     submit('ama@example.com')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('for AutoCare admins only')
+    expect(await screen.findByRole('heading', { name: 'This page is for Nkenten staff' })).toBeInTheDocument()
+    expect(screen.getByText(/This account doesn't have staff access/)).toBeInTheDocument()
+    expect(screen.queryByText(/Kofi Admin/)).not.toBeInTheDocument() // no personal details shown (NFR-06)
     expect(sessionStorage.length).toBe(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log in as staff' }))
+    expect(screen.getByRole('heading', { name: 'Staff log in' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Password')).toHaveValue('')
+  })
+
+  it('keeps Log in disabled until a full email and a password are entered', () => {
+    stubApi(loginAs('admin'))
+    renderApp('/login')
+    const button = screen.getByRole('button', { name: 'Log in' })
+    expect(button).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Work email'), { target: { value: 'kofi@example' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } })
+    expect(button).toBeDisabled() // email not complete yet
+    fireEvent.change(screen.getByLabelText('Work email'), { target: { value: 'kofi@example.com' } })
+    expect(button).toBeEnabled()
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: '' } })
+    expect(button).toBeDisabled()
   })
 
   it('explains a wrong password', async () => {
@@ -83,7 +103,7 @@ describe('admin log-in', () => {
 
     submit('kofi@example.com', 'wrong')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('password is not right')
+    expect(await screen.findByRole('alert')).toHaveTextContent("That email and password don't match a staff account")
   })
 
   it('signs out and returns to the log-in page', async () => {
@@ -94,7 +114,7 @@ describe('admin log-in', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument()
     expect(sessionStorage.length).toBe(0)
   })
 })

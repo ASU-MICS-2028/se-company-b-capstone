@@ -95,6 +95,7 @@ def test_mt02_include_unavailable_labels_m07(client, db):
     assert "M07" in ids(body["assessed"])
     m07 = next(m for m in body["assessed"] if m["id"] == "M07")
     assert m07["availability"]["status"] == "unavailable"
+    assert body["hidden_unavailable"] == body["hidden_assessed"] == 0
 
 
 def test_mt03_radius_20_is_accepted_and_widens(client, db):
@@ -135,8 +136,24 @@ def test_widen_10_then_20_then_terminal_message_at_40(client, db):
 def test_only_unavailable_offers_include_unavailable_instead_of_widening(client, db):
     body = search(client, service="suspension_steering", neighbourhood="Osu").json()
     assert body["assessed"] == [] and body["hidden_unavailable"] == 1
+    assert body["hidden_assessed"] == 1
     assert body["suggest_radius_km"] is None
     assert body["message"] == "Mechanics nearby are currently unavailable"
+
+
+def test_unavailable_self_reported_mechanic_does_not_count_as_assessed(client, db):
+    mechanic = db.get(Mechanic, "M05")
+    mechanic.availability_status = "unavailable"
+    mechanic.availability_updated_at = SEED_TIME
+    db.commit()
+
+    res = search(client, service="air_conditioning", neighbourhood="Adenta", radius_km=40)
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["assessed"] == body["not_assessed"] == []
+    assert body["hidden_unavailable"] == 1
+    assert body["hidden_assessed"] == 0
+    assert body["message"] == "No assessed air conditioning mechanics within 40 km yet"
 
 
 # --- Search: origin and input errors ----------------------------------------------------

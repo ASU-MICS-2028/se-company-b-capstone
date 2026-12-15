@@ -29,7 +29,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden` | wrong role |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later` | duplicate account or mileage requires confirmation |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -62,12 +62,16 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/mechanics/search` | Search | none | US-08, US-09, US-10 · Mechanic search |
 | `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
 | `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13 |
+| `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
+| `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
+| `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
 | `GET` | `/api/v1/admin/mechanics` | List listings | admin | Admin: review |
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}` | Listing detail | admin | MT-14 |
 | `PUT` | `/api/v1/admin/mechanics/{mechanic_id}/assessment` | Update assessment | admin | US-12, US-14 · Admin: review |
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | List complaints | admin | US-14 · Admin: complaints |
 | `POST` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | Record complaint | admin | US-14 |
 | `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
+| `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
 
 ## Seed fields → API (#35)
 
@@ -806,6 +810,7 @@ Response:
 ### GET `/api/v1/mechanics/search` — Search
 
 - **Purpose:** Query: `service` (required), exactly one origin — `neighbourhood` **or** `lat`+`lng` — `radius_km` 10/20/40 (default 10), `include_unavailable` (default false). Filtering and ranking follow the matching spec (distance to 0.1 km, newest report, stable ID). `hidden_unavailable` counts unavailable matches left out, for the "include unavailable" control. Coordinates are used for the request only: never stored, and redacted (`lat=***&lng=***`) from the server access log.
+- `hidden_assessed` counts the hidden matches assessed for the requested service. Both hidden counts are zero with `include_unavailable=true`.
 - **Empty results (US-10, wording agreed on #33):** the screens show `message` as-is.
   - No assessed match below 40 km: `"No assessed mechanics here yet"`, with `suggest_radius_km` set to the next step (20, then 40).
   - No assessed match at 40 km: `"No assessed {service} mechanics within 40 km yet"` (service label in lower case), and `suggest_radius_km` is null. Not-assessed results are still returned separately.
@@ -844,13 +849,14 @@ Response:
   "not_assessed": [],
   "suggest_radius_km": null,
   "hidden_unavailable": 1,
+  "hidden_assessed": 1,
   "message": null
 }
 ```
 
 ### GET `/api/v1/mechanics/{mechanic_id}` — Mechanic profile
 
-- **Purpose:** Assessed vs other services listed separately; availability with `reported_at` for "updated X hours ago"; contact is a demo dialog for demo records.
+- **Purpose:** Lists assessed and other services separately. Each service includes its own `assessor`, which is null for unassessed services or if no assessor was recorded. Admin listing responses use the same service fields. Availability includes `reported_at` for "updated X hours ago". Contact is a demo dialog for demo records.
 - **Auth:** none
 - **Supports:** US-11 · Mechanic profile
 - **Implemented in:** #107
@@ -875,6 +881,7 @@ Response:
       "label": "Brake service",
       "verification": "assessed",
       "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
       "basis": null
     }
   ],
@@ -884,6 +891,7 @@ Response:
       "label": "Diagnostics",
       "verification": "self_reported",
       "assessed_on": null,
+      "assessor": null,
       "basis": null
     }
   ],
@@ -929,6 +937,124 @@ Response:
 ```
 
 
+## Mechanic app: job requests
+
+Screens M4–M7 (US-24 to US-26, FR-18, #194). Every route needs a signed-in `mechanic` user linked to a listing (`mechanics.user_id`): **401** without a token, **403** `forbidden` for other roles or a mechanic account with no linked listing. A request that belongs to another mechanic returns **404**.
+
+For this release, requests come from Nkenten (admins) and the seed data. A driver-side "request a mechanic" flow is future work, so `source` is `nkenten` for everything created now. `driver` stays in the enum for that flow.
+
+**Contact rule (FR-18):** `driver` is `null` until the mechanic accepts. On a demo request (`is_demo: true`) `driver.phone` is always `null`, and the app shows the demo dialog instead of calling (D-007). The decline `reason` is stored for Nkenten and never returned on any route.
+
+Enums: source `driver|nkenten`; status `pending|accepted|declined`; decline reason `too_far|busy|not_my_job`.
+
+### GET `/api/v1/mechanic/requests` — My requests
+
+- **Purpose:** The signed-in mechanic's `pending` and `accepted` requests, newest first. Declined requests are left out. The app groups them under NEW and ACCEPTED and shows the age from `created_at`. An empty list is the M7 empty state.
+- **Auth:** mechanic (own)
+- **Supports:** US-24, US-25 · M4, M4e, M5, M7
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403
+
+Response:
+
+```json
+[
+  {
+    "id": 12,
+    "source": "nkenten",
+    "title": "Car won't start",
+    "neighbourhood": "Osu",
+    "distance_km": 0.6,
+    "vehicle": "Toyota Corolla 2025",
+    "note": "Parked outside the Osu Castle gate.",
+    "status": "pending",
+    "is_demo": true,
+    "created_at": "2026-12-15T09:48:00Z",
+    "responded_at": null,
+    "driver": null
+  },
+  {
+    "id": 11,
+    "source": "nkenten",
+    "title": "Flat tyre",
+    "neighbourhood": "Labone",
+    "distance_km": 1.7,
+    "vehicle": "Toyota Corolla 2025",
+    "note": "Rear left tyre, parked at Labone Junction.",
+    "status": "accepted",
+    "is_demo": true,
+    "created_at": "2026-12-15T09:40:00Z",
+    "responded_at": "2026-12-15T09:44:00Z",
+    "driver": {"name": "Ama", "phone": null}
+  }
+]
+```
+
+`vehicle` and `note` may be `null`. `distance_km` runs from the listing's location to the request's neighbourhood.
+
+### POST `/api/v1/mechanic/requests/{request_id}/accept` — Accept
+
+- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). Telling the driver is future work (no SMS provider), so nothing is sent.
+- **Auth:** mechanic (own)
+- **Supports:** US-25 · M5
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` (already accepted or declined) · 409 `listing_paused` (listing suspended, M3)
+
+No request body. Response: one request, as in the list, with `"status": "accepted"` and `driver` set.
+
+### POST `/api/v1/mechanic/requests/{request_id}/decline` — Decline
+
+- **Purpose:** Sets `status` to `declined` and `responded_at` to now, with an optional reason (M6). The request drops out of the list.
+- **Auth:** mechanic (own)
+- **Supports:** US-26 · M6
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` · 422 unknown `reason`
+
+Request (the body may be empty or `{}`):
+
+```json
+{
+  "reason": "busy"
+}
+```
+
+Response: one request, as in the list, with `"status": "declined"` and `"driver": null`. The reason is not echoed back.
+
+## USSD
+
+### POST `/api/v1/ussd` — USSD screens
+
+- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). Demo garages keep their DEMO label, and their last screen says no call or SMS is sent (D-007). No SMS is sent in this version.
+- **Auth:** gateway signature. `X-USSD-Signature` is the hex HMAC-SHA256 of `X-USSD-Timestamp + "." + raw body`, keyed with `USSD_GATEWAY_SECRET`. Timestamps more than 300 s old are rejected.
+- **Supports:** US-22 (demo scope) · USSD U1–U9
+- **Success:** `200`. Every `message` is 160 characters or fewer.
+- **Errors:** `401 invalid_signature` · `503 ussd_disabled` (no secret set)
+
+Request (sent by the gateway). `path` holds everything typed since AutoCare was chosen; `0` on the area menu means "More":
+
+```json
+{
+  "session_id": "nalo:8f2c",
+  "phone": "233200000000",
+  "network": "MTN",
+  "input": "1",
+  "path": ["1", "1"],
+  "simulated": false
+}
+```
+
+Response:
+
+```json
+{
+  "message": "Checked, 10 km of Osu:\n1. DEMO Kojo Auto Works 0km\n2. DEMO Labone Brake & Tyre… 1.6km (busy)",
+  "end": false
+}
+```
+
 ## Admin
 
 ### GET `/api/v1/admin/mechanics` — List listings
@@ -960,6 +1086,7 @@ Response:
           "label": "Brake service",
           "verification": "assessed",
           "assessed_on": "2026-11-15",
+          "assessor": "Nkenten demo assessor (fictional)",
           "basis": null
         }
       ],
@@ -969,6 +1096,7 @@ Response:
           "label": "Diagnostics",
           "verification": "self_reported",
           "assessed_on": null,
+          "assessor": null,
           "basis": null
         }
       ],
@@ -1021,6 +1149,7 @@ Response:
       "label": "Brake service",
       "verification": "assessed",
       "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
       "basis": null
     }
   ],
@@ -1030,6 +1159,7 @@ Response:
       "label": "Diagnostics",
       "verification": "self_reported",
       "assessed_on": null,
+      "assessor": null,
       "basis": null
     }
   ],
@@ -1090,6 +1220,7 @@ Response:
       "label": "Brake service",
       "verification": "assessed",
       "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
       "basis": null
     }
   ],
@@ -1099,6 +1230,7 @@ Response:
       "label": "Diagnostics",
       "verification": "self_reported",
       "assessed_on": null,
+      "assessor": null,
       "basis": null
     }
   ],
