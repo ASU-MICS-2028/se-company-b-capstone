@@ -114,8 +114,10 @@ fi
 if [ "${APP:-1}" = 1 ] && adb get-state >/dev/null 2>&1; then
   cd "$WT/mobile"
   flutter build apk --debug --dart-define=API_BASE_URL="$API_URL"
-  adb install -r -d build/app/outputs/flutter-apk/app-debug.apk   # -d: allow lower versionCode
-  adb reverse tcp:8000 tcp:8000
-  adb shell monkey -p com.nkenten.autocare_mobile -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  echo "app: installed and launched"
+  for d in $(adb devices | awk 'NR>1 && $2=="device" {print $1}'); do   # phones and emulators
+    adb -s "$d" install -r -d build/app/outputs/flutter-apk/app-debug.apk >/dev/null   # -d: allow lower versionCode
+    adb -s "$d" reverse tcp:8000 tcp:8000 >/dev/null
+    adb -s "$d" shell monkey -p com.nkenten.autocare_mobile -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+    echo "app: installed and launched on $d"
+  done
 fi
