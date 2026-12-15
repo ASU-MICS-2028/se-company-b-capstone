@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '../../i18n/i18nContext'
 
 type Item = { label: string; onSelect: () => void; danger?: boolean }
 
 /** "⋯ More": keeps rare, risky actions (like Suspend) out of the way of the main button. */
 export function MoreMenu({ items }: { items: Item[] }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -26,7 +28,7 @@ export function MoreMenu({ items }: { items: Item[] }) {
       <button
         type="button"
         className="more-button"
-        aria-label="More actions"
+        aria-label={t.moreActions}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
