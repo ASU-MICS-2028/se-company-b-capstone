@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router'
 import { ApiError } from '../../api/client'
 import { looksLikeEmail, WRONG_DETAILS } from '../../domain/auth'
 import { NotAdminError, useAuth } from './authContext'
+import { ToolIcon } from '../common/ToolIcon'
 
 function messageFor(err: unknown): string {
   if (err instanceof ApiError) return err.code === 'invalid_credentials' ? WRONG_DETAILS : err.message
@@ -107,6 +108,7 @@ export function LoginPage() {
             />
 
             <button type="submit" disabled={!canSubmit}>
+              <ToolIcon name={submitting ? 'gear' : 'key'} />
               {submitting ? 'Logging in…' : 'Log in'}
             </button>
           </form>

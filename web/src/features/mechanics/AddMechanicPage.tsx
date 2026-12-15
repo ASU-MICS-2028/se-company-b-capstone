@@ -14,6 +14,8 @@ import {
 } from '../../domain/newMechanic'
 import type { Neighbourhood, NewMechanicResult, ServiceCategory } from '../../domain/types'
 import { useAuth } from '../auth/authContext'
+import { Loading } from '../common/Loading'
+import { ToolIcon } from '../common/ToolIcon'
 
 /** If this console talks to a backend without POST /admin/mechanics (#209), say so instead of failing quietly. */
 export const NOT_CONNECTED =
@@ -77,11 +79,11 @@ export function AddMechanicPage() {
       </p>
     )
   }
-  if (!categories || !areas) return <p role="status">Loading…</p>
+  if (!categories || !areas) return <Loading label="Loading the form…" />
 
   return (
     <>
-      <Link to="/" className="back">
+      <Link to="/listings" className="back">
         ← All listings
       </Link>
       <h1>Add a mechanic</h1>
@@ -204,9 +206,10 @@ export function AddMechanicPage() {
 
         <div className="actions">
           <button type="submit" disabled={!canCreate(draft) || saving}>
+            <ToolIcon name={saving ? 'gear' : 'wrench'} />
             {saving ? 'Creating…' : 'Create listing'}
           </button>
-          <Link to="/" className="cancel-link">
+          <Link to="/listings" className="cancel-link">
             Cancel
           </Link>
         </div>
@@ -232,7 +235,7 @@ function InviteCreated({ result, ownerName }: { result: NewMechanicResult; owner
 
   return (
     <>
-      <Link to="/" className="back">
+      <Link to="/listings" className="back">
         ← All listings
       </Link>
       <h1>Listing created</h1>
@@ -248,6 +251,7 @@ function InviteCreated({ result, ownerName }: { result: NewMechanicResult; owner
         <p className="muted small">Valid until {formatDate(invite.expires_at.slice(0, 10))}. It works once.</p>
         <div className="actions">
           <button type="button" onClick={copy}>
+            <ToolIcon name={copied ? 'check' : 'copy'} />
             {copied ? 'Copied' : 'Copy code'}
           </button>
         </div>
@@ -263,7 +267,7 @@ function InviteCreated({ result, ownerName }: { result: NewMechanicResult; owner
         <Link to={`/mechanics/${encodeURIComponent(mechanic.id)}`} className="cancel-link">
           Open the listing
         </Link>
-        <Link to="/" className="cancel-link">
+        <Link to="/listings" className="cancel-link">
           Back to all listings
         </Link>
       </div>

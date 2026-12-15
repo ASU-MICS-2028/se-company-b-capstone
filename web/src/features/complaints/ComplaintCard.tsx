@@ -2,16 +2,18 @@ import { useState } from 'react'
 import { COMPLAINT_STATUS_LABELS, complaintRef } from '../../domain/complaints'
 import { formatDate } from '../../domain/mechanics'
 import type { Complaint } from '../../domain/types'
+import { ToolIcon } from '../common/ToolIcon'
 
 type Props = {
   complaint: Complaint
   busy: boolean
   onSaveResponse: (response: string) => void
   onDecide: (status: 'upheld' | 'dismissed') => void
+  readOnly?: boolean // a Viewer reads complaints but can't act on them (#226)
 }
 
 /** One complaint (Figma H3): what the driver said, the mechanic's response, and the decision. */
-export function ComplaintCard({ complaint: c, busy, onSaveResponse, onDecide }: Props) {
+export function ComplaintCard({ complaint: c, busy, onSaveResponse, onDecide, readOnly = false }: Props) {
   const [response, setResponse] = useState('')
   const open = c.status === 'open'
   // US-14: decide only after hearing the mechanic's side.
@@ -31,12 +33,12 @@ export function ComplaintCard({ complaint: c, busy, onSaveResponse, onDecide }: 
       <p>From a driver: “{c.description}”</p>
 
       <p className="eyebrow-label">Mechanic's response</p>
-      {!c.mechanic_response && open && (
+      {!c.mechanic_response && open && !readOnly && (
         <p className="muted small">Speak to the mechanic first, then record their side here.</p>
       )}
       {c.mechanic_response ? (
         <p>“{c.mechanic_response}”</p>
-      ) : open ? (
+      ) : open && !readOnly ? (
         <div className="response-entry">
           <label htmlFor={responseId} className="visually-hidden">
             Mechanic's response to {ref}
@@ -55,6 +57,7 @@ export function ComplaintCard({ complaint: c, busy, onSaveResponse, onDecide }: 
             disabled={!response.trim() || busy}
             onClick={() => onSaveResponse(response.trim())}
           >
+            <ToolIcon name="clipboard" />
             Save response
           </button>
         </div>
@@ -63,6 +66,7 @@ export function ComplaintCard({ complaint: c, busy, onSaveResponse, onDecide }: 
       )}
 
       {open ? (
+        !readOnly && (
         <>
           <div className="actions">
             <button type="button" disabled={busy || !heard} onClick={() => onDecide('upheld')}>
@@ -74,6 +78,7 @@ export function ComplaintCard({ complaint: c, busy, onSaveResponse, onDecide }: 
           </div>
           {heard && <p className="muted small">Decide now that you've heard both sides.</p>}
         </>
+        )
       ) : (
         c.resolved_at && (
           <p className="muted small">

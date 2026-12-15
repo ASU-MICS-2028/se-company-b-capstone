@@ -1125,3 +1125,1266 @@ textarea:focus-visible {
   letter-spacing: 0.08em;
   overflow-wrap: anywhere;
 }
+
+/* ---- #226: design refresh ------------------------------------------------------------ */
+
+/* Mechanic-inspired loading: a turning gear with a wrench. Words always sit beside it. */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0;
+  color: var(--muted);
+}
+
+.loading-gear {
+  color: var(--accent);
+  flex: none;
+}
+
+.loading-gear .gear {
+  transform-origin: 24px 24px;
+  animation: gear-turn 1.4s linear infinite;
+}
+
+.loading-gear .wrench {
+  color: var(--ink);
+  opacity: 0.75;
+}
+
+@keyframes gear-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes soft-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Skeleton rows while a table loads. */
+.skeleton {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.skeleton-row {
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--card) 0%, var(--stage) 50%, var(--card) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Respect "reduce motion": no turning or sliding, just a gentle pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .loading-gear .gear,
+  .skeleton-row {
+    animation: soft-pulse 2s ease-in-out infinite;
+  }
+
+  .gauge-needle,
+  .gauge-fill,
+  .bar,
+  .nav-item,
+  .gauge-card {
+    transition: none !important;
+  }
+}
+
+/* Friendly empty states. */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--soft);
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  margin: 16px 0;
+}
+
+.empty-title {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.empty-state .muted {
+  margin: 0;
+}
+
+/* Sidebar: role badge, skip link, smoother hover. */
+.nav-item {
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.role-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 10;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.skip-link:focus {
+  left: 8px;
+}
+
+.content:focus {
+  outline: none;
+}
+
+.view-only {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.block {
+  display: block;
+}
+
+/* Overview: gauges like a car dashboard. */
+.gauges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin: 20px 0 28px;
+}
+
+.gauge-card {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.gauge-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgb(79 51 31 / 9%);
+}
+
+.gauge {
+  width: 100%;
+  max-width: 150px;
+  display: block;
+  margin: 0 auto 4px;
+}
+
+.gauge-track,
+.gauge-fill {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.gauge-track {
+  stroke: var(--card);
+}
+
+.gauge-fill {
+  stroke: var(--ok);
+  transition: stroke-dasharray 0.8s ease;
+}
+
+.tone-warn .gauge-fill {
+  stroke: var(--warn);
+}
+
+.tone-alert .gauge-fill {
+  stroke: var(--overdue);
+}
+
+.gauge-needle {
+  transform-origin: 50px 50px;
+  transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.gauge-needle line {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.gauge-hub {
+  fill: var(--ink);
+}
+
+.gauge-value {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 30px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.gauge-total {
+  font-family: var(--body);
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.gauge-label {
+  margin: 4px 0 0;
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.gauge-card .muted {
+  margin: 0;
+  text-align: center;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.attention-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.attention-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.stat-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.stat-list div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+.stat-list dt {
+  color: var(--muted);
+}
+
+.stat-list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Usage: tiles and bar charts. */
+.privacy-note {
+  margin: 12px 0 20px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--stage);
+  font-size: 14px;
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.stat-tiles div {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.stat-tiles dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stat-tiles dd {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: 26px;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.bar-chart {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.bar-chart figcaption {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.bars {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 110px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.bar-label {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.6s ease;
+}
+
+.bar.withheld {
+  background: repeating-linear-gradient(45deg, var(--soft) 0 3px, transparent 3px 6px);
+}
+
+.bar-value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.as-table {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.as-table summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+/* Users and Staff. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0 4px;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search {
+  display: flex;
+  flex: 1;
+  min-width: 260px;
+  gap: 8px;
+  align-items: center;
+}
+
+.search input {
+  flex: 1;
+}
+
+.masked span {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-active {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.status-invited {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.status-removed {
+  border-color: var(--soft);
+  color: var(--soft);
+}
+
+.add-staff {
+  max-width: 560px;
+  margin: 16px 0 24px;
+}
+
+.role-options {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.role-options legend {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.role-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.role-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--stage);
+}
+
+@media (max-width: 900px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bars li {
+    grid-template-columns: 90px 1fr 40px;
+  }
+}
+
+/* ---- #226 round 2: smoother loading, livelier cards -------------------------------- */
+
+/* Pages and freshly loaded parts ease in instead of popping. */
+.content > * {
+  animation: rise-in 0.28s ease-out both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The loader is invisible for its first 350 ms (see Loading.tsx), then fades in. */
+.loading {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.loading.shown {
+  opacity: 1;
+}
+
+/* Header with an illustration on the right. */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 24px;
+  margin-bottom: 8px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #e6f0ef 0%, #f6efe6 100%);
+}
+
+.hero .page-intro {
+  margin-bottom: 0;
+}
+
+.hero-art {
+  width: 190px;
+  max-height: 150px;
+  flex: none;
+}
+
+@media (max-width: 700px) {
+  .hero-art {
+    display: none;
+  }
+}
+
+.empty-illustration {
+  width: 160px;
+  max-width: 60%;
+}
+
+/* Number tiles: a colour per tile, an icon, and a soft tint. */
+.stat-tile {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.stat-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--tone);
+}
+
+.stat-tile::after {
+  content: '';
+  position: absolute;
+  right: -30px;
+  bottom: -30px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--tone);
+  opacity: 0.08;
+}
+
+.stat-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgb(18 26 28 / 10%);
+}
+
+.stat-tile dt {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.stat-tile dd {
+  margin: 2px 0 0;
+  font-family: var(--display);
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.withheld-text {
+  font-family: var(--body);
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.tile-icon,
+.chart-icon {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone, var(--accent)) 14%, white);
+  color: var(--tone, var(--accent));
+}
+
+.tile-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.tile-icon svg,
+.chart-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tone-teal {
+  --tone: #1e5f66;
+}
+
+.tone-amber {
+  --tone: #c27c0e;
+}
+
+.tone-green {
+  --tone: #2e6b3f;
+}
+
+.tone-rust {
+  --tone: #b4532a;
+}
+
+/* Chart cards: icon in the title, bars grow in one after another. */
+.bar-chart {
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.18s ease;
+}
+
+.bar-chart:hover {
+  box-shadow: 0 10px 24px rgb(18 26 28 / 8%);
+}
+
+.bar-chart figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.chart-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bar {
+  background: linear-gradient(90deg, #2a7a82, var(--accent));
+  transform-origin: left center;
+  animation: bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Gauge cards: a soft tint by tone. */
+.gauge-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface) 55%, color-mix(in srgb, var(--gauge-tone) 8%, white));
+  --gauge-tone: var(--ok);
+}
+
+.gauge-card.tone-warn {
+  --gauge-tone: var(--warn);
+}
+
+.gauge-card.tone-alert {
+  --gauge-tone: var(--overdue);
+}
+
+.gauge-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--gauge-tone);
+}
+
+/* "Add a mechanic": the + turns, the button lifts, and a shine sweeps across. */
+.cta {
+  position: relative;
+  overflow: hidden;
+  gap: 10px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgb(30 95 102 / 30%);
+}
+
+.cta:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.cta::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 35%), transparent);
+  transform: skewX(-20deg);
+}
+
+.cta:hover::after {
+  animation: shine 0.7s ease;
+}
+
+@keyframes shine {
+  to {
+    left: 130%;
+  }
+}
+
+.cta-plus {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.cta-plus svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.cta:hover .cta-plus {
+  transform: rotate(90deg) scale(1.1);
+}
+
+/* Storyset credit (free licence needs it). */
+.credit {
+  font-size: 11px;
+  color: var(--soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content > *,
+  .bar,
+  .cta:hover::after {
+    animation: none;
+  }
+
+  .stat-tile,
+  .cta,
+  .cta-plus,
+  .loading {
+    transition: none;
+  }
+}
+
+/* ---- #226 round 3: every button moves, workshop icons --------------------------------- */
+
+button,
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+button:not(:disabled):not(.link):hover,
+.button-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgb(30 95 102 / 25%);
+}
+
+button.secondary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 8%, white);
+}
+
+button.danger:not(:disabled):hover {
+  background: var(--overdue-tint);
+  box-shadow: 0 8px 18px rgb(163 38 28 / 18%);
+}
+
+button:not(:disabled):not(.link):active,
+.button-link:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+}
+
+.btn-icon {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+
+/* Each tool moves its own way on hover: wrenches turn a bolt, gears spin, arrows nudge. */
+button:not(:disabled):hover .icon-wrench,
+button:not(:disabled):hover .icon-spanner,
+.button-link:hover .icon-wrench {
+  animation: wrench-turn 0.6s ease-in-out;
+}
+
+@keyframes wrench-turn {
+  30% {
+    transform: rotate(-25deg);
+  }
+  60% {
+    transform: rotate(12deg);
+  }
+}
+
+button:not(:disabled):hover .icon-gear {
+  transform: rotate(120deg);
+}
+
+button:not(:disabled):hover .icon-gauge {
+  transform: rotate(-12deg);
+}
+
+button:not(:disabled):hover .icon-key {
+  transform: rotate(-20deg) translateX(1px);
+}
+
+button:not(:disabled):hover .icon-right {
+  transform: translateX(3px);
+}
+
+button:not(:disabled):hover .icon-left {
+  transform: translateX(-3px);
+}
+
+button:not(:disabled):hover .icon-copy,
+button:not(:disabled):hover .icon-clipboard,
+button:not(:disabled):hover .icon-check {
+  transform: scale(1.15);
+}
+
+button:not(:disabled):hover .icon-search {
+  transform: scale(1.15) rotate(-8deg);
+}
+
+/* A busy button's gear keeps turning ("Saving…"). */
+button[aria-busy='true'] .icon-gear,
+button[aria-busy='true'] .icon-wrench {
+  animation: gear-turn 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .button-link,
+  .btn-icon {
+    transition: none;
+  }
+
+  button:hover,
+  .button-link:hover {
+    transform: none !important;
+  }
+
+  .btn-icon {
+    animation: none !important;
+  }
+}
+
+/* ---- Listings page ------------------------------------------------------------------- */
+
+tbody tr {
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+tbody tr:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgb(30 95 102 / 14%);
+}
+
+tbody tr:hover .chevron .btn-icon {
+  transform: translateX(4px);
+  color: var(--accent);
+}
+
+.chevron .btn-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.garage-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-family: var(--display);
+  font-size: 16px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, white);
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+tbody tr:hover .avatar {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.services-summary {
+  display: grid;
+  gap: 2px;
+  min-width: 110px;
+}
+
+.mini-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.mini-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ok);
+}
+
+.avail-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--soft);
+  vertical-align: middle;
+}
+
+.avail-available {
+  background: var(--ok);
+  box-shadow: 0 0 0 0 rgb(46 107 63 / 45%);
+  animation: avail-pulse 2.2s ease-out infinite;
+}
+
+.avail-busy {
+  background: var(--warn);
+}
+
+.avail-unavailable {
+  background: var(--overdue);
+}
+
+@keyframes avail-pulse {
+  70% {
+    box-shadow: 0 0 0 7px rgb(46 107 63 / 0%);
+  }
+}
+
+.filter-chip {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.15s ease;
+}
+
+.filter-chip:not([aria-pressed='true']):hover {
+  transform: translateY(-1px);
+}
+
+/* Cards and bars that lead somewhere. */
+.tile-link {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tile-link span {
+  transition: transform 0.2s ease;
+}
+
+.tile-link:hover span,
+.clickable:hover .tile-link span {
+  transform: translateX(4px);
+}
+
+.tile-link:hover {
+  text-decoration: underline;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+/* The whole card is the link's click area (the card is position: relative). */
+.clickable .tile-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.clickable:hover {
+  transform: translateY(-3px);
+}
+
+.bar-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.bar-link:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  tbody tr,
+  .avatar,
+  .filter-chip,
+  .tile-link span {
+    transition: none;
+  }
+
+  tbody tr:hover {
+    transform: none;
+  }
+
+  .avail-available {
+    animation: none;
+  }
+}
+
+/* ---- Compact listing rows + quick view ------------------------------------------------ */
+
+button.row-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  margin-right: 6px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.row-link:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  text-decoration: underline;
+}
+
+.garage-text {
+  min-width: 0;
+}
+
+.garage-text .muted {
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.overlay {
+  animation: fade-in 0.18s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.quick-view {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  gap: 14px;
+  animation: pop-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.quick-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.quick-head p {
+  margin: 4px 0 0;
+}
+
+button.icon-button {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+  box-shadow: none;
+}
+
+button.icon-button:hover {
+  background: var(--line);
+  transform: rotate(90deg) !important;
+  box-shadow: none !important;
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-warn {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--overdue-tint);
+  color: var(--overdue) !important;
+}
+
+.quick-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+}
+
+.quick-facts div {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--stage);
+}
+
+.quick-facts dt {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.quick-facts dd {
+  margin: 4px 0 0;
+}
+
+.quick-sub {
+  margin: 4px 0 0;
+  font-family: var(--body);
+  font-size: 15px;
+}
+
+.quick-services {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.quick-services li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.quick-view .actions {
+  align-items: center;
+}
+
+.quick-view .actions .button-link {
+  flex: none;
+}
+
+@media (max-width: 600px) {
+  .quick-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .quick-view {
+    animation: none;
+  }
+
+  button.icon-button:hover {
+    transform: none !important;
+  }
+}
