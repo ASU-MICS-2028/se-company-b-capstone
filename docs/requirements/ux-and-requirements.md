@@ -161,7 +161,7 @@ The Figma designs include screens that the Sprint 1 stories did not cover. The s
 | US-25 | As a mechanic, I want to accept a request, so that the driver knows I am coming. | Given a request, when I accept, then the driver is told and I see their number and a Call button. | M5 | After the demo |
 | US-26 | As a mechanic, I want to decline a request, so that it goes to someone else. | Given a request, when I decline, then I can give an optional reason, and the driver is never shown it. | M6 | After the demo |
 | US-27 | As a mechanic, I want to know when my listing is paused, so that I understand why no jobs come. | Given a suspended listing, when I open My listing, then I see why and cannot change my availability. | M3 | After the demo |
-| US-28 | As an admin, I want to add a mechanic's listing, so that mechanics who rarely install apps can still join. | Given the add form, when I save, then every service starts as self-reported, the listing is not in driver searches yet, and a one-time sign-in code is texted to the owner and shown once to the admin (D-015). | H6, H6s | After the demo |
+| US-28 | As an admin, I want to add a mechanic's listing, so that mechanics who rarely install apps can still join. | Given the add form, when I save, then every service starts as self-reported, the listing is not in driver searches yet, and the admin sees a one-time sign-in code once. The system attempts to text it to the owner and tells the admin to share it directly if the text does not go out (D-015). | H6, H6s | After the demo |
 | US-29 | As an admin, I want the admin site to be for staff only, so that drivers and mechanics cannot change listings. | Given a staff account, when I log in, then I see the listings. Given a driver or mechanic account, then I see that the page is for staff only. | H0, H0e, H00 | 10 Dec |
 | US-30 | As a driver, I want demo garages to be clearly marked, so that I never try to reach a garage that does not exist. | Given a demo garage, when it appears anywhere, then it carries a DEMO label, and Contact opens a dialog that sends nothing (D-007). | F3, F5, F7, F8, F10, H1, M1 | 10 Dec |
 
@@ -175,7 +175,7 @@ The Figma designs include screens that the Sprint 1 stories did not cover. The s
 | FR-16 | Save drivers' records on the phone first and sync them when a connection returns (ADR-007). | US-21 | After the demo |
 | FR-17 | Accept emergency requests by USSD, send them to checked mechanics by SMS, and let mechanics reply to accept or decline. | US-22, US-24 | After the demo |
 | FR-18 | Show mechanics job requests from drivers and admins, share the driver's number only after acceptance, and keep decline reasons from drivers. | US-24, US-25, US-26 | After the demo |
-| FR-19 | Let admins create mechanic listings and send the mechanic a one-time sign-in code by SMS, also shown once to the admin (D-015). | US-23, US-28 | After the demo |
+| FR-19 | Let admins create mechanic listings, show the admin a one-time sign-in code once, and attempt to text it to the mechanic. If the text does not go out, tell the admin to share the code directly (D-015). | US-23, US-28 | After the demo |
 | FR-20 | Restrict the admin site to staff accounts. | US-29 | 10 Dec |
 | FR-21 | Mark every demo record and never show a real phone number for one (D-007). | US-30 | 10 Dec |
 | FR-22 | Store comfort settings per user and apply them on every screen. | US-20 | 10 Dec |
