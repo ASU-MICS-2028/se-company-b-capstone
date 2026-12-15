@@ -16,6 +16,7 @@ from fastapi import BackgroundTasks
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app import emails
 from app.core import mailer, toolkit
 from app.core.config import get_settings
 from app.core.errors import ApiError
@@ -35,7 +36,6 @@ TEXT = {
     "reset": "AutoCare: your password reset code is {code}. It expires in 10 minutes. "
     "If you didn't ask for it, ignore this message.",
 }
-SUBJECT = {"verify": "Your AutoCare sign-up code", "reset": "Your AutoCare password reset code"}
 
 
 def channel(user: User) -> tuple[str, str]:
@@ -83,7 +83,7 @@ def deliver(kind: str, target: str, purpose: str, code: str) -> None:
     if kind == "sms" and toolkit.enabled():
         toolkit.send_sms(target, text)
     elif kind == "email" and mailer.enabled():
-        mailer.send(target, SUBJECT[purpose], text)
+        emails.send(target, purpose, code=code)
     elif get_settings().app_env == "dev":
         log.warning("DEV ONLY, no %s provider: %s code for %s is %s", kind, purpose, target, code)
 
