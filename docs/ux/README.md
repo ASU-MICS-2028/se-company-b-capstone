@@ -1,6 +1,6 @@
 # UX: screens and workflows
 
-These images are exported from the [Nkenten AutoCare Figma file](https://www.figma.com/design/JnVicS805fFgcOiNPTDPW6) (pages "v2 · Driver app" and "v2 · Mechanic & admin"), exported on 10 December 2026 for #42 (which absorbed #74). Figma is still the source of truth for screens and wording. If a screen changes there, export it again. The workflows below follow W1 to W3 in the [UX and requirements document](../requirements/ux-and-requirements.md#core-workflows). Each step names the Figma frames it passes through.
+These images are exported from the [Nkenten AutoCare Figma file](https://www.figma.com/design/JnVicS805fFgcOiNPTDPW6) (pages "v2 · Driver app" and "v2 · Mechanic & admin"), exported on 15 December 2026 for #42 (which absorbed #74). Figma is still the source of truth for screens and wording. If a screen changes there, export it again. The workflows below follow W1 to W3 in the [UX and requirements document](../requirements/ux-and-requirements.md#core-workflows). Each step names the Figma frames it passes through.
 
 ## Driver app (Android, Flutter)
 
