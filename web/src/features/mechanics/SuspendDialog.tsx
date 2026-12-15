@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '../../i18n/i18nContext'
 import { ConfirmDialog } from './ConfirmDialog'
 
 type Props = {
@@ -10,23 +11,21 @@ type Props = {
 
 /** Figma H4. "Suspend listing" stays disabled until a reason is entered (Elise's rule). */
 export function SuspendDialog({ name, busy, onConfirm, onCancel }: Props) {
+  const t = useT()
   const [reason, setReason] = useState('')
 
   return (
     <ConfirmDialog
-      title={`Suspend ${name}?`}
-      confirmLabel="Suspend listing"
-      busyLabel="Suspending…"
+      title={t.suspendTitle(name)}
+      confirmLabel={t.suspendListing}
+      busyLabel={t.suspending}
       busy={busy}
       disabled={!reason.trim()}
       onConfirm={() => onConfirm(reason)}
       onCancel={onCancel}
     >
-      <p>
-        They disappear from search at once, and their profile link stops working for drivers. You can lift the
-        suspension later.
-      </p>
-      <label htmlFor="suspend-reason">Reason (shown to the mechanic, not to drivers)</label>
+      <p>{t.suspendBody}</p>
+      <label htmlFor="suspend-reason">{t.suspendReason}</label>
       <input id="suspend-reason" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
     </ConfirmDialog>
   )
