@@ -409,7 +409,9 @@ button.link {
 
 .content {
   width: 100%;
-  max-width: 1040px;
+  min-width: 0;
+  /* Fill the screen beside the sidebar; only very wide monitors get a limit. */
+  max-width: 1600px;
   padding: 32px 40px 64px;
 }
 
@@ -891,6 +893,7 @@ tbody td:last-child {
   place-items: center;
   padding: 16px;
   background: rgb(18 26 28 / 45%);
+  z-index: 40; /* above the sticky top bar on phones */
 }
 
 .dialog {
@@ -1688,14 +1691,6 @@ textarea:focus-visible {
     box-shadow 0.18s ease;
 }
 
-.stat-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: var(--tone);
-}
-
 .stat-tile::after {
   content: '';
   position: absolute;
@@ -1828,14 +1823,6 @@ textarea:focus-visible {
 
 .gauge-card.tone-alert {
   --gauge-tone: var(--overdue);
-}
-
-.gauge-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: var(--gauge-tone);
 }
 
 /* "Add a mechanic": the + turns, the button lifts, and a shine sweeps across. */
@@ -2386,5 +2373,352 @@ button.icon-button:hover {
 
   button.icon-button:hover {
     transform: none !important;
+  }
+}
+
+/* ==== Phones and small tablets ========================================================= */
+
+/* On wide screens the drawer is just part of the sidebar. */
+.drawer {
+  display: contents;
+}
+
+.menu-button,
+.drawer-backdrop {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  /* Slim sticky top bar: logo on the left, Menu on the right. */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .brand-name {
+    font-size: 18px;
+  }
+
+  .brand-sub {
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  button.menu-button {
+    display: inline-flex;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 14px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  .menu-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* The drawer slides in from the left. */
+  .drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: min(300px, 85vw);
+    padding: 24px 16px;
+    overflow-y: auto;
+    background: var(--stage);
+    box-shadow: 8px 0 24px rgb(18 26 28 / 18%);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s;
+  }
+
+  .menu-open .drawer {
+    transform: none;
+    visibility: visible;
+  }
+
+  .drawer nav {
+    display: grid;
+    gap: 4px;
+  }
+
+  .drawer .nav-item {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .drawer .sidebar-foot {
+    display: grid;
+    margin: auto 0 0;
+    padding-top: 24px;
+  }
+
+  .drawer .health {
+    display: block;
+  }
+
+  .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgb(18 26 28 / 40%);
+    animation: fade-in 0.2s ease-out;
+  }
+
+  .content {
+    padding: 20px 16px 48px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .hero {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .page-head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .page-head .cta,
+  .page-head button {
+    width: 100%;
+  }
+
+  /* Filter chips scroll sideways instead of wrapping into a tall block. */
+  .filter-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: -16px;
+    padding-right: 16px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .filter-chip {
+    flex: none;
+  }
+
+  .toolbar,
+  .search {
+    width: 100%;
+  }
+
+  .search {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .search input {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Tables become a stack of cards: each cell shows its own label. */
+  .table-wrap {
+    overflow: visible;
+  }
+
+  .table-wrap table,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap th,
+  .table-wrap td {
+    display: block;
+  }
+
+  .table-wrap table {
+    border-spacing: 0;
+  }
+
+  .table-wrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-wrap tbody tr {
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+  }
+
+  .table-wrap tbody th,
+  .table-wrap tbody td {
+    padding: 4px 0;
+    border-radius: 0;
+  }
+
+  .table-wrap tbody td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .table-wrap tbody td[data-label]::before {
+    content: attr(data-label);
+    color: var(--soft);
+    font-size: 13px;
+  }
+
+  .table-wrap tbody th[scope='row'] {
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table-wrap .chevron {
+    display: none;
+  }
+
+  .table-wrap .row-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .masked {
+    text-align: right;
+  }
+
+  /* Gauges two by two, a little smaller. */
+  .gauges {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .gauge-card {
+    padding: 12px;
+  }
+
+  .gauge {
+    max-width: 110px;
+  }
+
+  .gauge-value {
+    font-size: 24px;
+  }
+
+  .gauge-label {
+    font-size: 13px;
+  }
+
+  .gauge-card .muted.small {
+    display: none;
+  }
+
+  .stat-tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-tile dd {
+    font-size: 26px;
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bars li {
+    grid-template-columns: 84px 1fr 34px;
+  }
+
+  /* The quick view becomes a bottom sheet. */
+  .overlay:has(.quick-view) {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .quick-view {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px 28px;
+    animation: sheet-up 0.25s ease-out;
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+
+  .quick-view .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quick-view .actions .button-link {
+    justify-content: center;
+  }
+
+  .dialog {
+    padding: 20px;
+  }
+
+  .stat-list div {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .gauges,
+  .stat-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer-backdrop,
+  .quick-view {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Wider screens: more cards per row so the space is used. */
+@media (min-width: 1300px) {
+  .gauges {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .chart-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .overview-grid {
+    grid-template-columns: 2fr 1fr;
   }
 }
