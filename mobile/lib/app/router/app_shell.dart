@@ -44,6 +44,9 @@ class AppShell extends StatelessWidget {
             boxShadow: AppShadows.float,
           ),
           child: Row(
+            // Stretch so each tab's tap area is the bar's full height, not
+            // just its icon and label (NFR-04, #167).
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < items.length; i++)
                 Expanded(
