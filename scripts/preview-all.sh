@@ -7,17 +7,22 @@
 #   API=0 APP=0 scripts/preview-all.sh     # just merge
 #   STOP=1 scripts/preview-all.sh          # halt at the first conflict, merge left open
 #
+# Admin console: http://localhost:5173 (WEB=0 to skip). The database is fresh
+# each run, so put PREVIEW_ADMIN_EMAIL and PREVIEW_ADMIN_PASSWORD in
+# backend/.env and the admin account is created again every time.
+#
 # Conflicts: resolve a PR once by hand (instructions printed at the end);
-# git rerere remembers the fix and replays it on every later run.
+# git rerere remembers the fix and replays it on every later run. A change
+# needed outside the conflicting lines goes in .git/preview-fixups/<PR>.patch.
 # Keep backend/.env and backend/models/ inside the preview worktree: untracked
 # files survive the reset, so put them there once.
 set -euo pipefail
 
 REPO=$(git rev-parse --show-toplevel)
 WT=${PREVIEW_DIR:-$(cd "$REPO/.." && pwd)/capstone-preview}
-SKIP=" ${SKIP-210 227} "   # superseded: 210 is inside 212 (auth), 227 by 234 (admin console)
+SKIP=" ${SKIP-210} "   # 210 is already inside 212 (auth)
 # PR:folder — after that PR merges, take its whole folder (competing rewrites of the same screens).
-OWN=${OWN-234:web}   # 234's admin console replaces 209's version of the same pages
+OWN=${OWN-234:web}   # 234 restyles the admin web (227 + 209 screens); its web/ wins
 API_URL=${API_URL:-http://localhost:8000}
 
 git -C "$REPO" fetch --prune -q origin
@@ -33,10 +38,13 @@ else
 fi
 cd "$WT"
 
-take_own() {
-  [ -n "$own" ] || return 0
-  git restore --source="origin/$ref" --staged --worktree -- "$own"
-  git commit -q --amend --no-edit
+# Fix-ups that rerere can't replay (edits outside a conflict): .git/preview-fixups/<PR>.patch
+FIXUPS=$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/preview-fixups
+
+after_merge() {
+  [ -n "$own" ] && git restore --source="origin/$ref" --staged --worktree -- "$own"
+  [ -f "$FIXUPS/$num.patch" ] && git apply --index "$FIXUPS/$num.patch"
+  git diff --cached --quiet || git commit -q --amend --no-edit
 }
 
 merged=() failed=()
@@ -44,7 +52,7 @@ while read -r num ref; do
   [[ "$SKIP" == *" $num "* ]] && continue
   own=; for p in $OWN; do [ "${p%%:*}" = "$num" ] && own=${p#*:}; done
   if git merge -q --no-ff --no-edit -m "preview: #$num $ref" "origin/$ref" >/dev/null 2>&1; then
-    merged+=("#$num"); take_own; continue
+    merged+=("#$num"); after_merge; continue
   fi
   for f in $(git diff --name-only --diff-filter=U); do
     case $f in
@@ -61,7 +69,7 @@ while read -r num ref; do
     git add -- "$f"
   done
   if [ -z "$(git diff --name-only --diff-filter=U)" ]; then
-    git commit -q --no-edit && merged+=("#$num") && take_own
+    git commit -q --no-edit && merged+=("#$num") && after_merge
   elif [ "${STOP:-0}" = 1 ]; then
     echo "STOP at #$num $ref; unresolved:"; git diff --name-only --diff-filter=U; exit 1
   else
@@ -86,8 +94,21 @@ if [ "${API:-1}" = 1 ]; then
   lsof -ti tcp:8000 | xargs kill 2>/dev/null || true
   rm -f autocare.db   # schema differs per branch; create_all won't migrate
   .venv/bin/python -m app.seed
+  admin=$(sed -n 's/^PREVIEW_ADMIN_EMAIL=//p' .env 2>/dev/null)
+  if [ -n "$admin" ]; then
+    sed -n 's/^PREVIEW_ADMIN_PASSWORD=//p' .env |
+      .venv/bin/python -W ignore -m app.modules.auth.cli --name "Preview Admin" --email "$admin" --role admin
+  fi
   nohup .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 > preview-api.log 2>&1 &
   echo "api: $API_URL (log: $WT/backend/preview-api.log)"
+fi
+
+if [ "${WEB:-1}" = 1 ]; then
+  cd "$WT/web"
+  npm ci --silent
+  lsof -ti tcp:5173 | xargs kill 2>/dev/null || true
+  nohup npm run dev > preview-web.log 2>&1 &   # proxies /api to :8000
+  echo "admin: http://localhost:5173 (log: $WT/web/preview-web.log)"
 fi
 
 if [ "${APP:-1}" = 1 ] && adb get-state >/dev/null 2>&1; then
