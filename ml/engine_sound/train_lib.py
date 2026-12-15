@@ -68,13 +68,15 @@ def grouped_split(labels, groups, val_frac=0.15, test_frac=0.15, seed=0):
 
 
 def fix_length(x, n=N_SAMPLES, rng=None):
-    """Crop/zero-pad to n samples: centered when rng is None, random position otherwise."""
-    if len(x) >= n:
-        start = (len(x) - n) // 2 if rng is None else rng.integers(0, len(x) - n + 1)
-        return x[start:start + n]
-    pad = n - len(x)
-    left = pad // 2 if rng is None else rng.integers(0, pad + 1)
-    return np.pad(x, (left, pad - left))
+    """Crop to n samples (centered when rng is None, random otherwise).
+
+    Shorter clips are looped to n first, not zero-padded: the Kaggle clips are
+    1.5 s, and padding would let the model learn "mostly silence" as the label.
+    """
+    if len(x) < n:
+        x = np.resize(x, n)  # repeats x cyclically
+    start = (len(x) - n) // 2 if rng is None else rng.integers(0, len(x) - n + 1)
+    return x[start:start + n]
 
 
 def augment(x, rng):
@@ -335,7 +337,7 @@ def write_model_card(path, labels, rows, splits, test_metrics, onnx_stats, histo
              "Classifies 5 s of car/engine audio for the AutoCare chatbot; top labels are passed to an LLM.", "",
              "## Interface", "",
              f"- Input `{onnx_stats['input']}`: float32 [1, {N_SAMPLES}] raw waveform, {SR} Hz mono, values in [-1, 1] "
-             f"({CLIP_SECONDS} s; pad / center-crop longer or shorter recordings).",
+             f"({CLIP_SECONDS} s; loop shorter recordings, center-crop longer ones).",
              f"- Output `{onnx_stats['output']}`: float32 [1, {len(labels)}] softmax probabilities, order = labels.txt.",
              "- All preprocessing (STFT, log-mel) is inside the graph.",
              f"- Size {onnx_stats['size_mb']:.1f} MB; CPU latency ~{onnx_stats['ms_per_inference']:.0f} ms "
