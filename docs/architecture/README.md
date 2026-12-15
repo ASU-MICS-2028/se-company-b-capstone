@@ -16,7 +16,7 @@ The diagram shows the driver app, admin console, API, and deployment pipeline.
 - **Containerised Deployment ([ADR-004](../adr/004-containerised-deployment.md)).** Coolify builds and runs Docker Compose on Contabo. Traefik terminates TLS and forwards traffic to nginx, which serves the React/Vite admin console and proxies API requests to FastAPI. Staging is live and the production stack is planned.
 - **Design Patterns ([ADR-005](../adr/005-design-patterns.md)):** Repository pattern (`repository.py`), Strategy pattern (rule conditions/anchors and mechanic ranking), and FastAPI `Depends` Dependency Injection (`DbSession`, `Settings`, `CurrentUser`, `Clock`).
 - **Flutter driver app ([ADR-006](../adr/006-flutter-clean-architecture-bloc.md)).** Feature modules use Clean Architecture and BLoC. The iOS and Android app calls `/api/v1/*` over HTTPS.
-- **Offline saving ([ADR-007](../adr/007-offline-first-and-ussd.md), proposed).** The design saves service logs and odometer readings to local SQLite and syncs them when connectivity returns. Emergency USSD is a post-MVP proposal.
+- **Offline saving ([ADR-007](../adr/007-offline-first-and-ussd.md), proposed).** The design saves service logs and odometer readings to local SQLite and syncs them when connectivity returns. USSD search is live: a driver without data dials the class's shared gateway (`*920*260#`, option 0, D-011) and finds a checked mechanic (#188). Sending the request to the mechanic by SMS is future work (#214).
 
 ---
 
@@ -31,7 +31,7 @@ C4Context
   title Nkenten AutoCare: system context
 
   Person(driver, "Driver (Ama)", "Car owner. Registers vehicles, logs services, sees reminders, searches mechanics.")
-  Person(mechanic, "Mechanic (Kojo)", "Garage or roadside mechanic. Listed with assessed and self-reported services.")
+  Person(mechanic, "Mechanic (Kojo)", "Garage or roadside mechanic. Listed with assessed and self-reported services. Manages their listing and requests in the app.")
   Person(admin, "Nkenten admin", "Reviews listings, updates assessment and availability, handles complaints.")
 
   System(autocare, "Nkenten AutoCare", "Service history, explainable maintenance reminders, assessed mechanic search.")
@@ -39,18 +39,21 @@ C4Context
   System_Ext(manuals, "Manufacturer maintenance guides", "Toyota US and Honda Canada schedules. Curated into the rule seed, not called at runtime.")
   System_Ext(geo, "Phone location services", "Optional, consent-based device location.")
   System_Ext(kit, "Shared class toolkit", "kit.mesorablocks.online. SMS (Nalo) and file storage (Cloudflare R2) behind one app id and secret.")
+  System_Ext(ussd, "Shared USSD gateway", "ussd.mesorablocks.online, *920*260#, AutoCare is option 0 (D-011). For drivers without mobile data.")
   System_Ext(maps, "Maps / geocoding service (future)", "Map view and address lookup. MVP uses a fixed neighbourhood list.")
 
   Rel(driver, autocare, "Uses the Flutter app", "iOS / Android, HTTPS")
   Rel(admin, autocare, "Uses the admin console", "Browser, HTTPS")
-  Rel(mechanic, autocare, "Is listed in; contacted via demo dialog", "")
+  Rel(mechanic, autocare, "Uses My listing and Requests in the app (#194); account created by Nkenten with a one-time code sent by SMS (D-015)", "iOS / Android, HTTPS")
+  Rel(driver, ussd, "Dials to find a mechanic without data", "USSD")
+  Rel(ussd, autocare, "Forwards each USSD step", "POST /api/v1/ussd, HMAC-signed")
   Rel(autocare, geo, "App requests location after user action", "iOS / Android location API")
   Rel(manuals, autocare, "Thresholds and sources, curated by G&I", "Seed JSON")
-  Rel(autocare, kit, "Sends job SMS, stores car photos", "HTTPS API, X-App-Secret")
+  Rel(autocare, kit, "Sends job and sign-in SMS, stores car photos", "HTTPS API, X-App-Secret")
   Rel(autocare, maps, "Geocodes, shows maps (future)", "HTTPS API")
 ```
 
-**Drivers** use the Flutter app on iOS or Android. **Admins** use the browser-based admin console. They maintain mechanic assessments and availability, and drivers can use the local demo contact dialog for fictional mechanics. G&I curate maintenance thresholds from manufacturer guides into `maintenance_rules.json`. A driver can choose a named neighbourhood or grant permission for a one-off phone location reading, which stays in memory. SMS/WhatsApp notifications and maps are planned beyond the MVP.
+**Drivers** use the Flutter app on iOS or Android. **Admins** use the browser-based admin console. They maintain mechanic assessments and availability, and drivers can use the local demo contact dialog for fictional mechanics. G&I curate maintenance thresholds from manufacturer guides into `maintenance_rules.json`. A driver can choose a named neighbourhood or grant permission for a one-off phone location reading, which stays in memory. Drivers without mobile data can search by USSD through the shared gateway. Mechanics manage their listing and job requests in the app. The shared toolkit sends job and sign-in SMS and stores car photos. WhatsApp notifications and maps are planned beyond the MVP.
 
 ### Level 2: Containers
 
