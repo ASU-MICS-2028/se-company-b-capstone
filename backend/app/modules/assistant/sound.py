@@ -46,11 +46,11 @@ def decode_wav(data: bytes) -> np.ndarray:
 
 
 def fit(samples: np.ndarray, n: int | None) -> np.ndarray:
-    """Zero-pad or center-crop to n samples; n=None (dynamic input) keeps the whole clip."""
+    """Loop or center-crop to n samples, as in training; n=None keeps the whole clip."""
     if n is None or samples.size == n:
         return samples
     if samples.size < n:
-        return np.pad(samples, (0, n - samples.size))
+        samples = np.resize(samples, n)  # repeats the clip
     start = (samples.size - n) // 2
     return samples[start : start + n]
 

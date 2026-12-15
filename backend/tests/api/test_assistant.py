@@ -143,8 +143,8 @@ def test_unauthenticated(client, claude):
     assert client.post(URL, data={"text": "hi"}).status_code == 401
 
 
-def test_fit_pads_and_center_crops():
+def test_fit_loops_and_center_crops():
     x = np.arange(6, dtype=np.float32)
     assert sound.fit(x, 4).tolist() == [1, 2, 3, 4]
-    assert sound.fit(x, 8).tolist() == [0, 1, 2, 3, 4, 5, 0, 0]
+    assert sound.fit(x, 8).tolist() == [0, 1, 2, 3, 4, 5, 0, 1]
     assert sound.fit(x, None) is x
