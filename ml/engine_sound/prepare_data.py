@@ -299,11 +299,14 @@ def main(argv=None):
         for k, seg in enumerate(segment(y)):
             if a.max_per_label and seg_count[label] >= a.max_per_label:
                 break
-            rel = f"{label}/{name}__{safe_id(orig)}_s{k}.wav"
+            rel = f"{label}/{name}__{safe_id(Path(path).stem)}_s{k}.wav"  # file stem: unique, orig_file may be shared
             write_wav(out / rel, seg)
             rows.append((rel, label, name, f"{name}/{orig}", LICENSES[name]))
             seg_count[label] += 1
 
+    dupes = len(rows) - len({r[0] for r in rows})
+    if dupes:
+        sys.exit(f"{dupes} output paths collided; fix the file id scheme")
     with open(out / "manifest.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["path", "label", "source", "orig_file", "license"])
