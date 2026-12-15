@@ -430,6 +430,10 @@ void main() {
     await tester.scrollUntilVisible(find.text('YOUR DATA'), 200);
     expect(find.text('YOUR DATA'), findsOneWidget);
 
+    const credit = 'Illustrations by Storyset (storyset.com)';
+    await tester.scrollUntilVisible(find.text(credit), 200);
+    expect(find.text(credit), findsOneWidget);
+
     await tester.scrollUntilVisible(find.text('Log out'), 200);
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();

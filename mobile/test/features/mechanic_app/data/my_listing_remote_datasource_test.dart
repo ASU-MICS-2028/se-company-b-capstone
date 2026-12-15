@@ -34,9 +34,11 @@ void main() {
       'paused': true,
       'paused_reason': '  Complaint under review  ',
       'is_demo': true,
+      'published': false,
     });
 
     expect(parsed.id, 'M12');
+    expect(parsed.published, isFalse);
     expect(parsed.services, hasLength(2));
     expect(parsed.hasAssessedService, isTrue);
     expect(parsed.reportedStatus, ReportableAvailability.busy);
@@ -63,6 +65,8 @@ void main() {
     expect(parsed.reportedAt, isNull);
     expect(parsed.pausedReason, isNull);
     expect(parsed.hasAssessedService, isFalse);
+    // An older server without `published` doesn't hide the listing.
+    expect(parsed.published, isTrue);
   });
 
   test('reports availability with PUT and a bearer token', () async {

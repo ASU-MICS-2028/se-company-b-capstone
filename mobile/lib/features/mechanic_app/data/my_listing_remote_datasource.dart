@@ -64,6 +64,8 @@ MyListing myListingFromJson(Map<String, dynamic> json) {
     paused: json['paused'] == true,
     pausedReason: (reason == null || reason.isEmpty) ? null : reason,
     isDemo: json['is_demo'] == true,
+    // Missing means published: only an explicit false hides the listing.
+    published: json['published'] != false,
   );
 }
 

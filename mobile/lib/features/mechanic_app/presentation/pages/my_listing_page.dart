@@ -75,6 +75,10 @@ class _Loaded extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (!paused && !listing.published) ...[
+                  AppBanner(message: l10n.mlNotPublished),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 if (paused) ...[
                   AppBanner(
                     type: AppBannerType.error,
