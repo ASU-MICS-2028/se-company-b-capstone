@@ -59,6 +59,30 @@ void main() {
     expect(find.textContaining('"Availability unknown"'), findsOneWidget);
   });
 
+  testWidgets('a new listing says drivers can\'t find it yet', (tester) async {
+    when(() => repository.getListing()).thenAnswer(
+      (_) async => Success(
+        listing(published: false, verification: ServiceVerification.pending),
+      ),
+    );
+    await pump(tester);
+
+    expect(find.textContaining("Drivers can't find you yet."), findsOneWidget);
+    // The mechanic can still set their availability for when it goes live.
+    expect(find.text('Update availability'), findsOneWidget);
+  });
+
+  testWidgets('a published listing has no "can\'t find you" banner', (
+    tester,
+  ) async {
+    when(
+      () => repository.getListing(),
+    ).thenAnswer((_) async => Success(listing()));
+    await pump(tester);
+
+    expect(find.textContaining("Drivers can't find you yet."), findsNothing);
+  });
+
   testWidgets('M2: Update availability saves and says what drivers now see', (
     tester,
   ) async {

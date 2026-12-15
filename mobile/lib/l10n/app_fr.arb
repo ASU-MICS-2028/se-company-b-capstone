@@ -450,5 +450,7 @@
   "mlPausedReason": "Motif : {reason}",
   "mlPausedFooter": "Nkenten vous contactera pour entendre votre version.",
   "mlNoListing": "Aucune fiche n'est encore liée à ce compte. Veuillez contacter Nkenten.",
-  "errorListingPaused": "Votre fiche est en pause : vous ne pouvez pas changer votre disponibilité."
+  "errorListingPaused": "Votre fiche est en pause : vous ne pouvez pas changer votre disponibilité.",
+  "mlNotPublished": "Les conducteurs ne vous trouvent pas encore. Votre fiche apparaîtra dans la recherche dès que Nkenten aura vérifié l'un de vos services.",
+  "accountIllustrationCredit": "Illustrations de Storyset (storyset.com)"
 }

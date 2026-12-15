@@ -16,6 +16,7 @@ class MyListing extends Equatable {
     required this.paused,
     required this.pausedReason,
     required this.isDemo,
+    this.published = true,
   });
 
   final String id;
@@ -35,6 +36,10 @@ class MyListing extends Equatable {
   final String? pausedReason;
   final bool isDemo;
 
+  /// False until Nkenten assesses a first service (H6): drivers can't find
+  /// the listing yet.
+  final bool published;
+
   /// "Assessed by Nkenten" once at least one service has been checked.
   bool get hasAssessedService =>
       services.any((s) => s.verification == ServiceVerification.assessed);
@@ -52,6 +57,7 @@ class MyListing extends Equatable {
     paused: paused,
     pausedReason: pausedReason,
     isDemo: isDemo,
+    published: published,
   );
 
   @override
@@ -65,6 +71,7 @@ class MyListing extends Equatable {
     paused,
     pausedReason,
     isDemo,
+    published,
   ];
 }
 
