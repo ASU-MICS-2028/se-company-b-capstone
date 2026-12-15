@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     # Signs access tokens. MUST be set (long random string) outside dev/test.
     secret_key: str = DEV_SECRET
     token_ttl_minutes: int = 12 * 60
+    # Shared USSD gateway app secret (https://ussd.mesorablocks.online). Empty = USSD off (503).
+    ussd_gateway_secret: str = ""
 
     @model_validator(mode="after")
     def _real_secret_outside_dev(self):
