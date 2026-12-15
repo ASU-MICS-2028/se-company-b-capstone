@@ -18,6 +18,7 @@ String failureMessage(AppLocalizations l10n, Failure failure) {
     'future_date' => l10n.errorFutureDate,
     'future_reading' => l10n.errorFutureReading,
     'invalid_credentials' => l10n.errorInvalidCredentials,
+    'listing_paused' => l10n.errorListingPaused,
     'not_a_minder_vehicle' => l10n.errorNotAMinderVehicle,
     'not_found' => l10n.errorNotFound,
     'snooze_too_long' => l10n.errorSnoozeTooLong,

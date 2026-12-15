@@ -444,5 +444,20 @@
   "mechNotSearchableYet": "Pas encore disponible à la recherche",
   "mechChooseService": "Choisir un service",
   "commonOdometerHint": "ex. 53 400",
-  "addYearHint": "ex. 2016"
+  "addYearHint": "ex. 2016",
+  "mlOverline": "MA FICHE",
+  "mlRightNow": "En ce moment, je suis…",
+  "mlAvailableHint": "Je peux prendre un travail aujourd'hui",
+  "mlBusyHint": "Je prends des réservations pour plus tard",
+  "mlUnavailableHint": "Masqué dans la recherche",
+  "mlUpdate": "Mettre à jour ma disponibilité",
+  "mlLastUpdated": "Dernière mise à jour : {when}. Après 24 heures, les conducteurs voient « Disponibilité inconnue ».",
+  "mlLastUpdatedJustNow": "Mis à jour à l'instant.",
+  "mlNeverReported": "Vous n'avez pas encore indiqué votre disponibilité : les conducteurs voient « Disponibilité inconnue ».",
+  "mlSaved": "Enregistré. Les conducteurs voient maintenant « {status} · signalé à l'instant ».",
+  "mlPaused": "En pause pendant que Nkenten examine une réclamation. Les conducteurs ne peuvent pas vous trouver pour le moment.",
+  "mlPausedReason": "Motif : {reason}",
+  "mlPausedFooter": "Nkenten vous contactera pour entendre votre version.",
+  "mlNoListing": "Aucune fiche n'est encore liée à ce compte. Veuillez contacter Nkenten.",
+  "errorListingPaused": "Votre fiche est en pause : vous ne pouvez pas changer votre disponibilité."
 }

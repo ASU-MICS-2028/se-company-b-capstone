@@ -1604,4 +1604,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addYearHint => 'e.g. 2016';
+
+  @override
+  String get mlOverline => 'MY LISTING';
+
+  @override
+  String get mlRightNow => 'Right now I am…';
+
+  @override
+  String get mlAvailableHint => 'Can take a job today';
+
+  @override
+  String get mlBusyHint => 'Taking bookings for later';
+
+  @override
+  String get mlUnavailableHint => 'Hidden from search';
+
+  @override
+  String get mlUpdate => 'Update availability';
+
+  @override
+  String mlLastUpdated(String when) {
+    return 'Last updated $when. After 24 hours drivers see \"Availability unknown\".';
+  }
+
+  @override
+  String get mlLastUpdatedJustNow => 'Last updated just now.';
+
+  @override
+  String get mlNeverReported =>
+      'You haven\'t set your availability yet, so drivers see \"Availability unknown\".';
+
+  @override
+  String mlSaved(String status) {
+    return 'Saved. Drivers now see \"$status · reported just now\".';
+  }
+
+  @override
+  String get mlPaused =>
+      'Paused while Nkenten reviews a complaint. Drivers can\'t find you for now.';
+
+  @override
+  String mlPausedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get mlPausedFooter => 'Nkenten will contact you to hear your side.';
+
+  @override
+  String get mlNoListing =>
+      'No listing is linked to this account yet. Please contact Nkenten.';
+
+  @override
+  String get errorListingPaused =>
+      'Your listing is paused, so you can\'t change your availability.';
 }

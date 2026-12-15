@@ -1638,4 +1638,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addYearHint => 'ex. 2016';
+
+  @override
+  String get mlOverline => 'MA FICHE';
+
+  @override
+  String get mlRightNow => 'En ce moment, je suis…';
+
+  @override
+  String get mlAvailableHint => 'Je peux prendre un travail aujourd\'hui';
+
+  @override
+  String get mlBusyHint => 'Je prends des réservations pour plus tard';
+
+  @override
+  String get mlUnavailableHint => 'Masqué dans la recherche';
+
+  @override
+  String get mlUpdate => 'Mettre à jour ma disponibilité';
+
+  @override
+  String mlLastUpdated(String when) {
+    return 'Dernière mise à jour : $when. Après 24 heures, les conducteurs voient « Disponibilité inconnue ».';
+  }
+
+  @override
+  String get mlLastUpdatedJustNow => 'Mis à jour à l\'instant.';
+
+  @override
+  String get mlNeverReported =>
+      'Vous n\'avez pas encore indiqué votre disponibilité : les conducteurs voient « Disponibilité inconnue ».';
+
+  @override
+  String mlSaved(String status) {
+    return 'Enregistré. Les conducteurs voient maintenant « $status · signalé à l\'instant ».';
+  }
+
+  @override
+  String get mlPaused =>
+      'En pause pendant que Nkenten examine une réclamation. Les conducteurs ne peuvent pas vous trouver pour le moment.';
+
+  @override
+  String mlPausedReason(String reason) {
+    return 'Motif : $reason';
+  }
+
+  @override
+  String get mlPausedFooter =>
+      'Nkenten vous contactera pour entendre votre version.';
+
+  @override
+  String get mlNoListing =>
+      'Aucune fiche n\'est encore liée à ce compte. Veuillez contacter Nkenten.';
+
+  @override
+  String get errorListingPaused =>
+      'Votre fiche est en pause : vous ne pouvez pas changer votre disponibilité.';
 }

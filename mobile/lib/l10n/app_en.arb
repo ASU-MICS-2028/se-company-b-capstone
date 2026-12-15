@@ -995,5 +995,41 @@
   "mechNotSearchableYet": "Not available to search yet",
   "mechChooseService": "Choose a service",
   "commonOdometerHint": "e.g. 53 400",
-  "addYearHint": "e.g. 2016"
+  "addYearHint": "e.g. 2016",
+  "mlOverline": "MY LISTING",
+  "mlRightNow": "Right now I am…",
+  "mlAvailableHint": "Can take a job today",
+  "mlBusyHint": "Taking bookings for later",
+  "mlUnavailableHint": "Hidden from search",
+  "mlUpdate": "Update availability",
+  "mlLastUpdated": "Last updated {when}. After 24 hours drivers see \"Availability unknown\".",
+  "@mlLastUpdated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "mlLastUpdatedJustNow": "Last updated just now.",
+  "mlNeverReported": "You haven't set your availability yet, so drivers see \"Availability unknown\".",
+  "mlSaved": "Saved. Drivers now see \"{status} · reported just now\".",
+  "@mlSaved": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "mlPaused": "Paused while Nkenten reviews a complaint. Drivers can't find you for now.",
+  "mlPausedReason": "Reason: {reason}",
+  "@mlPausedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "mlPausedFooter": "Nkenten will contact you to hear your side.",
+  "mlNoListing": "No listing is linked to this account yet. Please contact Nkenten.",
+  "errorListingPaused": "Your listing is paused, so you can't change your availability."
 }
