@@ -38,7 +38,7 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => _shakeTrigger++);
   }
 
-  void _submit() {
+  void _submit({bool restoreAccount = false}) {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
       _triggerShake();
@@ -48,6 +48,7 @@ class _LoginPageState extends State<LoginPage> {
       AuthLoginSubmitted(
         login: _loginController.text.trim(),
         password: _passwordController.text,
+        restoreAccount: restoreAccount,
       ),
     );
   }
@@ -125,7 +126,16 @@ class _LoginPageState extends State<LoginPage> {
                       style: AppTypography.h1(c.ink),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    if (state is AuthFailureState) ...[
+                    if (state is AuthFailureState &&
+                        state.code == 'account_pending_deletion') ...[
+                      AppBanner(
+                        type: AppBannerType.warning,
+                        message: context.l10n.accountRestorePrompt,
+                        actionLabel: context.l10n.accountRestore,
+                        onAction: () => _submit(restoreAccount: true),
+                      ),
+                      const SizedBox(height: AppSpacing.base),
+                    ] else if (state is AuthFailureState) ...[
                       AppBanner(
                         type: AppBannerType.error,
                         message: failureMessage(context.l10n, state.failure),
@@ -183,7 +193,7 @@ class _LoginPageState extends State<LoginPage> {
                       label: context.l10n.authLogIn,
                       isLoading: isSubmitting,
                       shakeTrigger: _shakeTrigger,
-                      onPressed: _submit,
+                      onPressed: () => _submit(),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Center(

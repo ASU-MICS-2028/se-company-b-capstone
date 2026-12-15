@@ -438,11 +438,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité.';
 
   @override
-  String get accountDeleteData => 'Demander la suppression de vos données';
+  String get accountDeleteData => 'Supprimer votre compte';
 
   @override
   String get accountDeleteDataBody =>
-      'La suppression de vos données efface votre compte, vos voitures, vos entretiens et vos photos. Contactez l\'assistance Nkenten depuis l\'e-mail ou le numéro de téléphone enregistré pour la finaliser.';
+      'La suppression de votre compte efface vos voitures, vos relevés kilométriques, votre historique d’entretien et vos reports de rappels. Saisissez votre mot de passe pour confirmer.';
 
   @override
   String get accountLogOut => 'Se déconnecter';
@@ -455,8 +455,45 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les dossiers de votre voiture. Position uniquement pendant la recherche.';
 
   @override
+  String get accountDeletionAllowRestore =>
+      'Autoriser la restauration pendant 30 jours';
+
+  @override
+  String get accountDeletionScheduled => 'Suppression du compte programmée';
+
+  @override
+  String get accountDeletionScheduledBody =>
+      'Vous serez déconnecté. Connectez-vous dans les 30 jours et choisissez Restaurer le compte pour conserver vos données.';
+
+  @override
+  String get accountDeleted => 'Compte supprimé';
+
+  @override
+  String get accountDeletionImmediateBody =>
+      'Votre compte et ses données seront supprimés immédiatement et définitivement.';
+
+  @override
+  String get accountDeletionSubmitting => 'Envoi…';
+
+  @override
+  String get accountDeletionSchedule => 'Programmer la suppression';
+
+  @override
+  String get accountDeletionImmediate => 'Supprimer définitivement';
+
+  @override
+  String get accountDeletionWrongPassword => 'Mot de passe incorrect';
+
+  @override
+  String get accountRestorePrompt =>
+      'La suppression de votre compte est programmée. Restaurez-le pour vous connecter et conserver vos données.';
+
+  @override
+  String get accountRestore => 'Restaurer le compte';
+
+  @override
   String get accountDeleteDataSummary =>
-      'Supprime votre compte, vos photos et vos dossiers';
+      'Supprimez le compte maintenant ou gardez 30 jours pour le restaurer';
 
   @override
   String accountCreatedTitle(String name) {

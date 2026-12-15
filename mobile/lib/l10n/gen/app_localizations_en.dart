@@ -425,11 +425,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.';
 
   @override
-  String get accountDeleteData => 'Ask us to delete your data';
+  String get accountDeleteData => 'Delete your account';
 
   @override
   String get accountDeleteDataBody =>
-      'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.';
+      'Deleting your account removes your cars, odometer readings, service history and reminder snoozes. Enter your password to confirm.';
 
   @override
   String get accountLogOut => 'Log out';
@@ -442,8 +442,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your car records. Location only while searching.';
 
   @override
+  String get accountDeletionAllowRestore => 'Allow 30 days to restore';
+
+  @override
+  String get accountDeletionScheduled => 'Account deletion scheduled';
+
+  @override
+  String get accountDeletionScheduledBody =>
+      'You’ll be signed out. Log in within 30 days and choose Restore account to keep your data.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get accountDeletionImmediateBody =>
+      'Your account and its data will be deleted immediately. This is permanent.';
+
+  @override
+  String get accountDeletionSubmitting => 'Submitting…';
+
+  @override
+  String get accountDeletionSchedule => 'Schedule deletion';
+
+  @override
+  String get accountDeletionImmediate => 'Delete permanently';
+
+  @override
+  String get accountDeletionWrongPassword => 'Incorrect password';
+
+  @override
+  String get accountRestorePrompt =>
+      'Your account is scheduled for deletion. Restore it to sign in and keep your data.';
+
+  @override
+  String get accountRestore => 'Restore account';
+
+  @override
   String get accountDeleteDataSummary =>
-      'Removes your account, photos and records';
+      'Delete now or allow 30 days to restore';
 
   @override
   String accountCreatedTitle(String name) {

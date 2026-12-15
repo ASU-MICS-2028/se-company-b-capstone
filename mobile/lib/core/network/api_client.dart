@@ -113,10 +113,23 @@ class ApiClient {
     return _decodeObject(response, authenticated: authenticated);
   }
 
-  Future<void> delete(String path, {bool authenticated = false}) async {
+  Future<void> delete(
+    String path, {
+    bool authenticated = false,
+    Map<String, dynamic>? body,
+  }) async {
     final uri = _resolve(path);
-    final headers = await _buildHeaders(authenticated: authenticated);
-    final response = await _send(() => _client.delete(uri, headers: headers));
+    final headers = await _buildHeaders(
+      authenticated: authenticated,
+      hasBody: body != null,
+    );
+    final response = await _send(
+      () => _client.delete(
+        uri,
+        headers: headers,
+        body: body == null ? null : jsonEncode(body),
+      ),
+    );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       await _notifyIfUnauthorized(response, authenticated: authenticated);
       throw _parseApiError(response);

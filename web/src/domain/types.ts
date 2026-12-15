@@ -47,6 +47,7 @@ export type MechanicChange = {
   old_value: string | null
   new_value: string | null
   actor_id: number | null
+  actor_deleted?: boolean | null
   changed_at: string
 }
 

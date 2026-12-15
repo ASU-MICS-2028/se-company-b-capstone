@@ -1,4 +1,6 @@
 import re
+from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
@@ -70,6 +72,17 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     login: str = Field(min_length=1, description="Email or phone", examples=["ama@example.com"])
     password: str
+    restore_account: bool = False
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+    mode: Literal["immediate", "grace_period"]
+
+
+class DeleteAccountOut(BaseModel):
+    status: Literal["deleted", "scheduled"]
+    deletion_due_at: datetime | None = None
 
 
 class UserOut(BaseModel):

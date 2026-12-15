@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -842,13 +845,13 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteData.
   ///
   /// In en, this message translates to:
-  /// **'Ask us to delete your data'**
+  /// **'Delete your account'**
   String get accountDeleteData;
 
   /// No description provided for @accountDeleteDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.'**
+  /// **'Deleting your account removes your cars, odometer readings, service history and reminder snoozes. Enter your password to confirm.'**
   String get accountDeleteDataBody;
 
   /// No description provided for @accountLogOut.
@@ -869,10 +872,76 @@ abstract class AppLocalizations {
   /// **'Your car records. Location only while searching.'**
   String get accountWhatWeStoreSummary;
 
+  /// No description provided for @accountDeletionAllowRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow 30 days to restore'**
+  String get accountDeletionAllowRestore;
+
+  /// No description provided for @accountDeletionScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion scheduled'**
+  String get accountDeletionScheduled;
+
+  /// No description provided for @accountDeletionScheduledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll be signed out. Log in within 30 days and choose Restore account to keep your data.'**
+  String get accountDeletionScheduledBody;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountDeleted;
+
+  /// No description provided for @accountDeletionImmediateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and its data will be deleted immediately. This is permanent.'**
+  String get accountDeletionImmediateBody;
+
+  /// No description provided for @accountDeletionSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get accountDeletionSubmitting;
+
+  /// No description provided for @accountDeletionSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule deletion'**
+  String get accountDeletionSchedule;
+
+  /// No description provided for @accountDeletionImmediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get accountDeletionImmediate;
+
+  /// No description provided for @accountDeletionWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password'**
+  String get accountDeletionWrongPassword;
+
+  /// No description provided for @accountRestorePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is scheduled for deletion. Restore it to sign in and keep your data.'**
+  String get accountRestorePrompt;
+
+  /// No description provided for @accountRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore account'**
+  String get accountRestore;
+
   /// No description provided for @accountDeleteDataSummary.
   ///
   /// In en, this message translates to:
-  /// **'Removes your account, photos and records'**
+  /// **'Delete now or allow 30 days to restore'**
   String get accountDeleteDataSummary;
 
   /// No description provided for @accountCreatedTitle.

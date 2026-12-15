@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/session/session_cubit.dart';
+import '../../core/sync/sync_queue_service.dart';
 import 'data/datasources/auth_remote_datasource.dart';
 import 'data/repositories/auth_repository_impl.dart';
 import 'domain/repositories/auth_repository.dart';
@@ -25,6 +26,7 @@ void registerAuthFeature(GetIt sl) {
     () => AccountCubit(
       authRepository: sl<AuthRepository>(),
       sessionCubit: sl<SessionCubit>(),
+      clearLocalData: sl<SyncQueueService>().clearAll,
     ),
   );
 }

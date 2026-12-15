@@ -8,13 +8,18 @@ sealed class AuthEvent extends Equatable {
 }
 
 class AuthLoginSubmitted extends AuthEvent {
-  const AuthLoginSubmitted({required this.login, required this.password});
+  const AuthLoginSubmitted({
+    required this.login,
+    required this.password,
+    this.restoreAccount = false,
+  });
 
   final String login;
   final String password;
+  final bool restoreAccount;
 
   @override
-  List<Object?> get props => [login, password];
+  List<Object?> get props => [login, password, restoreAccount];
 }
 
 class AuthRegisterSubmitted extends AuthEvent {
