@@ -4,8 +4,18 @@ import io
 import json
 import urllib.error
 
+import pytest
+
 from app.core import toolkit
 from app.core.config import get_settings
+
+
+@pytest.fixture(autouse=True)
+def fresh_settings():
+    """Settings changed here never reach later tests, even when an assertion fails."""
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 def configure(monkeypatch):
@@ -15,7 +25,6 @@ def configure(monkeypatch):
 
 
 def test_sms_is_skipped_when_not_configured(monkeypatch):
-    get_settings.cache_clear()
     monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: 1 / 0)  # must not be called
     assert toolkit.send_sms("0241234567", "hi") is False
 
@@ -40,4 +49,3 @@ def test_sms_request_shape_and_failure(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", down)
     assert toolkit.send_sms("0241234567", "hi") is False
-    get_settings.cache_clear()

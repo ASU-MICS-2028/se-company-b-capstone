@@ -62,7 +62,10 @@ async def upload_photo(
     """US-02, US-19. The request body is the image itself (JPEG, PNG or WebP, up to 5 MB),
     checked by its content, not its Content-Type. Replaces any earlier photo.
     413 `photo_too_large`; 415 `unsupported_photo`; 503 `storage_unavailable`."""
-    if int(request.headers.get("content-length") or 0) > service.MAX_PHOTO_BYTES:
+    length = request.headers.get("content-length") or "0"
+    if not length.isdigit():
+        raise ApiError(400, "invalid_content_length", "Content-Length must be a number")
+    if int(length) > service.MAX_PHOTO_BYTES:
         raise ApiError(413, "photo_too_large", "Photos can be up to 5 MB")
     data = await request.body()
     return await run_in_threadpool(service.set_photo, db, user.id, vehicle_id, data, now)
