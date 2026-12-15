@@ -60,33 +60,6 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  void _showForgotPasswordDialog() {
-    final c = context.colors;
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: c.surface,
-        title: Text(
-          context.l10n.loginResetTitle,
-          style: AppTypography.h2(c.ink),
-        ),
-        content: Text(
-          context.l10n.loginResetBody,
-          style: AppTypography.small(c.muted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(
-              context.l10n.commonGotIt,
-              style: AppTypography.label(c.accent),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -190,7 +163,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: TextButton(
                         onPressed: isSubmitting
                             ? null
-                            : _showForgotPasswordDialog,
+                            : () => context.go(AppRoutes.forgotPassword),
                         child: Text(
                           context.l10n.loginForgotPassword,
                           style: AppTypography.label(c.accent),

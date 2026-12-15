@@ -36,6 +36,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         await _sessionCubit.signedIn(
           value.accessToken,
           refreshToken: value.refreshToken,
+          verified: value.user.verified,
           firstName: value.user.firstName,
         );
         emit(AuthSuccess(user: value.user, isNewAccount: false));
@@ -61,6 +62,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         await _sessionCubit.signedIn(
           value.accessToken,
           refreshToken: value.refreshToken,
+          verified: value.user.verified,
           justRegistered: true,
           firstName: value.user.firstName,
         );
