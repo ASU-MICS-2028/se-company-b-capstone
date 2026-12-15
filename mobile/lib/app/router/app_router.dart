@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +8,8 @@ import '../../core/session/session_cubit.dart';
 import '../../core/session/session_state.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_queue_service.dart';
+import '../../features/assistant/presentation/cubit/assistant_cubit.dart';
+import '../../features/assistant/presentation/pages/assistant_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/cubit/account_cubit.dart';
 import '../../features/auth/presentation/pages/account_created_page.dart';
@@ -66,6 +69,9 @@ class AppRoutes {
   static const String account = '/account';
   static const String reminders = '/reminders';
 
+  /// AutoCare assistant chat, full screen over the tabs.
+  static const String assistant = '/assistant';
+
   /// The mechanic's screens (#194, Figma sheet M). Everything under
   /// [mechanicHome] is for the `mechanic` role only.
   static const String mechanicHome = '/mechanic';
@@ -100,6 +106,7 @@ class AppRouter {
     MechanicProfileCubit Function(String mechanicId)?
     mechanicProfileCubitFactory,
     MyListingCubit Function()? myListingCubitFactory,
+    AssistantCubit Function()? assistantCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -129,6 +136,8 @@ class AppRouter {
         (id) => sl<MechanicProfileCubit>(param1: id);
     final createMyListingCubit =
         myListingCubitFactory ?? () => sl<MyListingCubit>();
+    final createAssistantCubit =
+        assistantCubitFactory ?? () => sl<AssistantCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -209,6 +218,21 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.accountCreated,
           builder: (context, state) => const AccountCreatedPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.assistant,
+          pageBuilder: (context, state) => MaterialPage(
+            key: state.pageKey,
+            fullscreenDialog: true,
+            child: BlocProvider<AssistantCubit>(
+              create: (_) => createAssistantCubit(),
+              child: AssistantPage(
+                onClose: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.garage),
+              ),
+            ),
+          ),
         ),
         GoRoute(
           path: AppRoutes.addVehicle,

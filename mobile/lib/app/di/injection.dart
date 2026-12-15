@@ -11,6 +11,7 @@ import '../../core/storage/token_storage.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_cubit.dart';
 import '../../core/sync/sync_queue_service.dart';
+import '../../features/assistant/di.dart';
 import '../../features/auth/di.dart';
 import '../../features/health/di.dart';
 import '../../features/mechanic_app/di.dart';
@@ -66,4 +67,5 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
   registerHealthFeature(sl);
   registerMechanicsFeature(sl);
   registerMechanicAppFeature(sl);
+  registerAssistantFeature(sl);
 }

@@ -1,0 +1,86 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:autocare_mobile/core/network/api_client.dart';
+import 'package:autocare_mobile/features/assistant/data/datasources/assistant_remote_datasource.dart';
+import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+void main() {
+  test('posts the multipart fields the assistant contract expects', () async {
+    final dir = Directory.systemTemp.createTempSync('assistant_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final wav = File('${dir.path}/rec_123.wav')..writeAsBytesSync([1, 2, 3]);
+    final jpg = File('${dir.path}/photo.jpg')..writeAsBytesSync([4, 5, 6]);
+
+    late http.Request captured;
+    final api = ApiClient(
+      client: MockClient((request) async {
+        captured = request;
+        return http.Response(
+          jsonEncode({
+            'reply': 'Sounds like a worn belt.',
+            'sound': {
+              'label': 'worn_belt',
+              'confidence': 0.87,
+              'top': [
+                {'label': 'worn_belt', 'confidence': 0.87},
+                {'label': 'knocking', 'confidence': 0.1},
+              ],
+            },
+          }),
+          200,
+        );
+      }),
+      baseUrl: 'http://localhost:8000',
+      tokenProvider: () async => 'tok',
+    );
+
+    final reply = await AssistantRemoteDataSource(api).send(
+      history: [
+        for (var i = 0; i < 25; i++) HistoryTurn(isUser: i.isEven, text: '$i'),
+      ],
+      text: 'It squeals',
+      audio: AudioClip(path: wav.path, duration: const Duration(seconds: 3)),
+      imagePath: jpg.path,
+    );
+
+    expect(captured.method, 'POST');
+    expect(
+      captured.url.toString(),
+      'http://localhost:8000/api/v1/assistant/messages',
+    );
+    expect(captured.headers['authorization'], 'Bearer tok');
+    expect(captured.headers['content-type'], startsWith('multipart/form-data'));
+
+    final body = latin1.decode(captured.bodyBytes);
+    // Only the last 20 turns, as {role, text}.
+    final history = [
+      for (var i = 5; i < 25; i++)
+        {'role': i.isEven ? 'user' : 'assistant', 'text': '$i'},
+    ];
+    expect(body, contains('name="history"\r\n\r\n${jsonEncode(history)}\r\n'));
+    expect(body, contains('name="text"\r\n\r\nIt squeals\r\n'));
+    expect(body, contains('name="audio"; filename="engine.wav"'));
+    expect(body, contains('content-type: audio/wav'));
+    expect(body, contains('name="image"; filename="photo.jpg"'));
+    expect(body, contains('content-type: image/jpeg'));
+
+    expect(
+      reply,
+      const AssistantReply(
+        reply: 'Sounds like a worn belt.',
+        sound: SoundMatch(
+          label: 'worn_belt',
+          confidence: 0.87,
+          top: [
+            SoundGuess(label: 'worn_belt', confidence: 0.87),
+            SoundGuess(label: 'knocking', confidence: 0.1),
+          ],
+        ),
+      ),
+    );
+  });
+}

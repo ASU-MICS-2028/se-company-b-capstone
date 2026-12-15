@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2812,6 +2815,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Illustrations by Storyset (storyset.com)'**
   String get accountIllustrationCredit;
+
+  /// No description provided for @assistantFabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AutoCare assistant'**
+  String get assistantFabLabel;
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AutoCare assistant'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! I\'m your AutoCare assistant. Tell me what\'s wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I\'ll help you figure it out.'**
+  String get assistantGreeting;
+
+  /// No description provided for @assistantSuggestNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Strange engine noise'**
+  String get assistantSuggestNoise;
+
+  /// No description provided for @assistantSuggestWarningLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning light on'**
+  String get assistantSuggestWarningLight;
+
+  /// No description provided for @assistantSuggestNoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Car won\'t start'**
+  String get assistantSuggestNoStart;
+
+  /// No description provided for @assistantInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem'**
+  String get assistantInputHint;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// No description provided for @assistantRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record engine sound'**
+  String get assistantRecord;
+
+  /// No description provided for @assistantStopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get assistantStopRecording;
+
+  /// No description provided for @assistantRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording {elapsed} / {max}'**
+  String assistantRecording(String elapsed, String max);
+
+  /// No description provided for @assistantAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get assistantAddPhoto;
+
+  /// No description provided for @assistantTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get assistantTakePhoto;
+
+  /// No description provided for @assistantChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get assistantChoosePhoto;
+
+  /// No description provided for @assistantEngineSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine sound · {duration}'**
+  String assistantEngineSound(String duration);
+
+  /// No description provided for @assistantPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get assistantPhoto;
+
+  /// No description provided for @assistantRemoveAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get assistantRemoveAttachment;
+
+  /// No description provided for @assistantTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'AutoCare is thinking…'**
+  String get assistantTyping;
+
+  /// No description provided for @assistantSoundMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound match'**
+  String get assistantSoundMatch;
+
+  /// No description provided for @assistantOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Check your connection, then tap Retry.'**
+  String get assistantOffline;
+
+  /// No description provided for @assistantTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too big to send. Try a shorter recording or another photo.'**
+  String get assistantTooLarge;
+
+  /// No description provided for @assistantUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant isn\'t available right now. Please try again in a few minutes.'**
+  String get assistantUnavailable;
+
+  /// No description provided for @assistantAttachmentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording or photo is no longer on the phone. Please add it again.'**
+  String get assistantAttachmentMissing;
+
+  /// No description provided for @assistantMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access for AutoCare in Settings to record the engine sound.'**
+  String get assistantMicDenied;
+
+  /// No description provided for @assistantPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the camera or photos. Check AutoCare\'s permissions in Settings.'**
+  String get assistantPhotoFailed;
 }
 
 class _AppLocalizationsDelegate

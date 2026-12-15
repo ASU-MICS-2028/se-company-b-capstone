@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_typography.dart';
+import '../../features/assistant/presentation/widgets/autocare_mascot_fab.dart';
 import '../../l10n/l10n.dart';
+import 'app_router.dart';
 
 /// Persistent floating pill bottom navigation matching Figma `7:948` (`Bottom tabs`, `8:1089`):
 /// Garage (cars, reminders, history), Mechanics (search), Account.
@@ -33,6 +35,12 @@ class AppShell extends StatelessWidget {
 
     return Scaffold(
       body: navigationShell,
+      // Scaffold keeps the button above the bottom bar, so it never covers
+      // the nav pill.
+      floatingActionButton: AutoCareMascotFab(
+        tooltip: l10n.assistantFabLabel,
+        onPressed: () => context.push(AppRoutes.assistant),
+      ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: Container(

@@ -113,6 +113,26 @@ class ApiClient {
     return _decodeObject(response, authenticated: authenticated);
   }
 
+  /// POST `multipart/form-data` (text fields plus files) and decode the JSON
+  /// object reply. Uploads get a longer [timeout] than JSON calls.
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    Map<String, String> fields = const {},
+    List<http.MultipartFile> files = const [],
+    bool authenticated = false,
+    Duration timeout = const Duration(seconds: 60),
+  }) async {
+    final request = http.MultipartRequest('POST', _resolve(path))
+      ..headers.addAll(await _buildHeaders(authenticated: authenticated))
+      ..fields.addAll(fields)
+      ..files.addAll(files);
+    final response = await _send(
+      () async => http.Response.fromStream(await _client.send(request)),
+      timeout: timeout,
+    );
+    return _decodeObject(response, authenticated: authenticated);
+  }
+
   Future<void> delete(String path, {bool authenticated = false}) async {
     final uri = _resolve(path);
     final headers = await _buildHeaders(authenticated: authenticated);
@@ -152,9 +172,12 @@ class ApiClient {
     return headers;
   }
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(
+    Future<http.Response> Function() request, {
+    Duration? timeout,
+  }) async {
     try {
-      return await request().timeout(timeout);
+      return await request().timeout(timeout ?? this.timeout);
     } on SocketException catch (e) {
       throw NetworkException(e.message);
     } on TimeoutException {

@@ -1012,5 +1012,47 @@
   "mlNotPublished": "Drivers can't find you yet. Your listing appears in search once Nkenten has checked one of your services.",
   "accountIllustrationCredit": "Illustrations by Storyset (storyset.com)",
   "@mlNotPublished": {"description": "My listing (M1): shown while the listing is unpublished, until Nkenten assesses a first service (H6)."},
-  "@accountIllustrationCredit": {"description": "Account: credit line required by the Storyset illustrations licence."}
+  "@accountIllustrationCredit": {"description": "Account: credit line required by the Storyset illustrations licence."},
+  "assistantFabLabel": "Ask AutoCare assistant",
+  "assistantTitle": "AutoCare assistant",
+  "assistantGreeting": "Hi! I'm your AutoCare assistant. Tell me what's wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I'll help you figure it out.",
+  "assistantSuggestNoise": "Strange engine noise",
+  "assistantSuggestWarningLight": "Warning light on",
+  "assistantSuggestNoStart": "Car won't start",
+  "assistantInputHint": "Describe the problem",
+  "assistantSend": "Send",
+  "assistantRecord": "Record engine sound",
+  "assistantStopRecording": "Stop recording",
+  "assistantRecording": "Recording {elapsed} / {max}",
+  "@assistantRecording": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantAddPhoto": "Add a photo",
+  "assistantTakePhoto": "Take photo",
+  "assistantChoosePhoto": "Choose from gallery",
+  "assistantEngineSound": "Engine sound · {duration}",
+  "@assistantEngineSound": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantPhoto": "Photo",
+  "assistantRemoveAttachment": "Remove",
+  "assistantTyping": "AutoCare is thinking…",
+  "assistantSoundMatch": "Sound match",
+  "assistantOffline": "You're offline. Check your connection, then tap Retry.",
+  "assistantTooLarge": "That file is too big to send. Try a shorter recording or another photo.",
+  "assistantUnavailable": "The assistant isn't available right now. Please try again in a few minutes.",
+  "assistantAttachmentMissing": "The recording or photo is no longer on the phone. Please add it again.",
+  "assistantMicDenied": "Allow microphone access for AutoCare in Settings to record the engine sound.",
+  "assistantPhotoFailed": "Couldn't open the camera or photos. Check AutoCare's permissions in Settings."
 }
