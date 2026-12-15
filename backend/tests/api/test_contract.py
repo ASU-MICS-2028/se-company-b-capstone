@@ -42,6 +42,15 @@ REAL = {
     ("get", "/mechanic/listing"),  # test_my_listing.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
+    ("get", "/admin/staff"),  # test_staff.py (#226)
+    ("post", "/admin/staff"),
+    ("patch", "/admin/staff/1"),
+    ("delete", "/admin/staff/1"),
+    ("post", "/admin/staff/1/invite"),
+    ("post", "/auth/staff-invites/check"),
+    ("post", "/auth/staff-invites/accept"),
+    ("get", "/admin/users"),  # test_insights.py (#226)
+    ("get", "/admin/usage"),
 }
 
 ROUTES = [
