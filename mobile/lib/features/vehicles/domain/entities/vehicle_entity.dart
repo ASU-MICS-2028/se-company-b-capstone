@@ -42,7 +42,8 @@ class VehicleEntity extends Equatable {
 
   bool get isManual => catalogueId == null;
 
-  bool get isRemindersSupported => reminderSupport == ReminderSupport.supported;
+  bool get isRemindersSupported =>
+      reminderSupport == ReminderSupport.supported;
 
   String get displayTitle {
     final trimmed = nickname?.trim();

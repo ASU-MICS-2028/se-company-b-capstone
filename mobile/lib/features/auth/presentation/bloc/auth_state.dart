@@ -18,7 +18,10 @@ class AuthSubmitting extends AuthState {
 }
 
 class AuthSuccess extends AuthState {
-  const AuthSuccess({required this.user, required this.isNewAccount});
+  const AuthSuccess({
+    required this.user,
+    required this.isNewAccount,
+  });
 
   final UserEntity user;
   final bool isNewAccount;
@@ -28,7 +31,11 @@ class AuthSuccess extends AuthState {
 }
 
 class AuthFailureState extends AuthState {
-  const AuthFailureState({required this.message, this.code, this.field});
+  const AuthFailureState({
+    required this.message,
+    this.code,
+    this.field,
+  });
 
   final String message;
   final String? code;

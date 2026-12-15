@@ -28,7 +28,10 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
     );
     on<AddVehicleOdometerChanged>(
       (e, emit) => emit(
-        state.copyWith(odometerRaw: e.rawOdometer, clearOdometerError: true),
+        state.copyWith(
+          odometerRaw: e.rawOdometer,
+          clearOdometerError: true,
+        ),
       ),
     );
     on<AddVehicleHandbookConfirmedChanged>(
@@ -269,7 +272,12 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
           ),
         );
       case Err(:final failure):
-        emit(state.copyWith(isSubmitting: false, submitError: failure.message));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            submitError: failure.message,
+          ),
+        );
     }
   }
 }

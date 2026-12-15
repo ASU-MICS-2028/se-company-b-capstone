@@ -108,7 +108,9 @@ class AppRouter {
             : _fallbackServiceHistoryCubit();
     final RemindersCubit Function()? createRemindersCubit =
         remindersCubitFactory ??
-        (sl.isRegistered<RemindersCubit>() ? () => sl<RemindersCubit>() : null);
+        (sl.isRegistered<RemindersCubit>()
+            ? () => sl<RemindersCubit>()
+            : null);
     final createFindMechanicCubit =
         findMechanicCubitFactory ?? () => sl<FindMechanicCubit>();
     final createSearchResultsCubit =
@@ -209,9 +211,8 @@ class AppRouter {
                 ? state.extra! as RemindersRouteArgs
                 : const RemindersRouteArgs(vehicleTitle: '');
             return BlocProvider<RemindersCubit>(
-              create: (_) =>
-                  (createRemindersCubit ?? () => sl<RemindersCubit>())()
-                    ..loadReminders(id, isMinderVehicle: args.isMinderVehicle),
+              create: (_) => (createRemindersCubit ?? () => sl<RemindersCubit>())()
+                ..loadReminders(id, isMinderVehicle: args.isMinderVehicle),
               child: RemindersPage(vehicleId: id, args: args),
             );
           },

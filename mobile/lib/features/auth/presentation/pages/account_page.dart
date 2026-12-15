@@ -129,7 +129,10 @@ class _SectionHeading extends StatelessWidget {
 }
 
 class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.state, required this.onRetry});
+  const _ProfileCard({
+    required this.state,
+    required this.onRetry,
+  });
 
   final AccountState state;
   final VoidCallback onRetry;
@@ -210,9 +213,15 @@ class _ProfileSummaryCard extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: c.card, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: c.card,
+              shape: BoxShape.circle,
+            ),
             alignment: Alignment.center,
-            child: Text(user.initials, style: AppTypography.label(c.accent)),
+            child: Text(
+              user.initials,
+              style: AppTypography.label(c.accent),
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -302,7 +311,10 @@ class _DataActionRow extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: c.card, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: c.card,
+                shape: BoxShape.circle,
+              ),
               alignment: Alignment.center,
               child: Icon(icon, size: 20, color: c.ink),
             ),

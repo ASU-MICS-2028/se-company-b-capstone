@@ -22,8 +22,7 @@ class WelcomePage extends StatelessWidget {
             'assets/images/welcome_hero.png',
             fit: BoxFit.cover,
             alignment: Alignment.center,
-            errorBuilder: (_, _, _) =>
-                const ColoredBox(color: Color(0xFF1A2527)),
+            errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF1A2527)),
           ),
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -46,9 +45,7 @@ class WelcomePage extends StatelessWidget {
               builder: (context, constraints) {
                 return SingleChildScrollView(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight,
-                    ),
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
                     child: IntrinsicHeight(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(

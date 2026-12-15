@@ -194,7 +194,7 @@ Request: `{"refresh_token": "u3Jx…"}`
 
 ### POST `/api/v1/auth/logout` — Sign this device out
 
-- **Purpose:** Revokes this device's refresh token chain. Other devices stay signed in. The access token still works until it expires, so the app deletes it too.
+- **Purpose:** Revokes this device's refresh token chain. Other devices stay signed in. Access tokens are stateless, so one already issued keeps working until it expires (up to `TOKEN_TTL_MINUTES`, 12 hours by default) even after logout. The app deletes it from the phone at logout.
 - **Auth:** none; the refresh token is the credential.
 - **Success:** `204`, also for an unknown token.
 

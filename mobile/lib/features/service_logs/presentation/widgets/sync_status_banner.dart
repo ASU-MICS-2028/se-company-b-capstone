@@ -44,8 +44,8 @@ class SyncStatusBanner extends StatelessWidget {
             message: snapshot.isSyncing
                 ? 'Syncing saved changes...'
                 : snapshot.pendingCount == 1
-                ? "1 service saved on your phone. It'll sync when you're back online."
-                : "${snapshot.pendingCount} services saved on your phone. They'll sync when you're back online.",
+                    ? "1 service saved on your phone. It'll sync when you're back online."
+                    : "${snapshot.pendingCount} services saved on your phone. They'll sync when you're back online.",
             actionLabel: snapshot.isSyncing ? null : 'Sync now',
             onAction: snapshot.isSyncing
                 ? null

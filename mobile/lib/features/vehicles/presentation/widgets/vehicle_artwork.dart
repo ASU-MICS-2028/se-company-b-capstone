@@ -62,7 +62,10 @@ class VehicleHeroCard extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     stops: [0.38, 1.0],
-                    colors: [Color(0x00121A1C), Color(0xD9121A1C)],
+                    colors: [
+                      Color(0x00121A1C),
+                      Color(0xD9121A1C),
+                    ],
                   ),
                 ),
               ),
@@ -90,7 +93,10 @@ class VehicleHeroCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 5),
                         ],
-                        Text(badgeLabel!, style: AppTypography.caption(c.ink)),
+                        Text(
+                          badgeLabel!,
+                          style: AppTypography.caption(c.ink),
+                        ),
                       ],
                     ),
                   ),
@@ -151,15 +157,18 @@ class StatusSymbolCircle extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        shape: BoxShape.circle,
+      ),
       alignment: Alignment.center,
       child: icon != null
           ? Icon(icon, size: size * 0.48, color: foregroundColor)
           : Text(
               symbol ?? '?',
-              style: AppTypography.label(
-                foregroundColor,
-              ).copyWith(fontWeight: FontWeight.w700),
+              style: AppTypography.label(foregroundColor).copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
     );
   }

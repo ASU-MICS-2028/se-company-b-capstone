@@ -284,8 +284,7 @@ class _Overline extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: AppTypography.captionBold(
-      context.colors.muted,
-    ).copyWith(letterSpacing: 1.92),
+    style: AppTypography.captionBold(context.colors.muted)
+        .copyWith(letterSpacing: 1.92),
   );
 }

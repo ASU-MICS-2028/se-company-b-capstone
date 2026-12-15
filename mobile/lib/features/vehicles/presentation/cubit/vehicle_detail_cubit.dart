@@ -71,7 +71,12 @@ class VehicleDetailCubit extends Cubit<VehicleDetailState> {
         );
         return true;
       case Err(:final failure):
-        emit(state.copyWith(isSaving: false, errorMessage: failure.message));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage: failure.message,
+          ),
+        );
         return false;
     }
   }
@@ -86,7 +91,12 @@ class VehicleDetailCubit extends Cubit<VehicleDetailState> {
         emit(state.copyWith(isSaving: false, deleted: true));
         return true;
       case Err(:final failure):
-        emit(state.copyWith(isSaving: false, errorMessage: failure.message));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage: failure.message,
+          ),
+        );
         return false;
     }
   }

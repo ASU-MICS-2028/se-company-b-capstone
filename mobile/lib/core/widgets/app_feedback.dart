@@ -71,7 +71,10 @@ class AppEmptyState extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(color: c.card, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: c.card,
+                shape: BoxShape.circle,
+              ),
               child: Icon(icon, size: 30, color: c.accent),
             ),
             const SizedBox(height: AppSpacing.base),

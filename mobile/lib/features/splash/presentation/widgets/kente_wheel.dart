@@ -101,8 +101,10 @@ class KenteWheel {
   }
 
   static void _paintMark(Canvas canvas, double opacity) {
-    final rust = Paint()..color = KenteColors.rust.withValues(alpha: opacity);
-    final gold = Paint()..color = KenteColors.gold.withValues(alpha: opacity);
+    final rust = Paint()
+      ..color = KenteColors.rust.withValues(alpha: opacity);
+    final gold = Paint()
+      ..color = KenteColors.gold.withValues(alpha: opacity);
     const cut = _r + _gap;
 
     // Vertical strands (rust). The left one passes under the bottom strand,
@@ -134,13 +136,8 @@ class KenteWheel {
       ..drawCircle(const Offset(-_dotDistance, _offset), _dotRadius, gold);
   }
 
-  static RRect _vertical(
-    double x,
-    double top,
-    double bottom,
-    bool roundTop,
-    bool roundBottom,
-  ) {
+  static RRect _vertical(double x, double top, double bottom, bool roundTop,
+      bool roundBottom) {
     const round = Radius.circular(_r);
     return RRect.fromLTRBAndCorners(
       x - _r,
@@ -154,13 +151,8 @@ class KenteWheel {
     );
   }
 
-  static RRect _horizontal(
-    double y,
-    double left,
-    double right,
-    bool roundLeft,
-    bool roundRight,
-  ) {
+  static RRect _horizontal(double y, double left, double right, bool roundLeft,
+      bool roundRight) {
     const round = Radius.circular(_r);
     return RRect.fromLTRBAndCorners(
       left,

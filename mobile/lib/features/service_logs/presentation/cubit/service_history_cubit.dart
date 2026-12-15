@@ -10,8 +10,10 @@ import 'service_history_state.dart';
 
 /// Manages Car Details → History (newest first, merged with ADR-007 offline queue).
 class ServiceHistoryCubit extends Cubit<ServiceHistoryState> {
-  ServiceHistoryCubit(this._repository, this._syncQueue)
-    : super(const ServiceHistoryState()) {
+  ServiceHistoryCubit(
+    this._repository,
+    this._syncQueue,
+  ) : super(const ServiceHistoryState()) {
     _syncSub = _syncQueue.stream.listen(_onSyncSnapshot);
   }
 
@@ -47,10 +49,7 @@ class ServiceHistoryCubit extends Cubit<ServiceHistoryState> {
     await _reload();
   }
 
-  Future<void> updateConflictOdometer(
-    String clientId,
-    int? newOdometerKm,
-  ) async {
+  Future<void> updateConflictOdometer(String clientId, int? newOdometerKm) async {
     await _syncQueue.updateConflictOdometer(clientId, newOdometerKm);
     await _reload();
   }

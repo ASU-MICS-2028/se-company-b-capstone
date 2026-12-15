@@ -16,7 +16,10 @@ abstract class VehiclesRepository {
 
   Future<Result<VehicleEntity>> createVehicle(CreateVehicleInput input);
 
-  Future<Result<VehicleEntity>> updateVehicle(int id, UpdateVehicleInput input);
+  Future<Result<VehicleEntity>> updateVehicle(
+    int id,
+    UpdateVehicleInput input,
+  );
 
   Future<Result<void>> deleteVehicle(int id);
 

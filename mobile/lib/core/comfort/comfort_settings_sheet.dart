@@ -88,7 +88,10 @@ class ComfortChipButton extends StatelessWidget {
 
 /// Reusable card containing the comfort toggle rows (shared by A5 sheet & G4 Account).
 class ComfortSettingsCard extends StatelessWidget {
-  const ComfortSettingsCard({super.key, this.includeReadAloud = true});
+  const ComfortSettingsCard({
+    super.key,
+    this.includeReadAloud = true,
+  });
 
   final bool includeReadAloud;
 
@@ -141,7 +144,9 @@ class ComfortSettingsCard extends StatelessWidget {
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [for (final item in items) _ComfortToggleRow(item: item)],
+            children: [
+              for (final item in items) _ComfortToggleRow(item: item),
+            ],
           ),
         );
       },

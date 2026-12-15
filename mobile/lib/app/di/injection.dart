@@ -62,7 +62,9 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
       networkInfo: sl<NetworkInfo>(),
     ),
   );
-  sl.registerLazySingleton<SyncCubit>(() => SyncCubit(sl<SyncQueueService>()));
+  sl.registerLazySingleton<SyncCubit>(
+    () => SyncCubit(sl<SyncQueueService>()),
+  );
   sl.registerLazySingleton<ApiClient>(
     () => ApiClient(
       client: sl<http.Client>(),

@@ -51,8 +51,7 @@ class SqliteLocalSyncStore implements LocalSyncStore {
 
     final factory = _databaseFactoryOverride ?? databaseFactory;
     final path =
-        _databasePathOverride ??
-        p.join(await factory.getDatabasesPath(), _dbName);
+        _databasePathOverride ?? p.join(await factory.getDatabasesPath(), _dbName);
 
     final db = await factory.openDatabase(
       path,
@@ -158,7 +157,11 @@ class SqliteLocalSyncStore implements LocalSyncStore {
   @override
   Future<void> deleteQueueItem(String clientId) async {
     final db = await _open();
-    await db.delete(_queueTable, where: 'client_id = ?', whereArgs: [clientId]);
+    await db.delete(
+      _queueTable,
+      where: 'client_id = ?',
+      whereArgs: [clientId],
+    );
   }
 
   @override
@@ -258,7 +261,8 @@ class InMemoryLocalSyncStore implements LocalSyncStore {
         return false;
       }
       return true;
-    }).toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    }).toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return items;
   }
 
@@ -298,9 +302,7 @@ class InMemoryLocalSyncStore implements LocalSyncStore {
   Future<List<CachedServiceLogRecord>> listCachedServiceLogs(
     int vehicleId,
   ) async {
-    final list = List<CachedServiceLogRecord>.from(
-      _logs[vehicleId] ?? const [],
-    );
+    final list = List<CachedServiceLogRecord>.from(_logs[vehicleId] ?? const []);
     list.sort((a, b) {
       final dateCmp = b.serviceDate.compareTo(a.serviceDate);
       if (dateCmp != 0) return dateCmp;

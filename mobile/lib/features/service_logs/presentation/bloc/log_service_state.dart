@@ -4,7 +4,12 @@ import '../../domain/entities/service_key.dart';
 import '../../domain/entities/service_log_entity.dart';
 import '../../domain/entities/service_log_inputs.dart';
 
-enum LogServiceStatus { editing, submitting, savedOnline, savedOffline }
+enum LogServiceStatus {
+  editing,
+  submitting,
+  savedOnline,
+  savedOffline,
+}
 
 /// Driver answer to *"Was the oil the grade in your owner's manual?"* (D4 / R01).
 enum OilSpecAnswer {

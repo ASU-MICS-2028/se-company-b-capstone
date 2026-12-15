@@ -52,13 +52,12 @@ class AddVehicleState extends Equatable {
 
   List<String> get availableModels {
     if (make.isEmpty) return const [];
-    final models =
-        catalogue
-            .where((e) => e.make.toLowerCase() == make.toLowerCase())
-            .map((e) => e.model)
-            .toSet()
-            .toList()
-          ..sort();
+    final models = catalogue
+        .where((e) => e.make.toLowerCase() == make.toLowerCase())
+        .map((e) => e.model)
+        .toSet()
+        .toList()
+      ..sort();
     return models;
   }
 

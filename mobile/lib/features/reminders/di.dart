@@ -16,7 +16,9 @@ void registerRemindersFeature(GetIt sl) {
     () => RemindersRepositoryImpl(sl<RemindersRemoteDataSource>()),
   );
   sl.registerFactory<RemindersCubit>(
-    () =>
-        RemindersCubit(sl<RemindersRepository>(), sl<ServiceLogsRepository>()),
+    () => RemindersCubit(
+      sl<RemindersRepository>(),
+      sl<ServiceLogsRepository>(),
+    ),
   );
 }
