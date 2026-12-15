@@ -13,6 +13,47 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _PillTabScaffold(
+      navigationShell: navigationShell,
+      items: [
+        (icon: Icons.directions_car_outlined, label: l10n.navGarage),
+        (icon: Icons.build_outlined, label: l10n.navMechanics),
+        (icon: Icons.person_outline, label: l10n.navAccount),
+      ],
+    );
+  }
+}
+
+/// The mechanic's tabs (Figma sheet M, "Floating tabs"): Requests, My listing.
+class MechanicShell extends StatelessWidget {
+  const MechanicShell({super.key, required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _PillTabScaffold(
+      navigationShell: navigationShell,
+      items: [
+        (icon: Icons.build_outlined, label: l10n.mrNavRequests),
+        (icon: Icons.person_outline, label: l10n.mrNavListing),
+      ],
+    );
+  }
+}
+
+typedef _TabItem = ({IconData icon, String label});
+
+class _PillTabScaffold extends StatelessWidget {
+  const _PillTabScaffold({required this.navigationShell, required this.items});
+
+  final StatefulNavigationShell navigationShell;
+  final List<_TabItem> items;
+
   void _onTap(int index) {
     HapticFeedback.selectionClick();
     navigationShell.goBranch(
@@ -24,12 +65,6 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final l10n = context.l10n;
-    final items = [
-      (icon: Icons.directions_car_outlined, label: l10n.navGarage),
-      (icon: Icons.build_outlined, label: l10n.navMechanics),
-      (icon: Icons.person_outline, label: l10n.navAccount),
-    ];
 
     return Scaffold(
       body: navigationShell,

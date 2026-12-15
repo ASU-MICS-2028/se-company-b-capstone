@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1635,4 +1634,154 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountIllustrationCredit =>
       'Illustrations by Storyset (storyset.com)';
+
+  @override
+  String get mrNavRequests => 'Requests';
+
+  @override
+  String get mrNavListing => 'My listing';
+
+  @override
+  String get mrTitle => 'Requests';
+
+  @override
+  String get mrSubtitle => 'Jobs from drivers near you';
+
+  @override
+  String mrNewCount(int count) {
+    return 'NEW · $count';
+  }
+
+  @override
+  String get mrAcceptedHeader => 'ACCEPTED';
+
+  @override
+  String mrAway(String place, String km) {
+    return '$place · $km km away';
+  }
+
+  @override
+  String mrAssigned(String place, String km) {
+    return 'Assigned by Nkenten · $place · $km km';
+  }
+
+  @override
+  String mrAssignedNoDistance(String place) {
+    return 'Assigned by Nkenten · $place';
+  }
+
+  @override
+  String get mrAgeNow => 'Now';
+
+  @override
+  String mrAgeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String mrAgeHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String mrAgeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mrDetails => 'Details';
+
+  @override
+  String get mrHideDetails => 'Hide details';
+
+  @override
+  String mrCar(String car) {
+    return 'Car: $car';
+  }
+
+  @override
+  String mrNote(String note) {
+    return 'Note: \"$note\"';
+  }
+
+  @override
+  String get mrNumberAfterAccept => 'Their number is shared once you accept.';
+
+  @override
+  String mrDriver(String name, String phone) {
+    return 'Driver: $name · $phone';
+  }
+
+  @override
+  String mrDriverNoPhone(String name) {
+    return 'Driver: $name';
+  }
+
+  @override
+  String get mrDecline => 'Decline';
+
+  @override
+  String get mrAccept => 'Accept';
+
+  @override
+  String get mrCallDriver => 'Call driver';
+
+  @override
+  String mrAcceptedNotice(String name) {
+    return 'Accepted. Call $name to confirm.';
+  }
+
+  @override
+  String get mrAcceptedNoticeNoName => 'Accepted. Call the driver to confirm.';
+
+  @override
+  String get mrDeclinedNotice => 'Job declined.';
+
+  @override
+  String get mrClosedNotice =>
+      'This request was already answered. The list is now up to date.';
+
+  @override
+  String get mrPausedNotice =>
+      'Your listing is paused, so you can\'t take requests for now.';
+
+  @override
+  String get mrDeclineTitle => 'Decline this job?';
+
+  @override
+  String get mrDeclineHint => 'Optional: tell us why. The driver isn\'t told.';
+
+  @override
+  String get mrReasonTooFar => 'Too far';
+
+  @override
+  String get mrReasonBusy => 'Busy right now';
+
+  @override
+  String get mrReasonNotMyJob => 'Not a job I do';
+
+  @override
+  String get mrDeclineJob => 'Decline job';
+
+  @override
+  String get mrEmptyTitle => 'No requests right now';
+
+  @override
+  String get mrEmptyBody =>
+      'Keep your availability up to date so drivers can find you.';
+
+  @override
+  String get mrDemoCall =>
+      'Demo request, made up for testing. In the live app this would call the driver. No call is made.';
+
+  @override
+  String mrCallFailed(String phone) {
+    return 'Couldn\'t open the phone app. The number is $phone.';
+  }
 }

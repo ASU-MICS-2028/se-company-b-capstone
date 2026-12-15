@@ -8,9 +8,12 @@ import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
+import 'package:autocare_mobile/features/mechanic_app/domain/repositories/job_requests_repository.dart';
 import 'package:autocare_mobile/features/mechanic_app/domain/repositories/my_listing_repository.dart';
 import 'package:autocare_mobile/features/mechanic_app/presentation/cubit/my_listing_cubit.dart';
+import 'package:autocare_mobile/features/mechanic_app/presentation/cubit/requests_cubit.dart';
 import 'package:autocare_mobile/features/mechanic_app/presentation/pages/my_listing_page.dart';
+import 'package:autocare_mobile/features/mechanic_app/presentation/pages/requests_page.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_mechanic_profile.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
@@ -46,6 +49,9 @@ class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
 class _MockGetMechanicProfile extends Mock implements GetMechanicProfile {}
+
+class _MockJobRequestsRepository extends Mock
+    implements JobRequestsRepository {}
 
 class _MockMyListingRepository extends Mock implements MyListingRepository {}
 
@@ -195,9 +201,14 @@ void main() {
 
   group('log-in routing by role (#194)', () {
     late _MockMyListingRepository listingRepository;
+    late _MockJobRequestsRepository requestsRepository;
 
     setUp(() {
       listingRepository = _MockMyListingRepository();
+      requestsRepository = _MockJobRequestsRepository();
+      when(
+        () => requestsRepository.getRequests(),
+      ).thenAnswer((_) async => Success([jobRequest()]));
       when(
         () => listingRepository.getListing(),
       ).thenAnswer((_) async => Success(listing()));
@@ -215,6 +226,7 @@ void main() {
         findMechanicCubitFactory: () =>
             FindMechanicCubit(getSearchOptions: getSearchOptions),
         myListingCubitFactory: () => MyListingCubit(listingRepository),
+        requestsCubitFactory: () => RequestsCubit(requestsRepository),
       );
       addTearDown(router.dispose);
       return router;
@@ -233,6 +245,7 @@ void main() {
 
       expect(find.byType(MyListingPage), findsOneWidget);
       expect(find.byType(AppShell), findsNothing);
+      expect(find.byType(MechanicShell), findsOneWidget);
 
       router.go(AppRoutes.mechanics);
       await tester.pumpAndSettle();
@@ -241,6 +254,26 @@ void main() {
       await tester.tap(find.byTooltip('Log out'));
       await tester.pumpAndSettle();
       expect(find.text('Get started'), findsOneWidget);
+    });
+
+    testWidgets('a mechanic switches between Requests and My listing', (
+      tester,
+    ) async {
+      await sessionCubit.signedIn(tokenFor('mechanic'));
+      final router = createRouter();
+      await tester.pumpWidget(
+        AutoCareApp(router: router, sessionCubit: sessionCubit),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Requests'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RequestsPage), findsOneWidget);
+      expect(find.text("Car won't start"), findsOneWidget);
+
+      await tester.tap(find.text('My listing'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MyListingPage), findsOneWidget);
     });
 
     testWidgets('a driver who opens a mechanic link goes to the Garage', (

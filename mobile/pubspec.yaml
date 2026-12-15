@@ -53,6 +53,7 @@ dependencies:
   geolocator_android: ^5.2.1
   geolocator_apple: ^2.4.4
   geolocator_platform_interface: ^4.4.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
