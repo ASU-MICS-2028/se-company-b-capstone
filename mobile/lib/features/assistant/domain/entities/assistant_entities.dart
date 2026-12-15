@@ -45,14 +45,40 @@ class SoundMatch extends Equatable {
   List<Object?> get props => [label, confidence, top];
 }
 
-class AssistantReply extends Equatable {
-  const AssistantReply({required this.reply, this.sound});
+/// How soon the driver should act, as the assistant judged it. [none] while
+/// it is still asking questions.
+enum Urgency {
+  none,
+  safe,
+  soon,
+  stop;
 
+  static Urgency parse(Object? value) =>
+      values.firstWhere((u) => u.name == value, orElse: () => none);
+}
+
+class AssistantReply extends Equatable {
+  const AssistantReply({
+    required this.reply,
+    this.urgency = Urgency.none,
+    this.suggestions = const [],
+    this.findMechanic = false,
+    this.sound,
+  });
+
+  /// Plain text with `**bold**` and `- ` list lines.
   final String reply;
+  final Urgency urgency;
+
+  /// Short answers the driver can tap (at most 3).
+  final List<String> suggestions;
+
+  /// Offer a button to the Mechanics tab.
+  final bool findMechanic;
   final SoundMatch? sound;
 
   @override
-  List<Object?> get props => [reply, sound];
+  List<Object?> get props => [reply, urgency, suggestions, findMechanic, sound];
 }
 
 /// One earlier turn, sent as context with the next message.
@@ -74,6 +100,9 @@ class ChatMessage extends Equatable {
     this.audio,
     this.imagePath,
     this.sound,
+    this.urgency = Urgency.none,
+    this.suggestions = const [],
+    this.findMechanic = false,
     this.failure,
   });
 
@@ -87,6 +116,9 @@ class ChatMessage extends Equatable {
 
   /// Assistant replies only.
   final SoundMatch? sound;
+  final Urgency urgency;
+  final List<String> suggestions;
+  final bool findMechanic;
 
   /// Set on a user message that could not be sent; it can be retried.
   final Failure? failure;
@@ -106,9 +138,48 @@ class ChatMessage extends Equatable {
     audio: audio,
     imagePath: imagePath,
     sound: sound,
+    urgency: urgency,
+    suggestions: suggestions,
+    findMechanic: findMechanic,
     failure: failure,
   );
 
   @override
-  List<Object?> get props => [id, role, text, audio, imagePath, sound, failure];
+  List<Object?> get props => [
+    id,
+    role,
+    text,
+    audio,
+    imagePath,
+    sound,
+    urgency,
+    suggestions,
+    findMechanic,
+    failure,
+  ];
+}
+
+/// A saved conversation. The greeting is not stored; it is shown on open.
+class ChatSession extends Equatable {
+  const ChatSession({
+    required this.id,
+    required this.updatedAt,
+    required this.messages,
+  });
+
+  final String id;
+  final DateTime updatedAt;
+  final List<ChatMessage> messages;
+
+  /// The driver's first words, or what they sent instead.
+  ChatMessage? get opening =>
+      messages.where((m) => m.role == ChatRole.user).firstOrNull;
+
+  /// The latest verdict, for the history list.
+  Urgency get urgency => messages.reversed
+      .map((m) => m.urgency)
+      .firstWhere((u) => u != Urgency.none, orElse: () => Urgency.none);
+
+  @override
+  List<Object?> get props => [id, updatedAt, messages];
 }

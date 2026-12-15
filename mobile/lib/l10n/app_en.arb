@@ -1054,5 +1054,19 @@
   "assistantUnavailable": "The assistant isn't available right now. Please try again in a few minutes.",
   "assistantAttachmentMissing": "The recording or photo is no longer on the phone. Please add it again.",
   "assistantMicDenied": "Allow microphone access for AutoCare in Settings to record the engine sound.",
-  "assistantPhotoFailed": "Couldn't open the camera or photos. Check AutoCare's permissions in Settings."
+  "assistantPhotoFailed": "Couldn't open the camera or photos. Check AutoCare's permissions in Settings.",
+  "assistantSubtitle": "Car trouble help, any time",
+  "assistantWelcomeTitle": "What's going on with your car?",
+  "assistantUrgencyStop": "Stop driving now",
+  "assistantUrgencySoon": "See a mechanic soon",
+  "assistantUrgencySafe": "Safe to drive",
+  "assistantFindMechanic": "Find a mechanic",
+  "assistantRecordingHint": "Hold the phone near the engine",
+  "assistantQuickReplies": "Quick replies",
+  "assistantHistory": "Past chats",
+  "assistantHistoryEmpty": "Your chats are kept here, on this phone only.",
+  "assistantEndChat": "End chat",
+  "assistantChatEnded": "Chat ended. Find it in Past chats.",
+  "assistantOpenNow": "Open now",
+  "assistantDeleteChat": "Delete chat"
 }

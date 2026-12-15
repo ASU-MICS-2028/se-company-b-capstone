@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 
 import '../../../../core/widgets/design_system.dart';
+import '../../../../l10n/formatters.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/entities/assistant_entities.dart';
 import '../cubit/assistant_cubit.dart';
@@ -16,24 +17,76 @@ import '../widgets/chat_bubble.dart';
 
 /// Full-screen AutoCare assistant chat, opened from the shell's chat button.
 class AssistantPage extends StatelessWidget {
-  const AssistantPage({super.key, this.onClose});
+  const AssistantPage({super.key, this.onClose, this.onFindMechanic});
 
   final VoidCallback? onClose;
+
+  /// Opens the Mechanics tab; replies that need a mechanic offer it.
+  final VoidCallback? onFindMechanic;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
+    final started = context.select(
+      (AssistantCubit cubit) => cubit.state.messages.length > 1,
+    );
     return Scaffold(
       backgroundColor: c.stage,
       appBar: AppBar(
-        backgroundColor: c.stage,
+        backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
+        shape: Border(bottom: BorderSide(color: c.line)),
+        titleSpacing: 0,
         leading: CloseButton(
           color: c.ink,
           onPressed: onClose ?? () => Navigator.of(context).maybePop(),
         ),
-        title: Text(l10n.assistantTitle, style: AppTypography.h2(c.ink)),
+        title: Row(
+          children: [
+            const MascotAvatar(size: 40),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.assistantTitle,
+                    style: AppTypography.label(
+                      c.ink,
+                    ).copyWith(fontWeight: FontWeight.w700),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    l10n.assistantSubtitle,
+                    style: AppTypography.caption(c.muted),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: l10n.assistantHistory,
+            onPressed: () => _showHistory(context),
+            icon: Icon(Icons.history_rounded, color: c.ink),
+          ),
+          if (started)
+            IconButton(
+              tooltip: l10n.assistantEndChat,
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                await context.read<AssistantCubit>().endChat();
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.assistantChatEnded)),
+                );
+              },
+              icon: Icon(Icons.edit_square, color: c.ink),
+            ),
+        ],
       ),
       body: SafeArea(
         top: false,
@@ -41,7 +94,8 @@ class AssistantPage extends StatelessWidget {
           children: [
             Expanded(
               child: BlocBuilder<AssistantCubit, AssistantState>(
-                builder: (context, state) => _Conversation(state: state),
+                builder: (context, state) =>
+                    _Conversation(state: state, onFindMechanic: onFindMechanic),
               ),
             ),
             const _Composer(),
@@ -52,52 +106,337 @@ class AssistantPage extends StatelessWidget {
   }
 }
 
+void _showHistory(BuildContext context) {
+  final cubit = context.read<AssistantCubit>();
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: context.colors.surface,
+    builder: (_) =>
+        BlocProvider.value(value: cubit, child: const _HistorySheet()),
+  );
+}
+
+/// Past chats, newest first: tap to continue one, swipe to delete it.
+class _HistorySheet extends StatefulWidget {
+  const _HistorySheet();
+
+  @override
+  State<_HistorySheet> createState() => _HistorySheetState();
+}
+
+class _HistorySheetState extends State<_HistorySheet> {
+  late Future<List<ChatSession>> _sessions = context
+      .read<AssistantCubit>()
+      .sessions();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final cubit = context.read<AssistantCubit>();
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Text(
+                l10n.assistantHistory,
+                style: AppTypography.h2(c.ink),
+              ),
+            ),
+            Flexible(
+              child: FutureBuilder<List<ChatSession>>(
+                future: _sessions,
+                builder: (context, snap) {
+                  final sessions = snap.data;
+                  if (sessions == null) {
+                    return const Padding(
+                      padding: EdgeInsets.all(AppSpacing.xl),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  if (sessions.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.sm,
+                        AppSpacing.lg,
+                        AppSpacing.xl,
+                      ),
+                      child: Text(
+                        l10n.assistantHistoryEmpty,
+                        style: AppTypography.body(c.muted),
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: sessions.length,
+                    itemBuilder: (context, i) {
+                      final session = sessions[i];
+                      return Dismissible(
+                        key: ValueKey(session.id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          color: c.overdueTint,
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: AppSpacing.lg),
+                          child: Icon(
+                            Icons.delete_outline_rounded,
+                            color: c.overdue,
+                            semanticLabel: l10n.assistantDeleteChat,
+                          ),
+                        ),
+                        onDismissed: (_) {
+                          cubit.deleteSession(session.id);
+                          setState(() {
+                            _sessions = Future.value([
+                              for (final s in sessions)
+                                if (s.id != session.id) s,
+                            ]);
+                          });
+                        },
+                        child: _HistoryTile(
+                          session: session,
+                          onTap: () {
+                            cubit.openSession(session);
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HistoryTile extends StatelessWidget {
+  const _HistoryTile({required this.session, required this.onTap});
+
+  final ChatSession session;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final opening = session.opening;
+    final title = switch (opening) {
+      ChatMessage(text: final t) when t.isNotEmpty => t,
+      ChatMessage(audio: final a?) => l10n.assistantEngineSound(
+        formatClip(a.duration),
+      ),
+      ChatMessage(imagePath: _?) => l10n.assistantPhoto,
+      _ => l10n.assistantTitle,
+    };
+    final (icon, color) = switch (session.urgency) {
+      Urgency.stop => (Icons.dangerous_rounded, c.overdue),
+      Urgency.soon => (Icons.warning_amber_rounded, c.warn),
+      Urgency.safe => (Icons.check_circle_rounded, c.ok),
+      Urgency.none => (Icons.chat_bubble_outline_rounded, c.muted),
+    };
+    final open = context.select(
+      (AssistantCubit cubit) => cubit.isOpen(session.id),
+    );
+    return ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      leading: Icon(icon, color: color),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.label(c.ink),
+      ),
+      subtitle: Text(
+        formatDayTime(Localizations.localeOf(context), session.updatedAt),
+        style: AppTypography.caption(c.muted),
+      ),
+      trailing: open
+          ? Text(l10n.assistantOpenNow, style: AppTypography.caption(c.accent))
+          : Icon(Icons.chevron_right_rounded, color: c.muted),
+    );
+  }
+}
+
 class _Conversation extends StatelessWidget {
-  const _Conversation({required this.state});
+  const _Conversation({required this.state, this.onFindMechanic});
 
   final AssistantState state;
+  final VoidCallback? onFindMechanic;
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<AssistantCubit>();
-    final l10n = context.l10n;
-    final c = context.colors;
+    final fresh = state.messages.length == 1 && !state.typing;
+    final last = state.messages.last;
     final items = <Widget>[
+      if (fresh) const _Welcome(),
       for (final m in state.messages)
         ChatBubble(
           key: ValueKey(m.id),
           message: m,
           onRetry: m.failure == null ? null : () => cubit.retry(m.id),
+          onFindMechanic: onFindMechanic,
         ),
-      if (state.messages.length == 1 && !state.typing)
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final s in [
-              l10n.assistantSuggestNoise,
-              l10n.assistantSuggestWarningLight,
-              l10n.assistantSuggestNoStart,
-            ])
-              ActionChip(
-                label: Text(s, style: AppTypography.label(c.accent)),
-                backgroundColor: c.surface,
-                side: BorderSide(color: c.line),
-                shape: const StadiumBorder(),
-                onPressed: () => cubit.send(text: s),
-              ),
-          ],
-        ),
+      if (fresh) const _StarterTiles(),
+      if (!state.typing &&
+          last.role == ChatRole.assistant &&
+          last.suggestions.isNotEmpty)
+        _QuickReplies(suggestions: last.suggestions),
       if (state.typing) const TypingBubble(),
     ];
     // Reversed so the newest message sits at the bottom and new ones
     // scroll into view without a controller.
     return ListView.separated(
       reverse: true,
-      padding: const EdgeInsets.all(AppSpacing.base),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.base,
+        AppSpacing.base,
+        AppSpacing.base,
+        AppSpacing.lg,
+      ),
       itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.base),
       itemBuilder: (_, i) => items[items.length - 1 - i],
+    );
+  }
+}
+
+class _Welcome extends StatelessWidget {
+  const _Welcome();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Column(
+        children: [
+          const MascotFigure(height: 120),
+          const SizedBox(height: AppSpacing.base),
+          Text(
+            l10n.assistantWelcomeTitle,
+            textAlign: TextAlign.center,
+            style: AppTypography.h2(c.ink),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The three common problems, as large tap targets on a new chat.
+class _StarterTiles extends StatelessWidget {
+  const _StarterTiles();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final cubit = context.read<AssistantCubit>();
+    final starters = [
+      (Icons.graphic_eq_rounded, l10n.assistantSuggestNoise),
+      (Icons.warning_amber_rounded, l10n.assistantSuggestWarningLight),
+      (Icons.battery_alert_rounded, l10n.assistantSuggestNoStart),
+    ];
+    return Column(
+      children: [
+        for (final (icon, label) in starters)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Material(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                onTap: () => cubit.send(text: label),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.base,
+                    vertical: AppSpacing.md,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadii.lg),
+                    border: Border.all(color: c.line),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: c.card,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, size: 20, color: c.accent),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Text(label, style: AppTypography.label(c.ink)),
+                      ),
+                      Icon(Icons.chevron_right_rounded, color: c.muted),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Answers the assistant suggested for its latest reply, one tap to send.
+class _QuickReplies extends StatelessWidget {
+  const _QuickReplies({required this.suggestions});
+
+  final List<String> suggestions;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final cubit = context.read<AssistantCubit>();
+    return Semantics(
+      container: true,
+      label: context.l10n.assistantQuickReplies,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 40),
+        child: Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final s in suggestions)
+              ActionChip(
+                label: Text(s, style: AppTypography.label(c.accent)),
+                backgroundColor: c.surface,
+                side: BorderSide(color: c.accent.withValues(alpha: 0.4)),
+                shape: const StadiumBorder(),
+                onPressed: () => cubit.send(text: s),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -244,13 +583,14 @@ class _ComposerState extends State<_Composer> {
     final c = context.colors;
     final l10n = context.l10n;
     final typing = context.select((AssistantCubit cubit) => cubit.state.typing);
+    final canSend = !typing && !_recording && _hasContent;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
         AppSpacing.sm,
-        AppSpacing.sm,
-        AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.md,
       ),
       decoration: BoxDecoration(
         color: c.surface,
@@ -263,20 +603,20 @@ class _ComposerState extends State<_Composer> {
           if (_audio != null || _imagePath != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xs,
                 AppSpacing.sm,
-                0,
-                AppSpacing.sm,
-                AppSpacing.sm,
+                AppSpacing.xs,
+                AppSpacing.md,
               ),
               child: Wrap(
-                spacing: AppSpacing.sm,
+                spacing: AppSpacing.md,
                 runSpacing: AppSpacing.sm,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (_imagePath case final path?)
                     _Removable(
                       onRemove: () => setState(() => _imagePath = null),
-                      child: PhotoThumb(path: path, size: 56),
+                      child: PhotoThumb(path: path, size: 64),
                     ),
                   if (_audio case final audio?)
                     _Removable(
@@ -300,70 +640,155 @@ class _ComposerState extends State<_Composer> {
               ),
             ),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              IconButton(
-                tooltip: l10n.assistantAddPhoto,
-                onPressed: _recording ? null : _pickPhoto,
-                icon: Icon(Icons.photo_camera_outlined, color: c.muted),
-              ),
-              IconButton(
-                tooltip: _recording
-                    ? l10n.assistantStopRecording
-                    : l10n.assistantRecord,
-                onPressed: _toggleRecording,
-                icon: Icon(
-                  _recording ? Icons.stop_circle : Icons.mic_none,
-                  color: _recording ? c.overdue : c.muted,
+              Expanded(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  constraints: const BoxConstraints(minHeight: 48),
+                  decoration: BoxDecoration(
+                    color: _recording ? c.overdueTint : c.stage,
+                    borderRadius: BorderRadius.circular(AppRadii.banner + 6),
+                    border: Border.all(color: _recording ? c.overdue : c.line),
+                  ),
+                  child: _recording
+                      ? _RecordingRow(
+                          elapsed: _elapsed,
+                          max: _maxRecording,
+                          onStop: _toggleRecording,
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            IconButton(
+                              tooltip: l10n.assistantAddPhoto,
+                              onPressed: _pickPhoto,
+                              icon: Icon(
+                                Icons.photo_camera_outlined,
+                                color: c.muted,
+                              ),
+                            ),
+                            Expanded(
+                              child: TextField(
+                                controller: _text,
+                                minLines: 1,
+                                maxLines: 5,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(2000),
+                                ],
+                                style: AppTypography.body(c.ink),
+                                decoration: InputDecoration(
+                                  hintText: l10n.assistantInputHint,
+                                  hintStyle: AppTypography.body(c.muted),
+                                  isDense: true,
+                                  filled: false,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: AppSpacing.md + 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.assistantRecord,
+                              onPressed: _toggleRecording,
+                              icon: Icon(
+                                Icons.mic_none_rounded,
+                                color: c.muted,
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
               ),
-              Expanded(
-                child: _recording
-                    ? Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          l10n.assistantRecording(
-                            formatClip(_elapsed),
-                            formatClip(_maxRecording),
-                          ),
-                          style: AppTypography.label(c.overdue),
-                        ),
-                      )
-                    : TextField(
-                        controller: _text,
-                        minLines: 1,
-                        maxLines: 4,
-                        textCapitalization: TextCapitalization.sentences,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(2000),
-                        ],
-                        style: AppTypography.body(c.ink),
-                        decoration: InputDecoration(
-                          hintText: l10n.assistantInputHint,
-                          filled: true,
-                          fillColor: c.stage,
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.base,
-                            vertical: AppSpacing.md,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadii.field),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
+              const SizedBox(width: AppSpacing.sm),
+              Semantics(
+                button: true,
+                enabled: canSend,
+                label: l10n.assistantSend,
+                child: ExcludeSemantics(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: canSend ? c.accent : c.card,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      onPressed: canSend ? _send : null,
+                      icon: Icon(
+                        Icons.arrow_upward_rounded,
+                        color: canSend ? c.onAccent : c.muted,
                       ),
-              ),
-              IconButton(
-                tooltip: l10n.assistantSend,
-                onPressed: !typing && !_recording && _hasContent ? _send : null,
-                icon: Icon(
-                  Icons.send_rounded,
-                  color: !typing && !_recording && _hasContent
-                      ? c.accent
-                      : c.line,
+                    ),
+                  ),
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The composer while recording: a red dot, the time and a Stop button.
+class _RecordingRow extends StatelessWidget {
+  const _RecordingRow({
+    required this.elapsed,
+    required this.max,
+    required this.onStop,
+  });
+
+  final Duration elapsed;
+  final Duration max;
+  final VoidCallback onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(left: AppSpacing.base),
+      child: Row(
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: c.overdue, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.assistantRecording(
+                      formatClip(elapsed),
+                      formatClip(max),
+                    ),
+                    style: AppTypography.label(c.overdue),
+                  ),
+                  Text(
+                    l10n.assistantRecordingHint,
+                    style: AppTypography.caption(c.muted),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.assistantStopRecording,
+            onPressed: onStop,
+            icon: Icon(Icons.stop_circle_rounded, color: c.overdue, size: 32),
           ),
         ],
       ),

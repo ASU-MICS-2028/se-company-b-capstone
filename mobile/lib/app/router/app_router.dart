@@ -225,11 +225,12 @@ class AppRouter {
             key: state.pageKey,
             fullscreenDialog: true,
             child: BlocProvider<AssistantCubit>(
-              create: (_) => createAssistantCubit(),
+              create: (_) => createAssistantCubit()..resume(),
               child: AssistantPage(
                 onClose: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.garage),
+                onFindMechanic: () => context.go(AppRoutes.mechanics),
               ),
             ),
           ),

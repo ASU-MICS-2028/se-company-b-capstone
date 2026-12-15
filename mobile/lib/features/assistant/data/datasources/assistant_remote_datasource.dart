@@ -62,6 +62,12 @@ AssistantReply assistantReplyFromJson(Map<String, dynamic> json) {
   final sound = json['sound'];
   return AssistantReply(
     reply: (json['reply'] as String?) ?? '',
+    urgency: Urgency.parse(json['urgency']),
+    suggestions: [
+      for (final s in (json['suggestions'] as List<dynamic>? ?? []))
+        if (s is String && s.trim().isNotEmpty) s.trim(),
+    ].take(3).toList(),
+    findMechanic: json['find_mechanic'] == true,
     sound: sound is Map<String, dynamic>
         ? SoundMatch(
             label: sound['label'] as String,

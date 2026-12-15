@@ -1,0 +1,104 @@
+import 'package:autocare_mobile/core/result/result.dart';
+import 'package:autocare_mobile/features/assistant/data/assistant_history.dart';
+import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
+import 'package:autocare_mobile/features/assistant/domain/repositories/assistant_repository.dart';
+import 'package:autocare_mobile/features/assistant/presentation/cubit/assistant_cubit.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockRepo extends Mock implements AssistantRepository {}
+
+void main() {
+  late _MockRepo repo;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    repo = _MockRepo();
+    when(
+      () => repo.send(
+        history: any(named: 'history'),
+        text: any(named: 'text'),
+        audio: any(named: 'audio'),
+        imagePath: any(named: 'imagePath'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success(
+        AssistantReply(
+          reply: 'Likely a **belt**',
+          urgency: Urgency.soon,
+          suggestions: ['Only when cold'],
+          findMechanic: true,
+          sound: SoundMatch(
+            label: 'belt_squeal',
+            confidence: 0.8,
+            top: [SoundGuess(label: 'belt_squeal', confidence: 0.8)],
+          ),
+        ),
+      ),
+    );
+  });
+
+  List<String> texts(AssistantCubit c) => [
+    for (final m in c.state.messages) m.text,
+  ];
+
+  test('the open chat comes back after the screen closes, every field '
+      'intact', () async {
+    final first = AssistantCubit(repo, AssistantHistory('7'));
+    await first.send(
+      text: 'It squeals',
+      audio: const AudioClip(path: '/e.wav', duration: Duration(seconds: 4)),
+    );
+    final before = first.state.messages;
+    await first.close();
+
+    final again = AssistantCubit(repo, AssistantHistory('7'));
+    await again.resume();
+    expect(again.state.messages, before);
+    expect(again.state.messages.last.urgency, Urgency.soon);
+    expect(again.state.messages.last.sound?.label, 'belt_squeal');
+
+    // New messages continue the same chat, with ids that don't clash.
+    await again.send(text: 'Only when cold');
+    final ids = again.state.messages.map((m) => m.id).toList();
+    expect(ids.toSet().length, ids.length);
+    expect(await again.sessions(), hasLength(1));
+  });
+
+  test('ending a chat keeps it in history and starts fresh; it can be '
+      'continued later', () async {
+    final cubit = AssistantCubit(repo, AssistantHistory('7'));
+    await cubit.send(text: 'It squeals');
+    await cubit.endChat();
+    expect(cubit.state.messages, hasLength(1)); // greeting only
+
+    final reopened = AssistantCubit(repo, AssistantHistory('7'));
+    await reopened.resume();
+    expect(reopened.state.messages, hasLength(1));
+
+    final past = await reopened.sessions();
+    expect(past.single.opening?.text, 'It squeals');
+    expect(past.single.urgency, Urgency.soon);
+    await reopened.openSession(past.single);
+    expect(texts(reopened), ['', 'It squeals', 'Likely a **belt**']);
+    expect(reopened.isOpen(past.single.id), isTrue);
+  });
+
+  test('deleting the open chat clears the screen', () async {
+    final cubit = AssistantCubit(repo, AssistantHistory('7'));
+    await cubit.send(text: 'It squeals');
+    final id = (await cubit.sessions()).single.id;
+    await cubit.deleteSession(id);
+    expect(await cubit.sessions(), isEmpty);
+    expect(cubit.state.messages, hasLength(1));
+  });
+
+  test('each signed-in user sees only their own chats', () async {
+    await AssistantCubit(repo, AssistantHistory('7')).send(text: 'Mine');
+    final other = AssistantCubit(repo, AssistantHistory('8'));
+    await other.resume();
+    expect(await other.sessions(), isEmpty);
+    expect(other.state.messages, hasLength(1));
+  });
+}

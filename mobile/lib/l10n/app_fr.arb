@@ -477,5 +477,19 @@
   "assistantUnavailable": "L'assistant n'est pas disponible pour le moment. Réessayez dans quelques minutes.",
   "assistantAttachmentMissing": "L'enregistrement ou la photo n'est plus sur le téléphone. Ajoutez-le à nouveau.",
   "assistantMicDenied": "Autorisez l'accès au micro pour AutoCare dans les Réglages pour enregistrer le bruit du moteur.",
-  "assistantPhotoFailed": "Impossible d'ouvrir l'appareil photo ou les photos. Vérifiez les autorisations d'AutoCare dans les Réglages."
+  "assistantPhotoFailed": "Impossible d'ouvrir l'appareil photo ou les photos. Vérifiez les autorisations d'AutoCare dans les Réglages.",
+  "assistantSubtitle": "De l'aide pour votre voiture, à tout moment",
+  "assistantWelcomeTitle": "Que se passe-t-il avec votre voiture ?",
+  "assistantUrgencyStop": "Arrêtez de rouler maintenant",
+  "assistantUrgencySoon": "Voyez un mécanicien bientôt",
+  "assistantUrgencySafe": "Vous pouvez rouler",
+  "assistantFindMechanic": "Trouver un mécanicien",
+  "assistantRecordingHint": "Tenez le téléphone près du moteur",
+  "assistantQuickReplies": "Réponses rapides",
+  "assistantHistory": "Conversations passées",
+  "assistantHistoryEmpty": "Vos conversations sont gardées ici, sur ce téléphone uniquement.",
+  "assistantEndChat": "Terminer la conversation",
+  "assistantChatEnded": "Conversation terminée. Retrouvez-la dans Conversations passées.",
+  "assistantOpenNow": "En cours",
+  "assistantDeleteChat": "Supprimer la conversation"
 }

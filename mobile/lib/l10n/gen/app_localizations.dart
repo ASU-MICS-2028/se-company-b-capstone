@@ -2965,6 +2965,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open the camera or photos. Check AutoCare\'s permissions in Settings.'**
   String get assistantPhotoFailed;
+
+  /// No description provided for @assistantSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Car trouble help, any time'**
+  String get assistantSubtitle;
+
+  /// No description provided for @assistantWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s going on with your car?'**
+  String get assistantWelcomeTitle;
+
+  /// No description provided for @assistantUrgencyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop driving now'**
+  String get assistantUrgencyStop;
+
+  /// No description provided for @assistantUrgencySoon.
+  ///
+  /// In en, this message translates to:
+  /// **'See a mechanic soon'**
+  String get assistantUrgencySoon;
+
+  /// No description provided for @assistantUrgencySafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to drive'**
+  String get assistantUrgencySafe;
+
+  /// No description provided for @assistantFindMechanic.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic'**
+  String get assistantFindMechanic;
+
+  /// No description provided for @assistantRecordingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone near the engine'**
+  String get assistantRecordingHint;
+
+  /// No description provided for @assistantQuickReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick replies'**
+  String get assistantQuickReplies;
+
+  /// No description provided for @assistantHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Past chats'**
+  String get assistantHistory;
+
+  /// No description provided for @assistantHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats are kept here, on this phone only.'**
+  String get assistantHistoryEmpty;
+
+  /// No description provided for @assistantEndChat.
+  ///
+  /// In en, this message translates to:
+  /// **'End chat'**
+  String get assistantEndChat;
+
+  /// No description provided for @assistantChatEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat ended. Find it in Past chats.'**
+  String get assistantChatEnded;
+
+  /// No description provided for @assistantOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get assistantOpenNow;
+
+  /// No description provided for @assistantDeleteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat'**
+  String get assistantDeleteChat;
 }
 
 class _AppLocalizationsDelegate

@@ -1755,4 +1755,49 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get assistantPhotoFailed =>
       'Impossible d\'ouvrir l\'appareil photo ou les photos. Vérifiez les autorisations d\'AutoCare dans les Réglages.';
+
+  @override
+  String get assistantSubtitle =>
+      'De l\'aide pour votre voiture, à tout moment';
+
+  @override
+  String get assistantWelcomeTitle => 'Que se passe-t-il avec votre voiture ?';
+
+  @override
+  String get assistantUrgencyStop => 'Arrêtez de rouler maintenant';
+
+  @override
+  String get assistantUrgencySoon => 'Voyez un mécanicien bientôt';
+
+  @override
+  String get assistantUrgencySafe => 'Vous pouvez rouler';
+
+  @override
+  String get assistantFindMechanic => 'Trouver un mécanicien';
+
+  @override
+  String get assistantRecordingHint => 'Tenez le téléphone près du moteur';
+
+  @override
+  String get assistantQuickReplies => 'Réponses rapides';
+
+  @override
+  String get assistantHistory => 'Conversations passées';
+
+  @override
+  String get assistantHistoryEmpty =>
+      'Vos conversations sont gardées ici, sur ce téléphone uniquement.';
+
+  @override
+  String get assistantEndChat => 'Terminer la conversation';
+
+  @override
+  String get assistantChatEnded =>
+      'Conversation terminée. Retrouvez-la dans Conversations passées.';
+
+  @override
+  String get assistantOpenNow => 'En cours';
+
+  @override
+  String get assistantDeleteChat => 'Supprimer la conversation';
 }

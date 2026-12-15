@@ -1,0 +1,87 @@
+import 'package:autocare_mobile/app/theme/app_theme.dart';
+import 'package:autocare_mobile/core/result/result.dart';
+import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
+import 'package:autocare_mobile/features/assistant/domain/repositories/assistant_repository.dart';
+import 'package:autocare_mobile/features/assistant/presentation/cubit/assistant_cubit.dart';
+import 'package:autocare_mobile/features/assistant/presentation/pages/assistant_page.dart';
+import 'package:autocare_mobile/features/assistant/presentation/widgets/chat_bubble.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/localized_material_app.dart';
+
+class _MockRepo extends Mock implements AssistantRepository {}
+
+void main() {
+  group('parseReply', () {
+    test('splits paragraphs, bullets, numbers and headings', () {
+      final lines = parseReply(
+        'Likely causes:\n\n- Worn **belt**\n* Loose pulley\n2. Check oil\n## Next',
+      );
+      expect(lines.map((l) => (l.runtimeType, l.text)), [
+        (ReplyParagraph, 'Likely causes:'),
+        (ReplyBullet, 'Worn **belt**'),
+        (ReplyBullet, 'Loose pulley'),
+        (ReplyBullet, 'Check oil'),
+        (ReplyHeading, 'Next'),
+      ]);
+      expect((lines[3] as ReplyBullet).number, '2');
+    });
+
+    test('bold runs pair up; an unpaired marker stays as typed', () {
+      const bold = TextStyle(fontWeight: FontWeight.w700);
+      String show(List<TextSpan> spans) =>
+          spans.map((s) => s.style == bold ? '[${s.text}]' : s.text).join();
+      expect(show(boldSpans('a **b** c', bold)), 'a [b] c');
+      expect(show(boldSpans('a **b** c **d', bold)), 'a [b] c **d');
+      expect(show(boldSpans('plain', bold)), 'plain');
+    });
+  });
+
+  testWidgets('a reply shows its urgency, list, mechanic button and quick '
+      'replies', (tester) async {
+    final repo = _MockRepo();
+    when(
+      () => repo.send(
+        history: any(named: 'history'),
+        text: any(named: 'text'),
+        audio: any(named: 'audio'),
+        imagePath: any(named: 'imagePath'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success(
+        AssistantReply(
+          reply: 'Pull over now.\n- Engine is **overheating**',
+          urgency: Urgency.stop,
+          suggestions: ['The engine is still hot'],
+          findMechanic: true,
+        ),
+      ),
+    );
+    var openedMechanics = false;
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light(),
+        home: BlocProvider(
+          create: (_) => AssistantCubit(repo),
+          child: AssistantPage(onFindMechanic: () => openedMechanics = true),
+        ),
+      ),
+    );
+
+    expect(find.text("What's going on with your car?"), findsOneWidget);
+    await tester.tap(find.text('Warning light on'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("What's going on with your car?"), findsNothing);
+    expect(find.text('Stop driving now'), findsOneWidget);
+    expect(find.text('Pull over now.'), findsOneWidget);
+    expect(find.textContaining('**'), findsNothing);
+    expect(find.text('The engine is still hot'), findsOneWidget);
+
+    await tester.tap(find.text('Find a mechanic'));
+    expect(openedMechanics, isTrue);
+  });
+}

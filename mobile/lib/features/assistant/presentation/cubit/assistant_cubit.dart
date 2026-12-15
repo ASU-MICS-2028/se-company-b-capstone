@@ -1,17 +1,62 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/result/result.dart';
+import '../../data/assistant_history.dart';
 import '../../domain/entities/assistant_entities.dart';
 import '../../domain/repositories/assistant_repository.dart';
 import 'assistant_state.dart';
 
-/// AutoCare assistant chat. Opens with the local greeting; each send shows
-/// the typing indicator until the reply lands or the message fails.
+/// AutoCare assistant chat. Opens on the chat that was left open (or the
+/// greeting); each send shows the typing indicator until the reply lands or
+/// the message fails. Chats are saved after every turn and stay open until
+/// the driver ends them; ended chats stay in the history.
 class AssistantCubit extends Cubit<AssistantState> {
-  AssistantCubit(this._repository) : super(const AssistantState());
+  AssistantCubit(this._repository, [this._history])
+    : super(const AssistantState());
 
   final AssistantRepository _repository;
+  final AssistantHistory? _history;
+  String? _sessionId;
   int _nextId = 1;
+
+  /// Brings back the chat that was open when the assistant last closed.
+  Future<void> resume() async {
+    final active = await _history?.active();
+    if (active == null || isClosed || state.messages.length > 1) return;
+    _show(active);
+  }
+
+  /// Whether [sessionId] is the chat on screen.
+  bool isOpen(String sessionId) => sessionId == _sessionId;
+
+  /// Newest first.
+  Future<List<ChatSession>> sessions() async =>
+      await _history?.all() ?? const [];
+
+  /// Continues an earlier chat from the history.
+  Future<void> openSession(ChatSession session) async {
+    if (state.typing) return;
+    await _history?.setActive(session.id);
+    if (!isClosed) _show(session);
+  }
+
+  /// Ends this chat: it stays in the history and a new one starts.
+  Future<void> endChat() async {
+    if (state.typing) return;
+    _sessionId = null;
+    _nextId = 1;
+    await _history?.setActive(null);
+    if (!isClosed) emit(const AssistantState());
+  }
+
+  Future<void> deleteSession(String id) async {
+    await _history?.delete(id);
+    if (id == _sessionId && !state.typing) {
+      _sessionId = null;
+      _nextId = 1;
+      if (!isClosed) emit(const AssistantState());
+    }
+  }
 
   Future<void> send({String text = '', AudioClip? audio, String? imagePath}) {
     final trimmed = text.trim();
@@ -39,6 +84,30 @@ class AssistantCubit extends Cubit<AssistantState> {
     return _deliver(failed.first.withFailure(null));
   }
 
+  void _show(ChatSession session) {
+    _sessionId = session.id;
+    _nextId = session.messages.fold(0, (top, m) => m.id > top ? m.id : top) + 1;
+    emit(
+      AssistantState(
+        messages: [const ChatMessage.greeting(), ...session.messages],
+      ),
+    );
+  }
+
+  /// Saves the chat (sent messages only) and marks it open.
+  Future<void> _save(List<ChatMessage> messages) async {
+    final history = _history;
+    final kept = [
+      for (final m in messages)
+        if (m.role != ChatRole.greeting && m.failure == null) m,
+    ];
+    if (history == null || kept.isEmpty) return;
+    final now = DateTime.now();
+    final id = _sessionId ??= '${now.microsecondsSinceEpoch}';
+    await history.save(ChatSession(id: id, updatedAt: now, messages: kept));
+    await history.setActive(id);
+  }
+
   Future<void> _deliver(ChatMessage message) async {
     final earlier = [
       for (final m in state.messages)
@@ -49,7 +118,9 @@ class AssistantCubit extends Cubit<AssistantState> {
         if (m.role != ChatRole.greeting && m.failure == null)
           HistoryTurn(isUser: m.role == ChatRole.user, text: m.historyText),
     ];
-    emit(AssistantState(messages: [...earlier, message], typing: true));
+    final sent = [...earlier, message];
+    emit(AssistantState(messages: sent, typing: true));
+    await _save(sent);
 
     final result = await _repository.send(
       history: history,
@@ -57,27 +128,30 @@ class AssistantCubit extends Cubit<AssistantState> {
       audio: message.audio,
       imagePath: message.imagePath,
     );
-    if (isClosed) return;
     switch (result) {
       case Success(:final value):
-        emit(
-          AssistantState(
-            messages: [
-              ...state.messages,
-              ChatMessage(
-                id: _nextId++,
-                role: ChatRole.assistant,
-                text: value.reply,
-                sound: value.sound,
-              ),
-            ],
+        final messages = [
+          ...sent,
+          ChatMessage(
+            id: _nextId++,
+            role: ChatRole.assistant,
+            text: value.reply,
+            sound: value.sound,
+            urgency: value.urgency,
+            suggestions: value.suggestions,
+            findMechanic: value.findMechanic,
           ),
-        );
+        ];
+        // Saved even if the screen closed meanwhile, so the reply is there
+        // when the chat reopens.
+        await _save(messages);
+        if (!isClosed) emit(AssistantState(messages: messages));
       case Err(:final failure):
+        if (isClosed) return;
         emit(
           AssistantState(
             messages: [
-              for (final m in state.messages)
+              for (final m in sent)
                 m.id == message.id ? m.withFailure(failure) : m,
             ],
           ),

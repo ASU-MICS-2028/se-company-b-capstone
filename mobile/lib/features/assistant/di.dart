@@ -1,6 +1,9 @@
 import 'package:get_it/get_it.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/session/session_cubit.dart';
+import '../../core/session/token_claims.dart';
+import 'data/assistant_history.dart';
 import 'data/datasources/assistant_remote_datasource.dart';
 import 'data/repositories/assistant_repository_impl.dart';
 import 'domain/repositories/assistant_repository.dart';
@@ -14,8 +17,14 @@ void registerAssistantFeature(GetIt sl) {
   sl.registerLazySingleton<AssistantRepository>(
     () => AssistantRepositoryImpl(sl<AssistantRemoteDataSource>()),
   );
-  // A fresh conversation every time the assistant opens.
-  sl.registerFactory<AssistantCubit>(
-    () => AssistantCubit(sl<AssistantRepository>()),
-  );
+  // One per opening of the assistant; it resumes the open chat itself.
+  // Chats are kept per signed-in user (token `sub`).
+  sl.registerFactory<AssistantCubit>(() {
+    final token = sl<SessionCubit>().state.token;
+    final user = token == null ? null : subjectFromToken(token);
+    return AssistantCubit(
+      sl<AssistantRepository>(),
+      AssistantHistory(user ?? 'signed-out'),
+    );
+  });
 }

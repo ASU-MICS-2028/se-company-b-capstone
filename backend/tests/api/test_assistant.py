@@ -16,16 +16,24 @@ V = "/api/v1"
 URL = f"{V}/assistant/messages"
 
 
+REPLY = {
+    "reply": "Likely a **worn belt**.",
+    "urgency": "safe",
+    "suggestions": ["Only when cold"],
+    "find_mechanic": True,
+}
+
+
 class FakeClaude:
     def __init__(self):
         self.calls = []
         self.messages = self
+        self.text = json.dumps(REPLY)
 
     def create(self, **kwargs):
         self.calls.append(kwargs)
         return SimpleNamespace(
-            stop_reason="end_turn",
-            content=[SimpleNamespace(type="text", text="Likely a worn belt. Safe to drive.")],
+            stop_reason="end_turn", content=[SimpleNamespace(type="text", text=self.text)]
         )
 
 
@@ -67,12 +75,26 @@ def test_text_only(client, headers, claude):
         URL, headers=headers, data={"history": json.dumps(history), "text": "On cold starts"}
     )
     assert res.status_code == 200, res.text
-    assert res.json() == {"reply": "Likely a worn belt. Safe to drive.", "sound": None}
+    assert res.json() == {**REPLY, "sound": None}
     sent = claude.calls[0]
     assert [m["role"] for m in sent["messages"]] == ["user", "assistant", "user"]
     assert sent["messages"][-1]["content"][-1]["text"] == "On cold starts"
     assert sent["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert sent["output_config"]["format"] == service.REPLY_FORMAT
     assert "ama@example.com" not in json.dumps(sent)
+
+
+def test_cut_off_reply_comes_back_as_plain_text(client, headers, claude):
+    claude.text = '{"reply": "Likely a worn'
+    res = client.post(URL, headers=headers, data={"text": "Squeal"})
+    assert res.json()["reply"] == claude.text
+    assert res.json()["urgency"] == "none" and res.json()["suggestions"] == []
+
+
+def test_suggestions_trimmed_to_three(client, headers, claude):
+    claude.text = json.dumps({**REPLY, "suggestions": ["a", " ", "b", "c", "d"]})
+    res = client.post(URL, headers=headers, data={"text": "Squeal"})
+    assert res.json()["suggestions"] == ["a", "b", "c"]
 
 
 def test_nothing_sent(client, headers, claude):

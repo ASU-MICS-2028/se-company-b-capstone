@@ -22,6 +22,9 @@ void main() {
         return http.Response(
           jsonEncode({
             'reply': 'Sounds like a worn belt.',
+            'urgency': 'soon',
+            'suggestions': ['Only when cold', ' ', 'a', 'b', 'c'],
+            'find_mechanic': true,
             'sound': {
               'label': 'worn_belt',
               'confidence': 0.87,
@@ -72,6 +75,9 @@ void main() {
       reply,
       const AssistantReply(
         reply: 'Sounds like a worn belt.',
+        urgency: Urgency.soon,
+        suggestions: ['Only when cold', 'a', 'b'],
+        findMechanic: true,
         sound: SoundMatch(
           label: 'worn_belt',
           confidence: 0.87,

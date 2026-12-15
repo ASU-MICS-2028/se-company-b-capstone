@@ -1720,4 +1720,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistantPhotoFailed =>
       'Couldn\'t open the camera or photos. Check AutoCare\'s permissions in Settings.';
+
+  @override
+  String get assistantSubtitle => 'Car trouble help, any time';
+
+  @override
+  String get assistantWelcomeTitle => 'What\'s going on with your car?';
+
+  @override
+  String get assistantUrgencyStop => 'Stop driving now';
+
+  @override
+  String get assistantUrgencySoon => 'See a mechanic soon';
+
+  @override
+  String get assistantUrgencySafe => 'Safe to drive';
+
+  @override
+  String get assistantFindMechanic => 'Find a mechanic';
+
+  @override
+  String get assistantRecordingHint => 'Hold the phone near the engine';
+
+  @override
+  String get assistantQuickReplies => 'Quick replies';
+
+  @override
+  String get assistantHistory => 'Past chats';
+
+  @override
+  String get assistantHistoryEmpty =>
+      'Your chats are kept here, on this phone only.';
+
+  @override
+  String get assistantEndChat => 'End chat';
+
+  @override
+  String get assistantChatEnded => 'Chat ended. Find it in Past chats.';
+
+  @override
+  String get assistantOpenNow => 'Open now';
+
+  @override
+  String get assistantDeleteChat => 'Delete chat';
 }

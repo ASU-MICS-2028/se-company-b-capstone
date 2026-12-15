@@ -63,4 +63,6 @@ def send_message(
 
     note = service.sound_note(audio is not None, sound_result)
     messages = service.build_messages(turns, text, picture, note)
-    return AssistantReply(reply=service.ask(messages), sound=sound_result)
+    out = service.ask(messages)
+    out.sound = sound_result
+    return out
