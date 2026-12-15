@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Local preview of dev + every open (non-draft) PR into dev, merged on a
+# throwaway branch `local/preview` in its own worktree, then run.
+#
+#   scripts/preview-all.sh                 # merge, start API, build + install app
+#   SKIP="186 179" scripts/preview-all.sh  # leave these PR numbers out
+#   API=0 APP=0 scripts/preview-all.sh     # just merge
+#   STOP=1 scripts/preview-all.sh          # halt at the first conflict, merge left open
+#
+# Conflicts: resolve a PR once by hand (instructions printed at the end);
+# git rerere remembers the fix and replays it on every later run.
+# Keep backend/.env and backend/models/ inside the preview worktree: untracked
+# files survive the reset, so put them there once.
+set -euo pipefail
+
+REPO=$(git rev-parse --show-toplevel)
+WT=${PREVIEW_DIR:-$(cd "$REPO/.." && pwd)/capstone-preview}
+SKIP=" ${SKIP-210 227} "   # superseded: 210 is inside 212 (auth), 227 by 234 (admin console)
+# PR:folder — after that PR merges, take its whole folder (competing rewrites of the same screens).
+OWN=${OWN-234:web}   # 234's admin console replaces 209's version of the same pages
+API_URL=${API_URL:-http://localhost:8000}
+
+git -C "$REPO" fetch --prune -q origin
+git -C "$REPO" config rerere.enabled true
+git -C "$REPO" config rerere.autoupdate true
+
+if [ -d "$WT" ]; then
+  git -C "$WT" merge --abort 2>/dev/null || true
+  git -C "$WT" reset -q --hard
+  git -C "$WT" checkout -q -B local/preview origin/dev
+else
+  git -C "$REPO" worktree add -q -B local/preview "$WT" origin/dev
+fi
+cd "$WT"
+
+take_own() {
+  [ -n "$own" ] || return 0
+  git restore --source="origin/$ref" --staged --worktree -- "$own"
+  git commit -q --amend --no-edit
+}
+
+merged=() failed=()
+while read -r num ref; do
+  [[ "$SKIP" == *" $num "* ]] && continue
+  own=; for p in $OWN; do [ "${p%%:*}" = "$num" ] && own=${p#*:}; done
+  if git merge -q --no-ff --no-edit -m "preview: #$num $ref" "origin/$ref" >/dev/null 2>&1; then
+    merged+=("#$num"); take_own; continue
+  fi
+  for f in $(git diff --name-only --diff-filter=U); do
+    case $f in
+      ${own:-/}/*) git checkout -q --theirs -- "$f" ;;
+      # Not part of the running preview, or rebuilt below: either side will do.
+      docs/*|*/tests/*|mobile/test/*|*.test.tsx|*.env.example|mobile/lib/l10n/gen/*)
+        git checkout -q --theirs -- "$f" ;;
+      # Strings: keep every key from both sides.
+      *.arb)
+        python3 -c 'import json,sys; o=json.loads(sys.argv[1]); o.update({k:v for k,v in json.loads(sys.argv[2]).items() if k not in o}); print(json.dumps(o,indent=2,ensure_ascii=False))' \
+          "$(git show ":2:$f")" "$(git show ":3:$f")" > "$f" ;;
+      *) continue ;;
+    esac
+    git add -- "$f"
+  done
+  if [ -z "$(git diff --name-only --diff-filter=U)" ]; then
+    git commit -q --no-edit && merged+=("#$num") && take_own
+  elif [ "${STOP:-0}" = 1 ]; then
+    echo "STOP at #$num $ref; unresolved:"; git diff --name-only --diff-filter=U; exit 1
+  else
+    git merge --abort; failed+=("#$num $ref")
+  fi
+done < <(gh pr list --base dev --state open --limit 100 --json number,headRefName,isDraft \
+           --jq '.[] | select(.isDraft | not) | "\(.number) \(.headRefName)"' | sort -n)
+
+(cd mobile && flutter pub get >/dev/null && flutter gen-l10n >/dev/null)
+git checkout -q -- mobile/pubspec.lock 2>/dev/null || true
+git add mobile/lib/l10n/gen && git commit -q -m "preview: regenerate l10n" >/dev/null || true
+
+echo "merged: ${merged[*]:-none}"
+for f in ${failed[@]+"${failed[@]}"}; do
+  echo "CONFLICT ${f%% *}: cd $WT && git merge origin/${f#* } ; fix, git commit, re-run"
+done
+
+if [ "${API:-1}" = 1 ]; then
+  cd "$WT/backend"
+  [ -x .venv/bin/python3.12 ] || { rm -rf .venv; python3.12 -m venv .venv; }   # 3.12 like CI
+  .venv/bin/pip install -q -r requirements.txt
+  lsof -ti tcp:8000 | xargs kill 2>/dev/null || true
+  rm -f autocare.db   # schema differs per branch; create_all won't migrate
+  .venv/bin/python -m app.seed
+  nohup .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 > preview-api.log 2>&1 &
+  echo "api: $API_URL (log: $WT/backend/preview-api.log)"
+fi
+
+if [ "${APP:-1}" = 1 ] && adb get-state >/dev/null 2>&1; then
+  cd "$WT/mobile"
+  flutter build apk --debug --dart-define=API_BASE_URL="$API_URL"
+  adb install -r -d build/app/outputs/flutter-apk/app-debug.apk   # -d: allow lower versionCode
+  adb reverse tcp:8000 tcp:8000
+  adb shell monkey -p com.nkenten.autocare_mobile -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  echo "app: installed and launched"
+fi
