@@ -213,6 +213,31 @@ def test_first_assessed_service_publishes_it(client, db, admin, texts):
     assert client.get(f"{V}/mechanics/{mid}").status_code == 200
 
 
+def test_lifting_a_suspension_keeps_an_unassessed_listing_hidden(client, db, admin, texts):
+    mid = add(client, admin).json()["mechanic"]["id"]
+    suspend = {"assessment_status": "suspended", "suspension_reason": "Checking references"}
+    assert client.put(ASSESS.format(mid), json=suspend, headers=admin).status_code == 200
+    lifted = {"assessment_status": "pending"}
+    assert client.put(ASSESS.format(mid), json=lifted, headers=admin).json()["published"] is False
+    assert client.get(f"{V}/mechanics/{mid}").status_code == 404
+
+
+def test_simultaneous_accepts_give_one_account_and_a_410(client, db, admin, texts, monkeypatch):
+    # Both requests pass the checks before either claims the code: replay that by letting the
+    # second one through the checks too. Only the claim stops it, as a 410 rather than a 500.
+    from app.modules.invites import router
+
+    code = add(client, admin).json()["invite"]["code"]
+    inv, m = router._open_invite(db, code, SEED_TIME)
+    db.expunge_all()
+    assert accept(client, code).status_code == 201
+    monkeypatch.setattr(router, "_open_invite", lambda *_: (inv, m))
+    monkeypatch.setattr(router.users, "get_by_phone", lambda *_: None)
+    res = accept(client, code)
+    assert res.status_code == 410
+    assert res.json()["error"]["code"] == "invite_expired"
+
+
 def test_driver_profile_never_shows_owner_details(client, db, admin, texts):
     body = client.get(f"{V}/mechanics/M01").json()
     assert not {"owner_name", "owner_phone", "references"} & set(body)

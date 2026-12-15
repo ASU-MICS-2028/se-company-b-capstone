@@ -349,15 +349,18 @@ def update_assessment(
     def keep(field: str):
         return getattr(body, field) if field in sent else getattr(m, field)
 
+    # Lifting a suspension republishes a seed listing, but an admin-added one (it has an owner
+    # phone) only once a service is assessed (H6, review of #209).
+    lifted = m.assessment_status == "suspended" and (
+        not m.owner_phone or any(s.verification == "assessed" for s in m.services)
+    )
     changes = {
         "assessment_status": body.assessment_status,
         "assessed_on": keep("assessed_on"),
         "assessor": keep("assessor"),
         "assessment_basis": keep("assessment_basis"),
         "suspension_reason": body.suspension_reason if suspended else None,
-        "published": False
-        if suspended
-        else (True if m.assessment_status == "suspended" else m.published),
+        "published": False if suspended else (True if lifted else m.published),
     }
 
     def apply(target, prefix: str, values: dict, new_row: bool = False) -> None:

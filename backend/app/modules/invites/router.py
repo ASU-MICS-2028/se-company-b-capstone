@@ -216,6 +216,15 @@ def accept_invite(body: AcceptIn, db: DbSession, now: Now) -> TokenOut:
     inv, m = _open_invite(db, body.code, now)
     if users.get_by_phone(db, m.owner_phone):
         raise ApiError(409, "account_exists", ACCOUNT_EXISTS["phone"], {"field": "phone"})
+    # Claim the code first: of two simultaneous accepts only one changes the row, and the
+    # other gets a clean 410 instead of failing on the unique phone (review of #209).
+    claimed = db.execute(
+        update(MechanicInvite)
+        .where(MechanicInvite.id == inv.id, MechanicInvite.used_at.is_(None))
+        .values(used_at=now)
+    ).rowcount
+    if not claimed:
+        raise ApiError(410, "invite_expired", "This code has expired. Ask Nkenten for a new one.")
     owner = User(
         full_name=m.owner_name,
         phone=m.owner_phone,
@@ -225,7 +234,6 @@ def accept_invite(body: AcceptIn, db: DbSession, now: Now) -> TokenOut:
     db.add(owner)
     db.flush()
     m.user_id = owner.id
-    inv.used_at = now
     repository.log_change(db, m.id, "user_id", None, owner.id, owner.id, now)
     db.commit()
     return issue_token(owner)
