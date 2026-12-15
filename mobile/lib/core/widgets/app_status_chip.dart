@@ -2,19 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
+import '../../l10n/l10n.dart';
 
 /// Reminder status states matching Figma `7:948` (`Status chip`, node `8:1103`)
 /// and the backend reminder rule spec (`state_label`).
 enum ReminderStatus {
-  overdue('!!', 'Overdue'),
-  approaching('!', 'Approaching'),
-  upToDate('✓', 'Up to date'),
-  scheduleUnknown('?', 'Schedule unknown');
+  overdue('!!'),
+  approaching('!'),
+  upToDate('✓'),
+  scheduleUnknown('?');
 
-  const ReminderStatus(this.symbol, this.label);
+  const ReminderStatus(this.symbol);
 
   final String symbol;
-  final String label;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    ReminderStatus.overdue => l10n.reminderStateOverdue,
+    ReminderStatus.approaching => l10n.reminderStateApproaching,
+    ReminderStatus.upToDate => l10n.reminderStateOk,
+    ReminderStatus.scheduleUnknown => l10n.statusScheduleUnknown,
+  };
 
   Color foreground(AutoCareColors c) => switch (this) {
     ReminderStatus.overdue => c.overdue,
@@ -56,7 +63,7 @@ class AppStatusChip extends StatelessWidget {
           Text(status.symbol, style: AppTypography.captionBold(fg)),
           const SizedBox(width: 6),
           Text(
-            labelOverride ?? status.label,
+            labelOverride ?? status.label(context.l10n),
             style: AppTypography.caption(fg),
           ),
         ],

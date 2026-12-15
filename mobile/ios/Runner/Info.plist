@@ -31,6 +31,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Used once to find mechanics near you. Never saved or shared.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Allows Nkenten AutoCare to connect to your local development API server.</string>
 	<key>UIApplicationSceneManifest</key>

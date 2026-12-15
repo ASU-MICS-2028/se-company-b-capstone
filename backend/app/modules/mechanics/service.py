@@ -23,6 +23,8 @@ from app.modules.mechanics.schemas import (
     MechanicChangeOut,
     MechanicProfile,
     MechanicServiceOut,
+    MyListingOut,
+    MyServiceOut,
     NeighbourhoodOut,
     SearchResponse,
     SearchResult,
@@ -242,9 +244,37 @@ def report_availability(
     own_listing = user.role == "mechanic" and m.user_id == user.id
     if not (user.role == "admin" or own_listing):
         raise ApiError(403, "forbidden", "Only this mechanic or an admin can update availability")
+    if own_listing and m.assessment_status == "suspended":  # US-27, M3; admins still can
+        raise ApiError(409, "listing_paused", "Your listing is paused")
     repository.set_availability(db, m, body.status, now, user.id)
     db.commit()
     return _availability(body.status, now, body.status)
+
+
+def my_listing(db: Session, m: Mechanic, *, now: datetime) -> MyListingOut:
+    """M1-M3 (#194): the mechanic's own view, including why it is paused (US-27)."""
+    labels = _labels(db)
+    status, reported_at = matching.effective_availability(_listing(m), now)
+    paused = m.assessment_status == "suspended"
+    return MyListingOut(
+        id=m.id,
+        name=m.name,
+        neighbourhood=m.neighbourhood,
+        service_radius_km=m.service_radius_km,
+        services=[
+            MyServiceOut(
+                category=s.category_id,
+                label=labels.get(s.category_id, s.category_id),
+                verification=s.verification,
+            )
+            for s in sorted(m.services, key=lambda s: labels.get(s.category_id, s.category_id))
+        ],
+        availability=_availability(status, reported_at, m.availability_status),
+        published=m.published,
+        paused=paused,
+        paused_reason=m.suspension_reason if paused else None,
+        is_demo=m.is_demo,
+    )
 
 
 # --- Admin (#108; US-12, US-14) ---------------------------------------------------------

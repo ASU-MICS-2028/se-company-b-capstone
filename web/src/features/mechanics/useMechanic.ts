@@ -6,7 +6,7 @@ import { useAuth } from '../auth/authContext'
 
 export type MechanicState =
   | { kind: 'loading' }
-  | { kind: 'error'; message: string; notFound: boolean }
+  | { kind: 'error'; error: unknown; notFound: boolean } // text is chosen when shown
   | { kind: 'ready'; mechanic: AdminMechanic }
 
 /** Loads one listing. `replace` swaps in the listing a save returned, without a reload. */
@@ -28,7 +28,7 @@ export function useMechanic(id: string) {
           key: requestKey,
           state: {
             kind: 'error',
-            message: err instanceof ApiError ? err.message : 'Could not load this listing.',
+            error: err,
             notFound: err instanceof ApiError && err.status === 404,
           },
         }),

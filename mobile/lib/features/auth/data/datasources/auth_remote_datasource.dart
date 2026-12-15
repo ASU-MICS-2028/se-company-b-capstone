@@ -75,7 +75,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     throw const ApiException(
       statusCode: 500,
       code: 'invalid_response',
-      message: 'Unexpected response from server',
+      message: 'Unexpected response from server', // l10n-ignore
     );
   }
 }

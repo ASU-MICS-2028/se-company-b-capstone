@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/error/failures.dart';
+
 import '../../domain/entities/mechanic_profile.dart';
 
 sealed class MechanicProfileState extends Equatable {
@@ -30,10 +32,10 @@ final class MechanicProfileNotAvailable extends MechanicProfileState {
 
 /// Network or server trouble. Retryable.
 final class MechanicProfileError extends MechanicProfileState {
-  const MechanicProfileError(this.message);
+  const MechanicProfileError(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

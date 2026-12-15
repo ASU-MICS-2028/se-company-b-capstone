@@ -5,6 +5,11 @@ import '../../../../core/result/result.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../service_logs/domain/entities/service_log_inputs.dart';
 import '../../../service_logs/domain/validators/service_log_validator.dart';
+import '../../../../l10n/formatters.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../core/validation/odometer_input_error.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// Result returned when [UpdateOdometerSheet] successfully saves a reading.
 class UpdateOdometerResult {
@@ -64,7 +69,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
     final raw = _controller.text.trim();
     if (raw.isEmpty) {
       setState(() {
-        _fieldError = 'Enter your current odometer reading.';
+        _fieldError = context.l10n.odometerEnterCurrent;
         _shakeTrigger++;
       });
       return;
@@ -73,8 +78,11 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
     final parsed = ServiceLogValidator.parseOptionalOdometer(raw);
     if (parsed.error != null || parsed.value == null) {
       setState(() {
-        _fieldError =
-            parsed.error ?? 'Enter a whole number in kilometres.';
+        _fieldError = odometerErrorText(
+          context.l10n,
+          parsed.error ?? OdometerInputError.notWholeNumber,
+          serviceLog: true,
+        );
         _shakeTrigger++;
       });
       return;
@@ -115,7 +123,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
       case Err(:final failure):
         setState(() {
           _saving = false;
-          _fieldError = failure.message;
+          _fieldError = failureMessage(context.l10n, failure);
           _shakeTrigger++;
         });
     }
@@ -127,15 +135,21 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: c.surface,
-        title: Text('Where to find your odometer', style: AppTypography.h2(c.ink)),
+        title: Text(
+          context.l10n.odometerWhereToFind,
+          style: AppTypography.h2(c.ink),
+        ),
         content: Text(
-          'Look at the total kilometres on your dashboard behind the steering wheel — usually marked ODO (not Trip A or Trip B). Enter the whole number without decimals.',
+          context.l10n.odometerWhereToFindBody,
           style: AppTypography.small(c.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Got it', style: AppTypography.label(c.accent)),
+            child: Text(
+              context.l10n.commonGotIt,
+              style: AppTypography.label(c.accent),
+            ),
           ),
         ],
       ),
@@ -153,13 +167,18 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
     if (_fieldError != null) {
       helper = _fieldError!;
     } else if (widget.latestOdometerKm != null) {
-      final datePart = widget.latestOdometerDate != null
-          ? ' on ${ServiceLogValidator.formatDisplayDate(widget.latestOdometerDate!)}'
-          : '';
-      helper =
-          'Last reading: ${ServiceLogValidator.formatKm(widget.latestOdometerKm!)} km$datePart';
+      final km = ServiceLogValidator.formatKm(widget.latestOdometerKm!);
+      helper = widget.latestOdometerDate != null
+          ? context.l10n.odometerLastReadingOn(
+              km,
+              formatDisplayDate(
+                Localizations.localeOf(context),
+                widget.latestOdometerDate!,
+              ),
+            )
+          : context.l10n.odometerLastReading(km);
     } else {
-      helper = 'Enter the total kilometres shown on your dashboard.';
+      helper = context.l10n.odometerEnterTotal;
     }
 
     final enteredKm = ServiceLogValidator.parseOptionalOdometer(
@@ -198,11 +217,14 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Update odometer',
+              context.l10n.remindersUpdateOdometer,
               style: AppTypography.label(c.ink).copyWith(fontSize: 18),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text('Reading today (km)', style: AppTypography.label(c.ink)),
+            Text(
+              context.l10n.odometerReadingToday,
+              style: AppTypography.label(c.ink),
+            ),
             const SizedBox(height: 6),
             TextField(
               key: const Key('update_odometer_input'),
@@ -221,7 +243,7 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
                 }
               },
               decoration: InputDecoration(
-                hintText: 'e.g. 53 400',
+                hintText: context.l10n.commonOdometerHint,
                 hintStyle: AppTypography.body(c.muted),
                 filled: true,
                 fillColor: c.surface,
@@ -270,24 +292,29 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _confirmationMessage ??
+                      (context.l10n.localeName == 'en'
+                              ? _confirmationMessage
+                              : null) ??
                           (_confirmationReason ==
                                   OdometerConfirmationReason.unusualJump
-                              ? 'This mileage is much higher than your previous reading. Is it correct?'
-                              : 'This mileage is lower than your previous reading. Is it correct?'),
+                              ? context.l10n.odometerMuchHigher
+                              : context.l10n.odometerLower),
                       style: AppTypography.small(c.ink),
                     ),
                     if (_confirmationLatestKm != null) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Last reading: ${ServiceLogValidator.formatKm(_confirmationLatestKm!)} km',
+                        context.l10n.odometerLastReading(
+                          ServiceLogValidator.formatKm(_confirmationLatestKm!),
+                        ),
                         style: AppTypography.caption(c.muted),
                       ),
                     ],
                     const SizedBox(height: 10),
                     AppButton(
-                      label:
-                          'Yes, ${ServiceLogValidator.formatKm(enteredKm)} km is right',
+                      label: context.l10n.odometerYesRight(
+                        ServiceLogValidator.formatKm(enteredKm),
+                      ),
                       variant: AppButtonVariant.secondary,
                       isLoading: _saving,
                       onPressed: () => _submit(
@@ -308,14 +335,14 @@ class _UpdateOdometerSheetState extends State<UpdateOdometerSheet> {
               child: TextButton(
                 onPressed: _showWhereToFindHelp,
                 child: Text(
-                  'Where do I find this?',
+                  context.l10n.addWhereFind,
                   style: AppTypography.label(c.accent),
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppButton(
-              label: 'Save reading',
+              label: context.l10n.odometerSaveReading,
               isLoading: _saving,
               shakeTrigger: _shakeTrigger,
               onPressed: () => _submit(),

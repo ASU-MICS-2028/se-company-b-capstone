@@ -3,8 +3,10 @@ import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/widgets/app_tag.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/availability.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/geo_point.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_query.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_results.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/get_current_location.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/search_mechanics.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
@@ -17,10 +19,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../fixtures.dart';
+import '../../../helpers/localized_material_app.dart';
+import '../../../helpers/phone_size.dart';
 
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
 class _MockSearchMechanics extends Mock implements SearchMechanics {}
+
+class _MockGetCurrentLocation extends Mock implements GetCurrentLocation {}
 
 const query = SearchQuery(serviceId: 'brake_service', neighbourhood: 'Osu');
 
@@ -45,7 +51,7 @@ void main() {
     Future<List<(SearchQuery, String)>> pumpPage(WidgetTester tester) async {
       final searches = <(SearchQuery, String)>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) =>
@@ -138,7 +144,7 @@ void main() {
       );
       final searches = <SearchQuery>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) =>
@@ -181,9 +187,13 @@ void main() {
 
     setUp(() => searchMechanics = _MockSearchMechanics());
 
-    Future<void> pumpResults(WidgetTester tester) async {
+    Future<void> pumpResults(
+      WidgetTester tester, {
+      Locale locale = const Locale('en'),
+    }) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
+          locale: locale,
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(
@@ -274,6 +284,42 @@ void main() {
         );
       },
     );
+
+    testWidgets('reads in French: headings, distances and availability', (
+      tester,
+    ) async {
+      usePhoneSize(tester);
+      final now = DateTime.now();
+      when(() => searchMechanics(any())).thenAnswer(
+        (_) async => Success(
+          SearchResults(
+            radiusKm: 10,
+            assessed: [
+              match(reportedAt: now.subtract(const Duration(hours: 2))),
+              match(
+                id: 'M02',
+                name: 'DEMO - Labone Brake & Tyre',
+                neighbourhood: 'Labone',
+                distanceKm: 1.7,
+                status: AvailabilityStatus.busy,
+                reportedAt: now.subtract(const Duration(hours: 3)),
+              ),
+            ],
+            notAssessed: const [],
+          ),
+        ),
+      );
+
+      await pumpResults(tester, locale: const Locale('fr'));
+
+      expect(find.text('Près de Osu · dans un rayon de 10 km'), findsOneWidget);
+      expect(find.text('MEILLEUR CHOIX'), findsOneWidget);
+      expect(find.text('Disponible · signalé il y a 2 h'), findsOneWidget);
+      expect(find.text('AUTRES OPTIONS'), findsOneWidget);
+      expect(find.text('Labone · environ 1,7 km'), findsOneWidget);
+      expect(find.text('Occupé · signalé il y a 3 h'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('F4: offers the next radius and searches wider', (
       tester,
@@ -512,7 +558,7 @@ void main() {
       );
       final opened = <String>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(
@@ -536,6 +582,140 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Contact Kojo Auto Works'), findsOneWidget);
       expect(opened, ['M02'], reason: 'contact does not open the profile');
+    });
+  });
+
+  group('F2 · Use my location', () {
+    late _MockGetCurrentLocation getCurrentLocation;
+    late List<(SearchQuery, String)> searches;
+
+    Future<void> pumpAndChooseBrakes(WidgetTester tester) async {
+      final getSearchOptions = _MockGetSearchOptions();
+      when(() => getSearchOptions()).thenAnswer(
+        (_) async => const Success(
+          SearchOptions(services: [brakes], neighbourhoods: ['Osu']),
+        ),
+      );
+      getCurrentLocation = _MockGetCurrentLocation();
+      searches = [];
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          theme: AppTheme.light(),
+          home: BlocProvider(
+            create: (_) => FindMechanicCubit(
+              getSearchOptions: getSearchOptions,
+              getCurrentLocation: getCurrentLocation,
+            )..load(),
+            child: FindMechanicPage(
+              onSearch: (q, label) => searches.add((q, label)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('service-picker')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Brake service'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks first; "Not now" never touches location', (tester) async {
+      await pumpAndChooseBrakes(tester);
+
+      await tester.tap(find.text('Use my location instead'));
+      await tester.pumpAndSettle();
+      expect(find.text('Use your location for this search?'), findsOneWidget);
+      expect(
+        find.text('Used once for this search. Never saved or shared.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      verifyNever(() => getCurrentLocation());
+      expect(searches, isEmpty);
+    });
+
+    testWidgets('"Use my location" searches from the position', (tester) async {
+      await pumpAndChooseBrakes(tester);
+      when(
+        () => getCurrentLocation(),
+      ).thenAnswer((_) async => const Success(GeoPoint(5.556, -0.182)));
+
+      await tester.tap(find.text('Use my location instead'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use my location'));
+      await tester.pumpAndSettle();
+
+      expect(searches, [
+        (
+          const SearchQuery(
+            serviceId: 'brake_service',
+            neighbourhood: '',
+            location: GeoPoint(5.556, -0.182),
+          ),
+          'Brake service',
+        ),
+      ]);
+    });
+
+    testWidgets('a refusal is explained, with typing as the way on', (
+      tester,
+    ) async {
+      await pumpAndChooseBrakes(tester);
+      when(() => getCurrentLocation()).thenAnswer(
+        (_) async => const Err(
+          LocationFailure(
+            "Nkenten can't use your location. Type your neighbourhood instead.",
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Use my location instead'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use my location'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          "Nkenten can't use your location. Type your neighbourhood instead.",
+        ),
+        findsOneWidget,
+      );
+      expect(searches, isEmpty);
+    });
+
+    testWidgets('results from a location say "Near you"', (tester) async {
+      final searchMechanics = _MockSearchMechanics();
+      const nearMe = SearchQuery(
+        serviceId: 'brake_service',
+        neighbourhood: '',
+        location: GeoPoint(5.556, -0.182),
+      );
+      when(() => searchMechanics(any())).thenAnswer(
+        (_) async => Success(
+          SearchResults(
+            radiusKm: 10,
+            assessed: [match()],
+            notAssessed: const [],
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          theme: AppTheme.light(),
+          home: BlocProvider(
+            create: (_) => SearchResultsCubit(
+              searchMechanics: searchMechanics,
+              query: nearMe,
+            )..search(nearMe),
+            child: const SearchResultsPage(serviceLabel: 'Brake service'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Near you · within 10 km'), findsOneWidget);
     });
   });
 }

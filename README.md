@@ -78,6 +78,7 @@ Branching (`main` ← `staging` ← `dev` ← `feat/<issue>-...`), conventional 
 | [Mechanic matching spec](docs/rules/02-mechanic-matching-spec.md) | ✅ Sprint 1 |
 | [Test plan outline](docs/test/03-test-plan-outline.md) | ✅ Sprint 1 |
 | [Availability and reliability formulas](docs/test/05-availability-reliability.md) | ✅ Sprint 1 |
+| [Availability run results, 10–13 Dec (NFR-09)](docs/test/09-availability-results.md) | ✅ Met |
 | [Risk register v1](docs/risk/04-risk-register-v1.md) ([CSV](docs/risk/risk-register-v1.csv)) | ✅ Sprint 1 |
 | [Seed data: vehicles, rules, mechanics](data/seed/) | ✅ Sprint 1 |
 | [Source material](docs/source/) | Brief and proposal |

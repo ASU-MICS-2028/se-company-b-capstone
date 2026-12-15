@@ -14,6 +14,9 @@ import '../../features/auth/presentation/pages/account_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
+import '../../features/mechanic_app/presentation/cubit/my_listing_cubit.dart';
+import '../../features/mechanic_app/presentation/pages/my_listing_page.dart';
+import '../../features/mechanics/domain/entities/geo_point.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
 import '../../features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
@@ -63,6 +66,13 @@ class AppRoutes {
   static const String account = '/account';
   static const String reminders = '/reminders';
 
+  /// The mechanic's screens (#194, Figma sheet M). Everything under
+  /// [mechanicHome] is for the `mechanic` role only.
+  static const String mechanicHome = '/mechanic';
+
+  /// M1–M3 · My listing: where a mechanic lands after log-in.
+  static const String myListing = '/mechanic/listing';
+
   static String logServicePath(int vehicleId) =>
       '/vehicles/$vehicleId/log-service';
 
@@ -89,6 +99,7 @@ class AppRouter {
     SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
     MechanicProfileCubit Function(String mechanicId)?
     mechanicProfileCubitFactory,
+    MyListingCubit Function()? myListingCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -107,9 +118,7 @@ class AppRouter {
             : _fallbackServiceHistoryCubit();
     final RemindersCubit Function()? createRemindersCubit =
         remindersCubitFactory ??
-        (sl.isRegistered<RemindersCubit>()
-            ? () => sl<RemindersCubit>()
-            : null);
+        (sl.isRegistered<RemindersCubit>() ? () => sl<RemindersCubit>() : null);
     final createFindMechanicCubit =
         findMechanicCubitFactory ?? () => sl<FindMechanicCubit>();
     final createSearchResultsCubit =
@@ -118,6 +127,8 @@ class AppRouter {
     final createMechanicProfileCubit =
         mechanicProfileCubitFactory ??
         (id) => sl<MechanicProfileCubit>(param1: id);
+    final createMyListingCubit =
+        myListingCubitFactory ?? () => sl<MyListingCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -137,6 +148,17 @@ class AppRouter {
           return isPublicAuthRoute ? null : AppRoutes.auth;
         }
 
+        // One log-in screen for everyone; the role decides where it lands
+        // (Figma note "Log-in routing"). Mechanics only see sheet M, and
+        // drivers never see it.
+        final inMechanicApp =
+            location == AppRoutes.mechanicHome ||
+            location.startsWith('${AppRoutes.mechanicHome}/');
+        if (session.isMechanic) {
+          return inMechanicApp ? null : AppRoutes.myListing;
+        }
+        if (inMechanicApp) return AppRoutes.garage;
+
         if (session.justRegistered) {
           return location == AppRoutes.accountCreated
               ? null
@@ -150,6 +172,22 @@ class AppRouter {
         return null;
       },
       routes: [
+        GoRoute(
+          path: AppRoutes.mechanicHome,
+          redirect: (context, state) =>
+              state.matchedLocation == AppRoutes.mechanicHome
+              ? AppRoutes.myListing
+              : null,
+          routes: [
+            GoRoute(
+              path: 'listing',
+              builder: (context, state) => BlocProvider<MyListingCubit>(
+                create: (_) => createMyListingCubit()..load(),
+                child: MyListingPage(onLogOut: sessionCubit.signedOut),
+              ),
+            ),
+          ],
+        ),
         GoRoute(
           path: AppRoutes.auth,
           builder: (context, state) => const WelcomePage(),
@@ -210,8 +248,9 @@ class AppRouter {
                 ? state.extra! as RemindersRouteArgs
                 : const RemindersRouteArgs(vehicleTitle: '');
             return BlocProvider<RemindersCubit>(
-              create: (_) => (createRemindersCubit ?? () => sl<RemindersCubit>())()
-                ..loadReminders(id, isMinderVehicle: args.isMinderVehicle),
+              create: (_) =>
+                  (createRemindersCubit ?? () => sl<RemindersCubit>())()
+                    ..loadReminders(id, isMinderVehicle: args.isMinderVehicle),
               child: RemindersPage(vehicleId: id, args: args),
             );
           },
@@ -265,22 +304,39 @@ class AppRouter {
                           queryParameters: {
                             'service': query.serviceId,
                             'label': serviceLabel,
-                            'neighbourhood': query.neighbourhood,
+                            // US-09: coordinates travel in `extra`, never
+                            // in the route URL.
+                            if (query.location == null)
+                              'neighbourhood': query.neighbourhood
+                            else
+                              'near': 'me',
                             'radius': '${query.radiusKm}',
                           },
                         ).toString(),
+                        extra: query.location,
                       ),
                     ),
                   ),
                   routes: [
                     GoRoute(
                       path: 'results',
+                      // A "near me" link without a position (e.g. restored
+                      // after the app was killed) starts again at F1.
+                      redirect: (context, state) =>
+                          state.uri.queryParameters['near'] == 'me' &&
+                              state.extra is! GeoPoint
+                          ? AppRoutes.mechanics
+                          : null,
                       builder: (context, state) {
                         final params = state.uri.queryParameters;
+                        final location = state.extra is GeoPoint
+                            ? state.extra! as GeoPoint
+                            : null;
                         final query = SearchQuery(
                           serviceId: params['service'] ?? '',
                           neighbourhood: params['neighbourhood'] ?? '',
                           radiusKm: int.tryParse(params['radius'] ?? '') ?? 10,
+                          location: location,
                         );
                         return BlocProvider<SearchResultsCubit>(
                           create: (_) =>

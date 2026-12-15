@@ -11,10 +11,16 @@ import 'package:autocare_mobile/features/reminders/presentation/pages/reminders_
 import 'package:autocare_mobile/features/service_logs/domain/entities/odometer_reading_entity.dart';
 import 'package:autocare_mobile/features/service_logs/domain/entities/service_log_inputs.dart';
 import 'package:autocare_mobile/features/service_logs/domain/repositories/service_logs_repository.dart';
+import 'package:autocare_mobile/core/comfort/app_language.dart';
+import 'package:autocare_mobile/core/comfort/comfort_cubit.dart';
+import 'package:autocare_mobile/core/comfort/comfort_state.dart';
+import 'package:autocare_mobile/core/comfort/comfort_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/localized_material_app.dart';
+import '../../../../helpers/phone_size.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   String? _token = 'test-token';
@@ -53,6 +59,7 @@ void main() {
   Widget buildDirectRemindersPage({
     required int vehicleId,
     required RemindersRouteArgs args,
+    ComfortCubit? comfortCubit,
   }) {
     final cubit = RemindersCubit(
       remindersRepo,
@@ -62,6 +69,7 @@ void main() {
 
     return AutoCareApp(
       sessionCubit: sessionCubit,
+      comfortCubit: comfortCubit,
       router: AppRouter.create(
         sessionCubit: sessionCubit,
         requireAuth: false,
@@ -205,7 +213,9 @@ void main() {
       );
 
       // Open E5 Snooze sheet and snooze for 1 week -> E5d banner appears.
-      await tester.ensureVisible(find.byKey(const Key('reminder_snooze_button')));
+      await tester.ensureVisible(
+        find.byKey(const Key('reminder_snooze_button')),
+      );
       await tester.tap(find.byKey(const Key('reminder_snooze_button')));
       await tester.pumpAndSettle();
 
@@ -377,9 +387,9 @@ void main() {
           ),
         ),
       );
-      when(() => remindersRepo.listMinderPrompts(30)).thenAnswer(
-        (_) async => const Success<List<MinderPromptEntity>>([]),
-      );
+      when(
+        () => remindersRepo.listMinderPrompts(30),
+      ).thenAnswer((_) async => const Success<List<MinderPromptEntity>>([]));
       when(
         () => remindersRepo.reportMinderPrompt(vehicleId: 30, code: '7'),
       ).thenAnswer(
@@ -399,7 +409,7 @@ void main() {
       )..loadReminders(30, isMinderVehicle: true);
 
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider<RemindersCubit>.value(
             value: crvCubit,
@@ -445,4 +455,65 @@ void main() {
       await crvCubit.close();
     },
   );
+
+  testWidgets('the reminders list reads in French with larger text', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final overdue = ReminderEntity(
+      ruleId: 'R02',
+      serviceKey: 'tyre_rotation',
+      label: 'Rotate tyres',
+      state: ReminderStateKind.overdue,
+      stateLabel: 'Overdue',
+      trigger: ReminderTriggerKind.distance,
+      explanation: 'Due now by distance.',
+    );
+    final approaching = ReminderEntity(
+      ruleId: 'R01',
+      serviceKey: 'engine_oil_and_filter',
+      label: 'Engine oil and filter',
+      state: ReminderStateKind.approaching,
+      stateLabel: 'Approaching',
+      trigger: ReminderTriggerKind.time,
+      dueDate: DateTime(2027, 6, 1),
+      explanation: '',
+    );
+    when(() => remindersRepo.getVehicleReminders(10)).thenAnswer(
+      (_) async => Success(
+        VehicleRemindersEntity(
+          vehicleId: 10,
+          evaluatedOn: DateTime(2026, 12, 7),
+          schedule: VehicleScheduleStatus.supported,
+          reminders: [overdue, approaching],
+        ),
+      ),
+    );
+    final frenchComfort = ComfortCubit(
+      InMemoryComfortStorage(
+        const ComfortState(language: AppLanguage.french, largerText: true),
+      ),
+    );
+    addTearDown(frenchComfort.close);
+    await frenchComfort.load();
+
+    await tester.pumpWidget(
+      buildDirectRemindersPage(
+        vehicleId: 10,
+        args: const RemindersRouteArgs(vehicleTitle: 'Toyota Corolla 2025'),
+        comfortCubit: frenchComfort,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 chose à faire'), findsOneWidget);
+    expect(find.text('Permutation des pneus'), findsOneWidget);
+    expect(find.text('Huile moteur et filtre'), findsOneWidget);
+    expect(
+      find.text('Bientôt dû · à faire avant le 1 juin 2027'),
+      findsOneWidget,
+    );
+    expect(find.text('Rotate tyres'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

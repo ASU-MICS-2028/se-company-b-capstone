@@ -13,6 +13,7 @@ import '../../core/sync/sync_cubit.dart';
 import '../../core/sync/sync_queue_service.dart';
 import '../../features/auth/di.dart';
 import '../../features/health/di.dart';
+import '../../features/mechanic_app/di.dart';
 import '../../features/mechanics/di.dart';
 import '../../features/reminders/di.dart';
 import '../../features/service_logs/di.dart';
@@ -47,9 +48,7 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
       networkInfo: sl<NetworkInfo>(),
     ),
   );
-  sl.registerLazySingleton<SyncCubit>(
-    () => SyncCubit(sl<SyncQueueService>()),
-  );
+  sl.registerLazySingleton<SyncCubit>(() => SyncCubit(sl<SyncQueueService>()));
   sl.registerLazySingleton<ApiClient>(
     () => ApiClient(
       client: sl<http.Client>(),
@@ -66,4 +65,5 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
   registerRemindersFeature(sl);
   registerHealthFeature(sl);
   registerMechanicsFeature(sl);
+  registerMechanicAppFeature(sl);
 }
