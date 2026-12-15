@@ -12,7 +12,9 @@ sealed class Failure extends Equatable {
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure([super.message = 'Unable to reach the server']);
+  const NetworkFailure([
+    super.message = 'Unable to reach the server',
+  ]); // l10n-ignore: shown via failureMessage
 }
 
 class ServerFailure extends Failure {
@@ -39,4 +41,9 @@ class ValidationFailure extends Failure {
 
 class CacheFailure extends Failure {
   const CacheFailure(super.message);
+}
+
+/// The phone's location could not be used: off, denied, or not found in time.
+class LocationFailure extends Failure {
+  const LocationFailure(super.message, {super.code});
 }

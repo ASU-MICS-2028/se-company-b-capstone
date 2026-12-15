@@ -11,6 +11,10 @@ import '../../../service_logs/presentation/pages/log_service_page.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../cubit/reminders_cubit.dart';
 import '../widgets/snooze_reminder_sheet.dart';
+import '../../../../l10n/formatters.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/failure_messages.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Maps a [ReminderStateKind] to the shared accessible [ReminderStatus] chip token.
 ReminderStatus toChipStatus(ReminderStateKind kind) {
@@ -69,6 +73,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
   Future<void> _openSnoozeSheet() async {
     if (!_reminder.canSnooze) return;
     final cubit = context.read<RemindersCubit>();
+    final l10n = context.l10n;
     final until = await showModalBottomSheet<DateTime>(
       context: context,
       isScrollControlled: true,
@@ -88,7 +93,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
               }
               return null;
             case Err(:final failure):
-              return failure.message;
+              return failureMessage(l10n, failure);
           }
         },
       ),
@@ -97,7 +102,9 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     if (until != null && mounted) {
       showAppSnackbar(
         context,
-        'Snoozed until ${ServiceLogValidator.formatShortDate(until)}.',
+        context.l10n.reminderSnoozedUntil(
+          formatShortDate(Localizations.localeOf(context), until),
+        ),
       );
     }
   }
@@ -127,7 +134,9 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
   String _dueSummaryLine() {
     final parts = <String>[];
     if (_reminder.dueDate != null) {
-      parts.add(ServiceLogValidator.formatDisplayDate(_reminder.dueDate!));
+      parts.add(
+        formatDisplayDate(Localizations.localeOf(context), _reminder.dueDate!),
+      );
     }
     if (_reminder.dueOdometerKm != null) {
       parts.add('${ServiceLogValidator.formatKm(_reminder.dueOdometerKm!)} km');
@@ -137,18 +146,20 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
         return _reminder.explanation;
       }
       if (parts.isNotEmpty) {
-        return 'Due now (${parts.join(' or ')}).';
+        return context.l10n.reminderDueNowParts(
+          parts.join(context.l10n.commonOr),
+        );
       }
       return _reminder.explanation.isNotEmpty
           ? _reminder.explanation
-          : 'Due now.';
+          : context.l10n.reminderDueNow;
     }
     if (parts.isNotEmpty) {
-      return 'Due by ${parts.join(' or ')}.';
+      return context.l10n.reminderDueBy(parts.join(context.l10n.commonOr));
     }
     return _reminder.explanation.isNotEmpty
         ? _reminder.explanation
-        : _reminder.stateLabel;
+        : reminderStateText(context.l10n, _reminder);
   }
 
   @override
@@ -162,13 +173,19 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     switch (_reminder.state) {
       case ReminderStateKind.overdue:
         ringColor = c.overdue;
-        centerText = ratio != null ? '${(ratio * 100).round()}%' : '!!';
+        centerText = ratio != null
+            ? context.l10n.commonPercent((ratio * 100).round())
+            : '!!';
       case ReminderStateKind.approaching:
         ringColor = c.accent;
-        centerText = ratio != null ? '${(ratio * 100).round()}%' : '!';
+        centerText = ratio != null
+            ? context.l10n.commonPercent((ratio * 100).round())
+            : '!';
       case ReminderStateKind.ok:
         ringColor = c.ok;
-        centerText = ratio != null ? '${(ratio * 100).round()}%' : '✓';
+        centerText = ratio != null
+            ? context.l10n.commonPercent((ratio * 100).round())
+            : '✓';
       case ReminderStateKind.unknown:
         ringColor = c.line;
         centerText = '?';
@@ -199,7 +216,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                         children: [
                           Semantics(
                             button: true,
-                            label: 'Back',
+                            label: context.l10n.commonBack,
                             child: Container(
                               width: 44,
                               height: 44,
@@ -229,7 +246,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  _reminder.label,
+                                  reminderLabel(context.l10n, _reminder),
                                   style: AppTypography.label(c.ink),
                                 ),
                                 if (widget.vehicleTitle.isNotEmpty)
@@ -266,7 +283,12 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Snoozed until ${ServiceLogValidator.formatShortDate(_reminder.snoozedUntil!)}. Back sooner if overdue.',
+                                  context.l10n.reminderSnoozedBanner(
+                                    formatShortDate(
+                                      Localizations.localeOf(context),
+                                      _reminder.snoozedUntil!,
+                                    ),
+                                  ),
                                   style: AppTypography.small(c.ink),
                                 ),
                               ),
@@ -320,7 +342,10 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                                 children: [
                                   AppStatusChip(
                                     status: chipStatus,
-                                    labelOverride: _reminder.stateLabel,
+                                    labelOverride: reminderStateText(
+                                      context.l10n,
+                                      _reminder,
+                                    ),
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
@@ -334,7 +359,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      // Expandable "Why is this due?" card (E2 / E2w)
+                      // Expandable context.l10n.reminderWhyDue card (E2 / E2w)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
@@ -364,7 +389,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        'Why is this due?',
+                                        context.l10n.reminderWhyDue,
                                         style: AppTypography.label(c.ink),
                                       ),
                                     ),
@@ -384,7 +409,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                               Text(
                                 _reminder.explanation.isNotEmpty
                                     ? _reminder.explanation
-                                    : 'Calculated from your verified maintenance schedule and logged service history.',
+                                    : context.l10n.reminderCalculatedFrom,
                                 style: AppTypography.small(c.ink),
                               ),
                               if (_reminder.intervalKm != null ||
@@ -405,7 +430,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                               for (final source in _reminder.sources) ...[
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Source: ${source.title}',
+                                  context.l10n.reminderSource(source.title),
                                   style: AppTypography.caption(c.muted),
                                 ),
                               ],
@@ -415,10 +440,10 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       const Spacer(),
-                      // Only show "Find a mechanic" when `search_service` is non-null!
+                      // Only show context.l10n.findAMechanic when `search_service` is non-null!
                       if (_reminder.hasMechanicSearch) ...[
                         AppButton(
-                          label: 'Find a mechanic',
+                          label: context.l10n.findAMechanic,
                           onPressed: () {
                             HapticFeedback.lightImpact();
                             context.go(AppRoutes.mechanics);
@@ -432,7 +457,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                           TextButton(
                             onPressed: _markAsDone,
                             child: Text(
-                              'Mark as done',
+                              context.l10n.reminderMarkDone,
                               style: AppTypography.label(c.accent),
                             ),
                           ),
@@ -447,8 +472,8 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                                     : null,
                                 child: Text(
                                   _reminder.isSnoozed
-                                      ? 'Change snooze'
-                                      : 'Snooze',
+                                      ? context.l10n.reminderChangeSnooze
+                                      : context.l10n.reminderSnooze,
                                   style: AppTypography.label(c.accent),
                                 ),
                               ),
@@ -459,7 +484,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                       if (_reminder.isOverdue) ...[
                         const SizedBox(height: 4),
                         Text(
-                          "Overdue reminders can't be snoozed. Find a mechanic, or mark it done if it's been done.",
+                          context.l10n.reminderCannotSnoozeHelp,
                           textAlign: TextAlign.center,
                           style: AppTypography.caption(c.muted),
                         ),
@@ -478,19 +503,27 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
   String _thresholdSummary() {
     final parts = <String>[
       if (_reminder.intervalKm != null)
-        'every ${ServiceLogValidator.formatKm(_reminder.intervalKm!)} km',
+        context.l10n.reminderEveryKm(
+          ServiceLogValidator.formatKm(_reminder.intervalKm!),
+        ),
       if (_reminder.intervalMonths != null)
-        'every ${_reminder.intervalMonths} months',
+        context.l10n.reminderEveryMonths(_reminder.intervalMonths!),
     ];
-    return 'Schedule: ${parts.join(' or ')}.';
+    return context.l10n.reminderSchedule(parts.join(context.l10n.commonOr));
   }
 
   String _lastServiceSummary() {
     final last = _reminder.lastService!;
-    final date = ServiceLogValidator.formatDisplayDate(last.serviceDate);
+    final date = formatDisplayDate(
+      Localizations.localeOf(context),
+      last.serviceDate,
+    );
     if (last.odometerKm != null) {
-      return 'Last service: $date at ${ServiceLogValidator.formatKm(last.odometerKm!)} km.';
+      return context.l10n.reminderLastServiceAt(
+        date,
+        ServiceLogValidator.formatKm(last.odometerKm!),
+      );
     }
-    return 'Last service: $date.';
+    return context.l10n.reminderLastService(date);
   }
 }

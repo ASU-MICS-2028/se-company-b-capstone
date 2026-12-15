@@ -14,11 +14,12 @@ from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from sqlalchemy import Engine, create_engine, delete
+from sqlalchemy import Engine, create_engine, delete, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.db import create_all
+from app.modules.job_requests.models import JobRequest
 from app.modules.mechanics.models import Mechanic, MechanicService, Neighbourhood, ServiceCategory
 from app.modules.reminders.models import RULE_CONDITIONS, ReminderRule, RuleApplicability, Source
 from app.modules.vehicles.models import VehicleModel
@@ -32,6 +33,13 @@ class SeedError(Exception):
     def __init__(self, problems: list[str]):
         super().__init__("\n".join(problems))
         self.problems = problems
+
+
+# (title, vehicle, note, driver first name) for each demo listing's job requests (#194).
+DEMO_REQUESTS = [
+    ("Car won't start", "Toyota Camry 2019", "Battery light came on this morning.", "Kwame"),
+    ("Flat tyre", "Toyota Corolla 2025", "Rear left tyre, parked by the main road.", "Ama"),
+]
 
 
 def exact_km(rule: dict) -> Decimal | None:
@@ -197,6 +205,29 @@ def load(seed_dir: Path = DEFAULT_DIR, engine: Engine | None = None, demo: bool 
                     for x in m["services"]
                 ]
             counts.update(mechanics=len(mechanics["mechanics"]))
+            s.flush()
+            # Demo job requests for the mechanic app (#194, D-007: no phone numbers). Only for
+            # listings with none yet, so a reboot never undoes a demo accept or decline.
+            has = set(s.scalars(select(JobRequest.mechanic_id)))
+            added = 0
+            for m in mechanics["mechanics"]:
+                if m["id"] in has:
+                    continue
+                for title, vehicle, note, driver in DEMO_REQUESTS:
+                    s.add(
+                        JobRequest(
+                            mechanic_id=m["id"],
+                            source="nkenten",
+                            title=title,
+                            neighbourhood=m["neighbourhood"],
+                            vehicle=vehicle,
+                            note=note,
+                            driver_name=driver,
+                            is_demo=True,
+                        )
+                    )
+                    added += 1
+            counts.update(demo_job_requests=added)
     return counts
 
 

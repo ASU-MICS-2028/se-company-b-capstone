@@ -1,3 +1,4 @@
+import 'package:autocare_mobile/core/comfort/app_language.dart';
 import 'package:autocare_mobile/core/comfort/comfort_cubit.dart';
 import 'package:autocare_mobile/core/comfort/comfort_state.dart';
 import 'package:autocare_mobile/core/comfort/comfort_storage.dart';
@@ -21,9 +22,7 @@ void main() {
       return ComfortCubit(storage);
     },
     act: (cubit) => cubit.load(),
-    expect: () => const [
-      ComfortState(largerText: true, darkMode: true),
-    ],
+    expect: () => const [ComfortState(largerText: true, darkMode: true)],
   );
 
   blocTest<ComfortCubit, ComfortState>(
@@ -61,6 +60,16 @@ void main() {
       expect(persisted.highContrast, isTrue);
       expect(persisted.readAloud, isTrue);
       expect(persisted.reduceMotion, isTrue);
+    },
+  );
+
+  blocTest<ComfortCubit, ComfortState>(
+    'setLanguage updates state and persists the choice',
+    build: () => ComfortCubit(storage),
+    act: (cubit) => cubit.setLanguage(AppLanguage.french),
+    expect: () => const [ComfortState(language: AppLanguage.french)],
+    verify: (_) async {
+      expect((await storage.read()).language, AppLanguage.french);
     },
   );
 }

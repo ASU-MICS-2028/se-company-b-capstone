@@ -8,14 +8,23 @@ import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
+import 'package:autocare_mobile/features/mechanic_app/domain/repositories/my_listing_repository.dart';
+import 'package:autocare_mobile/features/mechanic_app/presentation/cubit/my_listing_cubit.dart';
+import 'package:autocare_mobile/features/mechanic_app/presentation/pages/my_listing_page.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/get_mechanic_profile.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
+import 'package:autocare_mobile/features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../features/mechanic_app/fixtures.dart';
+import '../../features/mechanics/fixtures.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? _token;
@@ -36,6 +45,10 @@ class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
 
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
+class _MockGetMechanicProfile extends Mock implements GetMechanicProfile {}
+
+class _MockMyListingRepository extends Mock implements MyListingRepository {}
+
 void main() {
   late _InMemoryTokenStorage storage;
   late SessionCubit sessionCubit;
@@ -54,9 +67,9 @@ void main() {
           const Success(SearchOptions(services: [], neighbourhoods: [])),
     );
 
-    when(() => vehiclesRepository.listVehicles()).thenAnswer(
-      (_) async => const Success([]),
-    );
+    when(
+      () => vehiclesRepository.listVehicles(),
+    ).thenAnswer((_) async => const Success([]));
     when(() => authRepository.getCurrentUser()).thenAnswer(
       (_) async => const Success(
         UserEntity(
@@ -73,15 +86,14 @@ void main() {
     await sessionCubit.close();
   });
 
-  testWidgets('bottom navigation switches between Garage, Mechanics, Account',
-      (tester) async {
+  testWidgets('bottom navigation switches between Garage, Mechanics, Account', (
+    tester,
+  ) async {
     await sessionCubit.signedIn('valid-token');
     final router = AppRouter.create(
       sessionCubit: sessionCubit,
-      authBlocFactory: () => AuthBloc(
-        authRepository: authRepository,
-        sessionCubit: sessionCubit,
-      ),
+      authBlocFactory: () =>
+          AuthBloc(authRepository: authRepository, sessionCubit: sessionCubit),
       accountCubitFactory: () => AccountCubit(
         authRepository: authRepository,
         sessionCubit: sessionCubit,
@@ -153,4 +165,98 @@ void main() {
       expect(find.text('Get started'), findsOneWidget);
     },
   );
+
+  testWidgets('a saved profile link opens F7; Back goes to Find a mechanic', (
+    tester,
+  ) async {
+    final getProfile = _MockGetMechanicProfile();
+    when(() => getProfile('M01')).thenAnswer((_) async => Success(profile()));
+    await sessionCubit.signedIn('valid-token');
+    final router = AppRouter.create(
+      sessionCubit: sessionCubit,
+      initialLocation: AppRoutes.mechanicProfile('M01'),
+      findMechanicCubitFactory: () =>
+          FindMechanicCubit(getSearchOptions: getSearchOptions),
+      mechanicProfileCubitFactory: (id) =>
+          MechanicProfileCubit(getMechanicProfile: getProfile, mechanicId: id),
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      AutoCareApp(router: router, sessionCubit: sessionCubit),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kojo Auto Works'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Find a mechanic'), findsOneWidget);
+  });
+
+  group('log-in routing by role (#194)', () {
+    late _MockMyListingRepository listingRepository;
+
+    setUp(() {
+      listingRepository = _MockMyListingRepository();
+      when(
+        () => listingRepository.getListing(),
+      ).thenAnswer((_) async => Success(listing()));
+    });
+
+    GoRouter createRouter({String initialLocation = AppRoutes.garage}) {
+      final router = AppRouter.create(
+        sessionCubit: sessionCubit,
+        initialLocation: initialLocation,
+        authBlocFactory: () => AuthBloc(
+          authRepository: authRepository,
+          sessionCubit: sessionCubit,
+        ),
+        garageCubitFactory: () => GarageCubit(vehiclesRepository),
+        findMechanicCubitFactory: () =>
+            FindMechanicCubit(getSearchOptions: getSearchOptions),
+        myListingCubitFactory: () => MyListingCubit(listingRepository),
+      );
+      addTearDown(router.dispose);
+      return router;
+    }
+
+    testWidgets('a mechanic lands on My listing, not the Garage', (
+      tester,
+    ) async {
+      await sessionCubit.signedIn(tokenFor('mechanic'));
+      final router = createRouter();
+
+      await tester.pumpWidget(
+        AutoCareApp(router: router, sessionCubit: sessionCubit),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MyListingPage), findsOneWidget);
+      expect(find.byType(AppShell), findsNothing);
+
+      router.go(AppRoutes.mechanics);
+      await tester.pumpAndSettle();
+      expect(find.byType(MyListingPage), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Log out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Get started'), findsOneWidget);
+    });
+
+    testWidgets('a driver who opens a mechanic link goes to the Garage', (
+      tester,
+    ) async {
+      await sessionCubit.signedIn(tokenFor('driver'));
+      final router = createRouter(initialLocation: AppRoutes.myListing);
+
+      await tester.pumpWidget(
+        AutoCareApp(router: router, sessionCubit: sessionCubit),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MyListingPage), findsNothing);
+      expect(find.byType(AppShell), findsOneWidget);
+      verifyNever(() => listingRepository.getListing());
+    });
+  });
 }

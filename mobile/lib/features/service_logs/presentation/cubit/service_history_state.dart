@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/service_log_entity.dart';
+import '../../../../core/error/failures.dart';
 
 enum ServiceHistoryStatus { initial, loading, loaded, error }
 
@@ -9,13 +10,13 @@ class ServiceHistoryState extends Equatable {
     this.status = ServiceHistoryStatus.initial,
     this.logs = const [],
     this.isSyncing = false,
-    this.errorMessage,
+    this.error,
   });
 
   final ServiceHistoryStatus status;
   final List<ServiceLogEntity> logs;
   final bool isSyncing;
-  final String? errorMessage;
+  final Failure? error;
 
   int get pendingCount => logs.where((l) => l.isPending).length;
   int get needsAttentionCount => logs.where((l) => l.needsAttention).length;
@@ -24,17 +25,17 @@ class ServiceHistoryState extends Equatable {
     ServiceHistoryStatus? status,
     List<ServiceLogEntity>? logs,
     bool? isSyncing,
-    String? errorMessage,
+    Failure? error,
     bool clearError = false,
   }) {
     return ServiceHistoryState(
       status: status ?? this.status,
       logs: logs ?? this.logs,
       isSyncing: isSyncing ?? this.isSyncing,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      error: clearError ? null : (error ?? this.error),
     );
   }
 
   @override
-  List<Object?> get props => [status, logs, isSyncing, errorMessage];
+  List<Object?> get props => [status, logs, isSyncing, error];
 }

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/service_category.dart';
+import '../../../../l10n/l10n.dart';
 
-/// "What do you need?" field from F1. Opens a sheet of services; services
+/// context.l10n.mechWhatDoYouNeed field from F1. Opens a sheet of services; services
 /// that cannot be searched yet (EV high-voltage) are listed but disabled.
 class ServicePickerField extends StatelessWidget {
   const ServicePickerField({
@@ -40,14 +41,19 @@ class ServicePickerField extends StatelessWidget {
               AppSpacing.xxl,
             ),
             children: [
-              Text('What do you need?', style: AppTypography.h2(c.ink)),
+              Text(
+                context.l10n.mechWhatDoYouNeed,
+                style: AppTypography.h2(c.ink),
+              ),
               const SizedBox(height: AppSpacing.md),
               for (final s in services) ...[
                 Opacity(
                   opacity: s.searchable ? 1 : 0.5,
                   child: AppOptionTile(
                     label: s.label,
-                    hint: s.searchable ? null : 'Not available to search yet',
+                    hint: s.searchable
+                        ? null
+                        : context.l10n.mechNotSearchableYet,
                     selected: s.id == selected?.id,
                     // Null disables the tile, so screen readers announce it
                     // as unavailable (NFR-04).
@@ -72,11 +78,13 @@ class ServicePickerField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('What do you need?', style: AppTypography.label(c.ink)),
+        Text(context.l10n.mechWhatDoYouNeed, style: AppTypography.label(c.ink)),
         const SizedBox(height: 6),
         Semantics(
           button: true,
-          label: 'What do you need? ${selected?.label ?? 'Choose a service'}',
+          label: context.l10n.mechWhatDoYouNeedValue(
+            selected?.label ?? context.l10n.mechChooseService,
+          ),
           excludeSemantics: true,
           child: InkWell(
             key: const Key('service-picker'),
@@ -94,7 +102,7 @@ class ServicePickerField extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      selected?.label ?? 'Choose a service',
+                      selected?.label ?? context.l10n.mechChooseService,
                       style: AppTypography.body(
                         selected == null ? c.muted : c.ink,
                       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
 import 'app_banner.dart';
+import '../../l10n/l10n.dart';
 
 class AppLoadingIndicator extends StatelessWidget {
   const AppLoadingIndicator({super.key, this.message});
@@ -39,7 +40,7 @@ class AppErrorBanner extends StatelessWidget {
     return AppBanner(
       message: message,
       type: AppBannerType.error,
-      actionLabel: onRetry != null ? 'Retry' : null,
+      actionLabel: onRetry != null ? context.l10n.commonRetry : null,
       onAction: onRetry,
     );
   }
@@ -71,10 +72,7 @@ class AppEmptyState extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(
-                color: c.card,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: c.card, shape: BoxShape.circle),
               child: Icon(icon, size: 30, color: c.accent),
             ),
             const SizedBox(height: AppSpacing.base),

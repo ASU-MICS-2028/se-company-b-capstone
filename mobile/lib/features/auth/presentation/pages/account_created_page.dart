@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/comfort/comfort_cubit.dart';
 import '../../../../core/session/session_cubit.dart';
 import '../../../../core/widgets/design_system.dart';
+import '../../../../l10n/l10n.dart';
 
 /// A7 · Account created celebration screen (Figma `101:683`).
 class AccountCreatedPage extends StatefulWidget {
@@ -65,17 +65,13 @@ class _AccountCreatedPageState extends State<AccountCreatedPage>
   Widget build(BuildContext context) {
     final c = context.colors;
     final firstName = context.select(
-      (SessionCubit cubit) => cubit.state.firstName ?? 'there',
+      (SessionCubit cubit) => cubit.state.firstName,
     );
     final reduceMotion = context.select(
       (ComfortCubit cubit) => cubit.state.reduceMotion,
     );
 
-    final burst = SvgPicture.asset(
-      'assets/images/success_burst.svg',
-      width: 168,
-      height: 168,
-    );
+    const burst = AppIllustrationView(AppIllustration.accountCreated);
 
     return Scaffold(
       backgroundColor: c.stage,
@@ -96,19 +92,21 @@ class _AccountCreatedPageState extends State<AccountCreatedPage>
                 ScaleTransition(scale: _scale, child: burst),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                "You're in, $firstName",
+                firstName == null
+                    ? context.l10n.accountCreatedTitleNoName
+                    : context.l10n.accountCreatedTitle(firstName),
                 textAlign: TextAlign.center,
                 style: AppTypography.h1(c.ink),
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                "Your account is ready. Next, add your car and we'll tell you what's due and why.",
+                context.l10n.accountCreatedBody,
                 textAlign: TextAlign.center,
                 style: AppTypography.body(c.muted),
               ),
               const Spacer(),
               AppButton(
-                label: 'Continue',
+                label: context.l10n.commonContinue,
                 onPressed: () {
                   context.read<SessionCubit>().acknowledgeAccountCreated();
                 },

@@ -29,7 +29,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden` | wrong role |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later` | duplicate account or mileage requires confirmation |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -61,13 +61,18 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/neighbourhoods` | Neighbourhood list | none | US-08, US-09 |
 | `GET` | `/api/v1/mechanics/search` | Search | none | US-08, US-09, US-10 · Mechanic search |
 | `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
-| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13 |
+| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
+| `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
+| `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
+| `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
+| `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
 | `GET` | `/api/v1/admin/mechanics` | List listings | admin | Admin: review |
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}` | Listing detail | admin | MT-14 |
 | `PUT` | `/api/v1/admin/mechanics/{mechanic_id}/assessment` | Update assessment | admin | US-12, US-14 · Admin: review |
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | List complaints | admin | US-14 · Admin: complaints |
 | `POST` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | Record complaint | admin | US-14 |
 | `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
+| `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
 
 ## Seed fields → API (#35)
 
@@ -909,10 +914,10 @@ Response:
 
 - **Purpose:** Server sets `reported_at`; the change is logged in `mechanic_changes` with the old and new status and who made it (MT-14).
 - **Auth:** an admin, or a `mechanic` user linked to this listing (`mechanics.user_id`)
-- **Supports:** US-13
-- **Implemented in:** #107
+- **Supports:** US-13, US-27 · M2, M3
+- **Implemented in:** #107; `listing_paused` in #194
 - **Success:** `200`
-- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 422 status not `available`, `busy` or `unavailable`
+- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 409 `listing_paused` (a mechanic changing a suspended listing; admins can still change it) · 422 status not `available`, `busy` or `unavailable`
 
 Request:
 
@@ -932,6 +937,171 @@ Response:
 }
 ```
 
+
+## Mechanic app: My listing
+
+Screens M1–M3 (US-13, US-27, #194). Sign-in (M0) and Add a mechanic are in #209.
+
+### GET `/api/v1/mechanic/listing` — My listing
+
+- **Purpose:** The signed-in mechanic's own listing, for My listing (M1), changing availability (M2) and the paused screen (M3). `paused` is true while the listing is suspended, and `paused_reason` is the admin's suspension reason, shown to the mechanic as written (Figma H4: "shown to the mechanic, not to drivers"). `published` is false for a new listing until Nkenten assesses its first service (H6), so M1 can say it isn't in driver searches yet. `availability.reported_at` drives "last updated". Services carry their verification, so the mechanic sees which ones Nkenten has assessed.
+- **Privacy:** `paused_reason` is returned only here, to the listing's own mechanic, and on admin routes (as `suspension_reason`). No driver route returns it.
+- **Auth:** mechanic (own), with the same rule as every `/mechanic` route (see job requests below)
+- **Supports:** US-13, US-27 · M1–M3
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 `forbidden` (another role, or a mechanic account with no linked listing)
+
+Response:
+
+```json
+{
+  "id": "M12",
+  "name": "DEMO - Kojo Auto Works",
+  "neighbourhood": "Osu",
+  "service_radius_km": 10.0,
+  "services": [
+    {
+      "category": "brake_service",
+      "label": "Brake service",
+      "verification": "assessed"
+    },
+    {
+      "category": "diagnostics",
+      "label": "Diagnostics",
+      "verification": "self_reported"
+    }
+  ],
+  "availability": {
+    "status": "available",
+    "reported_status": "available",
+    "reported_at": "2026-12-14T08:00:00Z"
+  },
+  "published": true,
+  "paused": false,
+  "paused_reason": null,
+  "is_demo": true
+}
+```
+
+
+## Mechanic app: job requests
+
+Screens M4–M7 (US-24 to US-26, FR-18, #194). Every route needs a signed-in `mechanic` user linked to a listing (`mechanics.user_id`): **401** without a token, **403** `forbidden` for other roles or a mechanic account with no linked listing. A request that belongs to another mechanic returns **404**.
+
+For this release, requests come from Nkenten (admins) and the seed data. A driver-side "request a mechanic" flow is future work, so `source` is `nkenten` for everything created now. `driver` stays in the enum for that flow.
+
+**Contact rule (FR-18):** `driver` is `null` until the mechanic accepts. On a demo request (`is_demo: true`) `driver.phone` is always `null`, and the app shows the demo dialog instead of calling (D-007). The decline `reason` is stored for Nkenten and never returned on any route.
+
+Enums: source `driver|nkenten`; status `pending|accepted|declined`; decline reason `too_far|busy|not_my_job`.
+
+### GET `/api/v1/mechanic/requests` — My requests
+
+- **Purpose:** The signed-in mechanic's `pending` and `accepted` requests, newest first. Declined requests are left out. The app groups them under NEW and ACCEPTED and shows the age from `created_at`. An empty list is the M7 empty state.
+- **Auth:** mechanic (own)
+- **Supports:** US-24, US-25 · M4, M4e, M5, M7
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403
+
+Response:
+
+```json
+[
+  {
+    "id": 12,
+    "source": "nkenten",
+    "title": "Car won't start",
+    "neighbourhood": "Osu",
+    "distance_km": 0.6,
+    "vehicle": "Toyota Corolla 2025",
+    "note": "Parked outside the Osu Castle gate.",
+    "status": "pending",
+    "is_demo": true,
+    "created_at": "2026-12-15T09:48:00Z",
+    "responded_at": null,
+    "driver": null
+  },
+  {
+    "id": 11,
+    "source": "nkenten",
+    "title": "Flat tyre",
+    "neighbourhood": "Labone",
+    "distance_km": 1.7,
+    "vehicle": "Toyota Corolla 2025",
+    "note": "Rear left tyre, parked at Labone Junction.",
+    "status": "accepted",
+    "is_demo": true,
+    "created_at": "2026-12-15T09:40:00Z",
+    "responded_at": "2026-12-15T09:44:00Z",
+    "driver": {"name": "Ama", "phone": null}
+  }
+]
+```
+
+`vehicle` and `note` may be `null`. `distance_km` runs from the listing's location to the request's neighbourhood.
+
+### POST `/api/v1/mechanic/requests/{request_id}/accept` — Accept
+
+- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). Telling the driver is future work (no SMS provider), so nothing is sent.
+- **Auth:** mechanic (own)
+- **Supports:** US-25 · M5
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` (already accepted or declined) · 409 `listing_paused` (listing suspended, M3)
+
+No request body. Response: one request, as in the list, with `"status": "accepted"` and `driver` set.
+
+### POST `/api/v1/mechanic/requests/{request_id}/decline` — Decline
+
+- **Purpose:** Sets `status` to `declined` and `responded_at` to now, with an optional reason (M6). The request drops out of the list.
+- **Auth:** mechanic (own)
+- **Supports:** US-26 · M6
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` · 422 unknown `reason`
+
+Request (the body may be empty or `{}`):
+
+```json
+{
+  "reason": "busy"
+}
+```
+
+Response: one request, as in the list, with `"status": "declined"` and `"driver": null`. The reason is not echoed back.
+
+## USSD
+
+### POST `/api/v1/ussd` — USSD screens
+
+- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). Demo garages keep their DEMO label, and their last screen says no call or SMS is sent (D-007). No SMS is sent in this version.
+- **Auth:** gateway signature. `X-USSD-Signature` is the hex HMAC-SHA256 of `X-USSD-Timestamp + "." + raw body`, keyed with `USSD_GATEWAY_SECRET`. Timestamps more than 300 s old are rejected.
+- **Supports:** US-22 (demo scope) · USSD U1–U9
+- **Success:** `200`. Every `message` is 160 characters or fewer.
+- **Errors:** `401 invalid_signature` · `503 ussd_disabled` (no secret set)
+
+Request (sent by the gateway). `path` holds everything typed since AutoCare was chosen; `0` on the area menu means "More":
+
+```json
+{
+  "session_id": "nalo:8f2c",
+  "phone": "233200000000",
+  "network": "MTN",
+  "input": "1",
+  "path": ["1", "1"],
+  "simulated": false
+}
+```
+
+Response:
+
+```json
+{
+  "message": "Checked, 10 km of Osu:\n1. DEMO Kojo Auto Works 0km\n2. DEMO Labone Brake & Tyre… 1.6km (busy)",
+  "end": false
+}
+```
 
 ## Admin
 

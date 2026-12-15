@@ -1,23 +1,28 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/error/failures.dart';
+
 import '../../domain/entities/search_query.dart';
 import '../../domain/entities/search_results.dart';
 
+/// Every state knows its query, so the header can always say
+/// "Near Osu · within 20 km" and actions can build the next search.
 sealed class SearchResultsState extends Equatable {
-  const SearchResultsState();
+  const SearchResultsState(this.query);
+
+  final SearchQuery query;
 
   @override
-  List<Object?> get props => const [];
+  List<Object?> get props => [query];
 }
 
 final class SearchResultsLoading extends SearchResultsState {
-  const SearchResultsLoading();
+  const SearchResultsLoading(super.query);
 }
 
 final class SearchResultsLoaded extends SearchResultsState {
-  const SearchResultsLoaded(this.query, this.results);
+  const SearchResultsLoaded(super.query, this.results);
 
-  final SearchQuery query;
   final SearchResults results;
 
   @override
@@ -25,14 +30,20 @@ final class SearchResultsLoaded extends SearchResultsState {
 }
 
 final class SearchResultsError extends SearchResultsState {
-  const SearchResultsError(this.query, this.message, {this.code});
+  const SearchResultsError(
+    super.query,
+    this.failure, {
+    this.suggestions = const [],
+  });
 
-  final SearchQuery query;
-  final String message;
+  final Failure failure;
 
-  /// Server error code, e.g. `unknown_neighbourhood` (F6, next PR).
-  final String? code;
+  /// Server error code, e.g. `unknown_neighbourhood`.
+  String? get code => failure.code;
+
+  /// For `unknown_neighbourhood`: supported names to try instead (F6).
+  final List<String> suggestions;
 
   @override
-  List<Object?> get props => [query, message, code];
+  List<Object?> get props => [query, failure, suggestions];
 }

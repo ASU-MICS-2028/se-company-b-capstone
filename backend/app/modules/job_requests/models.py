@@ -1,0 +1,34 @@
+from datetime import datetime
+
+from sqlalchemy import ForeignKey, String, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.db import Base, UTCDateTime, choice
+
+SOURCES = ("driver", "nkenten")
+STATUSES = ("pending", "accepted", "declined")
+DECLINE_REASONS = ("too_far", "busy", "not_my_job")
+
+
+class JobRequest(Base):
+    """A job offered to one mechanic (FR-18, US-24 to US-26). Driver details are stored here
+    because Nkenten-assigned jobs have no driver account; they're only shown once accepted."""
+
+    __tablename__ = "job_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    mechanic_id: Mapped[str] = mapped_column(ForeignKey("mechanics.id", ondelete="CASCADE"))
+    source: Mapped[str] = mapped_column(choice("job_source", *SOURCES))
+    title: Mapped[str] = mapped_column(String(80))  # "Flat tyre"
+    neighbourhood: Mapped[str] = mapped_column(ForeignKey("neighbourhoods.name"))
+    vehicle: Mapped[str | None] = mapped_column(String(80))
+    note: Mapped[str | None] = mapped_column(String(300))
+    driver_name: Mapped[str] = mapped_column(String(120))
+    driver_phone: Mapped[str | None] = mapped_column(String(20))  # always None when is_demo
+    is_demo: Mapped[bool] = mapped_column(default=False)
+    status: Mapped[str] = mapped_column(choice("job_status", *STATUSES), default="pending")
+    decline_reason: Mapped[str | None] = mapped_column(  # never returned by the API
+        choice("job_decline_reason", *DECLINE_REASONS)
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, server_default=func.now())
+    responded_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
