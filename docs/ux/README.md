@@ -26,7 +26,7 @@ These images are exported from the [Nkenten AutoCare Figma file](https://www.fig
 
 | Section | Frames | Stories |
 |---|---|---|
-| [M · Mechanic app](m-mechanic-app.png) | M0–M7 | US-13, US-23 to US-27 (after the demo) |
+| [M · Mechanic app](m-mechanic-app.png) | M0–M7, M1u | US-13, US-23 to US-27 (after the demo) |
 | [H · Admin console (desktop web)](h-admin-console.png) | H0–H6 | US-12, US-14, US-28, US-29 |
 
 ![M · Mechanic app](m-mechanic-app.png)
@@ -84,9 +84,9 @@ flowchart TD
 ```mermaid
 flowchart TD
     H0[Staff log in<br/>H0] --> H6[Add Kojo's listing,<br/>every service self-reported<br/>H6, H6s]
-    H6 --> SMS[Nkenten texts Kojo a link<br/>to set his password<br/>M0]
+    H6 --> SMS[Nkenten texts Kojo a sign-in code;<br/>he sets his password<br/>M0]
     H6 --> H2[Check identity and references,<br/>record the assessment per service<br/>H2]
-    H2 --> SET{Each service: Assessed,<br/>Pending or Not assessed}
+    H2 --> SET{Each service: Assessed,<br/>Pending or Self-reported}
     SET --> H2s[Assessment saved<br/>H2s]
     H2s --> MATCH[Only assessed services appear<br/>in driver searches]
     SMS --> M1[Kojo updates availability<br/>M1, M2]
