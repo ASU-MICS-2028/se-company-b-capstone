@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../core/widgets/design_system.dart';
 
 /// C5 · Take or choose a photo of the car (US-02, US-19).
@@ -31,21 +32,21 @@ Future<Uint8List?> pickCarPhoto(BuildContext context) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Add a photo of your car', style: AppTypography.h2(c.ink)),
+            Text(context.l10n.addPhotoTitle, style: AppTypography.h2(c.ink)),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Only you can see it. It helps you tell your cars apart.',
+              context.l10n.photoSheetBody,
               style: AppTypography.small(c.muted),
             ),
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: 'Take a photo',
+              label: context.l10n.photoTake,
               onPressed: () =>
                   Navigator.of(sheetContext).pop(ImageSource.camera),
             ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Choose from your photos',
+              label: context.l10n.photoChoose,
               variant: AppButtonVariant.secondary,
               onPressed: () =>
                   Navigator.of(sheetContext).pop(ImageSource.gallery),

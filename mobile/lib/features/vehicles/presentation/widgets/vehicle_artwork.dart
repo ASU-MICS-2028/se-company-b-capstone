@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/vehicle_entity.dart';
 import '../../domain/repositories/vehicles_repository.dart';
@@ -55,7 +56,7 @@ class VehicleImage extends StatelessWidget {
           bytes,
           fit: BoxFit.cover,
           gaplessPlayback: true,
-          semanticLabel: 'Photo of ${vehicle.displayTitle}',
+          semanticLabel: context.l10n.vehiclePhotoOf(vehicle.displayTitle),
           errorBuilder: (_, _, _) => illustration,
         );
       },

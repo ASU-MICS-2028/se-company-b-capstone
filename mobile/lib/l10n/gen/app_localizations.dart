@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -836,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.'**
+  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.'**
   String get accountWhatWeStoreBody;
 
   /// No description provided for @accountDeleteData.
@@ -866,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreSummary.
   ///
   /// In en, this message translates to:
-  /// **'Your car records. Location only while searching.'**
+  /// **'Your car records and photos. Location only while searching.'**
   String get accountWhatWeStoreSummary;
 
   /// No description provided for @accountDeleteDataSummary.
@@ -1400,14 +1403,38 @@ abstract class AppLocalizations {
   /// No description provided for @addPhotoBody.
   ///
   /// In en, this message translates to:
-  /// **'Optional. Until you add one, we show an illustration of a similar car.'**
+  /// **'Optional. Only you can see it. Try to keep number plates and people out of the picture. Until you add one, we show an illustration of a similar car.'**
   String get addPhotoBody;
 
-  /// No description provided for @addPhotoComingSoon.
+  /// No description provided for @photoSheetBody.
   ///
   /// In en, this message translates to:
-  /// **'Photo upload is coming soon — saving with an illustration for now.'**
-  String get addPhotoComingSoon;
+  /// **'Only you can see it. It helps you tell your cars apart.'**
+  String get photoSheetBody;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from your photos'**
+  String get photoChoose;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car is saved, but the photo didn\'t upload. We show an illustration for now.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @vehiclePhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of {vehicle}'**
+  String vehiclePhotoOf(String vehicle);
 
   /// No description provided for @addTakePhoto.
   ///

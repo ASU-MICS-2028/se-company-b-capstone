@@ -219,7 +219,7 @@ void main() {
       verify: (bloc) {
         expect(bloc.state.createdVehicle, createdCorolla);
         expect(bloc.state.photoFailed, isTrue);
-        expect(bloc.state.submitError, isNull);
+        expect(bloc.state.submitFailure, isNull);
       },
     );
   });

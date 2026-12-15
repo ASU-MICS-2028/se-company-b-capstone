@@ -973,11 +973,9 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (widget.photoFailed) ...[
-                    const AppBanner(
+                    AppBanner(
                       type: AppBannerType.warning,
-                      message:
-                          "Your car is saved, but the photo didn't upload. "
-                          'We show an illustration for now.',
+                      message: context.l10n.photoUploadFailed,
                     ),
                     const SizedBox(height: AppSpacing.base),
                   ],
