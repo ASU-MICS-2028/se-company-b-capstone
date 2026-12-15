@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     token_ttl_minutes: int = 12 * 60
     # Shared USSD gateway app secret (https://ussd.mesorablocks.online). Empty = USSD off (503).
     ussd_gateway_secret: str = ""
+    # AutoCare assistant (Claude). Empty key = assistant off (503).
+    anthropic_api_key: str = ""
+    assistant_model: str = "claude-haiku-5-5"
+    # engine_sound.onnx + labels.txt; missing files = chat without sound classification.
+    engine_sound_model_dir: str = "./models/engine_sound"
 
     @model_validator(mode="after")
     def _real_secret_outside_dev(self):
