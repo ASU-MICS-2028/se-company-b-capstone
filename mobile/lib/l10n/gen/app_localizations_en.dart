@@ -796,39 +796,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get reminders that say why a service is due.';
 
   @override
-  String get garageNoScheduleYet =>
-      'No verified schedule yet. Check your manual or ask a mechanic.';
-
-  @override
-  String get garageOpenCar =>
-      'Open your car to see reminders and log services.';
-
-  @override
-  String get garageViewDetails => 'View car details';
-
-  @override
-  String garageMore(int count) {
-    return ', and $count more';
-  }
-
-  @override
-  String garageWhatsNext(int count) {
-    return 'What\'s next · $count';
-  }
-
-  @override
-  String get garageBucketNow => 'NOW';
-
-  @override
-  String get garageBucketSoon => 'SOON';
-
-  @override
-  String get garageBucketLater => 'LATER';
-
-  @override
-  String get garageBucketUnknown => 'UNKNOWN';
-
-  @override
   String garageOverdueCount(int count) {
     return '$count overdue';
   }

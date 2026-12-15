@@ -813,39 +813,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Recevez des rappels qui expliquent pourquoi un entretien est dû.';
 
   @override
-  String get garageNoScheduleYet =>
-      'Pas encore de calendrier vérifié. Consultez votre manuel ou demandez à un mécanicien.';
-
-  @override
-  String get garageOpenCar =>
-      'Ouvrez votre voiture pour voir les rappels et enregistrer des entretiens.';
-
-  @override
-  String get garageViewDetails => 'Voir les détails de la voiture';
-
-  @override
-  String garageMore(int count) {
-    return ' et $count de plus';
-  }
-
-  @override
-  String garageWhatsNext(int count) {
-    return 'À venir · $count';
-  }
-
-  @override
-  String get garageBucketNow => 'MAINTENANT';
-
-  @override
-  String get garageBucketSoon => 'BIENTÔT';
-
-  @override
-  String get garageBucketLater => 'PLUS TARD';
-
-  @override
-  String get garageBucketUnknown => 'INCONNU';
-
-  @override
   String garageOverdueCount(int count) {
     return '$count en retard';
   }

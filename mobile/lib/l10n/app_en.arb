@@ -352,29 +352,6 @@
   },
   "garageAddFirst": "Add your first car",
   "garageAddFirstBody": "Get reminders that say why a service is due.",
-  "garageNoScheduleYet": "No verified schedule yet. Check your manual or ask a mechanic.",
-  "garageOpenCar": "Open your car to see reminders and log services.",
-  "garageViewDetails": "View car details",
-  "garageMore": ", and {count} more",
-  "@garageMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "garageWhatsNext": "What's next · {count}",
-  "@garageWhatsNext": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "garageBucketNow": "NOW",
-  "garageBucketSoon": "SOON",
-  "garageBucketLater": "LATER",
-  "garageBucketUnknown": "UNKNOWN",
   "garageOverdueCount": "{count} overdue",
   "@garageOverdueCount": {
     "placeholders": {

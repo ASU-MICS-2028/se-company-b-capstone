@@ -1499,60 +1499,6 @@ abstract class AppLocalizations {
   /// **'Get reminders that say why a service is due.'**
   String get garageAddFirstBody;
 
-  /// No description provided for @garageNoScheduleYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No verified schedule yet. Check your manual or ask a mechanic.'**
-  String get garageNoScheduleYet;
-
-  /// No description provided for @garageOpenCar.
-  ///
-  /// In en, this message translates to:
-  /// **'Open your car to see reminders and log services.'**
-  String get garageOpenCar;
-
-  /// No description provided for @garageViewDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'View car details'**
-  String get garageViewDetails;
-
-  /// No description provided for @garageMore.
-  ///
-  /// In en, this message translates to:
-  /// **', and {count} more'**
-  String garageMore(int count);
-
-  /// No description provided for @garageWhatsNext.
-  ///
-  /// In en, this message translates to:
-  /// **'What\'s next · {count}'**
-  String garageWhatsNext(int count);
-
-  /// No description provided for @garageBucketNow.
-  ///
-  /// In en, this message translates to:
-  /// **'NOW'**
-  String get garageBucketNow;
-
-  /// No description provided for @garageBucketSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'SOON'**
-  String get garageBucketSoon;
-
-  /// No description provided for @garageBucketLater.
-  ///
-  /// In en, this message translates to:
-  /// **'LATER'**
-  String get garageBucketLater;
-
-  /// No description provided for @garageBucketUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'UNKNOWN'**
-  String get garageBucketUnknown;
-
   /// No description provided for @garageOverdueCount.
   ///
   /// In en, this message translates to:
