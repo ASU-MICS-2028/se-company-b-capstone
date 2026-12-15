@@ -317,12 +317,7 @@ class _NotAvailableCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
       child: Column(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(color: c.stage, shape: BoxShape.circle),
-            child: Icon(Icons.info_outline, size: 20, color: c.ink),
-          ),
+          const AppIllustrationView(AppIllustration.profileUnavailable),
           const SizedBox(height: 10),
           Text(
             context.l10n.mechListingUnavailable,
