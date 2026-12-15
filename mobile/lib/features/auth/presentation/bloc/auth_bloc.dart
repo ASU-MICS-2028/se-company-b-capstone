@@ -35,6 +35,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       case Success(:final value):
         await _sessionCubit.signedIn(
           value.accessToken,
+          refreshToken: value.refreshToken,
           firstName: value.user.firstName,
         );
         emit(AuthSuccess(user: value.user, isNewAccount: false));
@@ -59,6 +60,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       case Success(:final value):
         await _sessionCubit.signedIn(
           value.accessToken,
+          refreshToken: value.refreshToken,
           justRegistered: true,
           firstName: value.user.firstName,
         );

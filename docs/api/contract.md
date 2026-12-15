@@ -40,6 +40,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 |---|---|---|---|---|
 | `POST` | `/api/v1/auth/register` | Register | none | US-01 · Sign up |
 | `POST` | `/api/v1/auth/login` | Log in | none | US-01 |
+| `POST` | `/api/v1/auth/refresh` | Stay signed in | none (refresh token) | all screens |
+| `POST` | `/api/v1/auth/logout` | Sign this device out | none (refresh token) | Account |
 | `GET` | `/api/v1/auth/me` | Current user | any | all screens |
 | `GET` | `/api/v1/vehicle-models` | List catalogue | none | US-02 · Register vehicle |
 | `GET` | `/api/v1/vehicles` | List my vehicles | driver | US-01 (empty garage), US-02 |
@@ -138,6 +140,7 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
+  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -173,6 +176,7 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
+  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -182,6 +186,23 @@ Response:
   }
 }
 ```
+
+### POST `/api/v1/auth/refresh` — Stay signed in
+
+- **Purpose:** The access token lasts 12 hours (`expires_in`). Log-in, sign-up and this route also return a `refresh_token` that lasts 30 days (`REFRESH_TTL_DAYS`). When an authenticated call gets `401`, the app sends the refresh token here once, stores the new pair, and retries the call. Each refresh token works **once**: using it revokes it and returns the next one, so a device stays signed in for as long as it's used at least every 30 days. Reusing an already-used token revokes that device's whole chain (only a stolen copy would do that). Only a SHA-256 hash is stored.
+- **Auth:** none; the refresh token is the credential.
+- **Success:** `200`, the same shape as log-in.
+- **Errors:** `401 invalid_refresh_token` (unknown, expired, revoked or reused): the app clears its tokens and shows sign-in.
+
+Request: `{"refresh_token": "u3Jx…"}`
+
+### POST `/api/v1/auth/logout` — Sign this device out
+
+- **Purpose:** Revokes this device's refresh token chain. Other devices stay signed in. Access tokens are stateless, so one already issued keeps working until it expires (up to `TOKEN_TTL_MINUTES`, 12 hours by default) even after logout. The app deletes it from the phone at logout.
+- **Auth:** none; the refresh token is the credential.
+- **Success:** `204`, also for an unknown token.
+
+Request: `{"refresh_token": "u3Jx…"}`
 
 ### GET `/api/v1/auth/me` — Current user
 

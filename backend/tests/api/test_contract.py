@@ -13,6 +13,8 @@ REAL = {
     ("post", "/auth/register"),
     ("post", "/auth/login"),
     ("get", "/auth/me"),
+    ("post", "/auth/refresh"),  # test_refresh.py
+    ("post", "/auth/logout"),
     ("get", "/vehicle-models"),
     ("get", "/vehicles"),
     ("post", "/vehicles"),

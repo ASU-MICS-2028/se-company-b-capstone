@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     toolkit_url: str = "https://kit.mesorablocks.online"
     toolkit_app_id: str = ""
     toolkit_app_secret: str = ""
+    # Refresh tokens keep the app signed in; each use replaces it, so 30 days of inactivity
+    # signs a device out.
+    refresh_ttl_days: int = 30
 
     @model_validator(mode="after")
     def _real_secret_outside_dev(self):
