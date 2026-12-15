@@ -73,6 +73,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `POST` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | Record complaint | admin | US-14 |
 | `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
 | `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
+| `POST` | `/api/v1/assistant/messages` | Assistant chat turn | any | AutoCare assistant |
 
 ## Seed fields → API (#35)
 
@@ -1100,6 +1101,49 @@ Response:
 {
   "message": "Checked, 10 km of Osu:\n1. DEMO Kojo Auto Works 0km\n2. DEMO Labone Brake & Tyre… 1.6km (busy)",
   "end": false
+}
+```
+
+## Assistant
+
+### POST `/api/v1/assistant/messages` — Assistant chat turn
+
+- **Purpose:** one turn of the AutoCare assistant chat. The driver sends text, a short engine-sound recording and/or a photo; the server answers with Claude's reply. When a recording is sent and the engine-sound model is installed, the reply also carries the model's top guesses. The server is stateless: the app sends the conversation so far in `history` on every turn and keeps it on the device. Message text, photos and audio are not stored or logged, and the user's name and email are not sent to Anthropic.
+- **Auth:** any signed-in user.
+- **Request:** `multipart/form-data`. At least one of `text`, `audio`, `image`.
+
+  | Field | Type | Rules |
+  |---|---|---|
+  | `history` | string (JSON) | optional, default `[]`. Array of `{"role": "user"\|"assistant", "text": string}`, oldest first. Only the last 20 turns are used. |
+  | `text` | string | optional, at most 2000 characters |
+  | `audio` | file | optional. WAV, 16 kHz, mono, 16-bit PCM, at most 30 s and 2 MB |
+  | `image` | file | optional. JPEG or PNG, at most 5 MB |
+
+- **Success:** `200`. `sound` is `null` when no recording was sent or the sound model is not installed. `confidence` is 0–1; `top` holds up to three guesses, best first. Sound labels are hints, not a diagnosis.
+- **Errors:** `401 unauthorized` · `413 file_too_large` · `422 validation_error` (nothing sent, `text` too long, malformed `history`) · `422 invalid_audio` (not a 16 kHz mono 16-bit WAV, or longer than 30 s) · `422 invalid_image` (not JPEG/PNG) · `503 assistant_unavailable` (no `ANTHROPIC_API_KEY` set, or Claude did not answer)
+
+Request (as form fields):
+
+```text
+history = [{"role": "user", "text": "My car makes a noise"}, {"role": "assistant", "text": "When do you hear it?"}]
+text    = On cold mornings, a high squeal for a minute
+audio   = squeal.wav
+```
+
+Response:
+
+```json
+{
+  "reply": "That sounds most like a slipping drive belt...\n\nUrgency: safe to drive gently, but have it checked this week. You can find a checked mechanic in the Mechanics tab.",
+  "sound": {
+    "label": "belt_squeal",
+    "confidence": 0.81,
+    "top": [
+      {"label": "belt_squeal", "confidence": 0.81},
+      {"label": "normal_idle", "confidence": 0.12},
+      {"label": "knocking", "confidence": 0.04}
+    ]
+  }
 }
 ```
 

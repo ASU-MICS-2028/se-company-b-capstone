@@ -8,6 +8,7 @@ from app import __version__
 from app.core import errors, log_redaction
 from app.core.config import get_settings
 from app.core.db import DbSession
+from app.modules.assistant.router import router as assistant_router
 from app.modules.auth.router import router as auth_router
 from app.modules.job_requests.router import router as job_requests_router
 from app.modules.mechanics.router import admin as admin_router
@@ -36,6 +37,7 @@ for r in (
     job_requests_router,
     admin_router,
     ussd_router,
+    assistant_router,
 ):
     app.include_router(r, prefix="/api/v1")
 
