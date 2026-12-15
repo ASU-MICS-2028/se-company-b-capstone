@@ -165,6 +165,7 @@ def add_mechanic(body: NewMechanicIn, user: CurrentUser, db: DbSession, now: Now
         ],
     )
     db.add(m)
+    db.flush()  # the invite has no relationship to m, so insert m first (autoflush is off)
     repository.log_change(db, m.id, "created", None, m.name, user.id, now)
     invite = _invite(db, m, now)
     return NewMechanicOut(mechanic=service.admin_get(db, m.id, now=now), invite=invite)
