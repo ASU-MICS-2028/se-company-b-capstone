@@ -2764,6 +2764,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g. 2016'**
   String get addYearHint;
+
+  /// No description provided for @mlOverline.
+  ///
+  /// In en, this message translates to:
+  /// **'MY LISTING'**
+  String get mlOverline;
+
+  /// No description provided for @mlRightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Right now I am…'**
+  String get mlRightNow;
+
+  /// No description provided for @mlAvailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Can take a job today'**
+  String get mlAvailableHint;
+
+  /// No description provided for @mlBusyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking bookings for later'**
+  String get mlBusyHint;
+
+  /// No description provided for @mlUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from search'**
+  String get mlUnavailableHint;
+
+  /// No description provided for @mlUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update availability'**
+  String get mlUpdate;
+
+  /// No description provided for @mlLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {when}. After 24 hours drivers see \"Availability unknown\".'**
+  String mlLastUpdated(String when);
+
+  /// No description provided for @mlLastUpdatedJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated just now.'**
+  String get mlLastUpdatedJustNow;
+
+  /// No description provided for @mlNeverReported.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t set your availability yet, so drivers see \"Availability unknown\".'**
+  String get mlNeverReported;
+
+  /// No description provided for @mlSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Drivers now see \"{status} · reported just now\".'**
+  String mlSaved(String status);
+
+  /// No description provided for @mlPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while Nkenten reviews a complaint. Drivers can\'t find you for now.'**
+  String get mlPaused;
+
+  /// No description provided for @mlPausedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String mlPausedReason(String reason);
+
+  /// No description provided for @mlPausedFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Nkenten will contact you to hear your side.'**
+  String get mlPausedFooter;
+
+  /// No description provided for @mlNoListing.
+  ///
+  /// In en, this message translates to:
+  /// **'No listing is linked to this account yet. Please contact Nkenten.'**
+  String get mlNoListing;
+
+  /// No description provided for @errorListingPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing is paused, so you can\'t change your availability.'**
+  String get errorListingPaused;
 }
 
 class _AppLocalizationsDelegate

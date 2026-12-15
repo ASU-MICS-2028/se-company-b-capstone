@@ -81,6 +81,22 @@ class ApiClient {
     return _decodeDynamic(response, authenticated: authenticated);
   }
 
+  Future<Map<String, dynamic>> putJson(
+    String path, {
+    required Map<String, dynamic> body,
+    bool authenticated = false,
+  }) async {
+    final uri = _resolve(path);
+    final headers = await _buildHeaders(
+      authenticated: authenticated,
+      hasBody: true,
+    );
+    final response = await _send(
+      () => _client.put(uri, headers: headers, body: jsonEncode(body)),
+    );
+    return _decodeObject(response, authenticated: authenticated);
+  }
+
   Future<Map<String, dynamic>> patchJson(
     String path, {
     required Map<String, dynamic> body,
