@@ -41,6 +41,9 @@ def test_label_mapping():
     used = {v for m in p.LABEL_MAP.values() for v in m.values() if v}
     assert used <= taxonomy, used - taxonomy
     assert set(p.LABEL_MAP) == set(p.SOURCES) == set(p.LICENSES)
+    # neighbouring Kaggle chunks share a group, so they can't straddle train/val
+    assert p.kaggle_group("low_oil", "low_oil_1") == p.kaggle_group("low_oil", "low_oil_10")
+    assert p.kaggle_group("low_oil", "low_oil_10") != p.kaggle_group("low_oil", "low_oil_11")
 
 
 if __name__ == "__main__":

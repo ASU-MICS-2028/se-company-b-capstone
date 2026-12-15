@@ -47,7 +47,10 @@ Checked and **rejected**:
 ## Proposed taxonomy (what the data supports)
 
 Expected counts with the default sources (`hf_engine,kaggle_cardiag,aimechanic,esc50`), counted as **source
-recordings** before segmenting into ≤ 10 s pieces. Most clips are ≤ 10 s, so segments ≈ recordings.
+files** before segmenting into ≤ 10 s pieces. Every file is ≤ 10 s, so segments = files. Kaggle files are
+1.5 s chunks of a few videos (see the caveat below), so labels that come only from Kaggle (`low_oil`,
+`power_steering`, `worn_brakes`, `starting_problem`) have far fewer independent recordings than the count
+shows: about count/10 groups.
 
 | Label | From (native) | Recordings | Chatbot meaning |
 |-------|---------------|-----------:|-----------------|
@@ -74,6 +77,17 @@ Merged or dropped:
   local recordings.
 - **Exhaust leak, bearing/pulley noise, CV joint clicking** have zero public clips.
 - **Starter grind** isn't separable from the `starting_problem` data.
+
+**Kaggle Car Diagnostics caveat (checked by downloading it):**
+- Every clip is a fixed **1.5 s** (braking/idle) or **1.7 s** (startup) chunk, numbered in order
+  (`low_oil_1`, `low_oil_2`, ...). The 107-264 "files" per class were therefore cut from a few longer videos,
+  so the real number of independent recordings is far lower than the file count.
+- The "combined" folders have exactly the same counts as the single-fault folders. They look like synthetic
+  mixes, which is another reason to drop them.
+- `prepare_data.py` groups blocks of 10 consecutive chunks into one `orig_file` to limit leakage, but that's a
+  guess.
+- The HF clips are 5-10 s and the Kaggle ones are 1.5 s. The trainer must crop or pad everything to the same
+  window (e.g. 1.5 s crops, or YAMNet 0.96 s frames). Otherwise clip length leaks the label.
 
 Every fault label except `normal` and `background` comes from **one or two scraped sources**, so expect
 inflated validation scores (channel/recording-device shortcuts). Always split by `orig_file`, and if you can,

@@ -204,7 +204,15 @@ def src_kaggle_cardiag(dl, cap):
     root = extract(kaggle_zip("malakragaie/car-diagnostics-dataset", dl), dl / "kaggle_cardiag")
     items = [(p.parent.name, p) for p in root.rglob("*") if p.suffix.lower() in (".wav", ".mp3", ".flac", ".ogg")]
     items = pick(items, cap, lambda it: map_label("kaggle_cardiag", it[0]))
-    return [(native, p, f"{native}/{p.stem}") for native, p in items]
+    return [(native, p, kaggle_group(native, p.stem)) for native, p in items]
+
+
+def kaggle_group(native, stem):
+    """Every clip is a fixed 1.5/1.7 s chunk numbered in order (low_oil_1, low_oil_2, ...), i.e. cut
+    from a few longer videos. Group consecutive numbers so neighbouring chunks share a split."""
+    # ponytail: blocks of 10 guess the video boundaries; replace with real per-video ids if the author publishes them
+    n = int(re.search(r"(\d+)$", stem).group(1)) if re.search(r"\d+$", stem) else 0
+    return f"{native}/block{(n - 1) // 10:03d}"
 
 
 def src_aimechanic(dl, cap):
