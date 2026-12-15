@@ -956,8 +956,74 @@ abstract class AppLocalizations {
   /// No description provided for @loginMechanicNote.
   ///
   /// In en, this message translates to:
-  /// **'Mechanic? Nkenten sets up your account. Use the link we texted you.'**
+  /// **'Mechanic? Nkenten sets up your account. '**
   String get loginMechanicNote;
+
+  /// No description provided for @loginMechanicCodeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the code Nkenten texted you.'**
+  String get loginMechanicCodeLink;
+
+  /// No description provided for @inviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your account'**
+  String get inviteTitle;
+
+  /// No description provided for @inviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nkenten has set up your listing. Enter the sign-in code they texted you, then choose a password so you can update your availability.'**
+  String get inviteBody;
+
+  /// No description provided for @inviteCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in code'**
+  String get inviteCodeLabel;
+
+  /// No description provided for @inviteCodeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'From the text Nkenten sent you'**
+  String get inviteCodeHelper;
+
+  /// No description provided for @inviteCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from the text'**
+  String get inviteCodeRequired;
+
+  /// No description provided for @inviteNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get inviteNewPassword;
+
+  /// No description provided for @inviteSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set password and continue'**
+  String get inviteSubmit;
+
+  /// No description provided for @inviteWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t right. Check the text from Nkenten and try again.'**
+  String get inviteWrongCode;
+
+  /// No description provided for @inviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired or was already used. Ask Nkenten for a new one.'**
+  String get inviteExpired;
+
+  /// No description provided for @inviteAccountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number already has an account. Log in instead.'**
+  String get inviteAccountExists;
 
   /// No description provided for @commonBack.
   ///

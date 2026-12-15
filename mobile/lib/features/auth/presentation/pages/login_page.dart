@@ -219,10 +219,24 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Center(
-                      child: Text(
-                        context.l10n.loginMechanicNote,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.caption(c.muted),
+                      child: TextButton(
+                        key: const Key('login_invite_link'),
+                        onPressed: isSubmitting
+                            ? null
+                            : () => context.push(AppRoutes.invite),
+                        child: Text.rich(
+                          TextSpan(
+                            style: AppTypography.caption(c.muted),
+                            children: [
+                              TextSpan(text: context.l10n.loginMechanicNote),
+                              TextSpan(
+                                text: context.l10n.loginMechanicCodeLink,
+                                style: AppTypography.captionBold(c.accent),
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ),
                   ],
