@@ -24,3 +24,6 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# Engine sound model (ml/engine_sound): trained on non-redistributable data, never commit.
+backend/models/
