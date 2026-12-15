@@ -1,7 +1,8 @@
 """AutoCare's endpoint on the shared USSD gateway (https://ussd.mesorablocks.online).
 
 The gateway signs each request with our app secret; anything unsigned, wrongly signed or
-older than five minutes gets 401. The phone number is not stored or logged (MT-15).
+older than five minutes gets 401. The phone number is never logged (MT-15). It is stored
+only when the caller sends a request to a real mechanic, so the mechanic can call back.
 """
 
 import hashlib
@@ -10,15 +11,22 @@ import time
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, Request
 from pydantic import BaseModel
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
 
+from app.core import toolkit
 from app.core.clock import Now
 from app.core.config import get_settings
 from app.core.db import DbSession
 from app.core.errors import ERRORS, ApiError
+from app.modules.auth.models import User
+from app.modules.job_requests.models import JobRequest
 from app.modules.mechanics import repository, service
+from app.modules.mechanics.models import Mechanic
 from app.modules.ussd import menu
+from app.modules.ussd.models import UssdPick
 
 router = APIRouter(tags=["ussd"], responses=ERRORS)
 
@@ -74,13 +82,16 @@ def _time_ago(reported_at: datetime | None, now: datetime) -> str | None:
 def ussd(
     db: DbSession,
     now: Now,
+    background: BackgroundTasks,
     raw: Annotated[bytes, Depends(_raw_body)],
     x_ussd_timestamp: Annotated[str | None, Header()] = None,
     x_ussd_signature: Annotated[str | None, Header()] = None,
 ) -> UssdOut:
-    """US-22 (demo scope): pick a problem and an area, see up to three checked mechanics
-    nearby, then one mechanic's details. Called only by the shared USSD gateway, which signs
-    each request (`X-USSD-Timestamp`, `X-USSD-Signature`). No SMS is sent yet."""
+    """US-22: pick a problem and an area, see up to three checked mechanics nearby, open one,
+    and send them the request. It lands in the mechanic app (M4); the mechanic gets an SMS if
+    their listing has an account, and the caller gets one naming the mechanic. Called only by
+    the shared USSD gateway, which signs each request (`X-USSD-Timestamp`,
+    `X-USSD-Signature`). Demo garages and simulator sessions never text anyone (D-007)."""
     _verify(raw, x_ussd_timestamp, x_ussd_signature)
     body = UssdIn.model_validate_json(raw)
     demo_mode = get_settings().demo_mode
@@ -101,6 +112,7 @@ def ussd(
             if res.assessed:
                 found = [
                     menu.Found(
+                        id=m.id,
                         name=m.name,
                         neighbourhood=m.neighbourhood,
                         distance_km=m.distance_km,
@@ -114,6 +126,82 @@ def ussd(
                 return radius, found, None
         return 40, [], res.message
 
+    def shown(m: menu.Found) -> str:
+        # A session only moves forward, so a second details call is a gateway retry: keep
+        # the first mechanic. No read before the insert: the primary key decides who saved
+        # first, so overlapping calls can't both insert, and the loser reads the winner's row.
+        db.add(UssdPick(session_id=body.session_id, mechanic_id=m.id, created_at=now))
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+        return db.get(UssdPick, body.session_id).mechanic_id
+
+    def send(title: str, area: str) -> str:
+        pick = db.get(UssdPick, body.session_id)
+        m = db.get(Mechanic, pick.mechanic_id) if pick else None
+        if m is None:
+            return "This session has expired, so nothing was sent. Please dial again."
+        if body.simulated and not m.is_demo:
+            return "Simulator: requests go to demo garages only. Nothing was sent."
+        phone = None if m.is_demo else _e164(body.phone)
+        if not m.is_demo and phone is None:
+            return "We could not read your number, so nothing was sent. Please dial again."
+        # One conditional UPDATE claims the session: a retry or a concurrent duplicate finds
+        # sent_at already set and sends nothing. The claim and the request commit together.
+        claimed = db.execute(
+            update(UssdPick)
+            .where(UssdPick.session_id == body.session_id, UssdPick.sent_at.is_(None))
+            .values(sent_at=now)
+        ).rowcount
+        if claimed:
+            db.add(
+                JobRequest(
+                    mechanic_id=m.id,
+                    source="driver",
+                    title=title,
+                    neighbourhood=area,
+                    note="Sent by USSD",
+                    driver_name="USSD caller",
+                    driver_phone=phone,
+                    is_demo=m.is_demo,
+                    created_at=now,
+                )
+            )
+        db.commit()
+        name = menu.short(m.name)
+        if m.is_demo:
+            return f"Request sent to {name}.\nDemo garage: no call or SMS is sent."
+        if claimed:
+            _text_both(db, background, m, title, area, phone)
+        return f"Request sent to {name}.\nYou will get an SMS when they accept."
+
     areas = [n.name for n in repository.list_neighbourhoods(db)]
-    message, end = menu.screen(body.path, areas, find)
+    message, end = menu.screen(body.path, areas, find, shown, send)
     return UssdOut(message=message, end=end)
+
+
+def _e164(phone: str) -> str | None:
+    """The gateway sends "233200000000"; the rest of the API stores "+233200000000"."""
+    digits = phone.lstrip("+")
+    return f"+{digits}" if digits.isdigit() else None
+
+
+def _text_both(
+    db, background: BackgroundTasks, m: Mechanic, title: str, area: str, phone: str | None
+) -> None:
+    owner = db.get(User, m.user_id) if m.user_id else None
+    if owner and owner.phone:
+        background.add_task(
+            toolkit.send_sms,
+            owner.phone,
+            f"AutoCare: new request by USSD, {title} in {area}. "
+            "Open the AutoCare app to accept or decline.",
+        )
+    if phone:
+        background.add_task(
+            toolkit.send_sms,
+            phone,
+            f"AutoCare: your request ({title}) went to {m.name[:60]}. "
+            "We will text you when they accept.",
+        )
