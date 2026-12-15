@@ -435,7 +435,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité.';
+      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est gardée dans un espace de stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS quand il accepte. Quand vous vous inscrivez ou réinitialisez votre mot de passe, nous pouvons envoyer un code à usage unique sur votre téléphone par SMS ou à votre e-mail. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée.';
 
   @override
   String get accountDeleteData => 'Demander la suppression de vos données';
@@ -452,7 +452,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreSummary =>
-      'Les dossiers de votre voiture. Position uniquement pendant la recherche.';
+      'Les dossiers et photos de votre voiture. Position uniquement pendant la recherche.';
 
   @override
   String get accountDeleteDataSummary =>
@@ -1881,4 +1881,88 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get wrongAppDriverBody =>
       'Vous êtes connecté en tant que conducteur. Vos voitures et vos rappels sont dans l\'application AutoCare.';
+
+  @override
+  String get authCodeLabel => 'Code';
+
+  @override
+  String get authCodeEnterSix => 'Saisissez le code à 6 chiffres.';
+
+  @override
+  String get authCodeWrong => 'Ce code n\'est pas correct.';
+
+  @override
+  String authCodeWrongTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ce code n\'est pas correct. Il vous reste $count essais.',
+      one: 'Ce code n\'est pas correct. Il vous reste 1 essai.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authCodeExpired =>
+      'Ce code a expiré. Touchez « Envoyer un nouveau code ».';
+
+  @override
+  String get authResendCode => 'Envoyer un nouveau code';
+
+  @override
+  String authResendCodeIn(int seconds) {
+    return 'Nouveau code dans $seconds s';
+  }
+
+  @override
+  String get verifyTitle => 'Confirmez que c\'est bien vous';
+
+  @override
+  String verifySentTo(String where) {
+    return 'Nous avons envoyé un code à 6 chiffres à $where. Il expire dans 10 minutes.';
+  }
+
+  @override
+  String get verifySentToFallback =>
+      'le numéro de téléphone ou l\'e-mail utilisé à l\'inscription';
+
+  @override
+  String verifyNewCodeSent(String where) {
+    return 'Nouveau code envoyé à $where.';
+  }
+
+  @override
+  String get verifyConfirm => 'Confirmer';
+
+  @override
+  String get verifyOtherAccount => 'Utiliser un autre compte';
+
+  @override
+  String get forgotTitle => 'Réinitialiser votre mot de passe';
+
+  @override
+  String get forgotIntro =>
+      'Saisissez l\'e-mail ou le numéro de téléphone utilisé à l\'inscription. Nous vous enverrons un code.';
+
+  @override
+  String forgotSent(String login) {
+    return 'Si un compte utilise $login, nous lui avons envoyé un code à 6 chiffres. Il expire dans 10 minutes.';
+  }
+
+  @override
+  String get forgotEnterLogin =>
+      'Saisissez votre e-mail ou votre numéro de téléphone.';
+
+  @override
+  String get forgotPasswordTooShort =>
+      'Utilisez au moins 8 caractères pour le nouveau mot de passe.';
+
+  @override
+  String get forgotSendCode => 'Envoyer le code';
+
+  @override
+  String get forgotNewPassword => 'Nouveau mot de passe';
+
+  @override
+  String get forgotSetPassword => 'Enregistrer le mot de passe';
 }

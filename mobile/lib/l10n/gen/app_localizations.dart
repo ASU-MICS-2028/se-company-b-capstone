@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -836,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.'**
+  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. Your location is only used while you search for nearby mechanics and is never stored.'**
   String get accountWhatWeStoreBody;
 
   /// No description provided for @accountDeleteData.
@@ -866,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreSummary.
   ///
   /// In en, this message translates to:
-  /// **'Your car records. Location only while searching.'**
+  /// **'Your car records and photos. Location only while searching.'**
   String get accountWhatWeStoreSummary;
 
   /// No description provided for @accountDeleteDataSummary.
@@ -3142,6 +3145,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.'**
   String get wrongAppDriverBody;
+
+  /// A8/A9: label of the 6-digit code field.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get authCodeLabel;
+
+  /// A8/A9: the code field is not 6 digits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get authCodeEnterSix;
+
+  /// A8/A9: wrong code, tries left unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t right.'**
+  String get authCodeWrong;
+
+  /// A8/A9: wrong code, with the tries left.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{That code isn\'t right. 1 try left.} other{That code isn\'t right. {count} tries left.}}'**
+  String authCodeWrongTriesLeft(int count);
+
+  /// A8/A9: the code is older than 10 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Tap \"Send a new code\".'**
+  String get authCodeExpired;
+
+  /// A8/A9: resend button once the wait is over.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get authResendCode;
+
+  /// A8/A9: resend button while the 60 s wait counts down.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code in {seconds}s'**
+  String authResendCodeIn(int seconds);
+
+  /// A8 Confirm it's you: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it’s you'**
+  String get verifyTitle;
+
+  /// A8: where the code went, a masked phone or email, or verifySentToFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {where}. It expires in 10 minutes.'**
+  String verifySentTo(String where);
+
+  /// A8: used in verifySentTo when the contact can't be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'the phone number or email you signed up with'**
+  String get verifySentToFallback;
+
+  /// A8: after a resend.
+  ///
+  /// In en, this message translates to:
+  /// **'New code sent to {where}.'**
+  String verifyNewCodeSent(String where);
+
+  /// A8: submit button.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get verifyConfirm;
+
+  /// A8: signs out to use another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different account'**
+  String get verifyOtherAccount;
+
+  /// A9 Reset password: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotTitle;
+
+  /// A9 step 1: intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email or phone number you signed up with. We’ll send you a code.'**
+  String get forgotIntro;
+
+  /// A9 step 2: intro; {login} is what the user typed.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account uses {login}, we sent it a 6-digit code. It expires in 10 minutes.'**
+  String forgotSent(String login);
+
+  /// A9 step 1: the field is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email or phone number.'**
+  String get forgotEnterLogin;
+
+  /// A9 step 2: password too short.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters for the new password.'**
+  String get forgotPasswordTooShort;
+
+  /// A9 step 1: button.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get forgotSendCode;
+
+  /// A9 step 2: password field label.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get forgotNewPassword;
+
+  /// A9 step 2: button.
+  ///
+  /// In en, this message translates to:
+  /// **'Set new password'**
+  String get forgotSetPassword;
 }
 
 class _AppLocalizationsDelegate

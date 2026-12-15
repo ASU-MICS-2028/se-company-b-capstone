@@ -7,6 +7,10 @@ import '../../core/session/session_cubit.dart';
 import '../../core/session/session_state.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_queue_service.dart';
+import '../../features/auth/data/verification_api.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/verify_page.dart';
+import '../../core/network/api_client.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/cubit/account_cubit.dart';
 import '../../features/auth/presentation/pages/account_created_page.dart';
@@ -53,6 +57,8 @@ class AppRoutes {
   static const String signup = '/signup';
 
   static const String accountCreated = '/account-created';
+  static const String verify = '/verify';
+  static const String forgotPassword = '/forgot-password';
   static const String garage = '/garage';
   static const String addVehicle = '/vehicles/add';
   static const String vehicleDetail = '/vehicles/:id';
@@ -86,6 +92,7 @@ class AppRouter {
     bool requireAuth = true,
     String initialLocation = AppRoutes.garage,
     AuthBloc Function()? authBlocFactory,
+    VerificationApi Function()? verificationApiFactory,
     AccountCubit Function()? accountCubitFactory,
     GarageCubit Function()? garageCubitFactory,
     VehicleDetailCubit Function()? vehicleDetailCubitFactory,
@@ -100,6 +107,8 @@ class AppRouter {
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
+    final verificationApi =
+        verificationApiFactory ?? () => VerificationApi(sl<ApiClient>());
     final createAccountCubit = accountCubitFactory ?? () => sl<AccountCubit>();
     final createGarageCubit = garageCubitFactory ?? () => sl<GarageCubit>();
     final createVehicleDetailCubit =
@@ -137,10 +146,15 @@ class AppRouter {
         final isPublicAuthRoute =
             location == AppRoutes.auth ||
             location == AppRoutes.login ||
-            location == AppRoutes.signup;
+            location == AppRoutes.signup ||
+            location == AppRoutes.forgotPassword;
 
         if (!session.isAuthenticated) {
           return isPublicAuthRoute ? null : AppRoutes.auth;
+        }
+
+        if (session.needsVerification) {
+          return location == AppRoutes.verify ? null : AppRoutes.verify;
         }
 
         // Mechanics have their own app (`mechanic/`). One who signs in here
@@ -158,7 +172,9 @@ class AppRouter {
               : AppRoutes.accountCreated;
         }
 
-        if (isPublicAuthRoute || location == AppRoutes.accountCreated) {
+        if (isPublicAuthRoute ||
+            location == AppRoutes.accountCreated ||
+            location == AppRoutes.verify) {
           return AppRoutes.garage;
         }
 
@@ -190,6 +206,15 @@ class AppRouter {
             create: (_) => createAuthBloc(),
             child: const SignupPage(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.verify,
+          builder: (context, state) => VerifyPage(api: verificationApi()),
+        ),
+        GoRoute(
+          path: AppRoutes.forgotPassword,
+          builder: (context, state) =>
+              ForgotPasswordPage(api: verificationApi()),
         ),
         GoRoute(
           path: AppRoutes.accountCreated,
