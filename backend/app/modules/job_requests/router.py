@@ -1,4 +1,5 @@
-"""Job requests for the signed-in mechanic (#194; FR-18, US-24 to US-26, Figma M4-M7)."""
+"""The mechanic app's routes (#194): My listing (US-13, US-27, Figma M1-M3) and job requests
+(FR-18, US-24 to US-26, Figma M4-M7)."""
 
 from datetime import datetime
 from typing import Literal
@@ -14,8 +15,10 @@ from app.core.errors import ERRORS, ApiError
 from app.modules.auth.deps import CurrentUser
 from app.modules.auth.models import User
 from app.modules.job_requests.models import JobRequest
+from app.modules.mechanics import service
 from app.modules.mechanics.matching import haversine_km
 from app.modules.mechanics.models import Mechanic, Neighbourhood
+from app.modules.mechanics.schemas import MyListingOut
 
 router = APIRouter(prefix="/mechanic", tags=["mechanic app"], responses=ERRORS)
 
@@ -47,7 +50,7 @@ class DeclineIn(BaseModel):
 def _listing(db: Session, user: User) -> Mechanic:
     m = db.scalar(select(Mechanic).where(Mechanic.user_id == user.id))
     if user.role != "mechanic" or m is None:
-        raise ApiError(403, "forbidden", "Only a mechanic with a listing can see job requests")
+        raise ApiError(403, "forbidden", "Only a mechanic with a listing can use the mechanic app")
     return m
 
 
@@ -79,6 +82,12 @@ def _pending(db: Session, m: Mechanic, request_id: int) -> JobRequest:
     if r.status != "pending":
         raise ApiError(409, "request_closed", "This request has already been answered")
     return r
+
+
+@router.get("/listing")
+def my_listing(user: CurrentUser, db: DbSession, now: Now) -> MyListingOut:
+    """M1-M3: the mechanic's own listing. `paused_reason` is sent only to this mechanic."""
+    return service.my_listing(db, _listing(db, user), now=now)
 
 
 @router.get("/requests")
