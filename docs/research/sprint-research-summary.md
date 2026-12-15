@@ -8,4 +8,4 @@ The planning guide's end-of-sprint reflection (section 8.3). Sprints 1–4 shoul
 | 2 | | | | | |
 | 3 | | | | | |
 | 4 | | | | | |
-| Current (10 Dec) | RQ1, RQ2 set up | Ranking strategies v0/v1 with tests; 15 scenarios; blind judge sheet; evaluation tool | D-011 (proposed) | Judges not yet recruited; fictional listings | Judge the sheet, run EXP-01, add SUS to #147 |
+| Current (10 Dec) | RQ1, RQ2 set up | Ranking strategies v0/v1 with tests; 15 scenarios; blind judge sheet; evaluation tool | D-013 (proposed) | Judges not yet recruited; fictional listings | Judge the sheet, run EXP-01, add SUS to #147 |

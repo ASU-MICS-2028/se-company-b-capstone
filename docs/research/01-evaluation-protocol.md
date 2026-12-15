@@ -31,7 +31,8 @@ Both strategies get the same candidates. The engine's filters (service, radius, 
    | 0 | Not suitable for this request |
 
    Judges use only the columns in the sheet (distance, availability, report age, assessment list, verification) plus the situation text, and may add a short `judge_note`.
-4. **Agreement.** Report the share of grades where judges agree exactly, and where they're within 1 point. Grades are averaged across judges for scoring.
+4. **Consent and data.** Before judging starts, each judge reads the note at the top of the [judging guide](judgements/README.md) and agrees to take part. The note says what the task is, that taking part is voluntary, that they can stop at any time without giving a reason, and that their grades are used only for this course project and its paper. The sheets record only the judge's role. No names, contact details or other personal data are recorded in the CSV or in the evaluation log. Completed sheets are kept in `judgements/` in this repository. Any copy sent by email or on paper is deleted or destroyed once it has been saved there. The SUS questionnaire in the driver sessions (#147) follows the same rules, alongside D-008. **Before any judge from outside the team takes part, the team checks with the course supervisor whether ethics approval is needed, and records the answer in the evaluation log.**
+5. **Agreement.** Report the share of grades where judges agree exactly, and where they're within 1 point. Grades are averaged across judges for scoring.
 
 ## Metrics (K = 3)
 
@@ -50,7 +51,7 @@ v1 is judged **better** if its mean NDCG@3 is at least **0.05 higher** than v0's
 
 - **The v1 weights are frozen before judging** (model changelog, v1). Any tuning after seeing grades becomes v2 and is reported as exploratory, not as the main result.
 - **Sensitivity:** after the main run, change each weight by ±0.05, rebalancing the rest to sum to 1. Report whether the conclusion holds.
-- The app's search keeps v0 until the team agrees to adopt another version (D-011).
+- The app's search keeps v0 until the team agrees to adopt another version (D-013).
 
 ## Threats to validity (for the Discussion section)
 

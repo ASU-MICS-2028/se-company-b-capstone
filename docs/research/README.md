@@ -1,12 +1,12 @@
 # Research: mechanic ranking (DSR evaluation)
 
-This folder holds the research side of the project, following the team's *Integrated Planning Guide: Agile Scrum within Design Science Research* (November 2026). The guide makes the **mechanic recommendation model** the research contribution and the app the demonstration vehicle. Decision D-011 (proposed) records the switch.
+This folder holds the research side of the project, following the team's *Integrated Planning Guide: Agile Scrum within Design Science Research* (November 2026). The guide makes the **mechanic recommendation model** the research contribution and the app the demonstration vehicle. Decision D-013 (proposed) records the switch.
 
 ## The six logs from the guide
 
 | Guide log | Where it lives | Status |
 |---|---|---|
-| Research / Decision Log | [requirements/decisions.md](../requirements/decisions.md) and the [ADRs](../adr/) | Running since Sprint 1 (D-001 to D-011) |
+| Research / Decision Log | [requirements/decisions.md](../requirements/decisions.md) and the [ADRs](../adr/) | Running since Sprint 1 (D-001 to D-013) |
 | Evaluation Log | [evaluation-log.md](evaluation-log.md) | Template; first entry after judging |
 | Recommendation Model Changelog | [model-changelog.md](model-changelog.md) | v0 (baseline) and v1 (weighted) recorded |
 | Stakeholder Feedback Log | [stakeholder-feedback-log.md](stakeholder-feedback-log.md) | Template; filled from #147 sessions and #28 interviews |
