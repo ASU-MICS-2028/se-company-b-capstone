@@ -1008,5 +1008,9 @@
   },
   "mlPausedFooter": "Nkenten will contact you to hear your side.",
   "mlNoListing": "No listing is linked to this account yet. Please contact Nkenten.",
-  "errorListingPaused": "Your listing is paused, so you can't change your availability."
+  "errorListingPaused": "Your listing is paused, so you can't change your availability.",
+  "mlNotPublished": "Drivers can't find you yet. Your listing appears in search once Nkenten has checked one of your services.",
+  "accountIllustrationCredit": "Illustrations by Storyset (storyset.com)",
+  "@mlNotPublished": {"description": "My listing (M1): shown while the listing is unpublished, until Nkenten assesses a first service (H6)."},
+  "@accountIllustrationCredit": {"description": "Account: credit line required by the Storyset illustrations licence."}
 }

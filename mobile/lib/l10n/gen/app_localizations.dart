@@ -2800,6 +2800,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your listing is paused, so you can\'t change your availability.'**
   String get errorListingPaused;
+
+  /// My listing (M1): shown while the listing is unpublished, until Nkenten assesses a first service (H6).
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers can\'t find you yet. Your listing appears in search once Nkenten has checked one of your services.'**
+  String get mlNotPublished;
+
+  /// Account: credit line required by the Storyset illustrations licence.
+  ///
+  /// In en, this message translates to:
+  /// **'Illustrations by Storyset (storyset.com)'**
+  String get accountIllustrationCredit;
 }
 
 class _AppLocalizationsDelegate

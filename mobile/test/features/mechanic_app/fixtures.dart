@@ -16,6 +16,7 @@ MyListing listing({
   bool paused = false,
   String? pausedReason,
   ServiceVerification verification = ServiceVerification.assessed,
+  bool published = true,
 }) => MyListing(
   id: 'M12',
   name: 'DEMO - Kojo Auto Works',
@@ -32,4 +33,5 @@ MyListing listing({
   paused: paused,
   pausedReason: pausedReason,
   isDemo: true,
+  published: published,
 );

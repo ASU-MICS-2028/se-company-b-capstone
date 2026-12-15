@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1626,4 +1627,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorListingPaused =>
       'Your listing is paused, so you can\'t change your availability.';
+
+  @override
+  String get mlNotPublished =>
+      'Drivers can\'t find you yet. Your listing appears in search once Nkenten has checked one of your services.';
+
+  @override
+  String get accountIllustrationCredit =>
+      'Illustrations by Storyset (storyset.com)';
 }
