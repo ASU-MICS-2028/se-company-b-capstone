@@ -53,6 +53,20 @@ async function fill() {
 
 const create = () => screen.getByRole('button', { name: 'Create listing' })
 
+const INVITE = { code: 'K7QM-2XWD-9HNP', expires_at: '2026-12-22T10:00:00Z', sms_sent: true }
+const created = (sms_sent = true) =>
+  json(201, {
+    mechanic: mechanic({
+      id: 'M11',
+      name: 'Tema Motorway Garage',
+      is_demo: false,
+      published: false,
+      owner_name: 'Kwesi Boateng',
+      owner_phone: '+233241234567',
+    }),
+    invite: { ...INVITE, sms_sent },
+  })
+
 beforeEach(() =>
   saveSession({
     token: 'admin-token',
@@ -66,7 +80,7 @@ afterEach(() => {
 })
 
 it('only offers searchable services, and Create waits for a valid form', async () => {
-  stubApi(() => json(201, mechanic()))
+  stubApi(() => created())
   renderPage()
   await screen.findByLabelText('Garage name')
   expect(screen.queryByLabelText('EV high-voltage')).not.toBeInTheDocument()
@@ -80,13 +94,18 @@ it('only offers searchable services, and Create waits for a valid form', async (
   expect(create()).toBeDisabled()
 })
 
-it('sends the proposed request and returns to the listings with a message', async () => {
-  const calls = stubApi(() => json(201, mechanic({ id: 'M11', name: 'Tema Motorway Garage', is_demo: false })))
+it('sends the request and shows the one-time sign-in code (H6s)', async () => {
+  const calls = stubApi(() => created())
   renderPage()
   await fill()
   fireEvent.click(create())
-  expect(await screen.findByText(/Listing created for Tema Motorway Garage/)).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Mechanic listings' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Listing created' })).toBeInTheDocument()
+  expect(screen.getByText(/Tema Motorway Garage is saved. It stays out of driver search/)).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Sign-in code for Kwesi Boateng' })).toBeInTheDocument()
+  expect(screen.getByText('K7QM-2XWD-9HNP')).toBeInTheDocument()
+  expect(screen.getByText('Valid until 22 Dec 2026. It works once.')).toBeInTheDocument()
+  expect(screen.getByText(/We texted this code to \+233 24 123 4567\./)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Open the listing' })).toHaveAttribute('href', '/mechanics/M11')
   expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
     name: 'Tema Motorway Garage',
     owner_name: 'Kwesi Boateng',
@@ -107,7 +126,7 @@ it.each([404, 405])('says the API isn’t connected yet when it answers %i', asy
 })
 
 it('the listings page has an Add a mechanic button', async () => {
-  stubApi(() => json(201, mechanic()))
+  stubApi(() => created())
   render(
     <AuthProvider>
       <MemoryRouter initialEntries={['/']}>
@@ -116,4 +135,25 @@ it('the listings page has an Add a mechanic button', async () => {
     </AuthProvider>,
   )
   expect(await screen.findByRole('link', { name: 'Add a mechanic' })).toHaveAttribute('href', '/mechanics/new')
+})
+
+it('when the SMS fails, tells the admin to pass the code on by phone', async () => {
+  stubApi(() => created(false))
+  renderPage()
+  await fill()
+  fireEvent.click(create())
+  expect(await screen.findByText(/The text didn't go out\. Give Kwesi Boateng this code by phone\./)).toBeInTheDocument()
+  expect(screen.getByText('K7QM-2XWD-9HNP')).toBeInTheDocument()
+})
+
+it('copies the code', async () => {
+  const writeText = vi.fn(() => Promise.resolve())
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  stubApi(() => created())
+  renderPage()
+  await fill()
+  fireEvent.click(create())
+  fireEvent.click(await screen.findByRole('button', { name: 'Copy code' }))
+  expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+  expect(writeText).toHaveBeenCalledWith('K7QM-2XWD-9HNP')
 })

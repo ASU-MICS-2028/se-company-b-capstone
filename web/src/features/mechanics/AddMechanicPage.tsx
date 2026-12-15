@@ -1,12 +1,21 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { createMechanic, listNeighbourhoods, listServiceCategories } from '../../api/admin'
 import { ApiError } from '../../api/client'
-import { canCreate, draftErrors, EMPTY_DRAFT, MAX_RADIUS_KM, toInput, type NewMechanicDraft } from '../../domain/newMechanic'
-import type { Neighbourhood, ServiceCategory } from '../../domain/types'
+import { displayName, formatDate } from '../../domain/mechanics'
+import {
+  canCreate,
+  draftErrors,
+  EMPTY_DRAFT,
+  MAX_RADIUS_KM,
+  showPhone,
+  toInput,
+  type NewMechanicDraft,
+} from '../../domain/newMechanic'
+import type { Neighbourhood, NewMechanicResult, ServiceCategory } from '../../domain/types'
 import { useAuth } from '../auth/authContext'
 
-/** Until the backend adds POST /admin/mechanics (#162), say so instead of failing quietly. */
+/** If this console talks to a backend without POST /admin/mechanics (#209), say so instead of failing quietly. */
 export const NOT_CONNECTED =
   "Adding mechanics isn't connected yet. The screen is ready; the API for it is tracked in #162."
 
@@ -21,13 +30,13 @@ function messageFor(err: unknown): string {
 /** Figma H6: create a listing. Every service starts self-reported, so drivers don't see it until assessed. */
 export function AddMechanicPage() {
   const { session } = useAuth()
-  const navigate = useNavigate()
   const [draft, setDraft] = useState<NewMechanicDraft>(EMPTY_DRAFT)
   const [categories, setCategories] = useState<ServiceCategory[] | null>(null)
   const [areas, setAreas] = useState<Neighbourhood[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [created, setCreated] = useState<NewMechanicResult | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -53,16 +62,14 @@ export function AddMechanicPage() {
     setSaving(true)
     setError(null)
     try {
-      const created = await createMechanic(session.token, toInput(draft))
-      navigate('/', {
-        state: { toast: `Listing created for ${created.name}. It stays out of driver search until you assess a service.` },
-      })
+      setCreated(await createMechanic(session.token, toInput(draft)))
     } catch (err) {
       setError(messageFor(err))
       setSaving(false)
     }
   }
 
+  if (created) return <InviteCreated result={created} ownerName={draft.ownerName.trim()} />
   if (loadError) {
     return (
       <p role="alert" className="error">
@@ -122,7 +129,7 @@ export function AddMechanicPage() {
                 />
               </div>
               <p id="phone-help" className={errors.ownerPhone ? 'field-error' : 'muted small'}>
-                {errors.ownerPhone ?? 'Used to contact them, and later to send their sign-in invite.'}
+                {errors.ownerPhone ?? 'We text their sign-in code to this number.'}
               </p>
             </div>
             <div className="field">
@@ -204,6 +211,62 @@ export function AddMechanicPage() {
           </Link>
         </div>
       </form>
+    </>
+  )
+}
+
+/** Figma H6s: the listing exists and the owner has a one-time code to set their password (M0). */
+function InviteCreated({ result, ownerName }: { result: NewMechanicResult; ownerName: string }) {
+  const { mechanic, invite } = result
+  const [copied, setCopied] = useState(false)
+  const phone = mechanic.owner_phone ? showPhone(mechanic.owner_phone) : null
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(invite.code)
+      setCopied(true)
+    } catch {
+      setCopied(false) // the code stays on screen to read out
+    }
+  }
+
+  return (
+    <>
+      <Link to="/" className="back">
+        ← All listings
+      </Link>
+      <h1>Listing created</h1>
+      <p className="page-intro">
+        {displayName(mechanic)} is saved. It stays out of driver search until you assess a service.
+      </p>
+
+      <section className="side-card invite-card" aria-labelledby="code-title">
+        <h2 id="code-title">Sign-in code for {ownerName}</h2>
+        <p className="invite-code" aria-label={`Code ${invite.code.split('').join(' ')}`}>
+          {invite.code}
+        </p>
+        <p className="muted small">Valid until {formatDate(invite.expires_at.slice(0, 10))}. It works once.</p>
+        <div className="actions">
+          <button type="button" onClick={copy}>
+            {copied ? 'Copied' : 'Copy code'}
+          </button>
+        </div>
+        <p role="status" className={invite.sms_sent ? 'small' : 'small field-error'}>
+          {invite.sms_sent
+            ? `We texted this code to ${phone ?? 'the owner'}. They enter it in the AutoCare app to set a password.`
+            : `The text didn't go out. Give ${ownerName} this code by phone. They enter it in the AutoCare app to set a password.`}
+        </p>
+        <p className="muted small">This is the only time the code is shown. Copy it before you leave this page.</p>
+      </section>
+
+      <div className="actions">
+        <Link to={`/mechanics/${encodeURIComponent(mechanic.id)}`} className="cancel-link">
+          Open the listing
+        </Link>
+        <Link to="/" className="cancel-link">
+          Back to all listings
+        </Link>
+      </div>
     </>
   )
 }

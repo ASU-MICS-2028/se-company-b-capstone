@@ -1111,3 +1111,17 @@ textarea:focus-visible {
   margin: 0;
   accent-color: var(--accent);
 }
+
+/* H6s: the one-time sign-in code */
+.invite-card {
+  max-width: 560px;
+  margin-top: 24px;
+}
+
+.invite-code {
+  margin: 8px 0;
+  font-family: var(--display);
+  font-size: 32px;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}

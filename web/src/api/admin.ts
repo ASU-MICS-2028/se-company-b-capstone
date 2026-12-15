@@ -5,6 +5,7 @@ import type {
   Complaint,
   Neighbourhood,
   NewMechanicInput,
+  NewMechanicResult,
   Page,
   ServiceCategory,
 } from '../domain/types'
@@ -68,10 +69,11 @@ export function updateComplaint(
   return apiFetch<Complaint>(`/admin/complaints/${complaintId}`, { method: 'PATCH', body, token })
 }
 
-// ---- Add a mechanic (#162). The endpoint is proposed; the backend doesn't have it yet. ----
+// ---- Add a mechanic (#162, backend in #209) ----
 
-export function createMechanic(token: string, body: NewMechanicInput): Promise<AdminMechanic> {
-  return apiFetch<AdminMechanic>('/admin/mechanics', { method: 'POST', body, token })
+/** POST /admin/mechanics: the new listing and the owner's one-time sign-in code (H6s). */
+export function createMechanic(token: string, body: NewMechanicInput): Promise<NewMechanicResult> {
+  return apiFetch<NewMechanicResult>('/admin/mechanics', { method: 'POST', body, token })
 }
 
 export function listServiceCategories(): Promise<ServiceCategory[]> {

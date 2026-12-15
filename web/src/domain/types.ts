@@ -67,6 +67,9 @@ export type AdminMechanic = {
   is_demo: boolean
   published: boolean
   suspension_reason: string | null
+  owner_name?: string | null // listings added by an admin (#162, #209); admin-only
+  owner_phone?: string | null
+  references?: string | null
   history: MechanicChange[]
 }
 
@@ -121,6 +124,15 @@ export type NewMechanicInput = {
   services: string[] // service category ids, all start self-reported
   references: string | null
 }
+
+/** H6s: the one-time sign-in code from POST /admin/mechanics (#209). Shown once; only a hash is kept. */
+export type MechanicInvite = {
+  code: string // "K7QM-2XWD-9HNP"
+  expires_at: string // ISO datetime, 7 days after creation
+  sms_sent: boolean // false when the SMS toolkit is off or the text failed
+}
+
+export type NewMechanicResult = { mechanic: AdminMechanic; invite: MechanicInvite }
 
 export type ServiceCategory = { id: string; label: string; searchable: boolean }
 export type Neighbourhood = { name: string }

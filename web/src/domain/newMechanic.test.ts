@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canCreate, draftErrors, EMPTY_DRAFT, ghanaPhone, toInput, type NewMechanicDraft } from './newMechanic'
+import { canCreate, draftErrors, EMPTY_DRAFT, ghanaPhone, showPhone, toInput, type NewMechanicDraft } from './newMechanic'
 
 const filled: NewMechanicDraft = {
   name: ' Tema Motorway Garage ',
@@ -49,4 +49,9 @@ it('builds the proposed request', () => {
     services: ['oil_service', 'brake_service'],
     references: null,
   })
+})
+
+describe('showPhone', () => {
+  it('spaces a Ghana number for reading aloud', () => expect(showPhone('+233241234567')).toBe('+233 24 123 4567'))
+  it('leaves anything else as it is', () => expect(showPhone('+15550100')).toBe('+15550100'))
 })

@@ -33,6 +33,12 @@ export function ghanaPhone(value: string): string | null {
   return /^\d{9}$/.test(digits) ? `+233${digits}` : null
 }
 
+/** "+233 24 123 4567" from "+233241234567", for reading a number aloud. */
+export function showPhone(e164: string): string {
+  const m = /^\+233(\d{2})(\d{3})(\d{4})$/.exec(e164)
+  return m ? `+233 ${m[1]} ${m[2]} ${m[3]}` : e164
+}
+
 export type DraftErrors = Partial<Record<'ownerPhone' | 'radiusKm' | 'services', string>>
 
 /** Messages for fields that are filled in but wrong. Empty required fields only disable the button. */
