@@ -1,0 +1,1388 @@
+# API contract v1
+
+**Status:** draft for team review (#11). Implemented: auth (#49), catalogue and vehicles (#50). · **Base path:** `/api/v1` · **Live spec:** Swagger at http://localhost:8000/docs (OpenAPI at `/openapi.json`)
+
+Apart from auth and vehicles, every route below exists in the backend as a **stub** with real request/response schemas that returns example data. Real logic lands in the issue named per endpoint. Frontend work (#51) can build against the stubs now. The Pydantic schemas in `backend/app/modules/*/schemas.py` are the source of truth; if this page and Swagger disagree, Swagger wins and this page gets fixed.
+
+## Conventions
+
+- **JSON**, `snake_case` keys, UTF-8.
+- **Dates** ISO 8601: `date` = `YYYY-MM-DD`; `datetime` = UTC with offset (`2026-11-23T06:00:00Z`). Datetimes sent without an offset are rejected. The reminder engine evaluates calendar dates in `Africa/Accra`.
+- **Distance** in kilometres. Decimals are JSON numbers; exact thresholds keep their fraction (`16093.44`). **Odometer inputs are whole km, 0–1,000,000** (Elise, #68).
+- **Auth:** `Authorization: Bearer <token>` from `/auth/login` or `/auth/register`. Roles: `driver`, `mechanic`, `admin`. Auth and vehicle endpoints are real (#49, #50). The other routes are still stubs that accept the header without checking it, and each gets `CurrentUser` / `require_role(...)` when its logic lands.
+- **Ownership:** a driver only ever sees their own vehicles. Another user's vehicle returns **404**, not 403, so IDs don't leak.
+- **Pagination** on growing lists: `?page=1&page_size=20` (max 100). Response:
+
+  ```json
+  {"items": [], "page": 1, "page_size": 20, "total": 0}
+  ```
+
+- **Errors** always use one shape:
+
+  ```json
+  {"error": {"code": "unknown_neighbourhood", "message": "Neighbourhood not supported", "details": {"suggestions": ["Osu", "Labone"]}}}
+  ```
+
+  | Status | `code` | When |
+  |---|---|---|
+  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id` | well-formed request the domain rejects |
+  | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
+  | 403 | `forbidden` | wrong role |
+  | 404 | `not_found` | missing, not yours, suspended or hidden |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
+  | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
+
+- **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
+
+## Endpoint index
+
+| Method | Path | Purpose | Auth | Story · screen |
+|---|---|---|---|---|
+| `POST` | `/api/v1/auth/register` | Register | none | US-01 · Sign up |
+| `POST` | `/api/v1/auth/login` | Log in | none | US-01 |
+| `GET` | `/api/v1/auth/me` | Current user | any | all screens |
+| `GET` | `/api/v1/vehicle-models` | List catalogue | none | US-02 · Register vehicle |
+| `GET` | `/api/v1/vehicles` | List my vehicles | driver | US-01 (empty garage), US-02 |
+| `POST` | `/api/v1/vehicles` | Register vehicle | driver | US-02, US-03 · Register vehicle |
+| `GET` | `/api/v1/vehicles/{vehicle_id}` | Get vehicle | owner | US-02 |
+| `PATCH` | `/api/v1/vehicles/{vehicle_id}` | Update vehicle | owner | US-02 |
+| `DELETE` | `/api/v1/vehicles/{vehicle_id}` | Delete vehicle | owner | AC-06 |
+| `GET` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Service history | owner | US-04 · Log service |
+| `POST` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Log service | owner | US-04 · Log service |
+| `GET` | `/api/v1/vehicles/{vehicle_id}/odometer-readings` | Odometer history | owner | US-02 |
+| `POST` | `/api/v1/vehicles/{vehicle_id}/odometer-readings` | Record odometer | owner | US-02, US-05 |
+| `GET` | `/api/v1/vehicles/{vehicle_id}/reminders` | Reminder view | owner | US-05, US-06, US-07 · Reminder view |
+| `POST` | `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/snooze` | Snooze | owner | Reminder view |
+| `POST` | `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/complete` | Mark done | owner | US-04, US-05 |
+| `GET` | `/api/v1/vehicles/{vehicle_id}/minder-prompts` | List Minder prompts | owner | RT-15 · Reminder view |
+| `POST` | `/api/v1/vehicles/{vehicle_id}/minder-prompts` | Report Minder prompt | owner | RT-15 · Reminder view |
+| `POST` | `/api/v1/vehicles/{vehicle_id}/minder-prompts/{prompt_id}/clear` | Clear Minder prompt | owner | RT-15 |
+| `GET` | `/api/v1/service-categories` | Service list | none | US-08 · Mechanic search |
+| `GET` | `/api/v1/neighbourhoods` | Neighbourhood list | none | US-08, US-09 |
+| `GET` | `/api/v1/mechanics/search` | Search | none | US-08, US-09, US-10 · Mechanic search |
+| `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
+| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
+| `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
+| `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
+| `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
+| `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
+| `GET` | `/api/v1/admin/mechanics` | List listings | admin | Admin: review |
+| `GET` | `/api/v1/admin/mechanics/{mechanic_id}` | Listing detail | admin | MT-14 |
+| `PUT` | `/api/v1/admin/mechanics/{mechanic_id}/assessment` | Update assessment | admin | US-12, US-14 · Admin: review |
+| `GET` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | List complaints | admin | US-14 · Admin: complaints |
+| `POST` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | Record complaint | admin | US-14 |
+| `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
+| `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
+
+## Seed fields → API (#35)
+
+| Seed field | Exposed as |
+|---|---|
+| rule `applicability[]` (market, years, powertrain, body style) | Matched against `VehicleIn` `source_market`, `model_year`, `powertrain`, `body_style`; result shown as `VehicleOut.reminder_support` and `VehicleReminders.schedule` |
+| rule `source_miles`, `interval_km`, `interval_months` (nullable) | `ReminderOut.interval_km` (exact), `interval_months`; null = dimension not used |
+| rule sources | `ReminderOut.sources[]` |
+| `condition_input_note` inputs | `VehicleIn.driving_condition`, `regular_dusty_gravel_or_visible_soot` (Honda R10), `last_oil_meets_spec`; `ServiceLogIn.oil_meets_spec`, `minder_reset_on` |
+| rule `search_service` (matching spec, "Reminder to search mapping") | `ReminderOut.search_service`, used as `service` for `/mechanics/search`; null = no "Find a mechanic" action |
+| Dashboard prompts (rule spec, RT-15) | `/vehicles/{vehicle_id}/minder-prompts` |
+| mechanic `services[].verification` | `SearchResult.service_verification`; profile `assessed_services` vs `other_services` |
+| `service_radius_km` | `MechanicProfile.service_radius_km` (filtering happens server-side) |
+| `availability_status`, `availability_updated_at` | `AvailabilityOut` (`status` effective after the 24 h rule, `reported_status`, `reported_at`) |
+| `assessment_status`, `assessed_on`, `assessor`, `assessment_basis` | Profile and admin listing |
+| (no seed field; set by admins) per-service `basis` | `services[].basis` on profile and admin listing; seeded as `null` |
+| `suspension_reason`, `published` | Admin listing only; drivers get 404 |
+| `is_demo`, `contact_mode` | `SearchResult.is_demo`, `MechanicProfile.contact` (demo dialog, never a phone number) |
+| `lat`/`lng`, neighbourhood centroids | Not exposed; only `distance_km` |
+| `test_purpose`, `seed_reference_time` | Not exposed (fixture/test only) |
+
+## Decisions (Elise, #68 review)
+
+- **Mileage confirmation (D-001, D-002, D-006, D-010):** `409 odometer_lower_than_latest` asks the driver to confirm with `confirm_lower: true`. A confirmed reading becomes current when it is the newest. An increase of more than 1,000 km per elapsed Africa/Accra calendar day returns `409 odometer_jump_unusual` unless `confirm_jump: true`. Same-day readings use one day. Both checks use the previous reading for that point in the vehicle's history. Both errors include `details.latest_odometer_km` for the comparison reading. A backdated reading higher than the next later reading returns `409 odometer_higher_than_later` (with `details.later_odometer_km`) unless `confirm_jump: true` (#144).
+- **Phone:** a country picker defaulting to Ghana, stored as E.164. A local `0…` number is accepted for Ghana (#91).
+- **Snooze:** at most 30 days, and overdue reminders can't be snoozed (risk R-12). *Alice to add snooze to US-05/US-06.*
+- **Odometer update screen:** `POST /odometer-readings` has no story or screen yet. *Alice and Elise to add one.*
+
+## Open questions
+
+- **Air-filter search links:** R05, R08 and R10 have no `search_service` until a matching category exists. *Germain to confirm.*
+
+## Auth
+
+### POST `/api/v1/auth/register` — Register
+
+- **Purpose:** Create a **driver** account with email **or** phone (spaces in the phone are ignored) and log in. A `role` in the body is ignored; admins and mechanics are created with `python -m app.modules.auth.cli`.
+- **Auth:** none
+- **Supports:** US-01 · Sign up
+- **Implemented in:** #49 (done)
+- **Success:** `201`
+- **Errors:** 422 `validation_error` (neither email nor phone, non-international phone, password under 8, blank name) · 409 `account_exists` ("An account with this email exists" / "...phone number exists")
+
+Request:
+
+```json
+{
+  "full_name": "Ama Mensah",
+  "email": "ama@example.com",
+  "phone": "024 123 4567",
+  "phone_country": "GH",
+  "password": "Demo-pass-2026"
+}
+```
+
+Response:
+
+```json
+{
+  "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
+  "token_type": "bearer",
+  "expires_in": 43200,
+  "user": {
+    "id": 1,
+    "full_name": "Ama Mensah",
+    "email": "ama@example.com",
+    "phone": "+233241234567",
+    "role": "driver"
+  }
+}
+```
+
+### POST `/api/v1/auth/login` — Log in
+
+- **Purpose:** Exchange email-or-phone + password for a bearer token (`expires_in` seconds, default 12 h).
+- **Auth:** none
+- **Supports:** US-01
+- **Implemented in:** #49 (done)
+- **Success:** `200`
+- **Errors:** 401 `invalid_credentials` (same message for unknown login and wrong password)
+
+Request:
+
+```json
+{
+  "login": "ama@example.com",
+  "password": "Demo-pass-2026"
+}
+```
+
+Response:
+
+```json
+{
+  "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
+  "token_type": "bearer",
+  "expires_in": 43200,
+  "user": {
+    "id": 1,
+    "full_name": "Ama Mensah",
+    "email": "ama@example.com",
+    "phone": "+233241234567",
+    "role": "driver"
+  }
+}
+```
+
+### GET `/api/v1/auth/me` — Current user
+
+- **Purpose:** Who am I, and which role.
+- **Auth:** any
+- **Supports:** all screens
+- **Implemented in:** #49 (done)
+- **Success:** `200`
+- **Errors:** 401 `unauthorized` (missing, invalid or expired token)
+
+Response:
+
+```json
+{
+  "id": 1,
+  "full_name": "Ama Mensah",
+  "email": "ama@example.com",
+  "phone": "+233241234567",
+  "role": "driver"
+}
+```
+
+
+## Vehicle catalogue
+
+### GET `/api/v1/vehicle-models` — List catalogue
+
+- **Purpose:** Picker for register-vehicle. Optional case-insensitive `make`, `model` filters. Not paginated (8 rows).
+- **Auth:** none
+- **Supports:** US-02 · Register vehicle
+- **Implemented in:** #50 (done)
+- **Success:** `200`
+- **Errors:** —
+
+Response:
+
+```json
+[
+  {
+    "catalogue_id": "V01",
+    "make": "Toyota",
+    "model": "Corolla",
+    "year_from": 2014,
+    "year_to": 2018,
+    "powertrains": [
+      "petrol"
+    ],
+    "rules_supported": false,
+    "note": "Catalogue entry only. Match an owner handbook before enabling a schedule."
+  }
+]
+```
+
+
+## Vehicles
+
+### GET `/api/v1/vehicles` — List my vehicles
+
+- **Purpose:** Caller's own vehicles only. Paginated. A new driver gets `items: []` (empty garage).
+- **Auth:** driver
+- **Supports:** US-01 (empty garage), US-02
+- **Implemented in:** #50 (done)
+- **Success:** `200`
+- **Errors:** 401
+
+Response:
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "catalogue_id": "V03",
+      "make": "Toyota",
+      "model": "Corolla",
+      "model_year": 2025,
+      "powertrain": "petrol",
+      "body_style": "sedan",
+      "source_market": "US",
+      "driving_condition": "normal",
+      "regular_dusty_gravel_or_visible_soot": null,
+      "last_oil_meets_spec": true,
+      "handbook_confirmed": true,
+      "nickname": null,
+      "reminder_support": "supported",
+      "latest_odometer_km": 48000.0,
+      "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 1
+}
+```
+
+### POST `/api/v1/vehicles` — Register vehicle
+
+- **Purpose:** Create a vehicle and its first odometer reading. Without `catalogue_id`, the server matches make + model + year + powertrain against the catalogue (case-insensitive) and stores the catalogue spelling; no match = manual car (`catalogue_id: null`). `reminder_support` is `supported` only when a rule's applicability matches the exact market, year, powertrain and body style; otherwise `limited`, which drives the "reminders may be limited" message.
+- **Auth:** driver
+- **Supports:** US-02, US-03 · Register vehicle
+- **Implemented in:** #50 (done)
+- **Success:** `201`
+- **Errors:** 401 · 422 (odometer missing, fractional, negative or over 1,000,000; blank make/model; bad enum) · 400 `unknown_catalogue_id`, `catalogue_mismatch` (explicit `catalogue_id` doesn't cover the car)
+
+Request:
+
+```json
+{
+  "make": "Toyota",
+  "model": "Corolla",
+  "model_year": 2025,
+  "powertrain": "petrol",
+  "body_style": "sedan",
+  "source_market": "US",
+  "driving_condition": "normal",
+  "last_oil_meets_spec": true,
+  "handbook_confirmed": true,
+  "odometer_km": 48000
+}
+```
+
+Response:
+
+```json
+{
+  "id": 1,
+  "catalogue_id": "V03",
+  "make": "Toyota",
+  "model": "Corolla",
+  "model_year": 2025,
+  "powertrain": "petrol",
+  "body_style": "sedan",
+  "source_market": "US",
+  "driving_condition": "normal",
+  "regular_dusty_gravel_or_visible_soot": null,
+  "last_oil_meets_spec": true,
+  "handbook_confirmed": true,
+  "nickname": null,
+  "reminder_support": "supported",
+  "latest_odometer_km": 48000.0,
+  "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
+}
+```
+
+### GET `/api/v1/vehicles/{vehicle_id}` — Get vehicle
+
+- **Purpose:** One vehicle.
+- **Auth:** owner
+- **Supports:** US-02
+- **Implemented in:** #50 (done)
+- **Success:** `200`
+- **Errors:** 401 · 404 if missing **or** owned by someone else
+
+Response:
+
+```json
+{
+  "id": 1,
+  "catalogue_id": "V03",
+  "make": "Toyota",
+  "model": "Corolla",
+  "model_year": 2025,
+  "powertrain": "petrol",
+  "body_style": "sedan",
+  "source_market": "US",
+  "driving_condition": "normal",
+  "regular_dusty_gravel_or_visible_soot": null,
+  "last_oil_meets_spec": true,
+  "handbook_confirmed": true,
+  "nickname": null,
+  "reminder_support": "supported",
+  "latest_odometer_km": 48000.0,
+  "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
+}
+```
+
+### PATCH `/api/v1/vehicles/{vehicle_id}` — Update vehicle
+
+- **Purpose:** Change configuration fields used by rule matching; `reminder_support` is recomputed. `null` for a required field (e.g. `body_style`) is ignored. Odometer goes through odometer-readings.
+- **Auth:** owner
+- **Supports:** US-02
+- **Implemented in:** #50 (done)
+- **Success:** `200`
+- **Errors:** 401 · 404 · 422
+
+Request:
+
+```json
+{
+  "nickname": "Blue"
+}
+```
+
+Response:
+
+```json
+{
+  "id": 1,
+  "catalogue_id": "V03",
+  "make": "Toyota",
+  "model": "Corolla",
+  "model_year": 2025,
+  "powertrain": "petrol",
+  "body_style": "sedan",
+  "source_market": "US",
+  "driving_condition": "normal",
+  "regular_dusty_gravel_or_visible_soot": null,
+  "last_oil_meets_spec": true,
+  "handbook_confirmed": true,
+  "nickname": "Blue",
+  "reminder_support": "supported",
+  "latest_odometer_km": 48000.0,
+  "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
+}
+```
+
+### DELETE `/api/v1/vehicles/{vehicle_id}` — Delete vehicle
+
+- **Purpose:** Deletes the vehicle with its readings, logs, snoozes and Minder prompts.
+- **Auth:** owner
+- **Supports:** AC-06
+- **Implemented in:** #50 (done)
+- **Success:** `204`
+- **Errors:** 401 · 404
+
+
+## Service logs and odometer
+
+### GET `/api/v1/vehicles/{vehicle_id}/service-logs` — Service history
+
+- **Purpose:** Newest first (`service_date` desc, then `id` desc). Paginated.
+- **Auth:** owner
+- **Supports:** US-04 · Log service
+- **Implemented in:** #82
+- **Success:** `200`
+- **Errors:** 401 · 404 · 422 (invalid pagination)
+
+Response:
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "service_key": "engine_oil_and_filter",
+      "service_date": "2026-06-01",
+      "odometer_km": 40000.0,
+      "confirmed": true,
+      "oil_meets_spec": true,
+      "minder_reset_on": null,
+      "notes": "0W-16 synthetic",
+      "created_at": "2026-11-21T09:00:00Z"
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 1
+}
+```
+
+### POST `/api/v1/vehicles/{vehicle_id}/service-logs` — Log service
+
+- **Purpose:** One row per `service_keys` entry (a combined engine+cabin filter job is two keys). Also records one odometer reading if given. For a backdated service, store it at the start of the service date in Africa/Accra and use the most recent existing reading on or before that calendar date for mileage checks. A service dated today uses the current time.
+- **Auth:** owner
+- **Supports:** US-04 · Log service
+- **Implemented in:** #82
+- **Success:** `201`
+- **Errors:** 400 `future_date` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` or `odometer_higher_than_later` unless `confirm_jump: true` · 422 (invalid input)
+
+Request:
+
+```json
+{
+  "service_keys": [
+    "engine_oil_and_filter"
+  ],
+  "service_date": "2026-06-01",
+  "odometer_km": 40000,
+  "oil_meets_spec": true,
+  "notes": "0W-16 synthetic"
+}
+```
+
+Response:
+
+```json
+[
+  {
+    "id": 1,
+    "service_key": "engine_oil_and_filter",
+    "service_date": "2026-06-01",
+    "odometer_km": 40000.0,
+    "confirmed": true,
+    "oil_meets_spec": true,
+    "minder_reset_on": null,
+    "notes": "0W-16 synthetic",
+    "created_at": "2026-11-21T09:00:00Z"
+  }
+]
+```
+
+### GET `/api/v1/vehicles/{vehicle_id}/odometer-readings` — Odometer history
+
+- **Purpose:** Paginated, newest first.
+- **Auth:** owner
+- **Supports:** US-02
+- **Implemented in:** #82
+- **Success:** `200`
+- **Errors:** 401 · 404 · 422 (invalid pagination)
+
+Response:
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "odometer_km": 48000.0,
+      "read_at": "2026-11-21T09:00:00Z",
+      "source": "manual"
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 1
+}
+```
+
+### POST `/api/v1/vehicles/{vehicle_id}/odometer-readings` — Record odometer
+
+- **Purpose:** Add a reading (`source: manual`). `read_at` defaults to now, and timestamps without an offset are interpreted as UTC. The checks use the most recent existing reading at or before `read_at`.
+- **Auth:** owner
+- **Supports:** US-02, US-05
+- **Implemented in:** #82
+- **Success:** `201`
+- **Errors:** 400 `future_reading` · 401 · 404 · 409 `odometer_lower_than_latest` unless `confirm_lower: true` · 409 `odometer_jump_unusual` or `odometer_higher_than_later` unless `confirm_jump: true` · 422 (invalid input)
+
+Request:
+
+```json
+{
+  "odometer_km": 53000
+}
+```
+
+Response:
+
+```json
+{
+  "id": 1,
+  "odometer_km": 53000.0,
+  "read_at": "2026-11-27T09:00:00Z",
+  "source": "manual"
+}
+```
+
+
+## Reminders
+
+### GET `/api/v1/vehicles/{vehicle_id}/reminders` — Reminder view
+
+- **Purpose:** Computed on read by the rule engine. `schedule: unknown` → show "Schedule unknown" with `help_link`. Each card has state in words (`state_label`), thresholds, last service, sources, and missing fields. The API evaluates Corolla oil (R01/R02), tyre rotation (R03), brake inspection (R04), cabin air filter (R05), and Camry oil (R07) and cabin air filter (R08) for verified configurations. Missing service history yields an **Unknown** card within a supported schedule. The Canadian CR-V has an oil fallback (R09) from the earlier of its confirmed oil service and linked Minder reset dates, a separate distance fallback for each filter (R10) with confirmed dusty-gravel or visible-soot exposure, and a brake-fluid fallback (R11). An active reported Minder code A, 0, 2 or 7 makes its matching service due immediately and takes precedence on that card.
+- **Auth:** owner
+- **Supports:** US-05, US-06, US-07 · Reminder view
+- **Implemented in:** #90 (Corolla engine), #106 (API)
+- **Success:** `200`
+- **Errors:** 404
+
+Response:
+
+```json
+{
+  "vehicle_id": 1,
+  "evaluated_on": "2026-11-21",
+  "schedule": "supported",
+  "reminders": [
+    {
+      "rule_id": "R01",
+      "service_key": "engine_oil_and_filter",
+      "label": "Replace engine oil and filter",
+      "state": "approaching",
+      "state_label": "Approaching",
+      "trigger": "distance",
+      "due_date": "2027-06-01",
+      "due_odometer_km": 56093.44,
+      "interval_months": 12,
+      "interval_km": 16093.44,
+      "last_service": {
+        "service_date": "2026-06-01",
+        "odometer_km": 40000.0
+      },
+      "current_odometer_km": 53000.0,
+      "odometer_stale": false,
+      "missing_fields": [],
+      "explanation": "13,000 km of 16,093 km since your last oil change (81%). Due by 1 June 2027.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "title": "Toyota 2025 Corolla maintenance guide",
+          "url": "https://www.toyota.com/content/dam/toyota/brochures/pdf/2025/T-MMS-25Corolla.pdf"
+        }
+      ],
+      "snoozed_until": null,
+      "search_service": "oil_service",
+      "help_link": null
+    }
+  ]
+}
+```
+
+### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/snooze` — Snooze
+
+- **Purpose:** Hide a card until a future date, **at most 30 days** ahead. Overdue cards can't be snoozed (safety, risk R-12). Stored in `reminder_snoozes`.
+- **Auth:** owner
+- **Supports:** Reminder view
+- **Implemented in:** #106
+- **Success:** `200`
+- **Errors:** 409 `cannot_snooze_overdue` · 422 `snooze_too_long` · 404 rule not applicable to this vehicle
+
+Request:
+
+```json
+{
+  "service_key": "engine_oil_and_filter",
+  "until": "2026-12-01"
+}
+```
+
+Response:
+
+```json
+{
+  "rule_id": "R01",
+  "service_key": "engine_oil_and_filter",
+  "label": "Replace engine oil and filter",
+  "state": "approaching",
+  "state_label": "Approaching",
+  "trigger": "distance",
+  "due_date": "2027-06-01",
+  "due_odometer_km": 56093.44,
+  "interval_months": 12,
+  "interval_km": 16093.44,
+  "last_service": {
+    "service_date": "2026-06-01",
+    "odometer_km": 40000.0
+  },
+  "current_odometer_km": 53000.0,
+  "odometer_stale": false,
+  "missing_fields": [],
+  "explanation": "13,000 km of 16,093 km since your last oil change (81%). Due by 1 June 2027.",
+  "sources": [
+    {
+      "source_id": "S1",
+      "title": "Toyota 2025 Corolla maintenance guide",
+      "url": "https://www.toyota.com/content/dam/toyota/brochures/pdf/2025/T-MMS-25Corolla.pdf"
+    }
+  ],
+  "snoozed_until": "2026-12-01",
+  "search_service": "oil_service",
+  "help_link": null
+}
+```
+
+### POST `/api/v1/vehicles/{vehicle_id}/reminders/{rule_id}/complete` — Mark done
+
+- **Purpose:** Logs the service and clears its snooze in the same transaction. Returns the re-evaluated card. Use the separate clear endpoint once a dashboard prompt is gone.
+- **Auth:** owner
+- **Supports:** US-04, US-05
+- **Implemented in:** #106
+- **Success:** `201`
+- **Errors:** Same as POST service-logs
+
+Request:
+
+```json
+{
+  "service_key": "engine_oil_and_filter",
+  "service_date": "2026-11-20"
+}
+```
+
+Response:
+
+```json
+{
+  "rule_id": "R01",
+  "service_key": "engine_oil_and_filter",
+  "label": "Replace engine oil and filter",
+  "state": "ok",
+  "state_label": "Up to date",
+  "trigger": "distance",
+  "due_date": "2027-06-01",
+  "due_odometer_km": 56093.44,
+  "interval_months": 12,
+  "interval_km": 16093.44,
+  "last_service": {
+    "service_date": "2026-06-01",
+    "odometer_km": 40000.0
+  },
+  "current_odometer_km": 53000.0,
+  "odometer_stale": false,
+  "missing_fields": [],
+  "explanation": "13,000 km of 16,093 km since your last oil change (81%). Due by 1 June 2027.",
+  "sources": [
+    {
+      "source_id": "S1",
+      "title": "Toyota 2025 Corolla maintenance guide",
+      "url": "https://www.toyota.com/content/dam/toyota/brochures/pdf/2025/T-MMS-25Corolla.pdf"
+    }
+  ],
+  "snoozed_until": null,
+  "search_service": "oil_service",
+  "help_link": null
+}
+```
+
+### GET `/api/v1/vehicles/{vehicle_id}/minder-prompts` — List Minder prompts
+
+- **Purpose:** Driver-reported Honda Maintenance Minder codes, active and cleared, newest first.
+- **Auth:** owner
+- **Supports:** RT-15 · Reminder view
+- **Implemented in:** #106
+- **Success:** `200`
+- **Errors:** 404
+
+Response:
+
+```json
+[
+  {
+    "id": 1,
+    "code": "7",
+    "reported_at": "2026-11-24T08:00:00Z",
+    "cleared_at": null
+  }
+]
+```
+
+### POST `/api/v1/vehicles/{vehicle_id}/minder-prompts` — Report Minder prompt
+
+- **Purpose:** The dashboard is authoritative: the matching reminder card becomes due now with `trigger: dashboard`. Server sets `reported_at`.
+- **Auth:** owner
+- **Supports:** RT-15 · Reminder view
+- **Implemented in:** #106
+- **Success:** `201`
+- **Errors:** 400 `not_a_minder_vehicle` · 404 · 422
+
+Request:
+
+```json
+{
+  "code": "7"
+}
+```
+
+Response:
+
+```json
+{
+  "id": 1,
+  "code": "7",
+  "reported_at": "2026-11-24T08:00:00Z",
+  "cleared_at": null
+}
+```
+
+### POST `/api/v1/vehicles/{vehicle_id}/minder-prompts/{prompt_id}/clear` — Clear Minder prompt
+
+- **Purpose:** The prompt is gone from the dashboard (for example after the service and a Minder reset).
+- **Auth:** owner
+- **Supports:** RT-15
+- **Implemented in:** #106
+- **Success:** `200`
+- **Errors:** 404
+
+Response:
+
+```json
+{
+  "id": 1,
+  "code": "7",
+  "reported_at": "2026-11-24T08:00:00Z",
+  "cleared_at": "2026-11-25T08:00:00Z"
+}
+```
+
+
+## Mechanics
+
+### GET `/api/v1/service-categories` — Service list
+
+- **Purpose:** Search picker. `searchable: false` items (EV high-voltage) are shown as unavailable, not searchable.
+- **Auth:** none
+- **Supports:** US-08 · Mechanic search
+- **Implemented in:** #45
+- **Success:** `200`
+- **Errors:** —
+
+Response:
+
+```json
+[
+  {
+    "id": "brake_service",
+    "label": "Brake service",
+    "searchable": true
+  }
+]
+```
+
+### GET `/api/v1/neighbourhoods` — Neighbourhood list
+
+- **Purpose:** Typed-area picker. Names only; centroids stay server-side.
+- **Auth:** none
+- **Supports:** US-08, US-09
+- **Implemented in:** #45
+- **Success:** `200`
+- **Errors:** —
+
+Response:
+
+```json
+[
+  {
+    "name": "Osu"
+  }
+]
+```
+
+### GET `/api/v1/mechanics/search` — Search
+
+- **Purpose:** Query: `service` (required), exactly one origin — `neighbourhood` **or** `lat`+`lng` — `radius_km` 10/20/40 (default 10), `include_unavailable` (default false). Filtering and ranking follow the matching spec (distance to 0.1 km, newest report, stable ID). `hidden_unavailable` counts unavailable matches left out, for the "include unavailable" control. Coordinates are used for the request only: never stored, and redacted (`lat=***&lng=***`) from the server access log.
+- `hidden_assessed` counts the hidden matches assessed for the requested service. Both hidden counts are zero with `include_unavailable=true`.
+- **Empty results (US-10, wording agreed on #33):** the screens show `message` as-is.
+  - No assessed match below 40 km: `"No assessed mechanics here yet"`, with `suggest_radius_km` set to the next step (20, then 40).
+  - No assessed match at 40 km: `"No assessed {service} mechanics within 40 km yet"` (service label in lower case), and `suggest_radius_km` is null. Not-assessed results are still returned separately.
+  - Assessed matches exist but are all unavailable: `"Mechanics nearby are currently unavailable"`, with `suggest_radius_km` null. The screen offers "Include unavailable" instead of widening.
+  - Results present: `message` and `suggest_radius_km` are null.
+- **Auth:** none
+- **Supports:** US-08, US-09, US-10 · Mechanic search
+- **Implemented in:** #45 (engine), #107 (API)
+- **Success:** `200`
+- **Errors:** 422 `invalid_origin` (both, neither or half a `lat`/`lng` pair) · 422 `invalid_radius` (not 10, 20 or 40) · 422 `validation_error` (coordinates out of range) · 400 `unsupported_service` (incl. `ev_high_voltage`) · 400 `unknown_neighbourhood` with `details.suggestions`. A malformed request (422) is reported before a domain rejection (400).
+
+Response:
+
+```json
+{
+  "service": "brake_service",
+  "radius_km": 10,
+  "origin_precision": "neighbourhood",
+  "assessed": [
+    {
+      "id": "M01",
+      "name": "DEMO - Kojo Auto Works",
+      "neighbourhood": "Osu",
+      "distance_km": 0.0,
+      "availability": {
+        "status": "available",
+        "reported_status": "available",
+        "reported_at": "2026-11-23T06:00:00Z"
+      },
+      "assessment_status": "assessed",
+      "service_verification": "assessed",
+      "assessed_on": "2026-11-15",
+      "is_demo": true
+    }
+  ],
+  "not_assessed": [],
+  "suggest_radius_km": null,
+  "hidden_unavailable": 1,
+  "hidden_assessed": 1,
+  "message": null
+}
+```
+
+### GET `/api/v1/mechanics/{mechanic_id}` — Mechanic profile
+
+- **Purpose:** Lists assessed and other services separately. Each service includes its own `assessor`, which is null for unassessed services or if no assessor was recorded. Admin listing responses use the same service fields. Availability includes `reported_at` for "updated X hours ago". Contact is a demo dialog for demo records.
+- **Auth:** none
+- **Supports:** US-11 · Mechanic profile
+- **Implemented in:** #107
+- **Success:** `200`
+- **Errors:** 404 `not_found` ("This mechanic isn't available") for a missing, suspended or unpublished listing, or a demo record outside demo mode, even from a saved link. `contact.phone` is always null until the live contact option is decided (`contact_mode` TODO(A&E)).
+
+Response:
+
+```json
+{
+  "id": "M01",
+  "name": "DEMO - Kojo Auto Works",
+  "neighbourhood": "Osu",
+  "service_radius_km": 10.0,
+  "assessment_status": "assessed",
+  "assessed_on": "2026-11-15",
+  "assessor": "Nkenten demo assessor (fictional)",
+  "assessment_basis": "Fictional sprint fixture. Service-specific practical assessment.",
+  "assessed_services": [
+    {
+      "category": "brake_service",
+      "label": "Brake service",
+      "verification": "assessed",
+      "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
+      "basis": null
+    }
+  ],
+  "other_services": [
+    {
+      "category": "diagnostics",
+      "label": "Diagnostics",
+      "verification": "self_reported",
+      "assessed_on": null,
+      "assessor": null,
+      "basis": null
+    }
+  ],
+  "availability": {
+    "status": "available",
+    "reported_status": "available",
+    "reported_at": "2026-11-23T06:00:00Z"
+  },
+  "contact": {
+    "mode": "demo_dialog",
+    "display_name": "DEMO - Kojo Auto Works",
+    "phone": null
+  },
+  "is_demo": true
+}
+```
+
+### PUT `/api/v1/mechanics/{mechanic_id}/availability` — Report availability
+
+- **Purpose:** Server sets `reported_at`; the change is logged in `mechanic_changes` with the old and new status and who made it (MT-14).
+- **Auth:** an admin, or a `mechanic` user linked to this listing (`mechanics.user_id`)
+- **Supports:** US-13, US-27 · M2, M3
+- **Implemented in:** #107; `listing_paused` in #194
+- **Success:** `200`
+- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 409 `listing_paused` (a mechanic changing a suspended listing; admins can still change it) · 422 status not `available`, `busy` or `unavailable`
+
+Request:
+
+```json
+{
+  "status": "busy"
+}
+```
+
+Response:
+
+```json
+{
+  "status": "busy",
+  "reported_status": "busy",
+  "reported_at": "2026-11-23T06:00:00Z"
+}
+```
+
+
+## Mechanic app: My listing
+
+Screens M1–M3 (US-13, US-27, #194). Sign-in (M0) and Add a mechanic are in #209.
+
+### GET `/api/v1/mechanic/listing` — My listing
+
+- **Purpose:** The signed-in mechanic's own listing, for My listing (M1), changing availability (M2) and the paused screen (M3). `paused` is true while the listing is suspended, and `paused_reason` is the admin's suspension reason, shown to the mechanic as written (Figma H4: "shown to the mechanic, not to drivers"). `published` is false for a new listing until Nkenten assesses its first service (H6), so M1 can say it isn't in driver searches yet. `availability.reported_at` drives "last updated". Services carry their verification, so the mechanic sees which ones Nkenten has assessed.
+- **Privacy:** `paused_reason` is returned only here, to the listing's own mechanic, and on admin routes (as `suspension_reason`). No driver route returns it.
+- **Auth:** mechanic (own), with the same rule as every `/mechanic` route (see job requests below)
+- **Supports:** US-13, US-27 · M1–M3
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 `forbidden` (another role, or a mechanic account with no linked listing)
+
+Response:
+
+```json
+{
+  "id": "M12",
+  "name": "DEMO - Kojo Auto Works",
+  "neighbourhood": "Osu",
+  "service_radius_km": 10.0,
+  "services": [
+    {
+      "category": "brake_service",
+      "label": "Brake service",
+      "verification": "assessed"
+    },
+    {
+      "category": "diagnostics",
+      "label": "Diagnostics",
+      "verification": "self_reported"
+    }
+  ],
+  "availability": {
+    "status": "available",
+    "reported_status": "available",
+    "reported_at": "2026-12-14T08:00:00Z"
+  },
+  "published": true,
+  "paused": false,
+  "paused_reason": null,
+  "is_demo": true
+}
+```
+
+
+## Mechanic app: job requests
+
+Screens M4–M7 (US-24 to US-26, FR-18, #194). Every route needs a signed-in `mechanic` user linked to a listing (`mechanics.user_id`): **401** without a token, **403** `forbidden` for other roles or a mechanic account with no linked listing. A request that belongs to another mechanic returns **404**.
+
+For this release, requests come from Nkenten (admins) and the seed data. A driver-side "request a mechanic" flow is future work, so `source` is `nkenten` for everything created now. `driver` stays in the enum for that flow.
+
+**Contact rule (FR-18):** `driver` is `null` until the mechanic accepts. On a demo request (`is_demo: true`) `driver.phone` is always `null`, and the app shows the demo dialog instead of calling (D-007). The decline `reason` is stored for Nkenten and never returned on any route.
+
+Enums: source `driver|nkenten`; status `pending|accepted|declined`; decline reason `too_far|busy|not_my_job`.
+
+### GET `/api/v1/mechanic/requests` — My requests
+
+- **Purpose:** The signed-in mechanic's `pending` and `accepted` requests, newest first. Declined requests are left out. The app groups them under NEW and ACCEPTED and shows the age from `created_at`. An empty list is the M7 empty state.
+- **Auth:** mechanic (own)
+- **Supports:** US-24, US-25 · M4, M4e, M5, M7
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403
+
+Response:
+
+```json
+[
+  {
+    "id": 12,
+    "source": "nkenten",
+    "title": "Car won't start",
+    "neighbourhood": "Osu",
+    "distance_km": 0.6,
+    "vehicle": "Toyota Corolla 2025",
+    "note": "Parked outside the Osu Castle gate.",
+    "status": "pending",
+    "is_demo": true,
+    "created_at": "2026-12-15T09:48:00Z",
+    "responded_at": null,
+    "driver": null
+  },
+  {
+    "id": 11,
+    "source": "nkenten",
+    "title": "Flat tyre",
+    "neighbourhood": "Labone",
+    "distance_km": 1.7,
+    "vehicle": "Toyota Corolla 2025",
+    "note": "Rear left tyre, parked at Labone Junction.",
+    "status": "accepted",
+    "is_demo": true,
+    "created_at": "2026-12-15T09:40:00Z",
+    "responded_at": "2026-12-15T09:44:00Z",
+    "driver": {"name": "Ama", "phone": null}
+  }
+]
+```
+
+`vehicle` and `note` may be `null`. `distance_km` runs from the listing's location to the request's neighbourhood.
+
+### POST `/api/v1/mechanic/requests/{request_id}/accept` — Accept
+
+- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). Telling the driver is future work (no SMS provider), so nothing is sent.
+- **Auth:** mechanic (own)
+- **Supports:** US-25 · M5
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` (already accepted or declined) · 409 `listing_paused` (listing suspended, M3)
+
+No request body. Response: one request, as in the list, with `"status": "accepted"` and `driver` set.
+
+### POST `/api/v1/mechanic/requests/{request_id}/decline` — Decline
+
+- **Purpose:** Sets `status` to `declined` and `responded_at` to now, with an optional reason (M6). The request drops out of the list.
+- **Auth:** mechanic (own)
+- **Supports:** US-26 · M6
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` · 422 unknown `reason`
+
+Request (the body may be empty or `{}`):
+
+```json
+{
+  "reason": "busy"
+}
+```
+
+Response: one request, as in the list, with `"status": "declined"` and `"driver": null`. The reason is not echoed back.
+
+## USSD
+
+### POST `/api/v1/ussd` — USSD screens
+
+- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). Demo garages keep their DEMO label, and their last screen says no call or SMS is sent (D-007). No SMS is sent in this version.
+- **Auth:** gateway signature. `X-USSD-Signature` is the hex HMAC-SHA256 of `X-USSD-Timestamp + "." + raw body`, keyed with `USSD_GATEWAY_SECRET`. Timestamps more than 300 s old are rejected.
+- **Supports:** US-22 (demo scope) · USSD U1–U9
+- **Success:** `200`. Every `message` is 160 characters or fewer.
+- **Errors:** `401 invalid_signature` · `503 ussd_disabled` (no secret set)
+
+Request (sent by the gateway). `path` holds everything typed since AutoCare was chosen; `0` on the area menu means "More":
+
+```json
+{
+  "session_id": "nalo:8f2c",
+  "phone": "233200000000",
+  "network": "MTN",
+  "input": "1",
+  "path": ["1", "1"],
+  "simulated": false
+}
+```
+
+Response:
+
+```json
+{
+  "message": "Checked, 10 km of Osu:\n1. DEMO Kojo Auto Works 0km\n2. DEMO Labone Brake & Tyre… 1.6km (busy)",
+  "end": false
+}
+```
+
+## Admin
+
+### GET `/api/v1/admin/mechanics` — List listings
+
+- **Purpose:** All listings, including suspended, unpublished and demo records (in any mode), ordered by ID. `?status=` filters by assessment status. Paginated. Each item carries its change `history`, newest first.
+- **Auth:** admin (every `/admin` route, complaint stubs included)
+- **Supports:** Admin: review
+- **Implemented in:** #108
+- **Success:** `200`
+- **Errors:** 401 not signed in · 403 driver or mechanic · 422 unknown `status`
+
+Response:
+
+```json
+{
+  "items": [
+    {
+      "id": "M01",
+      "name": "DEMO - Kojo Auto Works",
+      "neighbourhood": "Osu",
+      "service_radius_km": 10.0,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
+      "assessment_basis": "Fictional sprint fixture. Service-specific practical assessment.",
+      "assessed_services": [
+        {
+          "category": "brake_service",
+          "label": "Brake service",
+          "verification": "assessed",
+          "assessed_on": "2026-11-15",
+          "assessor": "Nkenten demo assessor (fictional)",
+          "basis": null
+        }
+      ],
+      "other_services": [
+        {
+          "category": "diagnostics",
+          "label": "Diagnostics",
+          "verification": "self_reported",
+          "assessed_on": null,
+          "assessor": null,
+          "basis": null
+        }
+      ],
+      "availability": {
+        "status": "available",
+        "reported_status": "available",
+        "reported_at": "2026-11-23T06:00:00Z"
+      },
+      "contact": {
+        "mode": "demo_dialog",
+        "display_name": "DEMO - Kojo Auto Works",
+        "phone": null
+      },
+      "is_demo": true,
+      "published": true,
+      "suspension_reason": null,
+      "history": []
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 1
+}
+```
+
+### GET `/api/v1/admin/mechanics/{mechanic_id}` — Listing detail
+
+- **Purpose:** One listing, including suspended and unpublished ones (MT-14), with `history`: every change as field, old value, new value, who and when, newest first.
+- **Auth:** admin
+- **Supports:** MT-14
+- **Implemented in:** #108
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404
+
+Response:
+
+```json
+{
+  "id": "M01",
+  "name": "DEMO - Kojo Auto Works",
+  "neighbourhood": "Osu",
+  "service_radius_km": 10.0,
+  "assessment_status": "assessed",
+  "assessed_on": "2026-11-15",
+  "assessor": "Nkenten demo assessor (fictional)",
+  "assessment_basis": "Fictional sprint fixture. Service-specific practical assessment.",
+  "assessed_services": [
+    {
+      "category": "brake_service",
+      "label": "Brake service",
+      "verification": "assessed",
+      "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
+      "basis": null
+    }
+  ],
+  "other_services": [
+    {
+      "category": "diagnostics",
+      "label": "Diagnostics",
+      "verification": "self_reported",
+      "assessed_on": null,
+      "assessor": null,
+      "basis": null
+    }
+  ],
+  "availability": {
+    "status": "available",
+    "reported_status": "available",
+    "reported_at": "2026-11-23T06:00:00Z"
+  },
+  "contact": {
+    "mode": "demo_dialog",
+    "display_name": "DEMO - Kojo Auto Works",
+    "phone": null
+  },
+  "is_demo": true,
+  "published": true,
+  "suspension_reason": null,
+  "history": []
+}
+```
+
+### PUT `/api/v1/admin/mechanics/{mechanic_id}/assessment` — Update assessment
+
+- **Purpose:** Updates the overall assessment and the listed services (US-12, US-14). Overall fields left out of the request (`assessed_on`, `assessor`, `assessment_basis`) keep their current value, and an explicit `null` clears one, so suspending with just a status and a reason keeps who assessed the garage and when. Services not in `services` are left unchanged. Every changed field is written to the change history (field names like `assessment_status`, `published`, `services.brake_service.verification`); unchanged values write nothing.
+  - `assessed` (overall, or a service's `verification`) requires `assessor` and `assessed_on`.
+  - Each service may carry an optional `basis` (what its assessment was based on, up to 500 characters; admin Figma H2). As with the overall fields, a `basis` left out keeps its current value and `null` (or blank) clears it. Only an `assessed` service keeps a basis; setting a service to `self_reported` or `pending` clears it, as it does the service's assessor and date. Changes are logged as `services.<category>.basis`.
+  - `suspended` requires `suspension_reason` and **unpublishes** the listing, so it leaves search and its public profile returns 404 at once.
+  - Moving out of `suspended` **republishes** the listing and clears the reason. A listing that was already unpublished before it was suspended also comes back published, because the contract has no separate publish control yet.
+- **Auth:** admin
+- **Supports:** US-12, US-14 · Admin: review
+- **Implemented in:** #108
+- **Success:** `200` with the updated listing (as in the detail view)
+- **Errors:** 401 · 403 · 404 · 422 missing assessor/date/reason, blank reason, or a category listed twice · 400 `future_date` (an assessment date after today) · 400 `unknown_category` (`details` lists them)
+
+Request:
+
+```json
+{
+  "assessment_status": "suspended",
+  "suspension_reason": "Complaint upheld"
+}
+```
+
+Response:
+
+```json
+{
+  "id": "M01",
+  "name": "DEMO - Kojo Auto Works",
+  "neighbourhood": "Osu",
+  "service_radius_km": 10.0,
+  "assessment_status": "assessed",
+  "assessed_on": "2026-11-15",
+  "assessor": "Nkenten demo assessor (fictional)",
+  "assessment_basis": "Fictional sprint fixture. Service-specific practical assessment.",
+  "assessed_services": [
+    {
+      "category": "brake_service",
+      "label": "Brake service",
+      "verification": "assessed",
+      "assessed_on": "2026-11-15",
+      "assessor": "Nkenten demo assessor (fictional)",
+      "basis": null
+    }
+  ],
+  "other_services": [
+    {
+      "category": "diagnostics",
+      "label": "Diagnostics",
+      "verification": "self_reported",
+      "assessed_on": null,
+      "assessor": null,
+      "basis": null
+    }
+  ],
+  "availability": {
+    "status": "available",
+    "reported_status": "available",
+    "reported_at": "2026-11-23T06:00:00Z"
+  },
+  "contact": {
+    "mode": "demo_dialog",
+    "display_name": "DEMO - Kojo Auto Works",
+    "phone": null
+  },
+  "is_demo": true,
+  "published": true,
+  "suspension_reason": null,
+  "history": []
+}
+```
+
+### GET `/api/v1/admin/mechanics/{mechanic_id}/complaints` — List complaints
+
+- **Purpose:** Complaints for one listing.
+- **Auth:** admin
+- **Supports:** US-14 · Admin: complaints
+- **Implemented in:** #49
+- **Success:** `200`
+- **Errors:** 403 · 404
+
+Response:
+
+```json
+[
+  {
+    "id": 1,
+    "mechanic_id": "M08",
+    "description": "Demo complaint",
+    "mechanic_response": null,
+    "status": "open",
+    "created_at": "2026-11-23T06:00:00Z",
+    "resolved_at": null
+  }
+]
+```
+
+### POST `/api/v1/admin/mechanics/{mechanic_id}/complaints` — Record complaint
+
+- **Purpose:** New complaint, status `open`.
+- **Auth:** admin
+- **Supports:** US-14
+- **Implemented in:** #49
+- **Success:** `201`
+- **Errors:** 403 · 404 · 422
+
+Request:
+
+```json
+{
+  "description": "No-show"
+}
+```
+
+Response:
+
+```json
+{
+  "id": 1,
+  "mechanic_id": "M08",
+  "description": "Demo complaint",
+  "mechanic_response": null,
+  "status": "open",
+  "created_at": "2026-11-23T06:00:00Z",
+  "resolved_at": null
+}
+```
+
+### PATCH `/api/v1/admin/complaints/{complaint_id}` — Respond / resolve
+
+- **Purpose:** Attach mechanic response and/or set `dismissed` / `upheld`. Upholding does **not** auto-suspend; use the assessment endpoint.
+- **Auth:** admin
+- **Supports:** US-14
+- **Implemented in:** #49
+- **Success:** `200`
+- **Errors:** 403 · 404
+
+Request:
+
+```json
+{
+  "status": "upheld"
+}
+```
+
+Response:
+
+```json
+{
+  "id": 1,
+  "mechanic_id": "M08",
+  "description": "Demo complaint",
+  "mechanic_response": null,
+  "status": "open",
+  "created_at": "2026-11-23T06:00:00Z",
+  "resolved_at": null
+}
+```
+

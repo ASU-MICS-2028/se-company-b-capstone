@@ -1,0 +1,61 @@
+import { en, type Messages } from '../i18n/en'
+import type { AdminMechanic, AssessmentStatus, Availability } from './types'
+
+// Display rules for the listings table. Plain functions, tested in mechanics.test.ts.
+
+/** A symbol goes with every status, so colour is never the only signal (NFR-04). */
+export const ASSESSMENT_SYMBOLS: Record<AssessmentStatus, string> = {
+  assessed: '✓',
+  pending: '◷',
+  self_reported: '○',
+  suspended: '⊘',
+}
+
+/** "Kojo Auto Works" from the seed's "DEMO - Kojo Auto Works": the DEMO tag already says it (Figma H1). */
+export function displayName(m: { name: string; is_demo: boolean }): string {
+  return m.is_demo ? m.name.replace(/^DEMO\s*[-–]\s*/i, '') : m.name
+}
+
+/** "15 Nov 2026" from "2026-11-15". Dates are shown in Accra time. */
+export function formatDate(isoDate: string | null, t: Messages = en): string {
+  if (!isoDate) return '—'
+  const [y, m, d] = isoDate.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(t.locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
+/** "just now", "3 h ago", "2 days ago". */
+export function timeAgo(isoDateTime: string, now: Date = new Date(), t: Messages = en): string {
+  const minutes = Math.floor((now.getTime() - new Date(isoDateTime).getTime()) / 60_000)
+  if (minutes < 1) return t.justNow
+  if (minutes < 60) return t.minutesAgo(minutes)
+  const hours = Math.floor(minutes / 60)
+  if (hours < 48) return t.hoursAgo(hours)
+  return t.daysAgo(Math.floor(hours / 24))
+}
+
+/**
+ * "Available · reported 3 h ago", or "Availability unknown · last report 2 days ago".
+ * Uses the effective status, so a stale report never shows as current (US-13).
+ */
+export function availabilityLabel(availability: Availability, now: Date = new Date(), t: Messages = en): string {
+  const { status, reported_at } = availability // like Dart's record destructuring
+  if (status === 'unknown') {
+    return reported_at ? t.unknownLastReport(timeAgo(reported_at, now, t)) : t.availabilityUnknown
+  }
+  const words = t.availabilityWords[status]
+  return reported_at ? t.reported(words, timeAgo(reported_at, now, t)) : words
+}
+
+export type ListingState = 'live' | 'suspended' | 'hidden'
+
+/** Whether drivers can find this listing. Suspended wins over unpublished. */
+export function listingState(mechanic: Pick<AdminMechanic, 'published' | 'suspension_reason' | 'assessment_status'>): ListingState {
+  if (mechanic.suspension_reason || mechanic.assessment_status === 'suspended') return 'suspended'
+  if (!mechanic.published) return 'hidden'
+  return 'live'
+}
