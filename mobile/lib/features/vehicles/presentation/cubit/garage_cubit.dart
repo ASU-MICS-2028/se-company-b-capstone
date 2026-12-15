@@ -30,10 +30,6 @@ class GarageCubit extends Cubit<GarageState> {
     }
   }
 
-  void toggleTimeline() {
-    emit(state.copyWith(timelineExpanded: !state.timelineExpanded));
-  }
-
   Future<Map<int, List<VehicleReminderItemEntity>>> _loadRemindersFor(
     List<VehicleEntity> vehicles,
   ) async {

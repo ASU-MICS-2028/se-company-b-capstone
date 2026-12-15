@@ -11,21 +11,18 @@ class GarageState extends Equatable {
     this.status = GarageStatus.initial,
     this.vehicles = const [],
     this.remindersByVehicle = const {},
-    this.timelineExpanded = false,
     this.error,
   });
 
   final GarageStatus status;
   final List<VehicleEntity> vehicles;
   final Map<int, List<VehicleReminderItemEntity>> remindersByVehicle;
-  final bool timelineExpanded;
   final Failure? error;
 
   GarageState copyWith({
     GarageStatus? status,
     List<VehicleEntity>? vehicles,
     Map<int, List<VehicleReminderItemEntity>>? remindersByVehicle,
-    bool? timelineExpanded,
     Failure? error,
     bool clearError = false,
   }) {
@@ -33,17 +30,10 @@ class GarageState extends Equatable {
       status: status ?? this.status,
       vehicles: vehicles ?? this.vehicles,
       remindersByVehicle: remindersByVehicle ?? this.remindersByVehicle,
-      timelineExpanded: timelineExpanded ?? this.timelineExpanded,
       error: clearError ? null : (error ?? this.error),
     );
   }
 
   @override
-  List<Object?> get props => [
-    status,
-    vehicles,
-    remindersByVehicle,
-    timelineExpanded,
-    error,
-  ];
+  List<Object?> get props => [status, vehicles, remindersByVehicle, error];
 }
