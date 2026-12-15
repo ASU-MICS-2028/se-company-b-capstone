@@ -14,13 +14,9 @@ abstract class AuthRepository {
   Future<Result<AuthSessionEntity>> login({
     required String login,
     required String password,
-    bool restoreAccount = false,
   });
 
   Future<Result<UserEntity>> getCurrentUser();
 
-  Future<Result<void>> deleteAccount({
-    required String password,
-    required bool allowRestore,
-  });
+  Future<Result<void>> deleteAccount({required String password});
 }

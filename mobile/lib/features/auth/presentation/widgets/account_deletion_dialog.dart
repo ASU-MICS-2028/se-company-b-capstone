@@ -8,11 +8,7 @@ import '../../../../l10n/l10n.dart';
 class AccountDeletionDialog extends StatefulWidget {
   const AccountDeletionDialog({super.key, required this.onDelete});
 
-  final Future<Result<void>> Function({
-    required String password,
-    required bool allowRestore,
-  })
-  onDelete;
+  final Future<Result<void>> Function({required String password}) onDelete;
 
   @override
   State<AccountDeletionDialog> createState() => _AccountDeletionDialogState();
@@ -20,7 +16,6 @@ class AccountDeletionDialog extends StatefulWidget {
 
 class _AccountDeletionDialogState extends State<AccountDeletionDialog> {
   final _password = TextEditingController();
-  bool _allowRestore = true;
   bool _busy = false;
   bool _done = false;
   Failure? _error;
@@ -36,10 +31,7 @@ class _AccountDeletionDialogState extends State<AccountDeletionDialog> {
       _busy = true;
       _error = null;
     });
-    final result = await widget.onDelete(
-      password: _password.text,
-      allowRestore: _allowRestore,
-    );
+    final result = await widget.onDelete(password: _password.text);
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -60,16 +52,12 @@ class _AccountDeletionDialogState extends State<AccountDeletionDialog> {
       return PopScope(
         canPop: false,
         child: AlertDialog(
-          title: Text(
-            _allowRestore ? l10n.accountDeletionScheduled : l10n.accountDeleted,
-          ),
-          content: _allowRestore
-              ? Text(l10n.accountDeletionScheduledBody)
-              : null,
+          title: Text(l10n.accountDeleted),
+          content: Text(l10n.accountDeletedBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.authLogIn),
+              child: Text(l10n.commonOk),
             ),
           ],
         ),
@@ -80,25 +68,13 @@ class _AccountDeletionDialogState extends State<AccountDeletionDialog> {
       canPop: !_busy,
       child: AlertDialog(
         scrollable: true,
-        title: Text(l10n.accountDeleteData),
+        title: Text(l10n.accountDeletionTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.accountDeleteDataBody),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.accountDeletionAllowRestore),
-              subtitle: Text(
-                _allowRestore
-                    ? l10n.accountDeletionScheduledBody
-                    : l10n.accountDeletionImmediateBody,
-              ),
-              value: _allowRestore,
-              onChanged: _busy
-                  ? null
-                  : (value) => setState(() => _allowRestore = value),
-            ),
+            const SizedBox(height: 16),
             TextField(
               controller: _password,
               enabled: !_busy,
@@ -119,12 +95,14 @@ class _AccountDeletionDialogState extends State<AccountDeletionDialog> {
             child: Text(l10n.commonCancel),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             onPressed: _busy || _password.text.isEmpty ? null : _submit,
             child: Text(
               _busy
                   ? l10n.accountDeletionSubmitting
-                  : _allowRestore
-                  ? l10n.accountDeletionSchedule
                   : l10n.accountDeletionImmediate,
             ),
           ),

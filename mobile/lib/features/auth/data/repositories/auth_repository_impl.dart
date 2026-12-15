@@ -34,17 +34,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<AuthSessionEntity>> login({
     required String login,
     required String password,
-    bool restoreAccount = false,
   }) {
-    return _guard(
-      () => restoreAccount
-          ? _remote.login(
-              login: login,
-              password: password,
-              restoreAccount: true,
-            )
-          : _remote.login(login: login, password: password),
-    );
+    return _guard(() => _remote.login(login: login, password: password));
   }
 
   @override
@@ -53,12 +44,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Result<void>> deleteAccount({
-    required String password,
-    required bool allowRestore,
-  }) => _guard(
-    () => _remote.deleteAccount(password: password, allowRestore: allowRestore),
-  );
+  Future<Result<void>> deleteAccount({required String password}) =>
+      _guard(() => _remote.deleteAccount(password: password));
 
   Future<Result<T>> _guard<T>(Future<T> Function() action) async {
     try {

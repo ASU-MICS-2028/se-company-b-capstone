@@ -425,11 +425,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.';
 
   @override
-  String get accountDeleteData => 'Delete your account';
+  String get accountDeleteData => 'Ask us to delete your data';
 
   @override
   String get accountDeleteDataBody =>
-      'Deleting your account removes your cars, odometer readings, service history and reminder snoozes. Enter your password to confirm.';
+      'Are you sure you want to delete your account? This immediately deletes your account, cars, odometer readings, service history and reminder snoozes. You’ll be signed out on all devices. You can’t undo this or restore your account.\n\nEnter your current password to confirm.';
 
   @override
   String get accountLogOut => 'Log out';
@@ -442,44 +442,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your car records. Location only while searching.';
 
   @override
-  String get accountDeletionAllowRestore => 'Allow 30 days to restore';
+  String get accountDeletionTitle => 'Delete your account?';
 
   @override
-  String get accountDeletionScheduled => 'Account deletion scheduled';
-
-  @override
-  String get accountDeletionScheduledBody =>
-      'You’ll be signed out. Log in within 30 days and choose Restore account to keep your data.';
+  String get accountDeletedBody =>
+      'We’ve deleted your account, cars and records. You’re now logged out.';
 
   @override
   String get accountDeleted => 'Account deleted';
 
   @override
-  String get accountDeletionImmediateBody =>
-      'Your account and its data will be deleted immediately. This is permanent.';
-
-  @override
   String get accountDeletionSubmitting => 'Submitting…';
 
   @override
-  String get accountDeletionSchedule => 'Schedule deletion';
-
-  @override
-  String get accountDeletionImmediate => 'Delete permanently';
+  String get accountDeletionImmediate => 'Delete my data';
 
   @override
   String get accountDeletionWrongPassword => 'Incorrect password';
 
   @override
-  String get accountRestorePrompt =>
-      'Your account is scheduled for deletion. Restore it to sign in and keep your data.';
-
-  @override
-  String get accountRestore => 'Restore account';
-
-  @override
   String get accountDeleteDataSummary =>
-      'Delete now or allow 30 days to restore';
+      'Removes your account, photos and records';
 
   @override
   String accountCreatedTitle(String name) {

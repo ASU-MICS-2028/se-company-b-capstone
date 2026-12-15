@@ -15,15 +15,11 @@ abstract class AuthRemoteDataSource {
   Future<AuthSessionModel> login({
     required String login,
     required String password,
-    bool restoreAccount = false,
   });
 
   Future<UserModel> getCurrentUser();
 
-  Future<void> deleteAccount({
-    required String password,
-    required bool allowRestore,
-  });
+  Future<void> deleteAccount({required String password});
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -57,15 +53,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<AuthSessionModel> login({
     required String login,
     required String password,
-    bool restoreAccount = false,
   }) async {
     final decoded = await _apiClient.postJson(
       '/api/v1/auth/login',
-      body: {
-        'login': login.trim(),
-        'password': password,
-        if (restoreAccount) 'restore_account': true,
-      },
+      body: {'login': login.trim(), 'password': password},
     );
     return _parseSession(decoded);
   }
@@ -80,16 +71,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> deleteAccount({
-    required String password,
-    required bool allowRestore,
-  }) => _apiClient.delete(
+  Future<void> deleteAccount({required String password}) => _apiClient.delete(
     '/api/v1/auth/me',
     authenticated: true,
-    body: {
-      'password': password,
-      'mode': allowRestore ? 'grace_period' : 'immediate',
-    },
+    body: {'password': password, 'mode': 'immediate'},
   );
 
   AuthSessionModel _parseSession(dynamic decoded) {

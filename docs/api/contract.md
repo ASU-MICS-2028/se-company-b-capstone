@@ -205,12 +205,12 @@ Response:
 ### DELETE `/api/v1/auth/me` — Delete driver account
 
 - **Auth:** Driver bearer token. The token identifies the account to delete.
-- **Supports:** NFR-06, AC-06, D-013 (#168)
+- **Supports:** NFR-06, AC-06, D-014 (#168)
 - **Request:** `{"password":"current-password","mode":"immediate"}` or the same body with `"mode":"grace_period"`.
 - **Success:** `200 OK`. Immediate deletion returns `{"status":"deleted","deletion_due_at":null}`. The grace period returns `{"status":"scheduled","deletion_due_at":"2027-01-14T10:00:00Z"}` with the account's actual UTC deadline.
 - **Errors:** 400 `incorrect_password`, 401 `unauthorized`, 403 `forbidden` for non-drivers, 409 `account_changed` if another request already changed the account, or 422 for an invalid body.
 
-Both modes revoke all existing access tokens. During the grace period the driver can restore only through the explicit login flow above. The API checks for expired accounts at startup and once per minute while running. Restoration closes at the deadline even if the next purge has yet to run. Registration also processes expired accounts so the driver can reuse their email or phone after deletion.
+Flutter sends `mode: "immediate"`. The grace period is available through the API. Both modes revoke all existing access tokens. During the grace period the driver can restore only through the explicit login flow above. The API checks for expired accounts at startup and once per minute while running. Restoration closes at the deadline even if the next purge has yet to run. Registration also processes expired accounts so the driver can reuse their email or phone after deletion.
 
 Permanent deletion cascades to the driver's vehicles, odometer readings, service logs, reminder snoozes and Minder prompts. Anonymised mechanic audit events retain the listing, field and timestamp. They return `actor_id: null`, `actor_deleted: true` and null change values.
 

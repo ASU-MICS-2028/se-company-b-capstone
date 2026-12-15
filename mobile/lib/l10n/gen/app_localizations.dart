@@ -845,13 +845,13 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteData.
   ///
   /// In en, this message translates to:
-  /// **'Delete your account'**
+  /// **'Ask us to delete your data'**
   String get accountDeleteData;
 
   /// No description provided for @accountDeleteDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Deleting your account removes your cars, odometer readings, service history and reminder snoozes. Enter your password to confirm.'**
+  /// **'Are you sure you want to delete your account? This immediately deletes your account, cars, odometer readings, service history and reminder snoozes. You’ll be signed out on all devices. You can’t undo this or restore your account.\n\nEnter your current password to confirm.'**
   String get accountDeleteDataBody;
 
   /// No description provided for @accountLogOut.
@@ -872,23 +872,17 @@ abstract class AppLocalizations {
   /// **'Your car records. Location only while searching.'**
   String get accountWhatWeStoreSummary;
 
-  /// No description provided for @accountDeletionAllowRestore.
+  /// No description provided for @accountDeletionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow 30 days to restore'**
-  String get accountDeletionAllowRestore;
+  /// **'Delete your account?'**
+  String get accountDeletionTitle;
 
-  /// No description provided for @accountDeletionScheduled.
+  /// No description provided for @accountDeletedBody.
   ///
   /// In en, this message translates to:
-  /// **'Account deletion scheduled'**
-  String get accountDeletionScheduled;
-
-  /// No description provided for @accountDeletionScheduledBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You’ll be signed out. Log in within 30 days and choose Restore account to keep your data.'**
-  String get accountDeletionScheduledBody;
+  /// **'We’ve deleted your account, cars and records. You’re now logged out.'**
+  String get accountDeletedBody;
 
   /// No description provided for @accountDeleted.
   ///
@@ -896,28 +890,16 @@ abstract class AppLocalizations {
   /// **'Account deleted'**
   String get accountDeleted;
 
-  /// No description provided for @accountDeletionImmediateBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your account and its data will be deleted immediately. This is permanent.'**
-  String get accountDeletionImmediateBody;
-
   /// No description provided for @accountDeletionSubmitting.
   ///
   /// In en, this message translates to:
   /// **'Submitting…'**
   String get accountDeletionSubmitting;
 
-  /// No description provided for @accountDeletionSchedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule deletion'**
-  String get accountDeletionSchedule;
-
   /// No description provided for @accountDeletionImmediate.
   ///
   /// In en, this message translates to:
-  /// **'Delete permanently'**
+  /// **'Delete my data'**
   String get accountDeletionImmediate;
 
   /// No description provided for @accountDeletionWrongPassword.
@@ -926,22 +908,10 @@ abstract class AppLocalizations {
   /// **'Incorrect password'**
   String get accountDeletionWrongPassword;
 
-  /// No description provided for @accountRestorePrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Your account is scheduled for deletion. Restore it to sign in and keep your data.'**
-  String get accountRestorePrompt;
-
-  /// No description provided for @accountRestore.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore account'**
-  String get accountRestore;
-
   /// No description provided for @accountDeleteDataSummary.
   ///
   /// In en, this message translates to:
-  /// **'Delete now or allow 30 days to restore'**
+  /// **'Removes your account, photos and records'**
   String get accountDeleteDataSummary;
 
   /// No description provided for @accountCreatedTitle.

@@ -438,111 +438,22 @@ void main() {
     expect(find.text('Get started'), findsOneWidget);
   });
 
-  for (final allowRestore in [false, true]) {
-    testWidgets(
-      'AC-06 confirms deletion with restoration set to $allowRestore',
-      (tester) async {
-        const password = 'Demo-pass-2026';
-        var accepted = false;
-        when(
-          () => authRepository.deleteAccount(
-            password: password,
-            allowRestore: allowRestore,
-          ),
-        ).thenAnswer(
-          (_) async => accepted
-              ? const Success<void>(null)
-              : const Err<void>(
-                  ValidationFailure(
-                    'Incorrect password',
-                    code: 'incorrect_password',
-                  ),
-                ),
-        );
-        await sessionCubit.signedIn('jwt-ama');
-        final router = buildRouter();
-        addTearDown(router.dispose);
-        await tester.pumpWidget(
-          AutoCareApp(
-            router: router,
-            sessionCubit: sessionCubit,
-            comfortCubit: comfortCubit,
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Account'));
-        await tester.pumpAndSettle();
-        final action = find.text('Delete your account');
-        await tester.scrollUntilVisible(action, 150);
-        await tester.tap(action);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
-        verifyNever(
-          () => authRepository.deleteAccount(
-            password: any(named: 'password'),
-            allowRestore: any(named: 'allowRestore'),
-          ),
-        );
-        expect(sessionCubit.state.isAuthenticated, isTrue);
-
-        await tester.tap(action);
-        await tester.pumpAndSettle();
-        if (!allowRestore) {
-          await tester.tap(find.byType(SwitchListTile));
-          await tester.pumpAndSettle();
-        }
-        await tester.enterText(find.byType(TextField), password);
-        await tester.pumpAndSettle();
-        final confirm = find.text(
-          allowRestore ? 'Schedule deletion' : 'Delete permanently',
-        );
-        await tester.tap(confirm);
-        await tester.pumpAndSettle();
-        expect(find.text('Incorrect password'), findsOneWidget);
-        expect(sessionCubit.state.isAuthenticated, isTrue);
-
-        accepted = true;
-        await tester.tap(confirm);
-        await tester.pumpAndSettle();
-        expect(
-          find.text(
-            allowRestore ? 'Account deletion scheduled' : 'Account deleted',
-          ),
-          findsOneWidget,
-        );
-        await tester.tap(find.widgetWithText(TextButton, 'Log in'));
-        await tester.pumpAndSettle();
-        expect(tokenStorage.token, isNull);
-        expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
-      },
-    );
-  }
-
-  testWidgets('AC-06 restores a pending account only on explicit action', (
+  testWidgets('AC-06 explains permanent deletion and requires confirmation', (
     tester,
   ) async {
-    const email = 'ama@example.com';
     const password = 'Demo-pass-2026';
-    when(
-      () => authRepository.login(login: email, password: password),
-    ).thenAnswer(
-      (_) async => const Err(
-        ValidationFailure(
-          'This account is scheduled for deletion',
-          code: 'account_pending_deletion',
-        ),
-      ),
+    var accepted = false;
+    when(() => authRepository.deleteAccount(password: password)).thenAnswer(
+      (_) async => accepted
+          ? const Success<void>(null)
+          : const Err<void>(
+              ValidationFailure(
+                'Incorrect password',
+                code: 'incorrect_password',
+              ),
+            ),
     );
-    when(
-      () => authRepository.login(
-        login: email,
-        password: password,
-        restoreAccount: true,
-      ),
-    ).thenAnswer((_) async => const Success(amaSession));
-
-    await sessionCubit.restore();
+    await sessionCubit.signedIn('jwt-ama');
     final router = buildRouter();
     addTearDown(router.dispose);
     await tester.pumpWidget(
@@ -552,23 +463,45 @@ void main() {
         comfortCubit: comfortCubit,
       ),
     );
-    router.go(AppRoutes.login);
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('login_identifier_field')),
-      email,
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    final action = find.text('Ask us to delete your data');
+    final confirm = find.widgetWithText(FilledButton, 'Delete my data');
+    await tester.scrollUntilVisible(action, 150);
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete your account?'), findsOneWidget);
+    expect(
+      find.textContaining('You can’t undo this or restore your account'),
+      findsOneWidget,
     );
-    await tester.enterText(
-      find.byKey(const Key('login_password_field')),
-      password,
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    verifyNever(
+      () => authRepository.deleteAccount(password: any(named: 'password')),
     );
-    await tester.tap(find.text('Log in'));
-    await tester.pumpAndSettle();
-    expect(sessionCubit.state.isAuthenticated, isFalse);
-    await tester.tap(find.text('Restore account'));
-    await tester.pumpAndSettle();
     expect(sessionCubit.state.isAuthenticated, isTrue);
-    expect(tokenStorage.token, 'jwt-ama');
+
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), password);
+    await tester.pumpAndSettle();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(find.text('Incorrect password'), findsOneWidget);
+    expect(sessionCubit.state.isAuthenticated, isTrue);
+
+    accepted = true;
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(find.text('Account deleted'), findsOneWidget);
+    expect(find.textContaining('You’re now logged out.'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'OK'));
+    await tester.pumpAndSettle();
+    expect(tokenStorage.token, isNull);
+    expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
   });
 
   testWidgets(

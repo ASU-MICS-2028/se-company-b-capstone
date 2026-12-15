@@ -27,13 +27,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(const AuthSubmitting());
-    final result = await (event.restoreAccount
-        ? _authRepository.login(
-            login: event.login,
-            password: event.password,
-            restoreAccount: true,
-          )
-        : _authRepository.login(login: event.login, password: event.password));
+    final result = await _authRepository.login(
+      login: event.login,
+      password: event.password,
+    );
     switch (result) {
       case Success(:final value):
         await _sessionCubit.signedIn(

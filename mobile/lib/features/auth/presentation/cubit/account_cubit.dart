@@ -36,13 +36,8 @@ class AccountCubit extends Cubit<AccountState> {
     }
   }
 
-  Future<Result<void>> deleteAccount({
-    required String password,
-    required bool allowRestore,
-  }) => _authRepository.deleteAccount(
-    password: password,
-    allowRestore: allowRestore,
-  );
+  Future<Result<void>> deleteAccount({required String password}) =>
+      _authRepository.deleteAccount(password: password);
 
   Future<void> finishDeletion() async {
     try {
