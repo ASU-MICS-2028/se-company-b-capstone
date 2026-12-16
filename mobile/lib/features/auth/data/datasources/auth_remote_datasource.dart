@@ -23,6 +23,8 @@ abstract class AuthRemoteDataSource {
   });
 
   Future<UserModel> getCurrentUser();
+
+  Future<void> deleteAccount({required String password});
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -86,6 +88,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
     return UserModel.fromJson(json);
   }
+
+  @override
+  Future<void> deleteAccount({required String password}) => _apiClient.delete(
+    '/api/v1/auth/me',
+    authenticated: true,
+    body: {'password': password, 'mode': 'immediate'},
+  );
 
   AuthSessionModel _parseSession(dynamic decoded) {
     if (decoded is Map<String, dynamic>) {

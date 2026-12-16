@@ -17,6 +17,7 @@ String failureMessage(AppLocalizations l10n, Failure failure) {
     'forbidden' => l10n.errorForbidden,
     'future_date' => l10n.errorFutureDate,
     'future_reading' => l10n.errorFutureReading,
+    'incorrect_password' => l10n.accountDeletionWrongPassword,
     'invalid_credentials' => l10n.errorInvalidCredentials,
     'listing_paused' => l10n.errorListingPaused,
     'not_a_minder_vehicle' => l10n.errorNotAMinderVehicle,

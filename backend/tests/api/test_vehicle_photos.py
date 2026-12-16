@@ -112,6 +112,27 @@ def test_deleting_the_car_deletes_its_photo(client, storage):
     assert storage.files == {}
 
 
+def test_deleting_driver_account_removes_only_its_photos(client, storage):
+    auth, vid = driver(client)
+    other, other_vid = driver(client, "kofi@example.com")
+    assert put(client, auth, vid, JPEG).status_code == 200
+    assert put(client, other, other_vid, PNG).status_code == 200
+    owned_key, other_key = storage.files
+
+    response = client.request(
+        "DELETE",
+        f"{V}/auth/me",
+        headers=auth,
+        json={"password": "Demo-pass-2026", "mode": "immediate"},
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "deleted"
+    assert owned_key not in storage.files
+    assert set(storage.files) == {other_key}
+    assert client.get(f"{V}/vehicles/{other_vid}/photo", headers=other).content == PNG
+
+
 def test_without_storage_configured_upload_is_503(client):
     auth, vid = driver(client)  # no fake: TOOLKIT_APP_ID is unset in tests
     res = put(client, auth, vid, JPEG)
