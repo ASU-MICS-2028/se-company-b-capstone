@@ -17,7 +17,8 @@ from app.modules.auth.models import User
 from app.modules.auth.security import decode_token
 
 
-def current_user(creds: BearerToken, db: DbSession) -> User:
+def signed_in_user(creds: BearerToken, db: DbSession) -> User:
+    """Any valid token, including an account that hasn't entered its sign-up code yet."""
     payload = decode_token(creds.credentials, get_settings().secret_key) if creds else None
     user = repository.get(db, payload["sub"]) if payload else None
     if (
@@ -26,6 +27,18 @@ def current_user(creds: BearerToken, db: DbSession) -> User:
         or payload.get("session_version") != user.session_version
     ):
         raise ApiError(401, "unauthorized", "Sign in to continue")
+    return user
+
+
+SignedInUser = Annotated[User, Depends(signed_in_user)]
+
+
+def current_user(user: SignedInUser) -> User:
+    """A confirmed account. 403 `verification_required` until the sign-up code is entered."""
+    if user.pending_verification and get_settings().require_verification:
+        raise ApiError(
+            403, "verification_required", "Enter the code we sent you to finish signing up"
+        )
     return user
 
 

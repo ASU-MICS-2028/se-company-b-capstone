@@ -70,6 +70,8 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
       tokenProvider: () => sl<TokenStorage>().readToken(),
       onRefresh: () => sl<SessionRefresher>().refresh(),
       onUnauthorized: () => sl<SessionCubit>().signedOut(),
+      onVerificationRequired: () async =>
+          sl<SessionCubit>().verificationRequired(),
     ),
   );
 
