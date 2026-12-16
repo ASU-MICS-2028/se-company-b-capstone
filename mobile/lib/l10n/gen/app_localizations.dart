@@ -956,8 +956,14 @@ abstract class AppLocalizations {
   /// No description provided for @loginMechanicNote.
   ///
   /// In en, this message translates to:
-  /// **'Mechanic? Nkenten sets up your account. '**
+  /// **'Mechanic? Use the AutoCare Mechanic app. Nkenten sets up your account.'**
   String get loginMechanicNote;
+
+  /// No description provided for @loginInviteLead.
+  ///
+  /// In en, this message translates to:
+  /// **'First time here? '**
+  String get loginInviteLead;
 
   /// No description provided for @loginMechanicCodeLink.
   ///
@@ -3106,6 +3112,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open the phone app. The number is {phone}.'**
   String mrCallFailed(String phone);
+
+  /// The mechanic app's title (task switcher).
+  ///
+  /// In en, this message translates to:
+  /// **'Nkenten AutoCare Mechanic'**
+  String get appTitleMechanic;
+
+  /// A mechanic signed in to the driver app.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is for drivers'**
+  String get wrongAppMechanicTitle;
+
+  /// No description provided for @wrongAppMechanicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as a mechanic. Your requests and listing are in the AutoCare Mechanic app.'**
+  String get wrongAppMechanicBody;
+
+  /// A driver signed in to the mechanic app.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is for mechanics'**
+  String get wrongAppDriverTitle;
+
+  /// No description provided for @wrongAppDriverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.'**
+  String get wrongAppDriverBody;
 }
 
 class _AppLocalizationsDelegate

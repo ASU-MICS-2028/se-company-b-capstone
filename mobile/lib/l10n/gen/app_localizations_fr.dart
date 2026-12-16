@@ -503,7 +503,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginNewHere => 'Nouveau ? ';
 
   @override
-  String get loginMechanicNote => 'Mécanicien ? Nkenten crée votre compte. ';
+  String get loginMechanicNote =>
+      'Mécanicien ? Utilisez l\'application AutoCare Mechanic. Nkenten crée votre compte.';
+
+  @override
+  String get loginInviteLead => 'Première connexion ? ';
 
   @override
   String get loginMechanicCodeLink => 'Utilisez le code reçu par SMS.';
@@ -1858,4 +1862,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String mrCallFailed(String phone) {
     return 'Impossible d\'ouvrir l\'application Téléphone. Le numéro est le $phone.';
   }
+
+  @override
+  String get appTitleMechanic => 'Nkenten AutoCare Mechanic';
+
+  @override
+  String get wrongAppMechanicTitle =>
+      'Cette application est pour les conducteurs';
+
+  @override
+  String get wrongAppMechanicBody =>
+      'Vous êtes connecté en tant que mécanicien. Vos demandes et votre fiche sont dans l\'application AutoCare Mechanic.';
+
+  @override
+  String get wrongAppDriverTitle =>
+      'Cette application est pour les mécaniciens';
+
+  @override
+  String get wrongAppDriverBody =>
+      'Vous êtes connecté en tant que conducteur. Vos voitures et vos rappels sont dans l\'application AutoCare.';
 }
