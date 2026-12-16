@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/error/failures.dart';
 import '../domain/entities/assistant_entities.dart';
 
 /// Assistant chats kept on this phone only, per signed-in user, so a shared
@@ -105,7 +106,30 @@ Map<String, dynamic> _messageJson(ChatMessage m) => {
   if (m.urgency != Urgency.none) 'urgency': m.urgency.name,
   if (m.suggestions.isNotEmpty) 'suggestions': m.suggestions,
   if (m.findMechanic) 'find_mechanic': true,
+  if (m.failure case final f?)
+    'failure': {
+      'kind': switch (f) {
+        NetworkFailure() => 'network',
+        ValidationFailure() => 'validation',
+        _ => 'server',
+      },
+      'message': f.message,
+      'code': ?f.code,
+      if (f is ServerFailure) 'status': ?f.statusCode,
+    },
 };
+
+/// The repository only returns network, validation and server failures.
+Failure? _failure(Map<String, dynamic>? j) {
+  if (j == null) return null;
+  final message = j['message'] as String? ?? '';
+  final code = j['code'] as String?;
+  return switch (j['kind']) {
+    'network' => NetworkFailure(message),
+    'validation' => ValidationFailure(message, code: code),
+    _ => ServerFailure(message, code: code, statusCode: j['status'] as int?),
+  };
+}
 
 ChatMessage _message(Map<String, dynamic> j) {
   final audio = j['audio'] as Map<String, dynamic>?;
@@ -139,5 +163,6 @@ ChatMessage _message(Map<String, dynamic> j) {
       for (final s in (j['suggestions'] as List<dynamic>? ?? [])) s as String,
     ],
     findMechanic: j['find_mechanic'] == true,
+    failure: _failure(j['failure'] as Map<String, dynamic>?),
   );
 }

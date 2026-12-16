@@ -1,3 +1,4 @@
+import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/assistant/data/assistant_history.dart';
 import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
@@ -83,6 +84,51 @@ void main() {
     await reopened.openSession(past.single);
     expect(texts(reopened), ['', 'It squeals', 'Likely a **belt**']);
     expect(reopened.isOpen(past.single.id), isTrue);
+  });
+
+  test('a failed send is saved with its reason and can be retried after '
+      'the chat reopens', () async {
+    void stubSend(Result<AssistantReply> result) => when(
+      () => repo.send(
+        history: any(named: 'history'),
+        text: any(named: 'text'),
+        audio: any(named: 'audio'),
+        imagePath: any(named: 'imagePath'),
+      ),
+    ).thenAnswer((_) async => result);
+
+    stubSend(
+      const Err(
+        ServerFailure('busy', code: 'assistant_unavailable', statusCode: 503),
+      ),
+    );
+    final first = AssistantCubit(repo, AssistantHistory('7'));
+    await first.send(text: 'It squeals');
+    await first.close();
+
+    final again = AssistantCubit(repo, AssistantHistory('7'));
+    await again.resume();
+    expect(
+      again.state.messages.last.failure,
+      const ServerFailure(
+        'busy',
+        code: 'assistant_unavailable',
+        statusCode: 503,
+      ),
+    );
+
+    stubSend(const Err(NetworkFailure('offline')));
+    await again.retry(1);
+    final third = AssistantCubit(repo, AssistantHistory('7'));
+    await third.resume();
+    expect(third.state.messages.last.failure, const NetworkFailure('offline'));
+
+    stubSend(const Success(AssistantReply(reply: 'Belt')));
+    await third.retry(1);
+    expect(texts(third), ['', 'It squeals', 'Belt']);
+    expect(third.state.messages.every((m) => m.failure == null), isTrue);
+    final saved = (await third.sessions()).single.messages;
+    expect(saved.map((m) => m.text), ['It squeals', 'Belt']);
   });
 
   test('deleting the open chat clears the screen', () async {

@@ -94,12 +94,13 @@ class AssistantCubit extends Cubit<AssistantState> {
     );
   }
 
-  /// Saves the chat (sent messages only) and marks it open.
+  /// Saves the chat, failed messages included so they can be retried after
+  /// it reopens, and marks it open.
   Future<void> _save(List<ChatMessage> messages) async {
     final history = _history;
     final kept = [
       for (final m in messages)
-        if (m.role != ChatRole.greeting && m.failure == null) m,
+        if (m.role != ChatRole.greeting) m,
     ];
     if (history == null || kept.isEmpty) return;
     final now = DateTime.now();
@@ -147,15 +148,11 @@ class AssistantCubit extends Cubit<AssistantState> {
         await _save(messages);
         if (!isClosed) emit(AssistantState(messages: messages));
       case Err(:final failure):
-        if (isClosed) return;
-        emit(
-          AssistantState(
-            messages: [
-              for (final m in sent)
-                m.id == message.id ? m.withFailure(failure) : m,
-            ],
-          ),
-        );
+        final messages = [
+          for (final m in sent) m.id == message.id ? m.withFailure(failure) : m,
+        ];
+        await _save(messages);
+        if (!isClosed) emit(AssistantState(messages: messages));
     }
   }
 }
