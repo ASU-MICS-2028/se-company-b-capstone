@@ -442,7 +442,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountDeleteDataBody =>
-      'La suppression de vos données efface votre compte, vos voitures, vos entretiens et vos photos. Contactez l\'assistance Nkenten depuis l\'e-mail ou le numéro de téléphone enregistré pour la finaliser.';
+      'Nous supprimerons votre compte, vos voitures, vos photos et votre historique d\'entretien. Cette action est irréversible.\n\nSaisissez votre mot de passe actuel pour confirmer.';
 
   @override
   String get accountLogOut => 'Se déconnecter';
@@ -453,6 +453,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountWhatWeStoreSummary =>
       'Les dossiers et photos de votre voiture. Position uniquement pendant la recherche.';
+
+  @override
+  String get accountDeletionTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get accountDeletedBody =>
+      'Votre compte, vos voitures et vos dossiers ont été supprimés. Vous êtes maintenant déconnecté.';
+
+  @override
+  String get accountDeleted => 'Compte supprimé';
+
+  @override
+  String get accountDeletionSubmitting => 'Envoi…';
+
+  @override
+  String get accountDeletionImmediate => 'Supprimer mes données';
+
+  @override
+  String get accountDeletionWrongPassword => 'Mot de passe incorrect';
 
   @override
   String get accountDeleteDataSummary =>
@@ -747,11 +766,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Facultatif. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
+      'Facultatif. Vous seul pouvez la voir. Évitez de photographier les plaques d\'immatriculation et les personnes. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
 
   @override
-  String get addPhotoComingSoon =>
-      'L\'envoi de photos arrive bientôt — enregistrement avec une illustration pour l\'instant.';
+  String get photoSheetBody =>
+      'Vous seul pouvez la voir. Elle vous aide à distinguer vos voitures.';
+
+  @override
+  String get photoTake => 'Prendre une photo';
+
+  @override
+  String get photoChoose => 'Choisir dans vos photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Votre voiture est enregistrée, mais la photo n\'a pas été envoyée. Nous affichons une illustration pour l\'instant.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo de $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Prendre ou choisir une photo';

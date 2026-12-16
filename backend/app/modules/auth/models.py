@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import uuid4
 
 from sqlalchemy import CheckConstraint, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column
@@ -27,6 +28,8 @@ class User(Base):
     # Login throttling: wrong passwords in a row, and when sign-in opens again.
     failed_logins: Mapped[int | None]
     locked_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    session_version: Mapped[str | None] = mapped_column(String(32), default=lambda: uuid4().hex)
+    deletion_due_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, server_default=func.now())
 
 

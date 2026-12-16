@@ -141,6 +141,8 @@ export const en = {
   discardChanges: 'Discard changes',
   historyTitle: 'Change history',
   noHistory: 'No changes recorded yet.',
+  actorDeleted: 'Deleted account',
+  changeDetailsRemoved: 'Change details removed',
   actorSystem: 'System',
   actorYou: 'You',
   actorAdmin: (id: number) => `Admin #${id}`,

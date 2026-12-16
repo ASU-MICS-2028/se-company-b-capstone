@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -123,11 +124,55 @@ class ApiClient {
     return _decodeObject(response, authenticated: authenticated);
   }
 
-  Future<void> delete(String path, {bool authenticated = false}) async {
+  /// PUT a raw body, such as an image, and decode the JSON object reply.
+  Future<Map<String, dynamic>> putBytes(
+    String path, {
+    required Uint8List body,
+    required String contentType,
+    bool authenticated = false,
+    Duration timeout = const Duration(seconds: 60),
+  }) async {
     final uri = _resolve(path);
     final response = await _authed(
-      (headers) => _client.delete(uri, headers: headers),
+      (headers) => _client.put(
+        uri,
+        headers: headers..[HttpHeaders.contentTypeHeader] = contentType,
+        body: body,
+      ),
       authenticated: authenticated,
+      timeout: timeout,
+    );
+    return _decodeObject(response, authenticated: authenticated);
+  }
+
+  /// GET a binary response, such as an image.
+  Future<Uint8List> getBytes(String path, {bool authenticated = false}) async {
+    final uri = _resolve(path);
+    final response = await _authed(
+      (headers) => _client.get(uri, headers: headers),
+      authenticated: authenticated,
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      await _notifyIfUnauthorized(response, authenticated: authenticated);
+      throw _parseApiError(response);
+    }
+    return response.bodyBytes;
+  }
+
+  Future<void> delete(
+    String path, {
+    bool authenticated = false,
+    Map<String, dynamic>? body,
+  }) async {
+    final uri = _resolve(path);
+    final response = await _authed(
+      (headers) => _client.delete(
+        uri,
+        headers: headers,
+        body: body == null ? null : jsonEncode(body),
+      ),
+      authenticated: authenticated,
+      hasBody: body != null,
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       await _notifyIfUnauthorized(response, authenticated: authenticated);
@@ -171,13 +216,14 @@ class ApiClient {
     Future<http.Response> Function(Map<String, String> headers) send, {
     required bool authenticated,
     bool hasBody = false,
+    Duration? timeout,
   }) async {
     Future<http.Response> attempt() async {
       final headers = await _buildHeaders(
         authenticated: authenticated,
         hasBody: hasBody,
       );
-      return _send(() => send(headers));
+      return _send(() => send(headers), timeout: timeout);
     }
 
     final response = await attempt();
@@ -190,9 +236,12 @@ class ApiClient {
     return response;
   }
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(
+    Future<http.Response> Function() request, {
+    Duration? timeout,
+  }) async {
     try {
-      return await request().timeout(timeout);
+      return await request().timeout(timeout ?? this.timeout);
     } on SocketException catch (e) {
       throw NetworkException(e.message);
     } on TimeoutException {

@@ -429,7 +429,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteDataBody =>
-      'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.';
+      'We\'ll remove your account, cars, photos and service history. This can\'t be undone.\n\nEnter your current password to confirm.';
 
   @override
   String get accountLogOut => 'Log out';
@@ -440,6 +440,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountWhatWeStoreSummary =>
       'Your car records and photos. Location only while searching.';
+
+  @override
+  String get accountDeletionTitle => 'Delete your account?';
+
+  @override
+  String get accountDeletedBody =>
+      'We’ve deleted your account, cars and records. You’re now logged out.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get accountDeletionSubmitting => 'Submitting…';
+
+  @override
+  String get accountDeletionImmediate => 'Delete my data';
+
+  @override
+  String get accountDeletionWrongPassword => 'Incorrect password';
 
   @override
   String get accountDeleteDataSummary =>
@@ -731,11 +750,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Optional. Until you add one, we show an illustration of a similar car.';
+      'Optional. Only you can see it. Try to keep number plates and people out of the picture. Until you add one, we show an illustration of a similar car.';
 
   @override
-  String get addPhotoComingSoon =>
-      'Photo upload is coming soon — saving with an illustration for now.';
+  String get photoSheetBody =>
+      'Only you can see it. It helps you tell your cars apart.';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose from your photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Your car is saved, but the photo didn\'t upload. We show an illustration for now.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo of $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Take or choose a photo';

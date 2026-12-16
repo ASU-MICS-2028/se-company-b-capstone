@@ -183,6 +183,7 @@ class MechanicChangeOut(BaseModel):
     old_value: str | None
     new_value: str | None
     actor_id: int | None
+    actor_deleted: bool | None = None
     changed_at: datetime
 
 
