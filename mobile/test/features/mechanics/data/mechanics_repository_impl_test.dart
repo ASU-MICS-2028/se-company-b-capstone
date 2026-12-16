@@ -11,6 +11,7 @@ import 'package:autocare_mobile/features/mechanics/domain/entities/mechanic_prof
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_query.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_results.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/service_category.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/service_request.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -243,4 +244,66 @@ void main() {
       });
     },
   );
+
+  group('F11 · Send request (#216)', () {
+    test('posts the service and the searched neighbourhood', () async {
+      late http.Request sent;
+      final repo = repositoryFor((request) async {
+        sent = request;
+        return http.Response(jsonEncode({'id': 1, 'status': 'pending'}), 201);
+      });
+
+      final result = await repo.requestService(
+        const ServiceRequest(
+          mechanicId: 'M01',
+          serviceId: 'brake_service',
+          neighbourhood: 'Osu',
+        ),
+      );
+
+      expect(result, isA<Success<void>>());
+      expect(sent.method, 'POST');
+      expect(sent.url.path, '/api/v1/mechanics/M01/requests');
+      expect(jsonDecode(sent.body), {
+        'service': 'brake_service',
+        'neighbourhood': 'Osu',
+      });
+    });
+
+    test('a near-me search sends no neighbourhood', () async {
+      late http.Request sent;
+      final repo = repositoryFor((request) async {
+        sent = request;
+        return http.Response(jsonEncode({'id': 1}), 201);
+      });
+
+      await repo.requestService(
+        const ServiceRequest(mechanicId: 'M01', serviceId: 'brake_service'),
+      );
+
+      expect(jsonDecode(sent.body), {'service': 'brake_service'});
+    });
+
+    test('a second request to the same garage is a 409 failure', () async {
+      final repo = repositoryFor(
+        (_) async => http.Response(
+          jsonEncode({
+            'error': {
+              'code': 'request_pending',
+              'message': 'You already sent this garage a request.',
+              'details': null,
+            },
+          }),
+          409,
+        ),
+      );
+
+      final result = await repo.requestService(
+        const ServiceRequest(mechanicId: 'M01', serviceId: 'brake_service'),
+      );
+
+      final failure = (result as Err<void>).failure as ServerFailure;
+      expect((failure.code, failure.statusCode), ('request_pending', 409));
+    });
+  });
 }
