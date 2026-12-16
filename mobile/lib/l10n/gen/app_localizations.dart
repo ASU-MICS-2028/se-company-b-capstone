@@ -3355,6 +3355,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{+1 more waiting} other{+{count} more waiting}}'**
   String garageRequestsMore(int count);
+
+  /// Garage: label over the open service request card.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SERVICE REQUEST'**
+  String get garageRequestSection;
+
+  /// No description provided for @garageRequestSectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A request you sent to a garage, and their answer. Tap it to see all your requests.'**
+  String get garageRequestSectionBody;
 }
 
 class _AppLocalizationsDelegate

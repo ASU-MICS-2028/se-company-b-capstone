@@ -75,10 +75,30 @@ class _ActiveRequestCardState extends State<ActiveRequestCard> {
             .length;
         return Padding(
           padding: const EdgeInsets.only(top: AppSpacing.xl),
-          child: _Card(
-            request: r,
-            more: r.status == MyRequestStatus.pending ? pendingCount - 1 : 0,
-            onTap: _open,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  context.l10n.garageRequestSection,
+                  style: AppTypography.overline(context.colors.muted),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                context.l10n.garageRequestSectionBody,
+                style: AppTypography.small(context.colors.muted),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _Card(
+                request: r,
+                more: r.status == MyRequestStatus.pending
+                    ? pendingCount - 1
+                    : 0,
+                onTap: _open,
+              ),
+            ],
           ),
         );
       },
