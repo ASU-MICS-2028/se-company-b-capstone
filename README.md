@@ -23,7 +23,7 @@ MVP screens: register vehicle, log service, reminder view, mechanic search, mech
 
 - **Backend:** FastAPI (Python 3.11+), SQLAlchemy 2.x, Pydantic v2, SQLite
 - **Web:** React + Vite + TypeScript
-- **Mobile:** Flutter (Dart)
+- **Mobile:** Flutter (Dart): the driver app in `mobile/` and the mechanic app in `mechanic/`
 - **Tooling:** ruff, pytest, pytest-bdd, pytest-cov; ESLint, Vitest, React Testing Library; `flutter analyze`, `flutter test`
 
 ## Run locally
@@ -33,7 +33,8 @@ Prerequisites: Python 3.11+ (the Makefile uses `python3.12`; override with `make
 ```bash
 make dev-backend    # creates backend/.venv on first run, serves http://localhost:8000 (Swagger at /docs)
 make dev-web        # installs web/node_modules on first run, serves http://localhost:5173 (alias: make dev-frontend)
-make dev-mobile     # runs the Flutter app in mobile/ (pass API_BASE_URL via --dart-define if not localhost:8000)
+make dev-mobile     # runs the driver app in mobile/ (pass API_BASE_URL via --dart-define if not localhost:8000)
+make dev-mechanic   # runs the mechanic app in mechanic/ (same API_BASE_URL)
 ```
 
 Open http://localhost:5173. The home page shows the API health check. The Vite dev server proxies `/api` to the backend.
@@ -42,7 +43,8 @@ Other targets:
 
 ```bash
 make test         # backend pytest (skips @pending) + web Vitest
-make test-mobile  # Flutter widget tests
+make test-mobile  # Flutter widget tests, driver app
+make test-mechanic  # Flutter widget tests, mechanic app
 make lint         # ruff + ESLint + TypeScript type-check
 make lint-mobile  # flutter analyze
 make seed         # create the SQLite DB and load data/seed (safe to re-run)
