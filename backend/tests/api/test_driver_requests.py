@@ -1,7 +1,10 @@
 """Drivers request a mechanic from the app (#216, Figma F11/F12): `source: driver`, FR-18."""
 
+from app.core import toolkit
 from app.core.config import get_settings
+from app.modules.auth.models import User
 from app.modules.job_requests.models import JobRequest
+from app.modules.job_requests.router import new_request_text
 from app.modules.mechanics.models import Mechanic
 from app.modules.vehicles.models import Vehicle
 from tests.api.test_job_requests import V, db, requests, user  # noqa: F401  (db is a fixture)
@@ -29,7 +32,17 @@ def test_needs_a_driver(client, db):  # noqa: F811
     assert client.get(f"{V}/me/requests", headers=mechanic).status_code == 403
 
 
-def test_demo_request_reaches_the_mechanic_without_a_phone(client, db):  # noqa: F811
+def texts(monkeypatch):
+    sent = []
+    monkeypatch.setattr(toolkit, "send_sms", lambda to, msg: sent.append((to, msg)))
+    return sent
+
+
+def test_demo_request_reaches_the_mechanic_without_a_phone(client, db, monkeypatch):  # noqa: F811
+    sent = texts(monkeypatch)
+    mechanic = user(client, db, "kojo@example.com", listing="M01")
+    db.get(User, db.get(Mechanic, "M01").user_id).phone = "+233200000002"
+    db.commit()
     auth, uid = driver(client)
     res = send(client, auth, neighbourhood="labone", note="Squeals when I stop")
     assert res.status_code == 201, res.text
@@ -39,8 +52,8 @@ def test_demo_request_reaches_the_mechanic_without_a_phone(client, db):  # noqa:
     assert body["created_at"] == "2026-12-15T10:00:00Z"
     row = db.get(JobRequest, body["id"])
     assert (row.source, row.driver_id, row.driver_phone) == ("driver", uid, None)  # D-007
+    assert sent == []  # demo requests never text the mechanic
 
-    mechanic = user(client, db, "kojo@example.com", listing="M01")
     seen = next(r for r in requests(client, mechanic) if r["source"] == "driver")
     assert seen["driver"] is None  # FR-18
     accepted = client.post(f"{V}/mechanic/requests/{seen['id']}/accept", headers=mechanic)
@@ -67,6 +80,33 @@ def test_real_listing_shares_the_phone_only_after_accepting(client, db):  # noqa
     assert seen["driver"] is None and "+233" not in str(seen)
     res = client.post(f"{V}/mechanic/requests/{seen['id']}/accept", headers=mechanic)
     assert res.json()["driver"] == {"name": "Efua", "phone": "+233200000009"}
+
+
+def test_real_request_texts_the_mechanic(client, db, monkeypatch):  # noqa: F811
+    sent = texts(monkeypatch)
+    db.get(Mechanic, "M02").is_demo = False
+    user(client, db, "labone@example.com", listing="M02")
+    db.commit()
+    auth, _ = driver(client)
+    assert send(client, auth, mechanic="M02").status_code == 201
+    assert sent == []  # the mechanic's account has no phone: nothing to text
+
+    db.get(User, db.get(Mechanic, "M02").user_id).phone = "+233200000003"
+    db.query(JobRequest).delete()
+    db.commit()
+    assert send(client, auth, mechanic="M02", neighbourhood="osu").status_code == 201
+    assert sent == [
+        (
+            "+233200000003",
+            "AutoCare: new request for Brake inspection and repair near Osu. "
+            "Open AutoCare Mechanic to accept or decline.",
+        )
+    ]
+
+
+def test_new_request_text_fits_one_sms():
+    r = JobRequest(title="x" * 80, neighbourhood="y" * 60)  # the column maximums
+    assert len(new_request_text(r)) <= 160
 
 
 def test_one_pending_request_per_garage(client, db):  # noqa: F811

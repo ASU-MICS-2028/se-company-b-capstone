@@ -1137,11 +1137,12 @@ Response: one request, as in the list, with `"status": "declined"` and `"driver"
 
 ## Driver app: request a mechanic
 
-Screens F3, F7, F10, F11 and F12 (US-24, #216). Every route needs a signed-in `driver`: **401** without a token, **403** `forbidden` for other roles. Nothing is texted to the mechanic or the driver (no SMS provider).
+Screens F3, F7, F10, F11 and F12 (US-24, #216). Every route needs a signed-in `driver`: **401** without a token, **403** `forbidden` for other roles. Sending a request texts the mechanic (see below); the mechanic accepting texts the driver (US-25).
 
 ### POST `/api/v1/mechanics/{mechanic_id}/requests` — Request service
 
 - **Purpose:** "Send request" on F11. Creates a `pending` request with `source: driver` for this listing. `title` is the service's label. `neighbourhood` is the driver's search area when they searched by neighbourhood; otherwise (a "near me" search or a profile opened from a link) the listing's own neighbourhood, because search coordinates are never stored (MT-15). `vehicle` is built from one of the driver's own vehicles ("Toyota Corolla 2016"). The driver's name and phone are stored for the mechanic and shown only after they accept (FR-18). On a demo listing (D-007) the request is `is_demo: true` and the phone is never stored.
+- **The mechanic gets a text:** for a non-demo request, if the listing is linked to a mechanic account with a phone number, that number gets an SMS through the shared toolkit (#204) after the response: "AutoCare: new request for {service} near {neighbourhood}. Open AutoCare Mechanic to accept or decline." Names are cut so it stays within 160 characters. A listing without such a phone is not texted. Demo requests never send anything (D-007). The toolkit's 50-a-day limit applies; a skipped text doesn't fail the request.
 - **Limits:** one `pending` request per driver per listing. A second one is **409** `request_pending`, not a copy of the first, so the app can say the garage hasn't answered yet. Once the mechanic answers, the driver can ask again. There is no other rate limit yet.
 - **Auth:** driver
 - **Supports:** US-24 · F11, F12

@@ -182,13 +182,27 @@ def _mine(m: Mechanic, r: JobRequest) -> MyRequestOut:
     )
 
 
+def new_request_text(r: JobRequest) -> str:
+    """At most 160 characters (one SMS) even at the longest service and area names."""
+    return (
+        f"AutoCare: new request for {r.title[:45]} near {r.neighbourhood[:35]}. "
+        "Open AutoCare Mechanic to accept or decline."
+    )
+
+
 @driver.post("/mechanics/{mechanic_id}/requests", status_code=status.HTTP_201_CREATED)
 def request_mechanic(
-    mechanic_id: str, body: RequestIn, user: CurrentUser, db: DbSession, now: Now
+    mechanic_id: str,
+    body: RequestIn,
+    user: CurrentUser,
+    db: DbSession,
+    now: Now,
+    background: BackgroundTasks,
 ) -> MyRequestOut:
     """F11: send a pending request (`source: driver`). The driver's phone stays hidden from
-    the mechanic until they accept (FR-18); demo listings never get one (D-007). Nothing is
-    texted to anyone."""
+    the mechanic until they accept (FR-18); demo listings never get one (D-007). The mechanic
+    gets a text, sent after the response, if their account has a phone. Demo requests never
+    text anyone (D-007)."""
     m = repository.get(db, mechanic_id)
     if m is None or (m.is_demo and not get_settings().demo_mode):
         raise ApiError(404, "not_found", "This mechanic isn't available")
@@ -240,6 +254,10 @@ def request_mechanic(
     )
     db.add(r)
     db.commit()
+    # ponytail: listings have no phone of their own, so only a linked account with one is texted.
+    owner = db.get(User, m.user_id) if m.user_id else None
+    if not r.is_demo and owner and owner.phone:
+        background.add_task(toolkit.send_sms, owner.phone, new_request_text(r))
     return _mine(m, r)
 
 
