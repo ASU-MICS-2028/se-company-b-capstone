@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
@@ -100,7 +99,8 @@ class WelcomePage extends StatelessWidget {
                             ),
                             const Spacer(),
                             const SizedBox(height: AppSpacing.xl),
-                            _GetStartedPill(
+                            AppButton(
+                              label: 'Get started',
                               onPressed: () => context.push(AppRoutes.signup),
                             ),
                             const SizedBox(height: AppSpacing.base),
@@ -190,81 +190,6 @@ class _BrandLockup extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _GetStartedPill extends StatelessWidget {
-  const _GetStartedPill({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        boxShadow: AppShadows.float,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.mediumImpact();
-            onPressed();
-          },
-          borderRadius: BorderRadius.circular(AppRadii.pill),
-          child: SizedBox(
-            height: 56,
-            width: double.infinity,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: const BoxDecoration(
-                      color: AppColors.accent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.directions_car_filled_rounded,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        context.l10n.welcomeGetStarted,
-                        style: TextStyle(
-                          fontFamily: AppTypography.bodyFont,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Text(
-                    '›››',
-                    style: TextStyle(
-                      fontFamily: AppTypography.bodyFont,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                      color: AppColors.accent,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
