@@ -133,7 +133,7 @@ if [ "${API:-1}" = 1 ]; then
     if out=$(sed -n "s/^PREVIEW_${var}_PASSWORD=//p" .env |
       .venv/bin/python -W ignore -m app.modules.auth.cli --name "Preview $role" --email "$email" --role "$role" 2>&1); then
       echo "account: $role $email created"
-    elif grep -qi "already" <<<"$out"; then echo "account: $role $email ready"
+    elif grep -qiE "already|exists" <<<"$out"; then echo "account: $role $email ready"
     else echo "account: $role $email NOT created (check PREVIEW_${var}_PASSWORD, 8+ characters)"; fi
   done
   nohup .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 > preview-api.log 2>&1 &
