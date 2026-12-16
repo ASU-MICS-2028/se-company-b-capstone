@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     # Refresh tokens keep the app signed in; each use replaces it, so 30 days of inactivity
     # signs a device out.
     refresh_ttl_days: int = 30
+    # Email through any SMTP provider (STARTTLS). Unset = email is skipped.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
     @model_validator(mode="after")
     def _real_secret_outside_dev(self):

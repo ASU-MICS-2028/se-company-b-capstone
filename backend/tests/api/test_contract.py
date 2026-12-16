@@ -46,6 +46,7 @@ REAL = {
     ("post", "/mechanic/requests/1/decline"),
     ("post", "/mechanics/M01/requests"),  # test_driver_requests.py (#216)
     ("get", "/me/requests"),
+    ("post", "/me/requests/1/cancel"),
     ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
     ("get", "/vehicles/1/photo"),
     ("delete", "/vehicles/1/photo"),
