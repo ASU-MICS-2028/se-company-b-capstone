@@ -1,12 +1,15 @@
-from datetime import UTC, datetime
+import hashlib
+import secrets
+from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.modules.auth import deletion, repository
-from app.modules.auth.models import User
+from app.modules.auth.models import RefreshToken, User
 from app.modules.auth.schemas import (
     LoginRequest,
     RegisterRequest,
@@ -23,15 +26,74 @@ ACCOUNT_EXISTS = {
 INVALID_MESSAGE = "Incorrect email, phone number or password"  # same for unknown login
 
 
-def issue_token(user: User) -> TokenOut:
+def issue_token(user: User, family: str | None = None) -> TokenOut:
+    """Access token plus a new refresh token, stored (hashed) in the user's session."""
     s = get_settings()
     token = create_token(
         user.id, user.role, s.secret_key, s.token_ttl_minutes * 60, user.session_version
     )
+    refresh = secrets.token_urlsafe(32)
+    db = object_session(user)
+    db.add(
+        RefreshToken(
+            user_id=user.id,
+            token_hash=_hash(refresh),
+            family=family or secrets.token_hex(16),
+            expires_at=datetime.now(UTC) + timedelta(days=s.refresh_ttl_days),
+        )
+    )
+    db.commit()
     return TokenOut(
         access_token=token,
         expires_in=s.token_ttl_minutes * 60,
+        refresh_token=refresh,
         user=UserOut.model_validate(user, from_attributes=True),
+    )
+
+
+def _hash(refresh: str) -> str:
+    return hashlib.sha256(refresh.encode()).hexdigest()
+
+
+REFRESH_INVALID = "Sign in again to continue"
+
+
+def refresh(db: Session, raw: str) -> TokenOut:
+    """Swap a refresh token for a new pair. The old one is claimed with one conditional
+    UPDATE, so two uses can't both succeed. A reused (already revoked) token revokes its
+    whole family: either the app misbehaved or someone else holds a copy."""
+    now = datetime.now(UTC)
+    row = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == _hash(raw)))
+    if row is None or row.expires_at <= now:
+        raise ApiError(401, "invalid_refresh_token", REFRESH_INVALID)
+    claimed = db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.id == row.id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=now)
+    ).rowcount
+    if not claimed:
+        _revoke_family(db, row.family, now)
+        db.commit()
+        raise ApiError(401, "invalid_refresh_token", REFRESH_INVALID)
+    user = repository.get(db, row.user_id)
+    if user is None or user.deletion_due_at is not None:
+        raise ApiError(401, "invalid_refresh_token", REFRESH_INVALID)
+    return issue_token(user, family=row.family)
+
+
+def logout(db: Session, raw: str) -> None:
+    """Revoke this device's sign-in. Unknown tokens are ignored, so the answer is always 204."""
+    row = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == _hash(raw)))
+    if row:
+        _revoke_family(db, row.family, datetime.now(UTC))
+        db.commit()
+
+
+def _revoke_family(db: Session, family: str, now: datetime) -> None:
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.family == family, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=now)
     )
 
 

@@ -435,14 +435,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité.';
+      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est conservée dans un stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS lorsqu\'il accepte. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée.';
 
   @override
   String get accountDeleteData => 'Demander la suppression de vos données';
 
   @override
   String get accountDeleteDataBody =>
-      'Voulez-vous vraiment supprimer votre compte ? Votre compte, vos voitures, vos relevés kilométriques, votre historique d’entretien et vos reports de rappels seront supprimés immédiatement. Vous serez déconnecté de tous vos appareils. Vous ne pourrez ni annuler cette action ni restaurer votre compte.\n\nSaisissez votre mot de passe actuel pour confirmer.';
+      'Voulez-vous vraiment supprimer votre compte ? Votre compte, vos voitures, vos photos, vos relevés kilométriques, votre historique d’entretien et vos reports de rappels seront supprimés immédiatement. Vous serez déconnecté de tous vos appareils. Vous ne pourrez ni annuler cette action ni restaurer votre compte.\n\nSaisissez votre mot de passe actuel pour confirmer.';
 
   @override
   String get accountLogOut => 'Se déconnecter';
@@ -452,7 +452,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreSummary =>
-      'Les dossiers de votre voiture. Position uniquement pendant la recherche.';
+      'Les dossiers et photos de votre voiture. Position uniquement pendant la recherche.';
 
   @override
   String get accountDeletionTitle => 'Supprimer votre compte ?';
@@ -523,7 +523,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loginMechanicNote =>
-      'Mécanicien ? Nkenten crée votre compte. Utilisez le lien envoyé par SMS.';
+      'Mécanicien ? Utilisez l\'application AutoCare Mechanic. Nkenten crée votre compte.';
+
+  @override
+  String get loginInviteLead => 'Première connexion ? ';
+
+  @override
+  String get loginMechanicCodeLink => 'Utilisez le code reçu par SMS.';
+
+  @override
+  String get inviteTitle => 'Configurez votre compte';
+
+  @override
+  String get inviteBody =>
+      'Nkenten a créé votre fiche. Saisissez le code de connexion reçu par SMS, puis choisissez un mot de passe pour mettre à jour votre disponibilité.';
+
+  @override
+  String get inviteCodeLabel => 'Code de connexion';
+
+  @override
+  String get inviteCodeHelper => 'Dans le SMS envoyé par Nkenten';
+
+  @override
+  String get inviteCodeRequired => 'Saisissez le code reçu par SMS';
+
+  @override
+  String get inviteNewPassword => 'Nouveau mot de passe';
+
+  @override
+  String get inviteSubmit => 'Définir le mot de passe et continuer';
+
+  @override
+  String get inviteWrongCode =>
+      'Ce code n\'est pas valide. Vérifiez le SMS de Nkenten et réessayez.';
+
+  @override
+  String get inviteExpired =>
+      'Ce code a expiré ou a déjà été utilisé. Demandez-en un nouveau à Nkenten.';
+
+  @override
+  String get inviteAccountExists =>
+      'Ce numéro a déjà un compte. Connectez-vous plutôt.';
 
   @override
   String get commonBack => 'Retour';
@@ -726,11 +766,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Facultatif. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
+      'Facultatif. Vous seul pouvez la voir. Évitez de photographier les plaques d\'immatriculation et les personnes. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
 
   @override
-  String get addPhotoComingSoon =>
-      'L\'envoi de photos arrive bientôt — enregistrement avec une illustration pour l\'instant.';
+  String get photoSheetBody =>
+      'Vous seul pouvez la voir. Elle vous aide à distinguer vos voitures.';
+
+  @override
+  String get photoTake => 'Prendre une photo';
+
+  @override
+  String get photoChoose => 'Choisir dans vos photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Votre voiture est enregistrée, mais la photo n\'a pas été envoyée. Nous affichons une illustration pour l\'instant.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo de $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Prendre ou choisir une photo';
@@ -1680,4 +1735,184 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorListingPaused =>
       'Votre fiche est en pause : vous ne pouvez pas changer votre disponibilité.';
+
+  @override
+  String get mlNotPublished =>
+      'Les conducteurs ne vous trouvent pas encore. Votre fiche apparaîtra dans la recherche dès que Nkenten aura vérifié l\'un de vos services.';
+
+  @override
+  String get accountIllustrationCredit =>
+      'Illustrations de Storyset (storyset.com)';
+
+  @override
+  String get mrNavRequests => 'Demandes';
+
+  @override
+  String get mrNavListing => 'Ma fiche';
+
+  @override
+  String get mrTitle => 'Demandes';
+
+  @override
+  String get mrSubtitle => 'Des travaux de conducteurs près de chez vous';
+
+  @override
+  String mrNewCount(int count) {
+    return 'NOUVELLES · $count';
+  }
+
+  @override
+  String get mrAcceptedHeader => 'ACCEPTÉES';
+
+  @override
+  String mrAway(String place, String km) {
+    return '$place · à $km km';
+  }
+
+  @override
+  String mrAssigned(String place, String km) {
+    return 'Attribuée par Nkenten · $place · $km km';
+  }
+
+  @override
+  String mrAssignedNoDistance(String place) {
+    return 'Attribuée par Nkenten · $place';
+  }
+
+  @override
+  String get mrAgeNow => 'Maintenant';
+
+  @override
+  String mrAgeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String mrAgeHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String mrAgeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mrDetails => 'Détails';
+
+  @override
+  String get mrHideDetails => 'Masquer les détails';
+
+  @override
+  String mrCar(String car) {
+    return 'Voiture : $car';
+  }
+
+  @override
+  String mrNote(String note) {
+    return 'Note : « $note »';
+  }
+
+  @override
+  String get mrNumberAfterAccept =>
+      'Son numéro vous est communiqué dès que vous acceptez.';
+
+  @override
+  String mrDriver(String name, String phone) {
+    return 'Conducteur : $name · $phone';
+  }
+
+  @override
+  String mrDriverNoPhone(String name) {
+    return 'Conducteur : $name';
+  }
+
+  @override
+  String get mrDecline => 'Refuser';
+
+  @override
+  String get mrAccept => 'Accepter';
+
+  @override
+  String get mrCallDriver => 'Appeler le conducteur';
+
+  @override
+  String mrAcceptedNotice(String name) {
+    return 'Acceptée. Appelez $name pour confirmer.';
+  }
+
+  @override
+  String get mrAcceptedNoticeNoName =>
+      'Acceptée. Appelez le conducteur pour confirmer.';
+
+  @override
+  String get mrDeclinedNotice => 'Demande refusée.';
+
+  @override
+  String get mrClosedNotice =>
+      'Cette demande a déjà reçu une réponse. La liste est maintenant à jour.';
+
+  @override
+  String get mrPausedNotice =>
+      'Votre fiche est suspendue : vous ne pouvez pas accepter de demandes pour le moment.';
+
+  @override
+  String get mrDeclineTitle => 'Refuser cette demande ?';
+
+  @override
+  String get mrDeclineHint =>
+      'Facultatif : dites-nous pourquoi. Le conducteur n\'en est pas informé.';
+
+  @override
+  String get mrReasonTooFar => 'Trop loin';
+
+  @override
+  String get mrReasonBusy => 'Occupé en ce moment';
+
+  @override
+  String get mrReasonNotMyJob => 'Je ne fais pas ce type de travail';
+
+  @override
+  String get mrDeclineJob => 'Refuser la demande';
+
+  @override
+  String get mrEmptyTitle => 'Aucune demande pour le moment';
+
+  @override
+  String get mrEmptyBody =>
+      'Tenez votre disponibilité à jour pour que les conducteurs vous trouvent.';
+
+  @override
+  String get mrDemoCall =>
+      'Demande de démonstration, inventée pour les tests. Dans l\'application réelle, vous appelleriez le conducteur d\'ici. Aucun appel n\'est passé.';
+
+  @override
+  String mrCallFailed(String phone) {
+    return 'Impossible d\'ouvrir l\'application Téléphone. Le numéro est le $phone.';
+  }
+
+  @override
+  String get appTitleMechanic => 'Nkenten AutoCare Mechanic';
+
+  @override
+  String get wrongAppMechanicTitle =>
+      'Cette application est pour les conducteurs';
+
+  @override
+  String get wrongAppMechanicBody =>
+      'Vous êtes connecté en tant que mécanicien. Vos demandes et votre fiche sont dans l\'application AutoCare Mechanic.';
+
+  @override
+  String get wrongAppDriverTitle =>
+      'Cette application est pour les mécaniciens';
+
+  @override
+  String get wrongAppDriverBody =>
+      'Vous êtes connecté en tant que conducteur. Vos voitures et vos rappels sont dans l\'application AutoCare.';
 }

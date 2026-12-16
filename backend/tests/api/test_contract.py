@@ -14,6 +14,8 @@ REAL = {
     ("post", "/auth/login"),
     ("get", "/auth/me"),
     ("delete", "/auth/me"),
+    ("post", "/auth/refresh"),  # test_refresh.py
+    ("post", "/auth/logout"),
     ("get", "/vehicle-models"),
     ("get", "/vehicles"),
     ("post", "/vehicles"),
@@ -43,6 +45,9 @@ REAL = {
     ("get", "/mechanic/listing"),  # test_my_listing.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
+    ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
+    ("get", "/vehicles/1/photo"),
+    ("delete", "/vehicles/1/photo"),
 }
 
 ROUTES = [

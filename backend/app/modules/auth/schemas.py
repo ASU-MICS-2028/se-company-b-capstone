@@ -97,4 +97,11 @@ class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int = Field(description="Seconds until the token expires")
+    refresh_token: str = Field(
+        description="Exchange at POST /auth/refresh for a new pair; each one works once"
+    )
     user: UserOut
+
+
+class RefreshIn(BaseModel):
+    refresh_token: str = Field(min_length=1, max_length=200)

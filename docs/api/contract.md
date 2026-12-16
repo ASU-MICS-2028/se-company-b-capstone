@@ -40,6 +40,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 |---|---|---|---|---|
 | `POST` | `/api/v1/auth/register` | Register | none | US-01 · Sign up |
 | `POST` | `/api/v1/auth/login` | Log in | none | US-01 |
+| `POST` | `/api/v1/auth/refresh` | Stay signed in | none (refresh token) | all screens |
+| `POST` | `/api/v1/auth/logout` | Sign this device out | none (refresh token) | Account |
 | `GET` | `/api/v1/auth/me` | Current user | any | all screens |
 | `DELETE` | `/api/v1/auth/me` | Delete or schedule deletion of own account | driver | G4, G4d, G4x · AC-06 |
 | `GET` | `/api/v1/vehicle-models` | List catalogue | none | US-02 · Register vehicle |
@@ -48,6 +50,9 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/vehicles/{vehicle_id}` | Get vehicle | owner | US-02 |
 | `PATCH` | `/api/v1/vehicles/{vehicle_id}` | Update vehicle | owner | US-02 |
 | `DELETE` | `/api/v1/vehicles/{vehicle_id}` | Delete vehicle | owner | AC-06 |
+| `PUT` | `/api/v1/vehicles/{vehicle_id}/photo` | Upload car photo | owner | US-02, US-19 · C5 |
+| `GET` | `/api/v1/vehicles/{vehicle_id}/photo` | Car photo | owner | US-19 · B4 |
+| `DELETE` | `/api/v1/vehicles/{vehicle_id}/photo` | Remove car photo | owner | US-19 |
 | `GET` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Service history | owner | US-04 · Log service |
 | `POST` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Log service | owner | US-04 · Log service |
 | `GET` | `/api/v1/vehicles/{vehicle_id}/odometer-readings` | Odometer history | owner | US-02 |
@@ -62,7 +67,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/neighbourhoods` | Neighbourhood list | none | US-08, US-09 |
 | `GET` | `/api/v1/mechanics/search` | Search | none | US-08, US-09, US-10 · Mechanic search |
 | `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
-| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13 |
+| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
+| `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
@@ -135,6 +141,7 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
+  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -170,6 +177,7 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
+  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -179,6 +187,23 @@ Response:
   }
 }
 ```
+
+### POST `/api/v1/auth/refresh` — Stay signed in
+
+- **Purpose:** The access token lasts 12 hours (`expires_in`). Log-in, sign-up and this route also return a `refresh_token` that lasts 30 days (`REFRESH_TTL_DAYS`). When an authenticated call gets `401`, the app sends the refresh token here once, stores the new pair, and retries the call. Each refresh token works **once**: using it revokes it and returns the next one, so a device stays signed in for as long as it's used at least every 30 days. Reusing an already-used token revokes that device's whole chain (only a stolen copy would do that). Only a SHA-256 hash is stored.
+- **Auth:** none; the refresh token is the credential.
+- **Success:** `200`, the same shape as log-in.
+- **Errors:** `401 invalid_refresh_token` (unknown, expired, revoked or reused): the app clears its tokens and shows sign-in.
+
+Request: `{"refresh_token": "u3Jx…"}`
+
+### POST `/api/v1/auth/logout` — Sign this device out
+
+- **Purpose:** Revokes this device's refresh token chain. Other devices stay signed in. Access tokens are stateless, so one already issued keeps working until it expires (up to `TOKEN_TTL_MINUTES`, 12 hours by default) even after logout. The app deletes it from the phone at logout.
+- **Auth:** none; the refresh token is the credential.
+- **Success:** `204`, also for an unknown token.
+
+Request: `{"refresh_token": "u3Jx…"}`
 
 ### GET `/api/v1/auth/me` — Current user
 
@@ -210,9 +235,9 @@ Response:
 - **Success:** `200 OK`. Immediate deletion returns `{"status":"deleted","deletion_due_at":null}`. The grace period returns `{"status":"scheduled","deletion_due_at":"2027-01-14T10:00:00Z"}` with the account's actual UTC deadline.
 - **Errors:** 400 `incorrect_password`, 401 `unauthorized`, 403 `forbidden` for non-drivers, 409 `account_changed` if another request already changed the account, or 422 for an invalid body.
 
-Flutter sends `mode: "immediate"`. The grace period is available through the API. Both modes revoke all existing access tokens. During the grace period the driver can restore only through the explicit login flow above. The API checks for expired accounts at startup and once per minute while running. Restoration closes at the deadline even if the next purge has yet to run. Registration also processes expired accounts so the driver can reuse their email or phone after deletion.
+Flutter sends `mode: "immediate"`. The grace period is available through the API. Both modes revoke all existing access and refresh tokens. During the grace period the driver can restore only through the explicit login flow above. The API checks for expired accounts at startup and once per minute while running. Restoration closes at the deadline even if the next purge has yet to run. Registration also processes expired accounts so the driver can reuse their email or phone after deletion.
 
-Permanent deletion cascades to the driver's vehicles, odometer readings, service logs, reminder snoozes and Minder prompts. Anonymised mechanic audit events retain the listing, field and timestamp. They return `actor_id: null`, `actor_deleted: true` and null change values.
+Permanent deletion cascades to the driver's vehicles, odometer readings, service logs, reminder snoozes and Minder prompts. It also requests deletion of the vehicles’ photos from toolkit storage after the database commit. Anonymised mechanic audit events retain the listing, field and timestamp. They return `actor_id: null`, `actor_deleted: true` and null change values.
 
 ## Vehicle catalogue
 
@@ -275,6 +300,7 @@ Response:
       "last_oil_meets_spec": true,
       "handbook_confirmed": true,
       "nickname": null,
+      "photo_updated_at": null,
       "reminder_support": "supported",
       "latest_odometer_km": 48000.0,
       "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -329,6 +355,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": null,
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -361,6 +388,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": null,
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -401,6 +429,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": "Blue",
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -416,6 +445,40 @@ Response:
 - **Success:** `204`
 - **Errors:** 401 · 404
 
+
+**Toolkit limits (#204):** the shared toolkit allows each app **50 SMS a day** and **100 MB of storage**. Past the SMS limit, texts are skipped: the action they belong to still succeeds, and nothing is retried. Past the storage limit, an upload gets `503 storage_unavailable` ("Photo upload isn't available right now") and the car keeps its current photo or illustration.
+
+### PUT `/api/v1/vehicles/{vehicle_id}/photo` — Upload car photo
+
+- **Purpose:** Stores or replaces the car's photo in the shared toolkit's storage (#204). The **request body is the image itself**, not JSON or a form. The server checks the file's own bytes, so a wrong `Content-Type` doesn't matter. The photo is private: it's never given a public link, and only the owner can fetch it.
+- **Auth:** owner
+- **Supports:** US-02, US-19 · C5
+- **Implemented in:** #204
+- **Success:** `200` with the vehicle, where `photo_updated_at` is now set
+- **Errors:** 400 `invalid_content_length` (a `Content-Length` that isn't a number) · 401 · 404 not yours · 413 `photo_too_large` (over 5 MB) · 415 `unsupported_photo` (not JPEG, PNG or WebP) · 503 `storage_unavailable` (storage not configured in this environment, or down)
+
+```http
+PUT /api/v1/vehicles/1/photo
+Authorization: Bearer <token>
+Content-Type: image/jpeg
+
+<jpeg bytes>
+```
+
+### GET `/api/v1/vehicles/{vehicle_id}/photo` — Car photo
+
+- **Purpose:** The image bytes, with its own `Content-Type` and `Cache-Control: private, max-age=86400`. Load it with the bearer token, for example `Image.network(url, headers: {...})`. Add `?v=<photo_updated_at>` so a new photo isn't served from the cache.
+- **Auth:** owner
+- **Supports:** US-19 · B4
+- **Success:** `200` image
+- **Errors:** 401 · 404 not yours or no photo (show the illustration) · 503 `storage_unavailable`
+
+### DELETE `/api/v1/vehicles/{vehicle_id}/photo` — Remove car photo
+
+- **Purpose:** Removes the photo, and the garage goes back to the illustration (US-19). Deleting the car also deletes its photo.
+- **Auth:** owner
+- **Success:** `200` with the vehicle, where `photo_updated_at` is `null`
+- **Errors:** 401 · 404
 
 ## Service logs and odometer
 
@@ -926,10 +989,10 @@ Response:
 
 - **Purpose:** Server sets `reported_at`; the change is logged in `mechanic_changes` with the old and new status and who made it (MT-14).
 - **Auth:** an admin, or a `mechanic` user linked to this listing (`mechanics.user_id`)
-- **Supports:** US-13
-- **Implemented in:** #107
+- **Supports:** US-13, US-27 · M2, M3
+- **Implemented in:** #107; `listing_paused` in #194
 - **Success:** `200`
-- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 422 status not `available`, `busy` or `unavailable`
+- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 409 `listing_paused` (a mechanic changing a suspended listing; admins can still change it) · 422 status not `available`, `busy` or `unavailable`
 
 Request:
 
@@ -946,6 +1009,53 @@ Response:
   "status": "busy",
   "reported_status": "busy",
   "reported_at": "2026-11-23T06:00:00Z"
+}
+```
+
+
+## Mechanic app: My listing
+
+Screens M1–M3 (US-13, US-27, #194). Sign-in (M0) and Add a mechanic are in #209.
+
+### GET `/api/v1/mechanic/listing` — My listing
+
+- **Purpose:** The signed-in mechanic's own listing, for My listing (M1), changing availability (M2) and the paused screen (M3). `paused` is true while the listing is suspended, and `paused_reason` is the admin's suspension reason, shown to the mechanic as written (Figma H4: "shown to the mechanic, not to drivers"). `published` is false for a new listing until Nkenten assesses its first service (H6), so M1 can say it isn't in driver searches yet. `availability.reported_at` drives "last updated". Services carry their verification, so the mechanic sees which ones Nkenten has assessed.
+- **Privacy:** `paused_reason` is returned only here, to the listing's own mechanic, and on admin routes (as `suspension_reason`). No driver route returns it.
+- **Auth:** mechanic (own), with the same rule as every `/mechanic` route (see job requests below)
+- **Supports:** US-13, US-27 · M1–M3
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 `forbidden` (another role, or a mechanic account with no linked listing)
+
+Response:
+
+```json
+{
+  "id": "M12",
+  "name": "DEMO - Kojo Auto Works",
+  "neighbourhood": "Osu",
+  "service_radius_km": 10.0,
+  "services": [
+    {
+      "category": "brake_service",
+      "label": "Brake service",
+      "verification": "assessed"
+    },
+    {
+      "category": "diagnostics",
+      "label": "Diagnostics",
+      "verification": "self_reported"
+    }
+  ],
+  "availability": {
+    "status": "available",
+    "reported_status": "available",
+    "reported_at": "2026-12-14T08:00:00Z"
+  },
+  "published": true,
+  "paused": false,
+  "paused_reason": null,
+  "is_demo": true
 }
 ```
 
@@ -1008,7 +1118,7 @@ Response:
 
 ### POST `/api/v1/mechanic/requests/{request_id}/accept` — Accept
 
-- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). Telling the driver is future work (no SMS provider), so nothing is sent.
+- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). US-25: for a non-demo request with a phone number, the driver then gets an SMS naming the mechanic, sent through the shared toolkit (#204) after the response. Demo requests never send anything (D-007).
 - **Auth:** mechanic (own)
 - **Supports:** US-25 · M5
 - **Implemented in:** #194

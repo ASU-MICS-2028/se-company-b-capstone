@@ -36,7 +36,7 @@ class RadiusSelector extends StatelessWidget {
                   onTap: () => onChanged(km),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
-                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: km == selectedKm ? c.accent : Colors.transparent,
                       borderRadius: BorderRadius.circular(AppRadii.pill),

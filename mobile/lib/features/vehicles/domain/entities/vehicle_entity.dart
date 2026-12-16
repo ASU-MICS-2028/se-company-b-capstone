@@ -20,6 +20,7 @@ class VehicleEntity extends Equatable {
     required this.reminderSupport,
     this.latestOdometerKm,
     this.latestOdometerAt,
+    this.photoUpdatedAt,
   });
 
   final int id;
@@ -38,6 +39,11 @@ class VehicleEntity extends Equatable {
   final ReminderSupport reminderSupport;
   final int? latestOdometerKm;
   final DateTime? latestOdometerAt;
+
+  /// Set when the driver added a photo (US-19). Also the cache key for it.
+  final DateTime? photoUpdatedAt;
+
+  bool get hasPhoto => photoUpdatedAt != null;
 
   bool get isManual => catalogueId == null;
 
@@ -70,5 +76,6 @@ class VehicleEntity extends Equatable {
     reminderSupport,
     latestOdometerKm,
     latestOdometerAt,
+    photoUpdatedAt,
   ];
 }

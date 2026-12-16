@@ -73,6 +73,14 @@ class AccountPage extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                // Storyset's free licence asks for credit (see
+                // assets/images/illustrations/CREDITS.md). Figma G4.
+                Text(
+                  context.l10n.accountIllustrationCredit,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.caption(c.muted),
+                ),
               ],
             );
           },

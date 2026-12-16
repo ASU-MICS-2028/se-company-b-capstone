@@ -85,6 +85,30 @@ void main() {
   );
 
   blocTest<AuthBloc, AuthState>(
+    'AuthInviteAccepted signs the new mechanic in (M0, D-015)',
+    build: () {
+      when(
+        () => repository.acceptInvite(
+          code: 'K7QM-2XWD-9HNP',
+          password: 'Kojo-pass-2026',
+        ),
+      ).thenAnswer((_) async => const Success(session));
+      return AuthBloc(authRepository: repository, sessionCubit: sessionCubit);
+    },
+    act: (bloc) => bloc.add(
+      const AuthInviteAccepted(
+        code: 'K7QM-2XWD-9HNP',
+        password: 'Kojo-pass-2026',
+      ),
+    ),
+    expect: () => const [
+      AuthSubmitting(),
+      AuthSuccess(user: user, isNewAccount: true),
+    ],
+    verify: (_) => expect(tokenStorage.token, 'jwt-123'),
+  );
+
+  blocTest<AuthBloc, AuthState>(
     'AuthLoginSubmitted emits AuthFailureState on invalid credentials',
     build: () {
       when(

@@ -10,12 +10,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.core import toolkit
 from app.core.db import SessionLocal
 from app.core.errors import ApiError
-from app.modules.auth.models import User
+from app.modules.auth.models import RefreshToken, User
 from app.modules.auth.schemas import DeleteAccountOut, DeleteAccountRequest
 from app.modules.auth.security import verify_password
 from app.modules.mechanics.models import Complaint, Mechanic, MechanicChange
+from app.modules.vehicles.models import Vehicle
 
 log = logging.getLogger(__name__)
 GRACE_PERIOD = timedelta(days=30)
@@ -44,9 +46,9 @@ def request_deletion(db: Session, user: User, body: DeleteAccountRequest) -> Del
         raise ApiError(409, "account_changed", "The account changed. Sign in again")
     if immediate:
         _purge(db, User.id == user.id)
-    db.commit()
-    if immediate:
         return DeleteAccountOut(status="deleted")
+    db.execute(delete(RefreshToken).where(RefreshToken.user_id == user.id))
+    db.commit()
     return DeleteAccountOut(status="scheduled", deletion_due_at=deadline)
 
 
@@ -74,15 +76,23 @@ def _purge(db: Session, condition) -> None:
     )
     db.execute(update(Complaint).where(Complaint.recorded_by.in_(ids)).values(recorded_by=None))
     db.execute(update(Mechanic).where(Mechanic.user_id.in_(ids)).values(user_id=None))
+    photo_keys = db.scalars(
+        select(Vehicle.photo_key).where(Vehicle.owner_id.in_(ids), Vehicle.photo_key.is_not(None))
+    ).all()
     # SQLite foreign keys cascade into vehicles, readings, service logs and snoozes.
     db.execute(delete(User).where(condition))
+    db.commit()
+
+    # Clean up storage after the database commit, as individual vehicle deletion does.
+    for key in photo_keys:
+        if key is not None:
+            toolkit.delete_file(key)
 
 
 def purge_expired(db: Session) -> None:
     condition = User.deletion_due_at <= datetime.now(UTC)
     if db.scalar(select(User.id).where(condition).limit(1)) is not None:
         _purge(db, condition)
-        db.commit()
 
 
 def _purge_expired_accounts() -> None:

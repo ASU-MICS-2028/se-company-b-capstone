@@ -17,6 +17,11 @@ abstract class AuthRemoteDataSource {
     required String password,
   });
 
+  Future<AuthSessionModel> acceptInvite({
+    required String code,
+    required String password,
+  });
+
   Future<UserModel> getCurrentUser();
 
   Future<void> deleteAccount({required String password});
@@ -57,6 +62,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final decoded = await _apiClient.postJson(
       '/api/v1/auth/login',
       body: {'login': login.trim(), 'password': password},
+    );
+    return _parseSession(decoded);
+  }
+
+  /// The server ignores case, spaces and dashes in [code], so it is sent as
+  /// typed, trimmed.
+  @override
+  Future<AuthSessionModel> acceptInvite({
+    required String code,
+    required String password,
+  }) async {
+    final decoded = await _apiClient.postJson(
+      '/api/v1/auth/invites/accept',
+      body: {'code': code.trim(), 'password': password},
     );
     return _parseSession(decoded);
   }

@@ -142,19 +142,21 @@ def test_restore_requires_explicit_confirmation_and_never_revives_old_tokens(cli
     assert pending.json()["error"]["code"] == "account_pending_deletion"
     assert register(client).status_code == 409
 
+    old_refresh = {"refresh_token": driver.json()["refresh_token"]}
+    assert client.post(f"{AUTH}/refresh", json=old_refresh).status_code == 401
+
     restored = login(client, restore=True)
     assert restored.status_code == 200
     assert client.get(f"{VEHICLES}/{vehicle_id}", headers=headers(restored)).status_code == 200
     assert client.get(f"{AUTH}/me", headers=auth).status_code == 401
+    assert client.post(f"{AUTH}/refresh", json=old_refresh).status_code == 401
 
 
 def test_grace_period_expiry_purges_records_and_releases_contact_details(client, db):
     driver = register(client)
     uid, vehicle_id = add_records(client, db, driver)
     assert remove(client, headers(driver), "grace_period").status_code == 200
-    db.execute(
-        update(User).where(User.id == uid).values(deletion_due_at=datetime.now(UTC))
-    )
+    db.execute(update(User).where(User.id == uid).values(deletion_due_at=datetime.now(UTC)))
     db.commit()
     assert login(client, restore=True).status_code == 401
 

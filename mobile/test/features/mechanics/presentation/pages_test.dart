@@ -21,6 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import '../fixtures.dart';
 import '../../../helpers/localized_material_app.dart';
 import '../../../helpers/phone_size.dart';
+import '../../../helpers/a11y.dart';
 
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
@@ -77,6 +78,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('service-picker')));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       await tester.tap(find.text('Brake service'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -105,6 +107,7 @@ void main() {
       await pumpPage(tester);
       await tester.tap(find.byKey(const Key('service-picker')));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Not available to search yet'), findsOneWidget);
       final handle = tester.ensureSemantics();
@@ -154,6 +157,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       await tester.tap(find.byKey(const Key('service-picker')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Brake service'));
@@ -261,6 +265,7 @@ void main() {
         expect(find.text('Cantonments Car Care'), findsNothing);
         await tester.tap(find.text('2 not checked for brake service'));
         await tester.pumpAndSettle();
+        await expectAccessible(tester);
         expect(find.text('Cantonments Car Care'), findsOneWidget);
         expect(find.text('Adenta Auto Electricals'), findsOneWidget);
         expect(
@@ -356,6 +361,7 @@ void main() {
 
       await tester.tap(find.text('Search within 20 km'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Near Osu · within 20 km'), findsOneWidget);
       expect(find.text('BEST MATCH'), findsOneWidget);
@@ -471,6 +477,7 @@ void main() {
         );
         await tester.tap(find.text('Include unavailable'));
         await tester.pumpAndSettle();
+        await expectAccessible(tester);
 
         expect(find.text('Unavailable'), findsOneWidget);
       },
@@ -508,6 +515,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(ActionChip, 'Labone'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Near Labone · within 10 km'), findsOneWidget);
       expect(find.text('Labone · about 0.0 km'), findsOneWidget);
@@ -533,6 +541,7 @@ void main() {
 
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Kojo Auto Works'), findsOneWidget);
       expect(calls, 2);
@@ -573,6 +582,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Labone Brake & Tyre'));
       expect(opened, ['M02']);
@@ -624,6 +634,7 @@ void main() {
 
       await tester.tap(find.text('Use my location instead'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       expect(find.text('Use your location for this search?'), findsOneWidget);
       expect(
         find.text('Used once for this search. Never saved or shared.'),
@@ -644,6 +655,7 @@ void main() {
 
       await tester.tap(find.text('Use my location instead'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       await tester.tap(find.text('Use my location'));
       await tester.pumpAndSettle();
 
@@ -673,6 +685,7 @@ void main() {
 
       await tester.tap(find.text('Use my location instead'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       await tester.tap(find.text('Use my location'));
       await tester.pumpAndSettle();
 
@@ -714,6 +727,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Near you · within 10 km'), findsOneWidget);
     });

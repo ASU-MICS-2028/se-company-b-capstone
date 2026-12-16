@@ -8,9 +8,7 @@ import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
-import 'package:autocare_mobile/features/mechanic_app/domain/repositories/my_listing_repository.dart';
-import 'package:autocare_mobile/features/mechanic_app/presentation/cubit/my_listing_cubit.dart';
-import 'package:autocare_mobile/features/mechanic_app/presentation/pages/my_listing_page.dart';
+import 'package:autocare_mobile/features/auth/presentation/pages/wrong_app_page.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_mechanic_profile.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
@@ -23,7 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../features/mechanic_app/fixtures.dart';
+import '../../helpers/tokens.dart';
 import '../../features/mechanics/fixtures.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
@@ -46,8 +44,6 @@ class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
 class _MockGetMechanicProfile extends Mock implements GetMechanicProfile {}
-
-class _MockMyListingRepository extends Mock implements MyListingRepository {}
 
 void main() {
   late _InMemoryTokenStorage storage;
@@ -114,11 +110,24 @@ void main() {
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.text('Add your first car'), findsOneWidget);
 
-    await tester.tap(find.text('Mechanics'));
+    // Icon-only tabs are read once, by their name (no extra tooltip text).
+    final handle = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Mechanics')),
+      matchesSemantics(
+        label: 'Mechanics',
+        isButton: true,
+        hasSelectedState: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+
+    await tester.tap(find.byTooltip('Mechanics'));
     await tester.pumpAndSettle();
     expect(find.text('Find a mechanic'), findsOneWidget);
 
-    await tester.tap(find.text('Account'));
+    await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
     expect(find.text('Ama Mensah'), findsOneWidget);
     expect(find.text('COMFORT'), findsOneWidget);
@@ -194,15 +203,6 @@ void main() {
   });
 
   group('log-in routing by role (#194)', () {
-    late _MockMyListingRepository listingRepository;
-
-    setUp(() {
-      listingRepository = _MockMyListingRepository();
-      when(
-        () => listingRepository.getListing(),
-      ).thenAnswer((_) async => Success(listing()));
-    });
-
     GoRouter createRouter({String initialLocation = AppRoutes.garage}) {
       final router = AppRouter.create(
         sessionCubit: sessionCubit,
@@ -214,13 +214,12 @@ void main() {
         garageCubitFactory: () => GarageCubit(vehiclesRepository),
         findMechanicCubitFactory: () =>
             FindMechanicCubit(getSearchOptions: getSearchOptions),
-        myListingCubitFactory: () => MyListingCubit(listingRepository),
       );
       addTearDown(router.dispose);
       return router;
     }
 
-    testWidgets('a mechanic lands on My listing, not the Garage', (
+    testWidgets('a mechanic is pointed to the AutoCare Mechanic app', (
       tester,
     ) async {
       await sessionCubit.signedIn(tokenFor('mechanic'));
@@ -231,32 +230,30 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(MyListingPage), findsOneWidget);
+      expect(find.byType(WrongAppPage), findsOneWidget);
+      expect(find.text('This app is for drivers'), findsOneWidget);
       expect(find.byType(AppShell), findsNothing);
 
       router.go(AppRoutes.mechanics);
       await tester.pumpAndSettle();
-      expect(find.byType(MyListingPage), findsOneWidget);
+      expect(find.byType(WrongAppPage), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Log out'));
+      await tester.tap(find.text('Log out'));
       await tester.pumpAndSettle();
       expect(find.text('Get started'), findsOneWidget);
     });
 
-    testWidgets('a driver who opens a mechanic link goes to the Garage', (
-      tester,
-    ) async {
+    testWidgets('a driver never sees the mechanic-app page', (tester) async {
       await sessionCubit.signedIn(tokenFor('driver'));
-      final router = createRouter(initialLocation: AppRoutes.myListing);
+      final router = createRouter(initialLocation: AppRoutes.mechanicApp);
 
       await tester.pumpWidget(
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(MyListingPage), findsNothing);
+      expect(find.byType(WrongAppPage), findsNothing);
       expect(find.byType(AppShell), findsOneWidget);
-      verifyNever(() => listingRepository.getListing());
     });
   });
 }

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../storage/refresh_token_store.dart';
 import '../storage/token_storage.dart';
 import 'session_state.dart';
 
@@ -7,9 +10,18 @@ import 'session_state.dart';
 ///
 /// Drives `GoRouter` auth redirects and clears stored credentials on sign-out or 401.
 class SessionCubit extends Cubit<SessionState> {
-  SessionCubit(this._tokenStorage) : super(const SessionState.unknown());
+  SessionCubit(
+    this._tokenStorage, {
+    RefreshTokenStore? refreshStore,
+    this.revoke,
+  }) : _refreshStore = refreshStore,
+       super(const SessionState.unknown());
 
   final TokenStorage _tokenStorage;
+  final RefreshTokenStore? _refreshStore;
+
+  /// Called with the refresh token on sign-out, to revoke it on the server.
+  final Future<void> Function(String refreshToken)? revoke;
 
   Future<void> restore() async {
     final token = await _tokenStorage.readToken();
@@ -22,10 +34,12 @@ class SessionCubit extends Cubit<SessionState> {
 
   Future<void> signedIn(
     String token, {
+    String? refreshToken,
     bool justRegistered = false,
     String? firstName,
   }) async {
     await _tokenStorage.saveToken(token);
+    if (refreshToken != null) await _refreshStore?.save(refreshToken);
     emit(
       SessionState.authenticated(
         token,
@@ -43,7 +57,17 @@ class SessionCubit extends Cubit<SessionState> {
     }
   }
 
+  /// A refresh replaced both tokens; the user stays where they are.
+  Future<void> tokensRefreshed(String token, String refreshToken) async {
+    await _tokenStorage.saveToken(token);
+    await _refreshStore?.save(refreshToken);
+    emit(SessionState.authenticated(token, firstName: state.firstName));
+  }
+
   Future<void> signedOut() async {
+    final refreshToken = await _refreshStore?.read();
+    await _refreshStore?.clear();
+    if (refreshToken != null) unawaited(revoke?.call(refreshToken));
     await _tokenStorage.clearToken();
     emit(const SessionState.unauthenticated());
   }

@@ -249,34 +249,38 @@ class _ComfortToggleRow extends StatelessWidget {
       item.onChanged(next);
     }
 
-    return InkWell(
-      onTap: () => handleChange(!item.value),
-      borderRadius: BorderRadius.circular(AppRadii.banner),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.base,
-          vertical: 14,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.title, style: AppTypography.label(c.ink)),
-                  const SizedBox(height: 2),
-                  Text(item.subtitle, style: AppTypography.small(c.muted)),
-                ],
+    // MergeSemantics gives the switch the row's title and subtitle as its
+    // label, so a screen reader says "Dark mode, switch, off" (NFR-04, #167).
+    return MergeSemantics(
+      child: InkWell(
+        onTap: () => handleChange(!item.value),
+        borderRadius: BorderRadius.circular(AppRadii.banner),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.base,
+            vertical: 14,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.title, style: AppTypography.label(c.ink)),
+                    const SizedBox(height: 2),
+                    Text(item.subtitle, style: AppTypography.small(c.muted)),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Switch.adaptive(
-              value: item.value,
-              onChanged: handleChange,
-              activeThumbColor: c.onAccent,
-              activeTrackColor: c.accent,
-            ),
-          ],
+              const SizedBox(width: AppSpacing.md),
+              Switch.adaptive(
+                value: item.value,
+                onChanged: handleChange,
+                activeThumbColor: c.onAccent,
+                activeTrackColor: c.accent,
+              ),
+            ],
+          ),
         ),
       ),
     );

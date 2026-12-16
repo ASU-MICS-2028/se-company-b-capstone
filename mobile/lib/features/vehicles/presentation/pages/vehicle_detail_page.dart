@@ -418,22 +418,28 @@ class _DetailSegmentedTabs extends StatelessWidget {
         children: [
           for (final entry in tabs)
             Expanded(
-              child: GestureDetector(
-                onTap: () => onSelected(entry.tab),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: activeTab == entry.tab
-                        ? c.accent
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadii.pill),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    entry.label,
-                    style: AppTypography.label(
-                      activeTab == entry.tab ? c.onAccent : c.muted,
+              // Tells a screen reader these are tabs and which one is open.
+              child: Semantics(
+                button: true,
+                selected: activeTab == entry.tab,
+                child: GestureDetector(
+                  onTap: () => onSelected(entry.tab),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    // 12 + 20 + 12 = a 44 dp tap target (NFR-04).
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: activeTab == entry.tab
+                          ? c.accent
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      entry.label,
+                      style: AppTypography.label(
+                        activeTab == entry.tab ? c.onAccent : c.muted,
+                      ),
                     ),
                   ),
                 ),
