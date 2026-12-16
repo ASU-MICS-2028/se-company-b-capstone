@@ -14,6 +14,7 @@ class MyRequest extends Equatable {
     required this.status,
     required this.isDemo,
     required this.createdAt,
+    this.respondedAt,
     this.mechanicPhone,
   });
 
@@ -29,6 +30,9 @@ class MyRequest extends Equatable {
   final bool isDemo;
   final DateTime createdAt;
 
+  /// When the garage accepted or declined; null while pending.
+  final DateTime? respondedAt;
+
   /// Only once accepted (FR-18), and only if the garage's account has one.
   final String? mechanicPhone;
 
@@ -41,6 +45,7 @@ class MyRequest extends Equatable {
     status,
     isDemo,
     createdAt,
+    respondedAt,
     mechanicPhone,
   ];
 }

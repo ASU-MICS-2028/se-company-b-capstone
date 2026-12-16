@@ -3349,6 +3349,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The driver cancelled this request. The list is now up to date.'**
   String get mrCancelledNotice;
+
+  /// Garage request card: other requests still waiting for an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more waiting} other{+{count} more waiting}}'**
+  String garageRequestsMore(int count);
 }
 
 class _AppLocalizationsDelegate

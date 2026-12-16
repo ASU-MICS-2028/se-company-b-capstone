@@ -26,6 +26,7 @@ import '../../features/mechanics/presentation/cubit/search_results_cubit.dart';
 import '../../features/mechanics/presentation/pages/find_mechanic_page.dart';
 import '../../features/mechanics/presentation/pages/mechanic_profile_page.dart';
 import '../../features/mechanics/presentation/pages/my_requests_page.dart';
+import '../../features/mechanics/presentation/widgets/active_request_card.dart';
 import '../../features/mechanics/presentation/pages/request_sent_page.dart';
 import '../../features/mechanics/presentation/pages/search_results_page.dart';
 import '../../features/reminders/presentation/cubit/reminders_cubit.dart';
@@ -148,6 +149,9 @@ class AppRouter {
         requestServiceCubitFactory ?? () => sl<RequestServiceCubit>();
     final createMyRequestsCubit =
         myRequestsCubitFactory ?? () => sl<MyRequestsCubit>();
+    // Tests that build the Garage without the requests feature leave it out.
+    final myRequestsAvailable =
+        myRequestsCubitFactory != null || sl.isRegistered<MyRequestsCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -307,7 +311,17 @@ class AppRouter {
                   path: AppRoutes.garage,
                   builder: (context, state) => BlocProvider<GarageCubit>(
                     create: (_) => createGarageCubit()..loadGarage(),
-                    child: const GaragePage(),
+                    child: GaragePage(
+                      activeRequest: myRequestsAvailable
+                          ? BlocProvider<MyRequestsCubit>(
+                              create: (_) => createMyRequestsCubit()..load(),
+                              child: ActiveRequestCard(
+                                onOpen: () =>
+                                    context.push(AppRoutes.myRequests),
+                              ),
+                            )
+                          : null,
+                    ),
                   ),
                 ),
               ],

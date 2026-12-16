@@ -2005,4 +2005,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mrCancelledNotice =>
       'Le conducteur a annulé cette demande. La liste est maintenant à jour.';
+
+  @override
+  String garageRequestsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count autres en attente',
+      one: '+1 autre en attente',
+    );
+    return '$_temp0';
+  }
 }

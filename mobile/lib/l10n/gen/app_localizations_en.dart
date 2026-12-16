@@ -1965,4 +1965,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mrCancelledNotice =>
       'The driver cancelled this request. The list is now up to date.';
+
+  @override
+  String garageRequestsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more waiting',
+      one: '+1 more waiting',
+    );
+    return '$_temp0';
+  }
 }

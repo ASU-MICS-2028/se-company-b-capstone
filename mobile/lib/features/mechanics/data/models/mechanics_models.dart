@@ -107,5 +107,6 @@ MyRequest myRequestFromJson(Map<String, dynamic> json) => MyRequest(
   },
   isDemo: json['is_demo'] == true,
   createdAt: DateTime.parse(json['created_at'] as String),
+  respondedAt: DateTime.tryParse(json['responded_at'] as String? ?? ''),
   mechanicPhone: json['mechanic_phone'] as String?,
 );

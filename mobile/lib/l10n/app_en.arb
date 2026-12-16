@@ -1154,5 +1154,7 @@
   "errorRequestClosed": "This request already has an answer.",
   "@errorRequestClosed": {"description": "409 request_closed."},
   "mrCancelledNotice": "The driver cancelled this request. The list is now up to date.",
-  "@mrCancelledNotice": {"description": "Snackbar: 409 request_cancelled."}
+  "@mrCancelledNotice": {"description": "Snackbar: 409 request_cancelled."},
+  "garageRequestsMore": "{count, plural, =1{+1 more waiting} other{+{count} more waiting}}",
+  "@garageRequestsMore": {"description": "Garage request card: other requests still waiting for an answer.", "placeholders": {"count": {"type": "int"}}}
 }
