@@ -22,3 +22,11 @@ def client(tmp_path):
     yield TestClient(app)
     app.dependency_overrides.clear()
     engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def _no_sign_up_codes(monkeypatch):
+    """Most tests sign up and carry on; test_verification.py turns codes back on."""
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "require_verification", False)

@@ -172,7 +172,7 @@
   "accountComfortHeading": "COMFORT",
   "accountDataHeading": "YOUR DATA",
   "accountWhatWeStore": "What we store",
-  "accountWhatWeStoreBody": "We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.",
+  "accountWhatWeStoreBody": "We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. Your location is only used while you search for nearby mechanics and is never stored.",
   "accountDeleteData": "Ask us to delete your data",
   "accountDeleteDataBody": "Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.",
   "accountLogOut": "Log out",
@@ -300,7 +300,13 @@
   "photoChoose": "Choose from your photos",
   "photoUploadFailed": "Your car is saved, but the photo didn't upload. We show an illustration for now.",
   "vehiclePhotoOf": "Photo of {vehicle}",
-  "@vehiclePhotoOf": {"placeholders": {"vehicle": {"type": "String"}}},
+  "@vehiclePhotoOf": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
   "addTakePhoto": "Take or choose a photo",
   "addSkipForNow": "Skip for now",
   "addFindingOdometer": "Finding your odometer",
@@ -1028,90 +1034,360 @@
   "errorListingPaused": "Your listing is paused, so you can't change your availability.",
   "mlNotPublished": "Drivers can't find you yet. Your listing appears in search once Nkenten has checked one of your services.",
   "accountIllustrationCredit": "Illustrations by Storyset (storyset.com)",
-  "@mlNotPublished": {"description": "My listing (M1): shown while the listing is unpublished, until Nkenten assesses a first service (H6)."},
-  "@accountIllustrationCredit": {"description": "Account: credit line required by the Storyset illustrations licence."},
+  "@mlNotPublished": {
+    "description": "My listing (M1): shown while the listing is unpublished, until Nkenten assesses a first service (H6)."
+  },
+  "@accountIllustrationCredit": {
+    "description": "Account: credit line required by the Storyset illustrations licence."
+  },
   "mrNavRequests": "Requests",
-  "@mrNavRequests": {"description": "Mechanic tab bar: the Requests tab (M4)."},
+  "@mrNavRequests": {
+    "description": "Mechanic tab bar: the Requests tab (M4)."
+  },
   "mrNavListing": "My listing",
-  "@mrNavListing": {"description": "Mechanic tab bar: the My listing tab (M1)."},
+  "@mrNavListing": {
+    "description": "Mechanic tab bar: the My listing tab (M1)."
+  },
   "mrTitle": "Requests",
-  "@mrTitle": {"description": "Requests (M4): page title."},
+  "@mrTitle": {
+    "description": "Requests (M4): page title."
+  },
   "mrSubtitle": "Jobs from drivers near you",
-  "@mrSubtitle": {"description": "Requests (M4): under the title."},
+  "@mrSubtitle": {
+    "description": "Requests (M4): under the title."
+  },
   "mrNewCount": "NEW · {count}",
-  "@mrNewCount": {"description": "Requests (M4): section header for pending requests.", "placeholders": {"count": {"type": "int"}}},
+  "@mrNewCount": {
+    "description": "Requests (M4): section header for pending requests.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mrAcceptedHeader": "ACCEPTED",
-  "@mrAcceptedHeader": {"description": "Requests (M5): section header for accepted requests."},
+  "@mrAcceptedHeader": {
+    "description": "Requests (M5): section header for accepted requests."
+  },
   "mrAway": "{place} · {km} km away",
-  "@mrAway": {"description": "Request card: area and distance, for a driver's request.", "placeholders": {"place": {"type": "String"}, "km": {"type": "String"}}},
+  "@mrAway": {
+    "description": "Request card: area and distance, for a driver's request.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "mrAssigned": "Assigned by Nkenten · {place} · {km} km",
-  "@mrAssigned": {"description": "Request card: area and distance, for a job Nkenten assigned.", "placeholders": {"place": {"type": "String"}, "km": {"type": "String"}}},
+  "@mrAssigned": {
+    "description": "Request card: area and distance, for a job Nkenten assigned.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "mrAssignedNoDistance": "Assigned by Nkenten · {place}",
-  "@mrAssignedNoDistance": {"description": "Request card: a Nkenten job without a known distance.", "placeholders": {"place": {"type": "String"}}},
+  "@mrAssignedNoDistance": {
+    "description": "Request card: a Nkenten job without a known distance.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "mrAgeNow": "Now",
-  "@mrAgeNow": {"description": "Request card: received less than a minute ago."},
+  "@mrAgeNow": {
+    "description": "Request card: received less than a minute ago."
+  },
   "mrAgeMinutes": "{minutes} min",
-  "@mrAgeMinutes": {"description": "Request card: received this many minutes ago.", "placeholders": {"minutes": {"type": "int"}}},
+  "@mrAgeMinutes": {
+    "description": "Request card: received this many minutes ago.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "mrAgeHours": "{hours} h",
-  "@mrAgeHours": {"description": "Request card: received this many hours ago.", "placeholders": {"hours": {"type": "int"}}},
+  "@mrAgeHours": {
+    "description": "Request card: received this many hours ago.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "mrAgeDays": "{days, plural, =1{1 day} other{{days} days}}",
-  "@mrAgeDays": {"description": "Request card: received this many days ago.", "placeholders": {"days": {"type": "int"}}},
+  "@mrAgeDays": {
+    "description": "Request card: received this many days ago.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mrDetails": "Details",
-  "@mrDetails": {"description": "Request card: opens the details (M4e)."},
+  "@mrDetails": {
+    "description": "Request card: opens the details (M4e)."
+  },
   "mrHideDetails": "Hide details",
-  "@mrHideDetails": {"description": "Request card: closes the details."},
+  "@mrHideDetails": {
+    "description": "Request card: closes the details."
+  },
   "mrCar": "Car: {car}",
-  "@mrCar": {"description": "Request details: the driver's car.", "placeholders": {"car": {"type": "String"}}},
+  "@mrCar": {
+    "description": "Request details: the driver's car.",
+    "placeholders": {
+      "car": {
+        "type": "String"
+      }
+    }
+  },
   "mrNote": "Note: \"{note}\"",
-  "@mrNote": {"description": "Request details: the driver's note, quoted.", "placeholders": {"note": {"type": "String"}}},
+  "@mrNote": {
+    "description": "Request details: the driver's note, quoted.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "mrNumberAfterAccept": "Their number is shared once you accept.",
-  "@mrNumberAfterAccept": {"description": "Request details (M4e): before accepting."},
+  "@mrNumberAfterAccept": {
+    "description": "Request details (M4e): before accepting."
+  },
   "mrDriver": "Driver: {name} · {phone}",
-  "@mrDriver": {"description": "Accepted request (M5): the driver's name and number.", "placeholders": {"name": {"type": "String"}, "phone": {"type": "String"}}},
+  "@mrDriver": {
+    "description": "Accepted request (M5): the driver's name and number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "mrDriverNoPhone": "Driver: {name}",
-  "@mrDriverNoPhone": {"description": "Accepted request: the driver's name when there is no number (demo).", "placeholders": {"name": {"type": "String"}}},
+  "@mrDriverNoPhone": {
+    "description": "Accepted request: the driver's name when there is no number (demo).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "mrDecline": "Decline",
-  "@mrDecline": {"description": "Request card: decline button (opens M6)."},
+  "@mrDecline": {
+    "description": "Request card: decline button (opens M6)."
+  },
   "mrAccept": "Accept",
-  "@mrAccept": {"description": "Request card: accept button (M5)."},
+  "@mrAccept": {
+    "description": "Request card: accept button (M5)."
+  },
   "mrCallDriver": "Call driver",
-  "@mrCallDriver": {"description": "Accepted request (M5): opens the phone app."},
+  "@mrCallDriver": {
+    "description": "Accepted request (M5): opens the phone app."
+  },
   "mrAcceptedNotice": "Accepted. Call {name} to confirm.",
-  "@mrAcceptedNotice": {"description": "Snackbar after accepting (M5).", "placeholders": {"name": {"type": "String"}}},
+  "@mrAcceptedNotice": {
+    "description": "Snackbar after accepting (M5).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "mrAcceptedNoticeNoName": "Accepted. Call the driver to confirm.",
-  "@mrAcceptedNoticeNoName": {"description": "Snackbar after accepting, when the driver's name is missing."},
+  "@mrAcceptedNoticeNoName": {
+    "description": "Snackbar after accepting, when the driver's name is missing."
+  },
   "mrDeclinedNotice": "Job declined.",
-  "@mrDeclinedNotice": {"description": "Snackbar after declining (M6)."},
+  "@mrDeclinedNotice": {
+    "description": "Snackbar after declining (M6)."
+  },
   "mrClosedNotice": "This request was already answered. The list is now up to date.",
-  "@mrClosedNotice": {"description": "Snackbar: 409 request_closed."},
+  "@mrClosedNotice": {
+    "description": "Snackbar: 409 request_closed."
+  },
   "mrPausedNotice": "Your listing is paused, so you can't take requests for now.",
-  "@mrPausedNotice": {"description": "Snackbar: 409 listing_paused (M3)."},
+  "@mrPausedNotice": {
+    "description": "Snackbar: 409 listing_paused (M3)."
+  },
   "mrDeclineTitle": "Decline this job?",
-  "@mrDeclineTitle": {"description": "Decline sheet (M6): title."},
+  "@mrDeclineTitle": {
+    "description": "Decline sheet (M6): title."
+  },
   "mrDeclineHint": "Optional: tell us why. The driver isn't told.",
-  "@mrDeclineHint": {"description": "Decline sheet (M6): under the title."},
+  "@mrDeclineHint": {
+    "description": "Decline sheet (M6): under the title."
+  },
   "mrReasonTooFar": "Too far",
-  "@mrReasonTooFar": {"description": "Decline reason: too_far."},
+  "@mrReasonTooFar": {
+    "description": "Decline reason: too_far."
+  },
   "mrReasonBusy": "Busy right now",
-  "@mrReasonBusy": {"description": "Decline reason: busy."},
+  "@mrReasonBusy": {
+    "description": "Decline reason: busy."
+  },
   "mrReasonNotMyJob": "Not a job I do",
-  "@mrReasonNotMyJob": {"description": "Decline reason: not_my_job."},
+  "@mrReasonNotMyJob": {
+    "description": "Decline reason: not_my_job."
+  },
   "mrDeclineJob": "Decline job",
-  "@mrDeclineJob": {"description": "Decline sheet (M6): confirm button."},
+  "@mrDeclineJob": {
+    "description": "Decline sheet (M6): confirm button."
+  },
   "mrEmptyTitle": "No requests right now",
-  "@mrEmptyTitle": {"description": "No requests (M7): title."},
+  "@mrEmptyTitle": {
+    "description": "No requests (M7): title."
+  },
   "mrEmptyBody": "Keep your availability up to date so drivers can find you.",
-  "@mrEmptyBody": {"description": "No requests (M7): body."},
+  "@mrEmptyBody": {
+    "description": "No requests (M7): body."
+  },
   "mrDemoCall": "Demo request, made up for testing. In the live app this would call the driver. No call is made.",
-  "@mrDemoCall": {"description": "Call driver on a demo request (D-007)."},
+  "@mrDemoCall": {
+    "description": "Call driver on a demo request (D-007)."
+  },
   "mrCallFailed": "Couldn't open the phone app. The number is {phone}.",
-  "@mrCallFailed": {"description": "Call driver: the dialer could not be opened.", "placeholders": {"phone": {"type": "String"}}},
+  "@mrCallFailed": {
+    "description": "Call driver: the dialer could not be opened.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "appTitleMechanic": "Nkenten AutoCare Mechanic",
-  "@appTitleMechanic": {"description": "The mechanic app's title (task switcher)."},
+  "@appTitleMechanic": {
+    "description": "The mechanic app's title (task switcher)."
+  },
   "wrongAppMechanicTitle": "This app is for drivers",
-  "@wrongAppMechanicTitle": {"description": "A mechanic signed in to the driver app."},
+  "@wrongAppMechanicTitle": {
+    "description": "A mechanic signed in to the driver app."
+  },
   "wrongAppMechanicBody": "You're signed in as a mechanic. Your requests and listing are in the AutoCare Mechanic app.",
   "wrongAppDriverTitle": "This app is for mechanics",
-  "@wrongAppDriverTitle": {"description": "A driver signed in to the mechanic app."},
-  "wrongAppDriverBody": "You're signed in as a driver. Your cars and reminders are in the AutoCare app."
+  "@wrongAppDriverTitle": {
+    "description": "A driver signed in to the mechanic app."
+  },
+  "wrongAppDriverBody": "You're signed in as a driver. Your cars and reminders are in the AutoCare app.",
+  "addPhotoComingSoon": "Photo upload is coming soon — saving with an illustration for now.",
+  "authCodeLabel": "Code",
+  "@authCodeLabel": {
+    "description": "A8/A9: label of the 6-digit code field."
+  },
+  "authCodeEnterSix": "Enter the 6-digit code.",
+  "@authCodeEnterSix": {
+    "description": "A8/A9: the code field is not 6 digits."
+  },
+  "authCodeWrong": "That code isn't right.",
+  "@authCodeWrong": {
+    "description": "A8/A9: wrong code, tries left unknown."
+  },
+  "authCodeWrongTriesLeft": "{count, plural, =1{That code isn't right. 1 try left.} other{That code isn't right. {count} tries left.}}",
+  "@authCodeWrongTriesLeft": {
+    "description": "A8/A9: wrong code, with the tries left.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authCodeExpired": "This code has expired. Tap \"Send a new code\".",
+  "@authCodeExpired": {
+    "description": "A8/A9: the code is older than 10 minutes."
+  },
+  "authResendCode": "Send a new code",
+  "@authResendCode": {
+    "description": "A8/A9: resend button once the wait is over."
+  },
+  "authResendCodeIn": "Send a new code in {seconds}s",
+  "@authResendCodeIn": {
+    "description": "A8/A9: resend button while the 60 s wait counts down.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyTitle": "Confirm it’s you",
+  "@verifyTitle": {
+    "description": "A8 Confirm it's you: title."
+  },
+  "verifySentTo": "We sent a 6-digit code to {where}. It expires in 10 minutes.",
+  "@verifySentTo": {
+    "description": "A8: where the code went, a masked phone or email, or verifySentToFallback.",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "verifySentToFallback": "the phone number or email you signed up with",
+  "@verifySentToFallback": {
+    "description": "A8: used in verifySentTo when the contact can't be loaded."
+  },
+  "verifyNewCodeSent": "New code sent to {where}.",
+  "@verifyNewCodeSent": {
+    "description": "A8: after a resend.",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyConfirm": "Confirm",
+  "@verifyConfirm": {
+    "description": "A8: submit button."
+  },
+  "verifyOtherAccount": "Use a different account",
+  "@verifyOtherAccount": {
+    "description": "A8: signs out to use another account."
+  },
+  "forgotTitle": "Reset your password",
+  "@forgotTitle": {
+    "description": "A9 Reset password: title."
+  },
+  "forgotIntro": "Enter the email or phone number you signed up with. We’ll send you a code.",
+  "@forgotIntro": {
+    "description": "A9 step 1: intro."
+  },
+  "forgotSent": "If an account uses {login}, we sent it a 6-digit code. It expires in 10 minutes.",
+  "@forgotSent": {
+    "description": "A9 step 2: intro; {login} is what the user typed.",
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotEnterLogin": "Enter your email or phone number.",
+  "@forgotEnterLogin": {
+    "description": "A9 step 1: the field is empty."
+  },
+  "forgotPasswordTooShort": "Use at least 8 characters for the new password.",
+  "@forgotPasswordTooShort": {
+    "description": "A9 step 2: password too short."
+  },
+  "forgotSendCode": "Send code",
+  "@forgotSendCode": {
+    "description": "A9 step 1: button."
+  },
+  "forgotNewPassword": "New password",
+  "@forgotNewPassword": {
+    "description": "A9 step 2: password field label."
+  },
+  "forgotSetPassword": "Set new password",
+  "@forgotSetPassword": {
+    "description": "A9 step 2: button."
+  }
 }

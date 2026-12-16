@@ -1,18 +1,23 @@
 import hashlib
+import logging
 import secrets
 from datetime import UTC, datetime, timedelta
 
+from fastapi import BackgroundTasks
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, object_session
 
+from app import emails
 from app.core.config import get_settings
 from app.core.errors import ApiError
-from app.modules.auth import repository
+from app.modules.auth import repository, verification
 from app.modules.auth.models import RefreshToken, User
 from app.modules.auth.schemas import (
+    CodeSentOut,
     LoginRequest,
     RegisterRequest,
+    ResetIn,
     TokenOut,
     UserOut,
     normalise_phone,
@@ -24,6 +29,8 @@ ACCOUNT_EXISTS = {
     "phone": "An account with this phone number exists",
 }
 INVALID_MESSAGE = "Incorrect email, phone number or password"  # same for unknown login
+
+log = logging.getLogger(__name__)
 
 
 def issue_token(user: User, family: str | None = None) -> TokenOut:
@@ -94,8 +101,25 @@ def _revoke_family(db: Session, family: str, now: datetime) -> None:
     )
 
 
-def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenOut:
-    """Self sign-up always creates a driver; other roles come from create_user (CLI)."""
+def register(
+    db: Session,
+    body: RegisterRequest,
+    role: str = "driver",
+    *,
+    verify_with: tuple[datetime, BackgroundTasks] | None = None,
+) -> TokenOut:
+    """Self sign-up always creates a driver; other roles come from create_user (CLI).
+
+    With `verify_with` (the API's sign-up, REQUIRE_VERIFICATION on) the account starts
+    unconfirmed and a code goes out by SMS, or by email when there's no phone. Sign-up is
+    never refused for lack of a code: if that channel can't send here (no toolkit or SMTP,
+    or today's SMS codes are used up) the account is created confirmed (US-01)."""
+    verify = verify_with is not None and get_settings().require_verification
+    if verify:
+        kind = "sms" if body.phone else "email"
+        if not verification.can_send(db, kind, verify_with[0]):
+            log.warning("Sign-up without a code: %s can't send right now", kind)
+            verify = False
     if body.email and repository.get_by_email(db, body.email):
         raise ApiError(409, "account_exists", ACCOUNT_EXISTS["email"], {"field": "email"})
     if body.phone and repository.get_by_phone(db, body.phone):
@@ -106,6 +130,7 @@ def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenO
         phone=body.phone,
         password_hash=hash_password(body.password),
         role=role,
+        pending_verification=True if verify else None,
     )
     try:
         repository.add(db, user)
@@ -116,15 +141,99 @@ def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenO
         else:
             field = "email"
         raise ApiError(409, "account_exists", ACCOUNT_EXISTS[field], {"field": field}) from None
+    if verify:
+        now, background = verify_with
+        verification.issue(db, user, "verify", now, background)
     return issue_token(user)
 
 
-def login(db: Session, body: LoginRequest) -> TokenOut:
-    login_id = body.login.strip()
+MAX_FAILED_LOGINS = 5
+LOCKOUT = timedelta(minutes=5)
+
+
+def find_by_login(db: Session, login_id: str) -> User | None:
+    login_id = login_id.strip()
     if "@" in login_id:
-        user = repository.get_by_email(db, login_id.lower())
-    else:  # phone: +233..., 00233... or a local Ghana number 024...
-        user = repository.get_by_phone(db, normalise_phone(login_id))
+        return repository.get_by_email(db, login_id.lower())
+    # phone: +233..., 00233... or a local Ghana number 024...
+    return repository.get_by_phone(db, normalise_phone(login_id))
+
+
+def login(db: Session, body: LoginRequest, now: datetime) -> TokenOut:
+    """5 wrong passwords in a row lock that account's sign-in for 5 minutes (429
+    `too_many_attempts`), which stops password guessing. An unconfirmed account still gets
+    tokens; the app then shows the code screen."""
+    user = find_by_login(db, body.login)
+    if user and user.locked_until and user.locked_until > now:
+        wait = int((user.locked_until - now).total_seconds()) + 1
+        raise ApiError(
+            429,
+            "too_many_attempts",
+            "Too many wrong passwords. Try again in a few minutes or reset your password",
+            {"retry_after": wait},
+        )
     if not verify_password(body.password, user.password_hash if user else DUMMY_HASH) or not user:
+        if user:
+            user.failed_logins = (user.failed_logins or 0) + 1
+            if user.failed_logins >= MAX_FAILED_LOGINS:
+                user.failed_logins, user.locked_until = 0, now + LOCKOUT
+            db.commit()
         raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
+    user.failed_logins, user.locked_until = None, None
+    return issue_token(user)
+
+
+def send_code(db: Session, user: User, now: datetime, background: BackgroundTasks) -> CodeSentOut:
+    if not user.pending_verification:
+        raise ApiError(409, "already_verified", "This account is already confirmed")
+    kind, masked = verification.issue(db, user, "verify", now, background)
+    return CodeSentOut(channel=kind, sent_to=masked)
+
+
+def confirm(
+    db: Session, user: User, code: str, now: datetime, background: BackgroundTasks
+) -> UserOut:
+    """Confirms the account; an account with an email address also gets the welcome email."""
+    if not user.pending_verification:
+        raise ApiError(409, "already_verified", "This account is already confirmed")
+    verification.check(db, user, "verify", code, now)
+    user.pending_verification = None
+    db.commit()
+    if user.email:
+        background.add_task(emails.send, user.email, "welcome", name=user.full_name)
+    return UserOut.model_validate(user, from_attributes=True)
+
+
+def forgot_password(db: Session, login_id: str, now: datetime, background: BackgroundTasks) -> None:
+    """Sends a reset code if the account exists. The answer is the same either way, so this
+    can't be used to find out who has an account; rate limits are applied silently too."""
+    user = find_by_login(db, login_id)
+    if user is None:
+        return
+    try:
+        verification.issue(db, user, "reset", now, background)
+    except ApiError:
+        pass
+
+
+def reset_password(
+    db: Session, body: ResetIn, now: datetime, background: BackgroundTasks
+) -> TokenOut:
+    """Sets the new password, signs out every other device, unlocks sign-in, and logs in.
+    Receiving the code also proves the phone or email, so the account counts as confirmed.
+    An unknown login gets the same 400 as a wrong code."""
+    user = find_by_login(db, body.login)
+    if user is None:
+        raise ApiError(400, "invalid_code", "That code isn't right")
+    verification.check(db, user, "reset", body.code, now)
+    user.password_hash = hash_password(body.password)
+    user.pending_verification = user.failed_logins = user.locked_until = None
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=now)
+    )
+    db.commit()
+    if user.email:  # always tell the owner, in case it wasn't them
+        background.add_task(emails.send, user.email, "password_changed", when=now)
     return issue_token(user)

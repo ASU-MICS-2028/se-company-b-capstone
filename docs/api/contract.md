@@ -25,12 +25,13 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
   | Status | `code` | When |
   |---|---|---|
-  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id`, `no_owner_phone` | well-formed request the domain rejects |
+  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id`, `invalid_code` | well-formed request the domain rejects |
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
-  | 403 | `forbidden` | wrong role |
+  | 403 | `forbidden`, `verification_required` | wrong role, or the sign-up code hasn't been entered |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
   | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
-  | 410 | `invite_expired` | mechanic invite code already used, replaced or past its expiry |
+  | 410 | `code_expired` | sign-up or reset code expired, used up or replaced |
+  | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds) | codes requested too often, or 5 wrong passwords in a row |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -41,6 +42,10 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 |---|---|---|---|---|
 | `POST` | `/api/v1/auth/register` | Register | none | US-01 · Sign up |
 | `POST` | `/api/v1/auth/login` | Log in | none | US-01 |
+| `POST` | `/api/v1/auth/verify/send` | Send a new sign-up code | signed in | A8 · Confirm |
+| `POST` | `/api/v1/auth/verify` | Confirm the account | signed in | A8 · Confirm |
+| `POST` | `/api/v1/auth/password/forgot` | Send a reset code | none | A9 · Reset password |
+| `POST` | `/api/v1/auth/password/reset` | Set a new password | none | A9 · Reset password |
 | `POST` | `/api/v1/auth/refresh` | Stay signed in | none (refresh token) | all screens |
 | `POST` | `/api/v1/auth/logout` | Sign this device out | none (refresh token) | Account |
 | `GET` | `/api/v1/auth/me` | Current user | any | all screens |
@@ -67,14 +72,11 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/neighbourhoods` | Neighbourhood list | none | US-08, US-09 |
 | `GET` | `/api/v1/mechanics/search` | Search | none | US-08, US-09, US-10 · Mechanic search |
 | `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
-| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13 |
+| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
+| `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
-| `POST` | `/api/v1/auth/invites/check` | Check invite code | none | US-23 · M0 |
-| `POST` | `/api/v1/auth/invites/accept` | Set password from invite | none | US-23 · M0 |
-| `POST` | `/api/v1/admin/mechanics` | Add a mechanic | admin | US-28 · H6, H6s |
-| `POST` | `/api/v1/admin/mechanics/{mechanic_id}/invite` | New invite code | admin | US-23 · H6s |
 | `GET` | `/api/v1/admin/mechanics` | List listings | admin | Admin: review |
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}` | Listing detail | admin | MT-14 |
 | `PUT` | `/api/v1/admin/mechanics/{mechanic_id}/assessment` | Update assessment | admin | US-12, US-14 · Admin: review |
@@ -191,6 +193,39 @@ Response:
 }
 ```
 
+### Sign-up codes and password reset (OTP)
+
+With `REQUIRE_VERIFICATION=true` (off by default; switched on per environment once a test code has arrived), new accounts confirm they own their phone or email with a **6-digit code**: by SMS through the shared toolkit (#204) when they gave a phone, otherwise by email (SMTP). Until then `user.verified` is `false`, `GET /auth/me` and the routes below work, and every other route answers **403 `verification_required`**. Accounts made before this, by the admin CLI, or by a mechanic invite count as confirmed.
+
+- Codes last **10 minutes** and allow **5 wrong tries**. A new code replaces the old one.
+- **60 s** between codes and at most **5 an hour** per account: 429 `too_many_codes` with `details.retry_after` (seconds).
+- SMS codes for all users together stop at `CODE_SMS_DAILY_LIMIT` (20) a day, so the toolkit's 50 texts still cover job requests. Past it, sending a code is 429 `too_many_codes`.
+- Only an HMAC of each code is stored.
+- **Sign-up:** `POST /auth/register` sends the first code. Sign-up is never refused for lack of a code: if that channel can't send on this server (no toolkit keys, no `SMTP_*` for an email-only account, or today's SMS codes are used up) the account is created already confirmed. On a laptop (`APP_ENV=dev`) codes are logged instead.
+- **Emails** (accounts with an email address): codes come in a branded HTML email with a plain-text copy. Confirming the account also sends a welcome email, and `POST /auth/password/reset` always sends a "your password was changed" notice. Images are attached inline from the toolkit's storage, so there are no external image links.
+- **Log-in throttling:** 5 wrong passwords in a row lock that account's log-in for 5 minutes: 429 `too_many_attempts` with `details.retry_after`.
+
+#### POST `/api/v1/auth/verify/send` — Send a new sign-up code
+
+- **Auth:** signed in (unconfirmed is fine) · **Success:** `202` `{"channel": "sms", "sent_to": "+233 •••• 4567", "resend_after": 60}`
+- **Errors:** 409 `already_verified` · 429 `too_many_codes` · 503 `sms_unavailable` / `email_unavailable`
+
+#### POST `/api/v1/auth/verify` — Confirm the account
+
+- **Auth:** signed in · **Request:** `{"code": "123456"}` · **Success:** `200`, the user with `"verified": true`
+- **Errors:** 400 `invalid_code` (`details.tries_left`) · 410 `code_expired` (expired, out of tries, or replaced) · 409 `already_verified`
+
+#### POST `/api/v1/auth/password/forgot` — Send a reset code
+
+- **Auth:** none · **Request:** `{"login": "024 123 4567"}` (email or phone)
+- **Success:** always `202` with no body, whether or not the account exists, so it can't be used to find out who has an account. Rate limits apply silently.
+
+#### POST `/api/v1/auth/password/reset` — Set a new password
+
+- **Auth:** none · **Request:** `{"login": "024 123 4567", "code": "123456", "password": "New-pass-2026"}`
+- **Success:** `200`, the same shape as log-in. Every other device is signed out (all refresh tokens revoked), log-in is unlocked, and the account counts as confirmed.
+- **Errors:** 400 `invalid_code` (also for an unknown login) · 410 `code_expired` · 422 (password under 8)
+
 ### POST `/api/v1/auth/refresh` — Stay signed in
 
 - **Purpose:** The access token lasts 12 hours (`expires_in`). Log-in, sign-up and this route also return a `refresh_token` that lasts 30 days (`REFRESH_TTL_DAYS`). When an authenticated call gets `401`, the app sends the refresh token here once, stores the new pair, and retries the call. Each refresh token works **once**: using it revokes it and returns the next one, so a device stays signed in for as long as it's used at least every 30 days. Reusing an already-used token revokes that device's whole chain (only a stolen copy would do that). Only a SHA-256 hash is stored.
@@ -291,7 +326,7 @@ Response:
       "last_oil_meets_spec": true,
       "handbook_confirmed": true,
       "nickname": null,
-  "photo_updated_at": null,
+      "photo_updated_at": null,
       "reminder_support": "supported",
       "latest_odometer_km": 48000.0,
       "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -446,7 +481,7 @@ Response:
 - **Supports:** US-02, US-19 · C5
 - **Implemented in:** #204
 - **Success:** `200` with the vehicle, where `photo_updated_at` is now set
-- **Errors:** 401 · 404 not yours · 413 `photo_too_large` (over 5 MB) · 415 `unsupported_photo` (not JPEG, PNG or WebP) · 503 `storage_unavailable` (storage not configured in this environment, or down)
+- **Errors:** 400 `invalid_content_length` (a `Content-Length` that isn't a number) · 401 · 404 not yours · 413 `photo_too_large` (over 5 MB) · 415 `unsupported_photo` (not JPEG, PNG or WebP) · 503 `storage_unavailable` (storage not configured in this environment, or down)
 
 ```http
 PUT /api/v1/vehicles/1/photo
@@ -980,10 +1015,10 @@ Response:
 
 - **Purpose:** Server sets `reported_at`; the change is logged in `mechanic_changes` with the old and new status and who made it (MT-14).
 - **Auth:** an admin, or a `mechanic` user linked to this listing (`mechanics.user_id`)
-- **Supports:** US-13
-- **Implemented in:** #107
+- **Supports:** US-13, US-27 · M2, M3
+- **Implemented in:** #107; `listing_paused` in #194
 - **Success:** `200`
-- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 422 status not `available`, `busy` or `unavailable`
+- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 409 `listing_paused` (a mechanic changing a suspended listing; admins can still change it) · 422 status not `available`, `busy` or `unavailable`
 
 Request:
 
@@ -1000,6 +1035,53 @@ Response:
   "status": "busy",
   "reported_status": "busy",
   "reported_at": "2026-11-23T06:00:00Z"
+}
+```
+
+
+## Mechanic app: My listing
+
+Screens M1–M3 (US-13, US-27, #194). Sign-in (M0) and Add a mechanic are in #209.
+
+### GET `/api/v1/mechanic/listing` — My listing
+
+- **Purpose:** The signed-in mechanic's own listing, for My listing (M1), changing availability (M2) and the paused screen (M3). `paused` is true while the listing is suspended, and `paused_reason` is the admin's suspension reason, shown to the mechanic as written (Figma H4: "shown to the mechanic, not to drivers"). `published` is false for a new listing until Nkenten assesses its first service (H6), so M1 can say it isn't in driver searches yet. `availability.reported_at` drives "last updated". Services carry their verification, so the mechanic sees which ones Nkenten has assessed.
+- **Privacy:** `paused_reason` is returned only here, to the listing's own mechanic, and on admin routes (as `suspension_reason`). No driver route returns it.
+- **Auth:** mechanic (own), with the same rule as every `/mechanic` route (see job requests below)
+- **Supports:** US-13, US-27 · M1–M3
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 `forbidden` (another role, or a mechanic account with no linked listing)
+
+Response:
+
+```json
+{
+  "id": "M12",
+  "name": "DEMO - Kojo Auto Works",
+  "neighbourhood": "Osu",
+  "service_radius_km": 10.0,
+  "services": [
+    {
+      "category": "brake_service",
+      "label": "Brake service",
+      "verification": "assessed"
+    },
+    {
+      "category": "diagnostics",
+      "label": "Diagnostics",
+      "verification": "self_reported"
+    }
+  ],
+  "availability": {
+    "status": "available",
+    "reported_status": "available",
+    "reported_at": "2026-12-14T08:00:00Z"
+  },
+  "published": true,
+  "paused": false,
+  "paused_reason": null,
+  "is_demo": true
 }
 ```
 
@@ -1094,9 +1176,9 @@ Response: one request, as in the list, with `"status": "declined"` and `"driver"
 
 ### POST `/api/v1/ussd` — USSD screens
 
-- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). On the details screen, `1. Send my request` creates a job request (`source: driver`, `note: "Sent by USSD"`) that the mechanic sees in `GET /mechanic/requests`. For a real mechanic the caller's number is stored on that request, the mechanic gets an SMS if their listing has an account with a phone, and the caller gets an SMS naming the mechanic; when the mechanic accepts, the caller gets the accept SMS too (#204). The request goes to the mechanic whose details the caller opened in that session, even if the search has reordered since. Each session sends at most once: retries of the same `session_id` send nothing new, and different sessions are never merged. Pressing 1 in a session that never opened a mechanic sends nothing. Demo garages keep their DEMO label, get the request, and never text anyone (D-007). Simulator sessions (`simulated: true`) only reach demo garages.
+- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). Demo garages keep their DEMO label, and their last screen says no call or SMS is sent (D-007). No SMS is sent in this version.
 - **Auth:** gateway signature. `X-USSD-Signature` is the hex HMAC-SHA256 of `X-USSD-Timestamp + "." + raw body`, keyed with `USSD_GATEWAY_SECRET`. Timestamps more than 300 s old are rejected.
-- **Supports:** US-22 · USSD U1–U9
+- **Supports:** US-22 (demo scope) · USSD U1–U9
 - **Success:** `200`. Every `message` is 160 characters or fewer.
 - **Errors:** `401 invalid_signature` · `503 ussd_disabled` (no secret set)
 
@@ -1121,101 +1203,6 @@ Response:
   "end": false
 }
 ```
-
-## Mechanic invites (#162)
-
-An admin adds a listing (H6). The owner gets a one-time code by SMS through the shared toolkit (#204) and types it into the app (M0) to set a password. Codes look like `K7QM-2XWD-9HNP`; case, spaces and dashes are ignored. They are single use, expire after 7 days, and only a SHA-256 hash is stored. A newer code for the same listing cancels older ones. Codes only travel in request bodies, never in a URL, so they never reach the access logs (review of #197). There is no invite link: nothing serves one yet, and a typed code works without deep-link setup.
-
-**When drivers see the listing (H6):** it's created unpublished. Setting the password links the account but keeps it unpublished. It's published when an admin first marks a service `assessed` (`PUT /admin/mechanics/{id}/assessment`), and that change is written to the history. Owner details and `references` are returned on admin routes only.
-
-### POST `/api/v1/admin/mechanics` — Add a mechanic
-
-- **Purpose:** Creates the listing from the H6 form with the next ID (`M13`, …) at the neighbourhood's centre. Overall status `pending`, every service `self_reported`, `contact_mode: phone`, not published. Texts the owner their code and also returns it once (H6s), so the admin can pass it on if the SMS doesn't arrive. The creation is written to the change history.
-- **Auth:** admin
-- **Supports:** US-28 · H6, H6s
-- **Implemented in:** #162
-- **Success:** `201`
-- **Errors:** 401 · 403 · 400 `unknown_neighbourhood` · 400 `unknown_category` · 409 `account_exists` (the owner's phone already has an account) · 422 `validation_error` (blank name or owner name, not a Ghana mobile, radius outside 1–50 km, no services)
-
-Request:
-
-```json
-{
-  "name": "Kojo Auto Works",
-  "owner_name": "Kojo Mensah",
-  "owner_phone": "020 000 0099",
-  "neighbourhood": "Osu",
-  "service_radius_km": 8,
-  "services": ["brake_service", "tyre_service"],
-  "references": "Known to the Osu taxi rank"
-}
-```
-
-Response: the listing (Listing detail shape, plus `owner_name`, `owner_phone` and `references`) and the invite. `sms_sent` is `false` when the toolkit isn't configured or the SMS failed; the code still works.
-
-```json
-{
-  "mechanic": {
-    "id": "M13",
-    "name": "Kojo Auto Works",
-    "assessment_status": "pending",
-    "published": false,
-    "owner_name": "Kojo Mensah",
-    "owner_phone": "+233200000099",
-    "references": "Known to the Osu taxi rank",
-    "...": "the other Listing detail fields"
-  },
-  "invite": {
-    "code": "K7QM-2XWD-9HNP",
-    "expires_at": "2026-11-30T08:00:00Z",
-    "sms_sent": true
-  }
-}
-```
-
-SMS (at most 160 characters): `AutoCare: Kojo Mensah, Kojo Auto Works is listed. Enter code K7QM-2XWD-9HNP in the AutoCare Mechanic app to set a password. 7 days.`
-
-### POST `/api/v1/admin/mechanics/{mechanic_id}/invite` — New invite code
-
-- **Purpose:** For a lost or expired code. Cancels older codes, texts a new one, and returns it (same `invite` shape as above).
-- **Auth:** admin
-- **Supports:** US-23 · H6s
-- **Implemented in:** #162
-- **Success:** `201`
-- **Errors:** 401 · 403 · 404 · 400 `no_owner_phone` (a listing that wasn't added with an owner, e.g. the seed) · 409 `account_exists` (the owner already set a password, so they should log in)
-
-### POST `/api/v1/auth/invites/check` — Check invite code
-
-- **Purpose:** M0 greets the owner by name before they choose a password.
-- **Auth:** none
-- **Supports:** US-23 · M0
-- **Implemented in:** #162
-- **Success:** `200`
-- **Errors:** 404 `not_found` (wrong code) · 410 `invite_expired` (used, replaced by a newer code, or past `expires_at`)
-
-Request: `{"code": "K7QM-2XWD-9HNP"}`
-
-Response:
-
-```json
-{
-  "mechanic_name": "Kojo Auto Works",
-  "owner_name": "Kojo Mensah",
-  "phone": "+233200000099",
-  "expires_at": "2026-11-30T08:00:00Z"
-}
-```
-
-### POST `/api/v1/auth/invites/accept` — Set password from invite
-
-- **Purpose:** Creates the owner's `mechanic` account with the owner's name and phone, links it to the listing (`mechanics.user_id`), uses up the code and logs them in. The listing stays unpublished until a service is assessed (see above). Afterwards they sign in with `POST /auth/login` and their phone.
-- **Auth:** none
-- **Supports:** US-23 · M0
-- **Implemented in:** #162
-- **Success:** `201`, the same shape as log-in.
-- **Errors:** 404 `not_found` · 410 `invite_expired` · 409 `account_exists` (the phone now belongs to another account) · 422 `validation_error` (password under 8 characters)
-
-Request: `{"code": "K7QM-2XWD-9HNP", "password": "Kojo-pass-2026"}`
 
 ## Admin
 

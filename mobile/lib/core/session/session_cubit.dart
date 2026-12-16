@@ -37,6 +37,7 @@ class SessionCubit extends Cubit<SessionState> {
     String? refreshToken,
     bool justRegistered = false,
     String? firstName,
+    bool verified = true,
   }) async {
     await _tokenStorage.saveToken(token);
     if (refreshToken != null) await _refreshStore?.save(refreshToken);
@@ -45,8 +46,38 @@ class SessionCubit extends Cubit<SessionState> {
         token,
         justRegistered: justRegistered,
         firstName: firstName,
+        needsVerification: !verified,
       ),
     );
+  }
+
+  /// The API answered 403 `verification_required` (e.g. the app was reopened mid sign-up).
+  void verificationRequired() {
+    final token = state.token;
+    if (state.isAuthenticated && token != null && !state.needsVerification) {
+      emit(
+        SessionState.authenticated(
+          token,
+          justRegistered: state.justRegistered,
+          firstName: state.firstName,
+          needsVerification: true,
+        ),
+      );
+    }
+  }
+
+  /// The sign-up code was accepted.
+  void markVerified() {
+    final token = state.token;
+    if (state.isAuthenticated && token != null) {
+      emit(
+        SessionState.authenticated(
+          token,
+          justRegistered: state.justRegistered,
+          firstName: state.firstName,
+        ),
+      );
+    }
   }
 
   /// Clears the one-time post-registration flag after the driver taps Continue on A7.
@@ -61,7 +92,14 @@ class SessionCubit extends Cubit<SessionState> {
   Future<void> tokensRefreshed(String token, String refreshToken) async {
     await _tokenStorage.saveToken(token);
     await _refreshStore?.save(refreshToken);
-    emit(SessionState.authenticated(token, firstName: state.firstName));
+    emit(
+      SessionState.authenticated(
+        token,
+        justRegistered: state.justRegistered,
+        firstName: state.firstName,
+        needsVerification: state.needsVerification,
+      ),
+    );
   }
 
   Future<void> signedOut() async {

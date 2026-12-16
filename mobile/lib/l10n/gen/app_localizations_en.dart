@@ -422,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.';
+      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. Your location is only used while you search for nearby mechanics and is never stored.';
 
   @override
   String get accountDeleteData => 'Ask us to delete your data';
@@ -731,26 +731,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Optional. Only you can see it. Try to keep number plates and people out of the picture. Until you add one, we show an illustration of a similar car.';
+      'Optional. Until you add one, we show an illustration of a similar car.';
 
   @override
-  String get photoSheetBody =>
-      'Only you can see it. It helps you tell your cars apart.';
-
-  @override
-  String get photoTake => 'Take a photo';
-
-  @override
-  String get photoChoose => 'Choose from your photos';
-
-  @override
-  String get photoUploadFailed =>
-      'Your car is saved, but the photo didn\'t upload. We show an illustration for now.';
-
-  @override
-  String vehiclePhotoOf(String vehicle) {
-    return 'Photo of $vehicle';
-  }
+  String get addPhotoComingSoon =>
+      'Photo upload is coming soon — saving with an illustration for now.';
 
   @override
   String get addTakePhoto => 'Take or choose a photo';
@@ -1856,4 +1841,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wrongAppDriverBody =>
       'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.';
+
+  @override
+  String get authCodeLabel => 'Code';
+
+  @override
+  String get authCodeEnterSix => 'Enter the 6-digit code.';
+
+  @override
+  String get authCodeWrong => 'That code isn\'t right.';
+
+  @override
+  String authCodeWrongTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'That code isn\'t right. $count tries left.',
+      one: 'That code isn\'t right. 1 try left.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authCodeExpired =>
+      'This code has expired. Tap \"Send a new code\".';
+
+  @override
+  String get authResendCode => 'Send a new code';
+
+  @override
+  String authResendCodeIn(int seconds) {
+    return 'Send a new code in ${seconds}s';
+  }
+
+  @override
+  String get verifyTitle => 'Confirm it’s you';
+
+  @override
+  String verifySentTo(String where) {
+    return 'We sent a 6-digit code to $where. It expires in 10 minutes.';
+  }
+
+  @override
+  String get verifySentToFallback =>
+      'the phone number or email you signed up with';
+
+  @override
+  String verifyNewCodeSent(String where) {
+    return 'New code sent to $where.';
+  }
+
+  @override
+  String get verifyConfirm => 'Confirm';
+
+  @override
+  String get verifyOtherAccount => 'Use a different account';
+
+  @override
+  String get forgotTitle => 'Reset your password';
+
+  @override
+  String get forgotIntro =>
+      'Enter the email or phone number you signed up with. We’ll send you a code.';
+
+  @override
+  String forgotSent(String login) {
+    return 'If an account uses $login, we sent it a 6-digit code. It expires in 10 minutes.';
+  }
+
+  @override
+  String get forgotEnterLogin => 'Enter your email or phone number.';
+
+  @override
+  String get forgotPasswordTooShort =>
+      'Use at least 8 characters for the new password.';
+
+  @override
+  String get forgotSendCode => 'Send code';
+
+  @override
+  String get forgotNewPassword => 'New password';
+
+  @override
+  String get forgotSetPassword => 'Set new password';
 }
