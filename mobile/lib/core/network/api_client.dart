@@ -9,16 +9,21 @@ import '../error/exceptions.dart';
 typedef TokenProvider = Future<String?> Function();
 typedef UnauthorizedHandler = Future<void> Function();
 
+/// Gets a new access token after a 401; true if the call should be retried.
+typedef RefreshHandler = Future<bool> Function();
+
 /// Thin HTTP client shared across all feature remote data sources.
 ///
 /// Handles base URL resolution, optional Bearer token injection, JSON decoding,
-/// 401 session-expiry notification, and AutoCare's standard error envelope.
+/// one token refresh and retry on 401, session-expiry notification when that fails, and
+/// AutoCare's standard error envelope.
 class ApiClient {
   ApiClient({
     required http.Client client,
     required String baseUrl,
     this.tokenProvider,
     this.onUnauthorized,
+    this.onRefresh,
     this.timeout = const Duration(seconds: 10),
   }) : _client = client,
        _baseUri = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/');
@@ -27,6 +32,7 @@ class ApiClient {
   final Uri _baseUri;
   final TokenProvider? tokenProvider;
   final UnauthorizedHandler? onUnauthorized;
+  final RefreshHandler? onRefresh;
   final Duration timeout;
 
   Future<Map<String, dynamic>> getJson(
@@ -35,8 +41,10 @@ class ApiClient {
     bool authenticated = false,
   }) async {
     final uri = _resolve(path, queryParameters);
-    final headers = await _buildHeaders(authenticated: authenticated);
-    final response = await _send(() => _client.get(uri, headers: headers));
+    final response = await _authed(
+      (headers) => _client.get(uri, headers: headers),
+      authenticated: authenticated,
+    );
     return _decodeObject(response, authenticated: authenticated);
   }
 
@@ -48,8 +56,10 @@ class ApiClient {
     bool authenticated = false,
   }) async {
     final uri = _resolve(path, queryParameters);
-    final headers = await _buildHeaders(authenticated: authenticated);
-    final response = await _send(() => _client.get(uri, headers: headers));
+    final response = await _authed(
+      (headers) => _client.get(uri, headers: headers),
+      authenticated: authenticated,
+    );
     final decoded = await _decodeDynamic(
       response,
       authenticated: authenticated,
@@ -71,12 +81,10 @@ class ApiClient {
     bool authenticated = false,
   }) async {
     final uri = _resolve(path);
-    final headers = await _buildHeaders(
+    final response = await _authed(
+      (headers) => _client.post(uri, headers: headers, body: jsonEncode(body)),
       authenticated: authenticated,
       hasBody: true,
-    );
-    final response = await _send(
-      () => _client.post(uri, headers: headers, body: jsonEncode(body)),
     );
     return _decodeDynamic(response, authenticated: authenticated);
   }
@@ -103,20 +111,20 @@ class ApiClient {
     bool authenticated = false,
   }) async {
     final uri = _resolve(path);
-    final headers = await _buildHeaders(
+    final response = await _authed(
+      (headers) => _client.patch(uri, headers: headers, body: jsonEncode(body)),
       authenticated: authenticated,
       hasBody: true,
-    );
-    final response = await _send(
-      () => _client.patch(uri, headers: headers, body: jsonEncode(body)),
     );
     return _decodeObject(response, authenticated: authenticated);
   }
 
   Future<void> delete(String path, {bool authenticated = false}) async {
     final uri = _resolve(path);
-    final headers = await _buildHeaders(authenticated: authenticated);
-    final response = await _send(() => _client.delete(uri, headers: headers));
+    final response = await _authed(
+      (headers) => _client.delete(uri, headers: headers),
+      authenticated: authenticated,
+    );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       await _notifyIfUnauthorized(response, authenticated: authenticated);
       throw _parseApiError(response);
@@ -150,6 +158,32 @@ class ApiClient {
       }
     }
     return headers;
+  }
+
+  /// Sends with fresh headers. On 401 for an authenticated call it refreshes the session
+  /// once (shared with any other call that hit 401) and retries; if that fails the 401
+  /// comes back and the caller's 401 handling signs the user out.
+  Future<http.Response> _authed(
+    Future<http.Response> Function(Map<String, String> headers) send, {
+    required bool authenticated,
+    bool hasBody = false,
+  }) async {
+    Future<http.Response> attempt() async {
+      final headers = await _buildHeaders(
+        authenticated: authenticated,
+        hasBody: hasBody,
+      );
+      return _send(() => send(headers));
+    }
+
+    final response = await attempt();
+    if (authenticated &&
+        response.statusCode == HttpStatus.unauthorized &&
+        onRefresh != null &&
+        await onRefresh!()) {
+      return attempt();
+    }
+    return response;
   }
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {
