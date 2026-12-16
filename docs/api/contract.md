@@ -25,13 +25,12 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
   | Status | `code` | When |
   |---|---|---|
-  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id`, `invalid_code` | well-formed request the domain rejects |
+  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id` | well-formed request the domain rejects |
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
-  | 403 | `forbidden`, `verification_required` | wrong role, or the sign-up code hasn't been entered |
+  | 403 | `forbidden` | wrong role |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
-  | 410 | `code_expired` | sign-up or reset code expired, used up or replaced |
-  | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds) | codes requested too often, or 5 wrong passwords in a row |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused`, `last_owner`, `cannot_remove_self`, `account_active`, `staff_removed` | duplicate account, mileage requires confirmation, the job request or listing no longer allows the action, or a staff change that isn't allowed |
+  | 410 | `invite_expired` | one-time code already used, replaced or past its expiry |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -42,12 +41,6 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 |---|---|---|---|---|
 | `POST` | `/api/v1/auth/register` | Register | none | US-01 · Sign up |
 | `POST` | `/api/v1/auth/login` | Log in | none | US-01 |
-| `POST` | `/api/v1/auth/verify/send` | Send a new sign-up code | signed in | A8 · Confirm |
-| `POST` | `/api/v1/auth/verify` | Confirm the account | signed in | A8 · Confirm |
-| `POST` | `/api/v1/auth/password/forgot` | Send a reset code | none | A9 · Reset password |
-| `POST` | `/api/v1/auth/password/reset` | Set a new password | none | A9 · Reset password |
-| `POST` | `/api/v1/auth/refresh` | Stay signed in | none (refresh token) | all screens |
-| `POST` | `/api/v1/auth/logout` | Sign this device out | none (refresh token) | Account |
 | `GET` | `/api/v1/auth/me` | Current user | any | all screens |
 | `GET` | `/api/v1/vehicle-models` | List catalogue | none | US-02 · Register vehicle |
 | `GET` | `/api/v1/vehicles` | List my vehicles | driver | US-01 (empty garage), US-02 |
@@ -55,9 +48,6 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/vehicles/{vehicle_id}` | Get vehicle | owner | US-02 |
 | `PATCH` | `/api/v1/vehicles/{vehicle_id}` | Update vehicle | owner | US-02 |
 | `DELETE` | `/api/v1/vehicles/{vehicle_id}` | Delete vehicle | owner | AC-06 |
-| `PUT` | `/api/v1/vehicles/{vehicle_id}/photo` | Upload car photo | owner | US-02, US-19 · C5 |
-| `GET` | `/api/v1/vehicles/{vehicle_id}/photo` | Car photo | owner | US-19 · B4 |
-| `DELETE` | `/api/v1/vehicles/{vehicle_id}/photo` | Remove car photo | owner | US-19 |
 | `GET` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Service history | owner | US-04 · Log service |
 | `POST` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Log service | owner | US-04 · Log service |
 | `GET` | `/api/v1/vehicles/{vehicle_id}/odometer-readings` | Odometer history | owner | US-02 |
@@ -72,8 +62,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/neighbourhoods` | Neighbourhood list | none | US-08, US-09 |
 | `GET` | `/api/v1/mechanics/search` | Search | none | US-08, US-09, US-10 · Mechanic search |
 | `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
-| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
-| `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
+| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13 |
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
@@ -83,6 +72,15 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | List complaints | admin | US-14 · Admin: complaints |
 | `POST` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | Record complaint | admin | US-14 |
 | `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
+| `GET` | `/api/v1/admin/staff` | List staff | owner | #226 · Staff |
+| `POST` | `/api/v1/admin/staff` | Issue a staff account | owner | #226 · Staff |
+| `PATCH` | `/api/v1/admin/staff/{user_id}` | Change staff role | owner | #226 · Staff |
+| `DELETE` | `/api/v1/admin/staff/{user_id}` | Remove access | owner | #226 · Staff |
+| `POST` | `/api/v1/admin/staff/{user_id}/invite` | New one-time code | owner | #226 · Staff |
+| `POST` | `/api/v1/auth/staff-invites/check` | Check a staff code | none | #226 · Set your password |
+| `POST` | `/api/v1/auth/staff-invites/accept` | Set password from a staff code | none | #226 · Set your password |
+| `GET` | `/api/v1/admin/users` | Users (masked) | owner | #226 · Users |
+| `GET` | `/api/v1/admin/usage` | Usage counts | any staff role | #226 · Usage, Overview |
 | `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
 
 ## Seed fields → API (#35)
@@ -146,7 +144,6 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
-  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -182,7 +179,6 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
-  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -192,56 +188,6 @@ Response:
   }
 }
 ```
-
-### Sign-up codes and password reset (OTP)
-
-With `REQUIRE_VERIFICATION=true` (off by default; switched on per environment once a test code has arrived), new accounts confirm they own their phone or email with a **6-digit code**: by SMS through the shared toolkit (#204) when they gave a phone, otherwise by email (SMTP). Until then `user.verified` is `false`, `GET /auth/me` and the routes below work, and every other route answers **403 `verification_required`**. Accounts made before this, by the admin CLI, or by a mechanic invite count as confirmed.
-
-- Codes last **10 minutes** and allow **5 wrong tries**. A new code replaces the old one.
-- **60 s** between codes and at most **5 an hour** per account: 429 `too_many_codes` with `details.retry_after` (seconds).
-- SMS codes for all users together stop at `CODE_SMS_DAILY_LIMIT` (20) a day, so the toolkit's 50 texts still cover job requests. Past it, sending a code is 429 `too_many_codes`.
-- Only an HMAC of each code is stored.
-- **Sign-up:** `POST /auth/register` sends the first code. Sign-up is never refused for lack of a code: if that channel can't send on this server (no toolkit keys, no `SMTP_*` for an email-only account, or today's SMS codes are used up) the account is created already confirmed. On a laptop (`APP_ENV=dev`) codes are logged instead.
-- **Emails** (accounts with an email address): codes come in a branded HTML email with a plain-text copy. Confirming the account also sends a welcome email, and `POST /auth/password/reset` always sends a "your password was changed" notice. Images are attached inline from the toolkit's storage, so there are no external image links.
-- **Log-in throttling:** 5 wrong passwords in a row lock that account's log-in for 5 minutes: 429 `too_many_attempts` with `details.retry_after`.
-
-#### POST `/api/v1/auth/verify/send` — Send a new sign-up code
-
-- **Auth:** signed in (unconfirmed is fine) · **Success:** `202` `{"channel": "sms", "sent_to": "+233 •••• 4567", "resend_after": 60}`
-- **Errors:** 409 `already_verified` · 429 `too_many_codes` · 503 `sms_unavailable` / `email_unavailable`
-
-#### POST `/api/v1/auth/verify` — Confirm the account
-
-- **Auth:** signed in · **Request:** `{"code": "123456"}` · **Success:** `200`, the user with `"verified": true`
-- **Errors:** 400 `invalid_code` (`details.tries_left`) · 410 `code_expired` (expired, out of tries, or replaced) · 409 `already_verified`
-
-#### POST `/api/v1/auth/password/forgot` — Send a reset code
-
-- **Auth:** none · **Request:** `{"login": "024 123 4567"}` (email or phone)
-- **Success:** always `202` with no body, whether or not the account exists, so it can't be used to find out who has an account. Rate limits apply silently.
-
-#### POST `/api/v1/auth/password/reset` — Set a new password
-
-- **Auth:** none · **Request:** `{"login": "024 123 4567", "code": "123456", "password": "New-pass-2026"}`
-- **Success:** `200`, the same shape as log-in. Every other device is signed out (all refresh tokens revoked), log-in is unlocked, and the account counts as confirmed.
-- **Errors:** 400 `invalid_code` (also for an unknown login) · 410 `code_expired` · 422 (password under 8)
-
-### POST `/api/v1/auth/refresh` — Stay signed in
-
-- **Purpose:** The access token lasts 12 hours (`expires_in`). Log-in, sign-up and this route also return a `refresh_token` that lasts 30 days (`REFRESH_TTL_DAYS`). When an authenticated call gets `401`, the app sends the refresh token here once, stores the new pair, and retries the call. Each refresh token works **once**: using it revokes it and returns the next one, so a device stays signed in for as long as it's used at least every 30 days. Reusing an already-used token revokes that device's whole chain (only a stolen copy would do that). Only a SHA-256 hash is stored.
-- **Auth:** none; the refresh token is the credential.
-- **Success:** `200`, the same shape as log-in.
-- **Errors:** `401 invalid_refresh_token` (unknown, expired, revoked or reused): the app clears its tokens and shows sign-in.
-
-Request: `{"refresh_token": "u3Jx…"}`
-
-### POST `/api/v1/auth/logout` — Sign this device out
-
-- **Purpose:** Revokes this device's refresh token chain. Other devices stay signed in. Access tokens are stateless, so one already issued keeps working until it expires (up to `TOKEN_TTL_MINUTES`, 12 hours by default) even after logout. The app deletes it from the phone at logout.
-- **Auth:** none; the refresh token is the credential.
-- **Success:** `204`, also for an unknown token.
-
-Request: `{"refresh_token": "u3Jx…"}`
 
 ### GET `/api/v1/auth/me` — Current user
 
@@ -326,7 +272,6 @@ Response:
       "last_oil_meets_spec": true,
       "handbook_confirmed": true,
       "nickname": null,
-      "photo_updated_at": null,
       "reminder_support": "supported",
       "latest_odometer_km": 48000.0,
       "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -381,7 +326,6 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": null,
-  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -414,7 +358,6 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": null,
-  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -455,7 +398,6 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": "Blue",
-  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -471,40 +413,6 @@ Response:
 - **Success:** `204`
 - **Errors:** 401 · 404
 
-
-**Toolkit limits (#204):** the shared toolkit allows each app **50 SMS a day** and **100 MB of storage**. Past the SMS limit, texts are skipped: the action they belong to still succeeds, and nothing is retried. Past the storage limit, an upload gets `503 storage_unavailable` ("Photo upload isn't available right now") and the car keeps its current photo or illustration.
-
-### PUT `/api/v1/vehicles/{vehicle_id}/photo` — Upload car photo
-
-- **Purpose:** Stores or replaces the car's photo in the shared toolkit's storage (#204). The **request body is the image itself**, not JSON or a form. The server checks the file's own bytes, so a wrong `Content-Type` doesn't matter. The photo is private: it's never given a public link, and only the owner can fetch it.
-- **Auth:** owner
-- **Supports:** US-02, US-19 · C5
-- **Implemented in:** #204
-- **Success:** `200` with the vehicle, where `photo_updated_at` is now set
-- **Errors:** 400 `invalid_content_length` (a `Content-Length` that isn't a number) · 401 · 404 not yours · 413 `photo_too_large` (over 5 MB) · 415 `unsupported_photo` (not JPEG, PNG or WebP) · 503 `storage_unavailable` (storage not configured in this environment, or down)
-
-```http
-PUT /api/v1/vehicles/1/photo
-Authorization: Bearer <token>
-Content-Type: image/jpeg
-
-<jpeg bytes>
-```
-
-### GET `/api/v1/vehicles/{vehicle_id}/photo` — Car photo
-
-- **Purpose:** The image bytes, with its own `Content-Type` and `Cache-Control: private, max-age=86400`. Load it with the bearer token, for example `Image.network(url, headers: {...})`. Add `?v=<photo_updated_at>` so a new photo isn't served from the cache.
-- **Auth:** owner
-- **Supports:** US-19 · B4
-- **Success:** `200` image
-- **Errors:** 401 · 404 not yours or no photo (show the illustration) · 503 `storage_unavailable`
-
-### DELETE `/api/v1/vehicles/{vehicle_id}/photo` — Remove car photo
-
-- **Purpose:** Removes the photo, and the garage goes back to the illustration (US-19). Deleting the car also deletes its photo.
-- **Auth:** owner
-- **Success:** `200` with the vehicle, where `photo_updated_at` is `null`
-- **Errors:** 401 · 404
 
 ## Service logs and odometer
 
@@ -1015,10 +923,10 @@ Response:
 
 - **Purpose:** Server sets `reported_at`; the change is logged in `mechanic_changes` with the old and new status and who made it (MT-14).
 - **Auth:** an admin, or a `mechanic` user linked to this listing (`mechanics.user_id`)
-- **Supports:** US-13, US-27 · M2, M3
-- **Implemented in:** #107; `listing_paused` in #194
+- **Supports:** US-13
+- **Implemented in:** #107
 - **Success:** `200`
-- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 409 `listing_paused` (a mechanic changing a suspended listing; admins can still change it) · 422 status not `available`, `busy` or `unavailable`
+- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 422 status not `available`, `busy` or `unavailable`
 
 Request:
 
@@ -1035,53 +943,6 @@ Response:
   "status": "busy",
   "reported_status": "busy",
   "reported_at": "2026-11-23T06:00:00Z"
-}
-```
-
-
-## Mechanic app: My listing
-
-Screens M1–M3 (US-13, US-27, #194). Sign-in (M0) and Add a mechanic are in #209.
-
-### GET `/api/v1/mechanic/listing` — My listing
-
-- **Purpose:** The signed-in mechanic's own listing, for My listing (M1), changing availability (M2) and the paused screen (M3). `paused` is true while the listing is suspended, and `paused_reason` is the admin's suspension reason, shown to the mechanic as written (Figma H4: "shown to the mechanic, not to drivers"). `published` is false for a new listing until Nkenten assesses its first service (H6), so M1 can say it isn't in driver searches yet. `availability.reported_at` drives "last updated". Services carry their verification, so the mechanic sees which ones Nkenten has assessed.
-- **Privacy:** `paused_reason` is returned only here, to the listing's own mechanic, and on admin routes (as `suspension_reason`). No driver route returns it.
-- **Auth:** mechanic (own), with the same rule as every `/mechanic` route (see job requests below)
-- **Supports:** US-13, US-27 · M1–M3
-- **Implemented in:** #194
-- **Success:** `200`
-- **Errors:** 401 · 403 `forbidden` (another role, or a mechanic account with no linked listing)
-
-Response:
-
-```json
-{
-  "id": "M12",
-  "name": "DEMO - Kojo Auto Works",
-  "neighbourhood": "Osu",
-  "service_radius_km": 10.0,
-  "services": [
-    {
-      "category": "brake_service",
-      "label": "Brake service",
-      "verification": "assessed"
-    },
-    {
-      "category": "diagnostics",
-      "label": "Diagnostics",
-      "verification": "self_reported"
-    }
-  ],
-  "availability": {
-    "status": "available",
-    "reported_status": "available",
-    "reported_at": "2026-12-14T08:00:00Z"
-  },
-  "published": true,
-  "paused": false,
-  "paused_reason": null,
-  "is_demo": true
 }
 ```
 
@@ -1144,7 +1005,7 @@ Response:
 
 ### POST `/api/v1/mechanic/requests/{request_id}/accept` — Accept
 
-- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). US-25: for a non-demo request with a phone number, the driver then gets an SMS naming the mechanic, sent through the shared toolkit (#204) after the response. Demo requests never send anything (D-007).
+- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). Telling the driver is future work (no SMS provider), so nothing is sent.
 - **Auth:** mechanic (own)
 - **Supports:** US-25 · M5
 - **Implemented in:** #194
@@ -1487,3 +1348,141 @@ Response:
 }
 ```
 
+
+## Staff roles and insights (#226)
+
+**Staff roles (RBAC).** A user with `role: "admin"` is Nkenten staff, and their console role is `staff_role`, returned by `/auth/login` and `/auth/me` (null for drivers and mechanics):
+
+| `staff_role` | Can |
+|---|---|
+| `owner` | Everything, including staff accounts and the Users page |
+| `reviewer` | Read, and change listings, availability and complaints |
+| `viewer` | Read only: listings, complaints, Overview and Usage |
+
+Every `/admin` route needs a staff role (401 without a token, 403 otherwise). Changes (assessment, complaints, an admin setting availability) need `owner` or `reviewer`. `/admin/staff` and `/admin/users` need `owner`. Admins created before #226 count as Owners. Role changes and removals apply to the very next request, even with an existing token. A removed person can't log in.
+
+**Last sign-in.** `/auth/login`, `/auth/register` and accepting a staff code store the time of the latest sign-in on the user. There's no history, IP address or device. Only Owners see it, on the Users and Staff pages.
+
+### GET `/api/v1/admin/staff` — List staff
+
+- **Purpose:** Everyone with console access, including people who were invited but haven't set a password (`invited`) and people whose access was removed (`removed`, with `role: null`).
+- **Auth:** owner
+- **Success:** `200`
+
+```json
+[
+  {"id": 1, "full_name": "Efua Admin", "email": "efua@nkenten.example", "role": "owner", "status": "active", "last_sign_in_at": "2026-12-15T09:58:00Z"},
+  {"id": 9, "full_name": "Kofi Asante", "email": "kofi@nkenten.example", "role": "reviewer", "status": "invited", "last_sign_in_at": null}
+]
+```
+
+### POST `/api/v1/admin/staff` — Issue a staff account
+
+- **Purpose:** Creates the account and returns a **one-time code** (7 days, single use, only a hash is stored). The Owner passes it on, and the new person enters it on "Set your password". Nobody shares a password.
+- **Auth:** owner
+- **Success:** `201`
+- **Errors:** 409 `account_exists` (the email already has an account) · 422 (blank name, bad email, unknown role)
+
+Request:
+
+```json
+{"full_name": "Kofi Asante", "email": "kofi@nkenten.example", "role": "reviewer"}
+```
+
+Response:
+
+```json
+{
+  "staff": {"id": 9, "full_name": "Kofi Asante", "email": "kofi@nkenten.example", "role": "reviewer", "status": "invited", "last_sign_in_at": null},
+  "invite": {"code": "K7QM-2XWD-9HNP", "expires_at": "2026-12-22T10:00:00Z"}
+}
+```
+
+### PATCH `/api/v1/admin/staff/{user_id}` — Change staff role
+
+- **Auth:** owner · **Success:** `200`, the updated staff row
+- **Errors:** 404 · 409 `last_owner` (there must always be an active Owner) · 409 `staff_removed`
+
+Request: `{"role": "viewer"}`
+
+### DELETE `/api/v1/admin/staff/{user_id}` — Remove access
+
+- **Purpose:** Access ends at once, and unused codes are cancelled. The account is kept, so the change history still shows who did what.
+- **Auth:** owner · **Success:** `204`
+- **Errors:** 404 · 409 `cannot_remove_self` · 409 `last_owner`
+
+### POST `/api/v1/admin/staff/{user_id}/invite` — New one-time code
+
+- **Purpose:** For a lost or expired code. Cancels older ones.
+- **Auth:** owner · **Success:** `201`, `{"code": "...", "expires_at": "..."}`
+- **Errors:** 404 · 409 `account_active` (they've already set a password) · 409 `staff_removed`
+
+### POST `/api/v1/auth/staff-invites/check` — Check a staff code
+
+- **Purpose:** "Set your password" greets the person. The code goes in the body, never in a URL path, so it never reaches access logs. Case, spaces and dashes are ignored.
+- **Auth:** none · **Success:** `200`
+- **Errors:** 404 `not_found` (wrong code) · 410 `invite_expired`
+
+Request: `{"code": "K7QM-2XWD-9HNP"}` · Response: `{"full_name": "Kofi Asante", "email": "kofi@nkenten.example", "role": "reviewer"}`
+
+### POST `/api/v1/auth/staff-invites/accept` — Set password from a staff code
+
+- **Purpose:** Sets the password, uses up the code (single use, even with two requests at once) and signs them in.
+- **Auth:** none · **Success:** `200`, the same shape as log-in, with `user.staff_role`
+- **Errors:** 404 · 410 `invite_expired` · 422 (password under 8 characters)
+
+Request: `{"code": "K7QM-2XWD-9HNP", "password": "Staff-pass-2026"}`
+
+### GET `/api/v1/admin/users` — Users (masked)
+
+- **Purpose:** Everyone with an account, newest first, with as little personal data as possible (Ghana Data Protection Act, NFR-06, NFR-07). Contact details are **masked**. There are no vehicle details, service history or locations. `?role=` filters by role. `?q=` finds an **exact** email or phone number (a local `024…` works), with no partial matching, so the list can't be used to trawl for people. Paginated.
+- **Auth:** owner
+- **Success:** `200`
+
+```json
+{
+  "items": [
+    {
+      "id": 4,
+      "full_name": "Ama Mensah",
+      "role": "driver",
+      "staff_role": null,
+      "email": "a***@example.com",
+      "phone": "+233 24 *** 4567",
+      "joined_at": "2026-12-01T08:00:00Z",
+      "last_sign_in_at": "2026-12-15T09:00:00Z",
+      "vehicles": 1,
+      "services_logged": 3
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 1
+}
+```
+
+### GET `/api/v1/admin/usage` — Usage counts
+
+- **Purpose:** Totals and 8-week trends for the Usage and Overview pages, worked out from stored data when the page loads. Nothing new is recorded, and there are no third-party analytics. **Counts about drivers from 1 to 4 are `null`**, shown as "fewer than 5", so no one can be singled out. 0 stays 0. Counts about listings, job requests and complaints are about businesses, so they're shown in full. `weekly` runs oldest first, and each `week_start` is a Monday.
+- **Auth:** any staff role
+- **Success:** `200`
+
+```json
+{
+  "generated_at": "2026-12-15T10:00:00Z",
+  "min_count": 5,
+  "drivers": 11,
+  "new_drivers_7d": 5,
+  "vehicles": null,
+  "vehicles_by_model": [{"label": "Toyota Corolla", "count": null}],
+  "services_logged": 0,
+  "services_logged_7d": 0,
+  "weekly": [{"week_start": "2026-12-14", "sign_ups": 5, "services_logged": 0}],
+  "listings": 10,
+  "listings_by_status": [{"label": "assessed", "count": 4}, {"label": "pending", "count": 3}, {"label": "self_reported", "count": 2}, {"label": "suspended", "count": 1}],
+  "published": 9,
+  "available_now": 3,
+  "job_requests_by_status": [{"label": "pending", "count": 20}, {"label": "accepted", "count": 0}, {"label": "declined", "count": 0}],
+  "complaints_by_status": [{"label": "open", "count": 0}, {"label": "dismissed", "count": 0}, {"label": "upheld", "count": 0}]
+}
+```

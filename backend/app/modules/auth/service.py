@@ -23,6 +23,7 @@ from app.modules.auth.schemas import (
     normalise_phone,
 )
 from app.modules.auth.security import DUMMY_HASH, create_token, hash_password, verify_password
+from app.modules.staff import rbac
 
 ACCOUNT_EXISTS = {
     "email": "An account with this email exists",  # US-01 wording
@@ -33,7 +34,7 @@ INVALID_MESSAGE = "Incorrect email, phone number or password"  # same for unknow
 log = logging.getLogger(__name__)
 
 
-def issue_token(user: User, family: str | None = None) -> TokenOut:
+def issue_token(user: User, family: str | None = None, staff_role: str | None = None) -> TokenOut:
     """Access token plus a new refresh token, stored (hashed) in the user's session."""
     s = get_settings()
     token = create_token(user.id, user.role, s.secret_key, s.token_ttl_minutes * 60)
@@ -52,7 +53,9 @@ def issue_token(user: User, family: str | None = None) -> TokenOut:
         access_token=token,
         expires_in=s.token_ttl_minutes * 60,
         refresh_token=refresh,
-        user=UserOut.model_validate(user, from_attributes=True),
+        user=UserOut.model_validate(user, from_attributes=True).model_copy(
+            update={"staff_role": staff_role}
+        ),
     )
 
 
@@ -131,6 +134,7 @@ def register(
         password_hash=hash_password(body.password),
         role=role,
         pending_verification=True if verify else None,
+        last_sign_in_at=verify_with[0] if verify_with else None,
     )
     try:
         repository.add(db, user)
@@ -179,8 +183,12 @@ def login(db: Session, body: LoginRequest, now: datetime) -> TokenOut:
                 user.failed_logins, user.locked_until = 0, now + LOCKOUT
             db.commit()
         raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
+    staff = rbac.staff_role_of(db, user)
+    if user.role == "admin" and staff is None:  # access removed by an Owner (#226)
+        raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
     user.failed_logins, user.locked_until = None, None
-    return issue_token(user)
+    user.last_sign_in_at = now  # #226: latest sign-in only, no history
+    return issue_token(user, staff_role=staff)
 
 
 def send_code(db: Session, user: User, now: datetime, background: BackgroundTasks) -> CodeSentOut:
