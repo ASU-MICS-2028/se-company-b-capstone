@@ -6,10 +6,13 @@ import 'package:autocare_mobile/features/mechanics/domain/entities/availability.
 import 'package:autocare_mobile/features/mechanics/domain/entities/geo_point.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_query.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/search_results.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/service_request.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_current_location.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/request_service.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/search_mechanics.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
+import 'package:autocare_mobile/features/mechanics/presentation/cubit/request_service_cubit.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/search_results_cubit.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/pages/find_mechanic_page.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/pages/search_results_page.dart';
@@ -29,10 +32,17 @@ class _MockSearchMechanics extends Mock implements SearchMechanics {}
 
 class _MockGetCurrentLocation extends Mock implements GetCurrentLocation {}
 
+class _MockRequestService extends Mock implements RequestService {}
+
 const query = SearchQuery(serviceId: 'brake_service', neighbourhood: 'Osu');
 
 void main() {
-  setUpAll(() => registerFallbackValue(query));
+  setUpAll(() {
+    registerFallbackValue(query);
+    registerFallbackValue(
+      const ServiceRequest(mechanicId: 'M01', serviceId: 'brake_service'),
+    );
+  });
 
   group('F1 · Find a mechanic', () {
     late _MockGetSearchOptions getSearchOptions;
@@ -548,11 +558,12 @@ void main() {
     });
   });
 
-  group('F3 → F7, F8', () {
-    testWidgets('a card opens the profile; Contact shows the demo dialog', (
+  group('F3 → F7, F11', () {
+    testWidgets('a card opens the profile; Request service asks to confirm', (
       tester,
     ) async {
       final searchMechanics = _MockSearchMechanics();
+      final requestService = _MockRequestService();
       when(() => searchMechanics(any())).thenAnswer(
         (_) async => Success(
           SearchResults(
@@ -565,18 +576,31 @@ void main() {
           ),
         ),
       );
+      when(
+        () => requestService(any()),
+      ).thenAnswer((_) async => const Success(null));
       final opened = <String>[];
+      final sent = <String>[];
       await tester.pumpWidget(
         localizedMaterialApp(
           theme: AppTheme.light(),
-          home: BlocProvider(
-            create: (_) => SearchResultsCubit(
-              searchMechanics: searchMechanics,
-              query: query,
-            )..search(query),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => SearchResultsCubit(
+                  searchMechanics: searchMechanics,
+                  query: query,
+                )..search(query),
+              ),
+              BlocProvider(
+                create: (_) =>
+                    RequestServiceCubit(requestService: requestService),
+              ),
+            ],
             child: SearchResultsPage(
               serviceLabel: 'Brake service',
               onOpenMechanic: opened.add,
+              onRequestSent: (id, _, _) => sent.add(id),
             ),
           ),
         ),
@@ -587,11 +611,25 @@ void main() {
       await tester.tap(find.text('Labone Brake & Tyre'));
       expect(opened, ['M02']);
 
-      expect(find.text('Contact this garage'), findsOneWidget);
-      await tester.tap(find.text('Contact this garage'));
+      expect(find.text('Contact this garage'), findsNothing);
+      expect(find.text('Request service'), findsOneWidget);
+      await tester.tap(find.text('Request service'));
       await tester.pumpAndSettle();
-      expect(find.text('Contact Kojo Auto Works'), findsOneWidget);
-      expect(opened, ['M02'], reason: 'contact does not open the profile');
+      expect(find.text('Request brake service?'), findsOneWidget);
+      expect(opened, ['M02'], reason: 'requesting does not open the profile');
+
+      await tester.tap(find.text('Send request'));
+      await tester.pumpAndSettle();
+      verify(
+        () => requestService(
+          const ServiceRequest(
+            mechanicId: 'M01',
+            serviceId: 'brake_service',
+            neighbourhood: 'Osu',
+          ),
+        ),
+      ).called(1);
+      expect(sent, ['M01']);
     });
   });
 

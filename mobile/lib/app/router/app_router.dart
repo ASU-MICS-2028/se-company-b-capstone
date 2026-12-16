@@ -20,9 +20,11 @@ import '../../features/mechanics/domain/entities/geo_point.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
 import '../../features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
+import '../../features/mechanics/presentation/cubit/request_service_cubit.dart';
 import '../../features/mechanics/presentation/cubit/search_results_cubit.dart';
 import '../../features/mechanics/presentation/pages/find_mechanic_page.dart';
 import '../../features/mechanics/presentation/pages/mechanic_profile_page.dart';
+import '../../features/mechanics/presentation/pages/request_sent_page.dart';
 import '../../features/mechanics/presentation/pages/search_results_page.dart';
 import '../../features/reminders/presentation/cubit/reminders_cubit.dart';
 import '../../features/reminders/presentation/pages/reminders_page.dart';
@@ -64,6 +66,16 @@ class AppRoutes {
   /// F7 · Mechanic profile, e.g. `/mechanics/M01`.
   static String mechanicProfile(String id) =>
       '$mechanics/${Uri.encodeComponent(id)}';
+
+  /// F12 · Request sent (#216), e.g. `/mechanics/M01/sent?name=…&demo=1`.
+  static String requestSent(
+    String id, {
+    required String name,
+    required bool isDemo,
+  }) => Uri(
+    path: '${mechanicProfile(id)}/sent',
+    queryParameters: {'name': name, if (isDemo) 'demo': '1'},
+  ).toString();
   static const String account = '/account';
   static const String reminders = '/reminders';
 
@@ -97,6 +109,7 @@ class AppRouter {
     SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
     MechanicProfileCubit Function(String mechanicId)?
     mechanicProfileCubitFactory,
+    RequestServiceCubit Function()? requestServiceCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -124,6 +137,9 @@ class AppRouter {
     final createMechanicProfileCubit =
         mechanicProfileCubitFactory ??
         (id) => sl<MechanicProfileCubit>(param1: id);
+    // Lazy: only built when the driver taps "Request service" (F11).
+    final createRequestServiceCubit =
+        requestServiceCubitFactory ?? () => sl<RequestServiceCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -323,14 +339,41 @@ class AppRouter {
                           radiusKm: int.tryParse(params['radius'] ?? '') ?? 10,
                           location: location,
                         );
-                        return BlocProvider<SearchResultsCubit>(
-                          create: (_) =>
-                              createSearchResultsCubit(query)..search(query),
+                        final label = params['label'] ?? 'Mechanics';
+                        return MultiBlocProvider(
+                          providers: [
+                            BlocProvider<SearchResultsCubit>(
+                              create: (_) =>
+                                  createSearchResultsCubit(query)
+                                    ..search(query),
+                            ),
+                            BlocProvider<RequestServiceCubit>(
+                              create: (_) => createRequestServiceCubit(),
+                            ),
+                          ],
                           child: SearchResultsPage(
-                            serviceLabel: params['label'] ?? 'Mechanics',
+                            serviceLabel: label,
                             onBack: () => context.pop(),
-                            onOpenMechanic: (id) =>
-                                context.push(AppRoutes.mechanicProfile(id)),
+                            // The profile keeps the search's service, so
+                            // F11 can ask for it (#216).
+                            onOpenMechanic: (id) => context.push(
+                              Uri(
+                                path: AppRoutes.mechanicProfile(id),
+                                queryParameters: {
+                                  'service': query.serviceId,
+                                  'label': label,
+                                  if (location == null)
+                                    'neighbourhood': query.neighbourhood,
+                                },
+                              ).toString(),
+                            ),
+                            onRequestSent: (id, name, isDemo) => context.push(
+                              AppRoutes.requestSent(
+                                id,
+                                name: name,
+                                isDemo: isDemo,
+                              ),
+                            ),
                           ),
                         );
                       },
@@ -340,15 +383,48 @@ class AppRouter {
                       path: ':mechanicId',
                       builder: (context, state) {
                         final id = state.pathParameters['mechanicId']!;
-                        return BlocProvider<MechanicProfileCubit>(
-                          create: (_) => createMechanicProfileCubit(id)..load(),
+                        final params = state.uri.queryParameters;
+                        return MultiBlocProvider(
+                          providers: [
+                            BlocProvider<MechanicProfileCubit>(
+                              create: (_) =>
+                                  createMechanicProfileCubit(id)..load(),
+                            ),
+                            BlocProvider<RequestServiceCubit>(
+                              create: (_) => createRequestServiceCubit(),
+                            ),
+                          ],
                           child: MechanicProfilePage(
                             onBack: () => context.canPop()
                                 ? context.pop()
                                 : context.go(AppRoutes.mechanics),
+                            serviceId: params['service'],
+                            serviceLabel: params['label'],
+                            neighbourhood: params['neighbourhood'],
+                            onRequestSent: (id, name, isDemo) => context.push(
+                              AppRoutes.requestSent(
+                                id,
+                                name: name,
+                                isDemo: isDemo,
+                              ),
+                            ),
                           ),
                         );
                       },
+                      routes: [
+                        GoRoute(
+                          path: 'sent',
+                          builder: (context, state) => RequestSentPage(
+                            name: state.uri.queryParameters['name'] ?? '',
+                            isDemo: state.uri.queryParameters['demo'] == '1',
+                            onBack: () => context.canPop()
+                                ? context.pop()
+                                : context.go(AppRoutes.mechanics),
+                            onBackToMechanics: () =>
+                                context.go(AppRoutes.mechanics),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

@@ -1,12 +1,16 @@
 import 'package:autocare_mobile/app/theme/app_theme.dart';
 import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
+import 'package:autocare_mobile/core/widgets/app_button.dart';
 import 'package:autocare_mobile/core/widgets/app_tag.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/availability.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/mechanic_profile.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/service_request.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_mechanic_profile.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/request_service.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/mechanic_profile_state.dart';
+import 'package:autocare_mobile/features/mechanics/presentation/cubit/request_service_cubit.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/pages/mechanic_profile_page.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
@@ -20,11 +24,23 @@ import '../../../helpers/a11y.dart';
 
 class _MockGetMechanicProfile extends Mock implements GetMechanicProfile {}
 
+class _MockRequestService extends Mock implements RequestService {}
+
 void main() {
   late _MockGetMechanicProfile getProfile;
+  late _MockRequestService requestService;
   final now = DateTime(2026, 11, 23, 9);
 
-  setUp(() => getProfile = _MockGetMechanicProfile());
+  setUpAll(
+    () => registerFallbackValue(
+      const ServiceRequest(mechanicId: 'M01', serviceId: 'brake_service'),
+    ),
+  );
+
+  setUp(() {
+    getProfile = _MockGetMechanicProfile();
+    requestService = _MockRequestService();
+  });
 
   MechanicProfileCubit cubit() =>
       MechanicProfileCubit(getMechanicProfile: getProfile, mechanicId: 'M01');
@@ -72,14 +88,29 @@ void main() {
       WidgetTester tester,
       Result<MechanicProfile> result, {
       VoidCallback? onBack,
+      String? serviceId,
+      void Function(String id, String name, bool isDemo)? onRequestSent,
     }) async {
       when(() => getProfile('M01')).thenAnswer((_) async => result);
       await tester.pumpWidget(
         localizedMaterialApp(
           theme: AppTheme.light(),
-          home: BlocProvider(
-            create: (_) => cubit()..load(),
-            child: MechanicProfilePage(onBack: onBack, now: now),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => cubit()..load()),
+              BlocProvider(
+                create: (_) =>
+                    RequestServiceCubit(requestService: requestService),
+              ),
+            ],
+            child: MechanicProfilePage(
+              onBack: onBack,
+              now: now,
+              serviceId: serviceId,
+              serviceLabel: serviceId == null ? null : 'Brake service',
+              neighbourhood: serviceId == null ? null : 'Osu',
+              onRequestSent: onRequestSent,
+            ),
           ),
         ),
       );
@@ -134,29 +165,189 @@ void main() {
       );
     });
 
-    testWidgets('F8: a demo garage shows the demo dialog, no phone number', (
+    testWidgets('F7: Request service and Call the garage, full width', (
       tester,
     ) async {
       await pumpProfile(tester, Success(profile()));
 
-      await tester.tap(find.text('Contact this garage'));
+      final request = find.widgetWithText(AppButton, 'Request service');
+      final call = find.widgetWithText(AppButton, 'Call the garage');
+      expect(request, findsOneWidget);
+      expect(call, findsOneWidget);
+      expect(
+        tester.widget<AppButton>(request).variant,
+        AppButtonVariant.primary,
+      );
+      expect(
+        tester.widget<AppButton>(call).variant,
+        AppButtonVariant.secondary,
+      );
+      expect(tester.getSize(request).width, tester.getSize(call).width);
+      expect(
+        tester.getTopLeft(request).dy,
+        lessThan(tester.getTopLeft(call).dy),
+      );
+      expect(find.text('Contact this garage'), findsNothing);
+    });
+
+    testWidgets(
+      'F8: Call the garage on a demo shows the demo sheet, no phone',
+      (tester) async {
+        await pumpProfile(tester, Success(profile()));
+
+        await tester.tap(find.text('Call the garage'));
+        await tester.pumpAndSettle();
+        await expectAccessible(tester);
+
+        expect(find.text('Call Kojo Auto Works'), findsOneWidget);
+        expect(
+          find.text(
+            'Demo garage, made up for testing. In the live app this opens your '
+            'phone to call. A call is for questions only. It does not book a '
+            'service.',
+          ),
+          findsOneWidget,
+        );
+        // No phone number anywhere in the sheet.
+        expect(
+          find.descendant(
+            of: find.byType(BottomSheet),
+            matching: find.textContaining(RegExp(r'\d{3}')),
+          ),
+          findsNothing,
+        );
+
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(find.text('Call Kojo Auto Works'), findsNothing);
+        verifyNever(() => requestService(any()));
+      },
+    );
+
+    testWidgets('F11: confirms the searched service, then sends it (F12)', (
+      tester,
+    ) async {
+      when(
+        () => requestService(any()),
+      ).thenAnswer((_) async => const Success(null));
+      final sent = <(String, String, bool)>[];
+      await pumpProfile(
+        tester,
+        Success(profile()),
+        serviceId: 'brake_service',
+        onRequestSent: (id, name, isDemo) => sent.add((id, name, isDemo)),
+      );
+
+      await tester.tap(find.text('Request service'));
       await tester.pumpAndSettle();
       await expectAccessible(tester);
 
-      expect(find.text('Contact Kojo Auto Works'), findsOneWidget);
-      expect(find.textContaining('Demo garage, made up for testing'), findsOne);
-      // No phone number anywhere in the sheet.
+      expect(find.text('Request brake service?'), findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.textContaining(RegExp(r'\d{3}')),
+        find.text(
+          'Kojo Auto Works gets your request and accepts or declines it. '
+          'You can follow it in Mechanics.',
         ),
-        findsNothing,
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<AppButton>(find.widgetWithText(AppButton, 'Not now'))
+            .variant,
+        AppButtonVariant.secondary,
       );
 
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('Send request'));
       await tester.pumpAndSettle();
-      expect(find.text('Contact Kojo Auto Works'), findsNothing);
+
+      verify(
+        () => requestService(
+          const ServiceRequest(
+            mechanicId: 'M01',
+            serviceId: 'brake_service',
+            neighbourhood: 'Osu',
+          ),
+        ),
+      ).called(1);
+      expect(find.text('Send request'), findsNothing, reason: 'sheet closed');
+      expect(sent, [('M01', 'DEMO - Kojo Auto Works', true)]);
+    });
+
+    testWidgets('F11: Not now sends nothing', (tester) async {
+      await pumpProfile(tester, Success(profile()), serviceId: 'brake_service');
+
+      await tester.tap(find.text('Request service'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Request brake service?'), findsNothing);
+      verifyNever(() => requestService(any()));
+    });
+
+    for (final (failure, message) in [
+      (
+        const NetworkFailure('Unable to reach the server'),
+        'Unable to reach the server',
+      ),
+      (
+        const ServerFailure('x', code: 'request_pending', statusCode: 409),
+        'You already sent this garage a request. You will see its answer in '
+            'Mechanics.',
+      ),
+      (
+        const ServerFailure('x', code: 'listing_paused', statusCode: 409),
+        "This garage isn't taking requests right now. Pick another mechanic.",
+      ),
+    ]) {
+      testWidgets('F11: ${failure.code ?? 'offline'} keeps the sheet open', (
+        tester,
+      ) async {
+        when(() => requestService(any())).thenAnswer((_) async => Err(failure));
+        var sent = 0;
+        await pumpProfile(
+          tester,
+          Success(profile()),
+          serviceId: 'brake_service',
+          onRequestSent: (_, _, _) => sent++,
+        );
+
+        await tester.tap(find.text('Request service'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Send request'));
+        await tester.pumpAndSettle();
+        await expectAccessible(tester);
+
+        expect(find.text(message), findsOneWidget);
+        expect(find.text('Request brake service?'), findsOneWidget);
+        expect(sent, 0);
+      });
+    }
+
+    testWidgets('without a search, the driver picks one of its services', (
+      tester,
+    ) async {
+      when(
+        () => requestService(any()),
+      ).thenAnswer((_) async => const Success(null));
+      await pumpProfile(tester, Success(profile()));
+
+      await tester.tap(find.text('Request service'));
+      await tester.pumpAndSettle();
+      expect(find.text('What do you need?'), findsOneWidget);
+      // Only this garage's services, checked and unchecked.
+      expect(find.text('Diagnostics'), findsOneWidget);
+      await tester.tap(find.text('Diagnostics'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Request diagnostics?'), findsOneWidget);
+      await tester.tap(find.text('Send request'));
+      await tester.pumpAndSettle();
+      verify(
+        () => requestService(
+          const ServiceRequest(mechanicId: 'M01', serviceId: 'diagnostics'),
+        ),
+      ).called(1);
     });
 
     testWidgets('F9: an unavailable listing offers a way back', (tester) async {
