@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/network/api_client.dart';
+import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/assistant/data/datasources/assistant_remote_datasource.dart';
+import 'package:autocare_mobile/features/assistant/data/repositories/assistant_repository_impl.dart';
 import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -88,5 +91,31 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('a recording that is gone fails as attachment_missing, with no '
+      'request', () async {
+    var requests = 0;
+    final api = ApiClient(
+      client: MockClient((_) async {
+        requests++;
+        return http.Response('{}', 200);
+      }),
+      baseUrl: 'http://localhost:8000',
+      tokenProvider: () async => 'tok',
+    );
+    final result = await AssistantRepositoryImpl(AssistantRemoteDataSource(api))
+        .send(
+          history: const [],
+          audio: const AudioClip(
+            path: '/nonexistent/engine.wav',
+            duration: Duration(seconds: 3),
+          ),
+        );
+    expect(result, isA<Err<AssistantReply>>());
+    final failure = (result as Err<AssistantReply>).failure;
+    expect(failure, isA<ValidationFailure>());
+    expect(failure.code, 'attachment_missing');
+    expect(requests, 0);
   });
 }

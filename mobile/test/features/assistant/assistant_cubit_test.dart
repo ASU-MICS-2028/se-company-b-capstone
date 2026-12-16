@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
@@ -108,4 +110,33 @@ void main() {
       ),
     ],
   );
+
+  test('opening a past chat waits until the pending reply lands', () async {
+    final reply = Completer<Result<AssistantReply>>();
+    when(
+      () => repo.send(
+        history: any(named: 'history'),
+        text: any(named: 'text'),
+        audio: any(named: 'audio'),
+        imagePath: any(named: 'imagePath'),
+      ),
+    ).thenAnswer((_) => reply.future);
+    final cubit = AssistantCubit(repo);
+    final sending = cubit.send(text: 'It squeals');
+    final before = cubit.state;
+
+    await cubit.openSession(
+      ChatSession(
+        id: 'old',
+        updatedAt: DateTime(2026),
+        messages: const [ChatMessage(id: 1, role: ChatRole.user, text: 'Old')],
+      ),
+    );
+    expect(cubit.state, before);
+    expect(cubit.isOpen('old'), isFalse);
+
+    reply.complete(const Success(AssistantReply(reply: 'Belt')));
+    await sending;
+    expect(cubit.state.messages.last.text, 'Belt');
+  });
 }

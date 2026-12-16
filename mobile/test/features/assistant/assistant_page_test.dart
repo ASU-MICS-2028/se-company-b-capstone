@@ -1,5 +1,6 @@
 import 'package:autocare_mobile/app/theme/app_theme.dart';
 import 'package:autocare_mobile/core/result/result.dart';
+import 'package:autocare_mobile/features/assistant/data/assistant_history.dart';
 import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
 import 'package:autocare_mobile/features/assistant/domain/repositories/assistant_repository.dart';
 import 'package:autocare_mobile/features/assistant/presentation/cubit/assistant_cubit.dart';
@@ -9,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/localized_material_app.dart';
 
@@ -83,5 +85,59 @@ void main() {
 
     await tester.tap(find.text('Find a mechanic'));
     expect(openedMechanics, isTrue);
+  });
+
+  testWidgets('Past chats reopens a chat and swipes one away; End chat '
+      'starts fresh', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final history = AssistantHistory('7');
+    ChatSession chat(String id, String question, String answer, int day) =>
+        ChatSession(
+          id: id,
+          updatedAt: DateTime(2026, 12, day),
+          messages: [
+            ChatMessage(id: 1, role: ChatRole.user, text: question),
+            ChatMessage(id: 2, role: ChatRole.assistant, text: answer),
+          ],
+        );
+    await history.save(chat('a', 'Brakes squeal', 'Check the pads', 1));
+    await history.save(chat('b', 'Car will not start', 'Try the battery', 2));
+
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light(),
+        home: BlocProvider(
+          create: (_) => AssistantCubit(_MockRepo(), history),
+          child: const AssistantPage(),
+        ),
+      ),
+    );
+    expect(find.byTooltip('End chat'), findsNothing);
+
+    await tester.tap(find.byTooltip('Past chats'));
+    await tester.pumpAndSettle();
+    expect(find.text('Brakes squeal'), findsOneWidget);
+    expect(find.text('Car will not start'), findsOneWidget);
+
+    await tester.tap(find.text('Brakes squeal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check the pads'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Past chats'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open now'), findsOneWidget);
+    await tester.drag(find.text('Car will not start'), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Car will not start'), findsNothing);
+    expect((await history.all()).map((s) => s.id), ['a']);
+    await tester.tapAt(const Offset(10, 10)); // close the sheet
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('End chat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chat ended. Find it in Past chats.'), findsOneWidget);
+    expect(find.text('Check the pads'), findsNothing);
+    expect(find.text("What's going on with your car?"), findsOneWidget);
+    expect(await history.active(), isNull);
   });
 }

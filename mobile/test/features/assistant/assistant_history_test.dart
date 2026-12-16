@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:autocare_mobile/core/error/failures.dart';
@@ -86,6 +87,27 @@ void main() {
     await reopened.openSession(past.single);
     expect(texts(reopened), ['', 'It squeals', 'Likely a **belt**']);
     expect(reopened.isOpen(past.single.id), isTrue);
+  });
+
+  test('a reply that lands after the screen closed is still saved', () async {
+    final reply = Completer<Result<AssistantReply>>();
+    when(
+      () => repo.send(
+        history: any(named: 'history'),
+        text: any(named: 'text'),
+        audio: any(named: 'audio'),
+        imagePath: any(named: 'imagePath'),
+      ),
+    ).thenAnswer((_) => reply.future);
+    final first = AssistantCubit(repo, AssistantHistory('7'));
+    final sending = first.send(text: 'It squeals');
+    await first.close();
+    reply.complete(const Success(AssistantReply(reply: 'Belt')));
+    await sending;
+
+    final again = AssistantCubit(repo, AssistantHistory('7'));
+    await again.resume();
+    expect(texts(again), ['', 'It squeals', 'Belt']);
   });
 
   test('a failed send is saved with its reason and can be retried after '
