@@ -7,7 +7,7 @@ const reduceMotion = () =>
  * A number that counts up when it first appears, like an odometer. Screen readers and
  * "reduce motion" get the final number straight away.
  */
-export function CountUp({ value, ms = 700 }: { value: number; ms?: number }) {
+export function CountUp({ value, ms = 400 }: { value: number; ms?: number }) {
   const still = reduceMotion() || value === 0
   // Progress for the current value only; a new value starts again from 0.
   const [progress, setProgress] = useState<{ value: number; p: number }>({ value, p: still ? 1 : 0 })

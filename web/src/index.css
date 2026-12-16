@@ -2756,3 +2756,62 @@ button.icon-button:hover {
     grid-template-columns: 2fr 1fr;
   }
 }
+
+/* ---- Calmer motion for the presentation (#234 review) ---------------------------------
+   Kept: gentle fades, the loader, small hover lifts. Removed: the shine sweep, the pulsing
+   dot, bouncy needles and badge wiggles. */
+
+.cta:hover::after {
+  animation: none;
+}
+
+.cta:hover .cta-plus {
+  transform: rotate(90deg);
+}
+
+button:not(:disabled):not(.link):hover,
+.button-link:hover,
+.cta:hover,
+.cta:focus-visible {
+  transform: translateY(-1px);
+}
+
+.stat-tile:hover,
+.clickable:hover,
+.gauge-card:hover {
+  transform: translateY(-1px);
+}
+
+tbody tr:hover {
+  transform: none;
+}
+
+tbody tr:hover .avatar {
+  transform: none;
+}
+
+button.icon-button:hover {
+  transform: none !important;
+}
+
+.avail-available {
+  animation: none;
+}
+
+.gauge-needle {
+  transition: transform 0.6s ease-out;
+}
+
+.bar {
+  animation-duration: 0.45s;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+@keyframes wrench-turn {
+  40% {
+    transform: rotate(-12deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
