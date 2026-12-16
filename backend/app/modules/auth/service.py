@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, object_session
 from app import emails
 from app.core.config import get_settings
 from app.core.errors import ApiError
-from app.modules.auth import repository, verification
+from app.modules.auth import deletion, repository, verification
 from app.modules.auth.models import RefreshToken, User
 from app.modules.auth.schemas import (
     CodeSentOut,
@@ -37,7 +37,9 @@ log = logging.getLogger(__name__)
 def issue_token(user: User, family: str | None = None, staff_role: str | None = None) -> TokenOut:
     """Access token plus a new refresh token, stored (hashed) in the user's session."""
     s = get_settings()
-    token = create_token(user.id, user.role, s.secret_key, s.token_ttl_minutes * 60)
+    token = create_token(
+        user.id, user.role, s.secret_key, s.token_ttl_minutes * 60, user.session_version
+    )
     refresh = secrets.token_urlsafe(32)
     db = object_session(user)
     db.add(
@@ -117,6 +119,7 @@ def register(
     unconfirmed and a code goes out by SMS, or by email when there's no phone. Sign-up is
     never refused for lack of a code: if that channel can't send here (no toolkit or SMTP,
     or today's SMS codes are used up) the account is created confirmed (US-01)."""
+    deletion.purge_expired(db)
     verify = verify_with is not None and get_settings().require_verification
     if verify:
         kind = "sms" if body.phone else "email"
@@ -183,6 +186,15 @@ def login(db: Session, body: LoginRequest, now: datetime) -> TokenOut:
                 user.failed_logins, user.locked_until = 0, now + LOCKOUT
             db.commit()
         raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
+    if user.deletion_due_at is not None:
+        if user.deletion_due_at <= datetime.now(UTC):
+            raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
+        if not body.restore_account:
+            raise ApiError(
+                409, "account_pending_deletion", "This account is scheduled for deletion"
+            )
+        if not deletion.restore(db, user):
+            raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
     staff = rbac.staff_role_of(db, user)
     if user.role == "admin" and staff is None:  # access removed by an Owner (#226)
         raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)

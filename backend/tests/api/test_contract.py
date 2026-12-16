@@ -13,6 +13,7 @@ REAL = {
     ("post", "/auth/register"),
     ("post", "/auth/login"),
     ("get", "/auth/me"),
+    ("delete", "/auth/me"),
     ("get", "/vehicle-models"),
     ("get", "/vehicles"),
     ("post", "/vehicles"),

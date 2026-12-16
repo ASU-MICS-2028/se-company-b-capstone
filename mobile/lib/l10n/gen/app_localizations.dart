@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -848,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.'**
+  /// **'Are you sure you want to delete your account? This immediately deletes your account, cars, odometer readings, service history and reminder snoozes. You’ll be signed out on all devices. You can’t undo this or restore your account.\n\nEnter your current password to confirm.'**
   String get accountDeleteDataBody;
 
   /// No description provided for @accountLogOut.
@@ -868,6 +871,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your car records and photos. Location only while searching.'**
   String get accountWhatWeStoreSummary;
+
+  /// No description provided for @accountDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeletionTitle;
+
+  /// No description provided for @accountDeletedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ve deleted your account, cars and records. You’re now logged out.'**
+  String get accountDeletedBody;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountDeleted;
+
+  /// No description provided for @accountDeletionSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get accountDeletionSubmitting;
+
+  /// No description provided for @accountDeletionImmediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my data'**
+  String get accountDeletionImmediate;
+
+  /// No description provided for @accountDeletionWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password'**
+  String get accountDeletionWrongPassword;
 
   /// No description provided for @accountDeleteDataSummary.
   ///

@@ -174,7 +174,7 @@
   "accountWhatWeStore": "What we store",
   "accountWhatWeStoreBody": "We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. Your location is only used while you search for nearby mechanics and is never stored.",
   "accountDeleteData": "Ask us to delete your data",
-  "accountDeleteDataBody": "Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.",
+  "accountDeleteDataBody": "Are you sure you want to delete your account? This immediately deletes your account, cars, odometer readings, service history and reminder snoozes. You’ll be signed out on all devices. You can’t undo this or restore your account.\n\nEnter your current password to confirm.",
   "accountLogOut": "Log out",
   "commonClose": "Close",
   "accountWhatWeStoreSummary": "Your car records and photos. Location only while searching.",
@@ -1389,5 +1389,11 @@
   "forgotSetPassword": "Set new password",
   "@forgotSetPassword": {
     "description": "A9 step 2: button."
-  }
+  },
+  "accountDeletionTitle": "Delete your account?",
+  "accountDeletedBody": "We’ve deleted your account, cars and records. You’re now logged out.",
+  "accountDeleted": "Account deleted",
+  "accountDeletionSubmitting": "Submitting…",
+  "accountDeletionImmediate": "Delete my data",
+  "accountDeletionWrongPassword": "Incorrect password"
 }

@@ -429,7 +429,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteDataBody =>
-      'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.';
+      'Are you sure you want to delete your account? This immediately deletes your account, cars, odometer readings, service history and reminder snoozes. You’ll be signed out on all devices. You can’t undo this or restore your account.\n\nEnter your current password to confirm.';
 
   @override
   String get accountLogOut => 'Log out';
@@ -440,6 +440,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountWhatWeStoreSummary =>
       'Your car records and photos. Location only while searching.';
+
+  @override
+  String get accountDeletionTitle => 'Delete your account?';
+
+  @override
+  String get accountDeletedBody =>
+      'We’ve deleted your account, cars and records. You’re now logged out.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get accountDeletionSubmitting => 'Submitting…';
+
+  @override
+  String get accountDeletionImmediate => 'Delete my data';
+
+  @override
+  String get accountDeletionWrongPassword => 'Incorrect password';
 
   @override
   String get accountDeleteDataSummary =>

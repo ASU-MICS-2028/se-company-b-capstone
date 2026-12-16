@@ -45,10 +45,13 @@ def verify_password(password: str, stored: str) -> bool:
 DUMMY_HASH = hash_password(secrets.token_urlsafe(16))
 
 
-def create_token(user_id: int, role: str, secret: str, ttl_seconds: int) -> str:
-    payload = _b64(
-        json.dumps({"sub": user_id, "role": role, "exp": int(time.time()) + ttl_seconds}).encode()
-    )
+def create_token(
+    user_id: int, role: str, secret: str, ttl_seconds: int, session_version: str | None = None
+) -> str:
+    claims = {"sub": user_id, "role": role, "exp": int(time.time()) + ttl_seconds}
+    if session_version is not None:
+        claims["session_version"] = session_version
+    payload = _b64(json.dumps(claims).encode())
     return f"{payload}.{_sign(payload, secret)}"
 
 

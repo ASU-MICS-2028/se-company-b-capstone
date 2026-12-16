@@ -442,7 +442,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountDeleteDataBody =>
-      'La suppression de vos données efface votre compte, vos voitures, vos entretiens et vos photos. Contactez l\'assistance Nkenten depuis l\'e-mail ou le numéro de téléphone enregistré pour la finaliser.';
+      'Voulez-vous vraiment supprimer votre compte ? Votre compte, vos voitures, vos relevés kilométriques, votre historique d’entretien et vos reports de rappels seront supprimés immédiatement. Vous serez déconnecté de tous vos appareils. Vous ne pourrez ni annuler cette action ni restaurer votre compte.\n\nSaisissez votre mot de passe actuel pour confirmer.';
 
   @override
   String get accountLogOut => 'Se déconnecter';
@@ -453,6 +453,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountWhatWeStoreSummary =>
       'Les dossiers et photos de votre voiture. Position uniquement pendant la recherche.';
+
+  @override
+  String get accountDeletionTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get accountDeletedBody =>
+      'Votre compte, vos voitures et vos dossiers ont été supprimés. Vous êtes maintenant déconnecté.';
+
+  @override
+  String get accountDeleted => 'Compte supprimé';
+
+  @override
+  String get accountDeletionSubmitting => 'Envoi…';
+
+  @override
+  String get accountDeletionImmediate => 'Supprimer mes données';
+
+  @override
+  String get accountDeletionWrongPassword => 'Mot de passe incorrect';
 
   @override
   String get accountDeleteDataSummary =>

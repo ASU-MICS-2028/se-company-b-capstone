@@ -21,7 +21,11 @@ def signed_in_user(creds: BearerToken, db: DbSession) -> User:
     """Any valid token, including an account that hasn't entered its sign-up code yet."""
     payload = decode_token(creds.credentials, get_settings().secret_key) if creds else None
     user = repository.get(db, payload["sub"]) if payload else None
-    if user is None:
+    if (
+        user is None
+        or user.deletion_due_at is not None
+        or payload.get("session_version") != user.session_version
+    ):
         raise ApiError(401, "unauthorized", "Sign in to continue")
     return user
 
