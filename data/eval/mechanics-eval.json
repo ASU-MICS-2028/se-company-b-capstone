@@ -1,0 +1,1699 @@
+{
+  "version": "eval-1",
+  "generated": "tools/eval/make_fixture.py --seed 2026 --per-area 4",
+  "disclaimer": "Fictional mechanics for offline ranking evaluation only. Not real businesses. Never loaded by the app.",
+  "seed_reference_time": "2026-11-23T08:00:00Z",
+  "service_categories": [
+    {
+      "id": "oil_service",
+      "label": "Oil and filter service",
+      "searchable": true
+    },
+    {
+      "id": "brake_service",
+      "label": "Brake inspection and repair",
+      "searchable": true
+    },
+    {
+      "id": "tyre_service",
+      "label": "Tyres, rotation and wheel alignment",
+      "searchable": true
+    },
+    {
+      "id": "battery_electrical",
+      "label": "Battery and electrical",
+      "searchable": true
+    },
+    {
+      "id": "air_conditioning",
+      "label": "Air conditioning",
+      "searchable": true
+    },
+    {
+      "id": "cooling_system",
+      "label": "Cooling system (radiator, coolant)",
+      "searchable": true
+    },
+    {
+      "id": "suspension_steering",
+      "label": "Suspension and steering",
+      "searchable": true
+    },
+    {
+      "id": "transmission",
+      "label": "Gearbox and transmission",
+      "searchable": true
+    },
+    {
+      "id": "diagnostics",
+      "label": "General diagnostics",
+      "searchable": true
+    },
+    {
+      "id": "ev_high_voltage",
+      "label": "Hybrid/EV high-voltage system",
+      "searchable": false,
+      "note": "Excluded from search in the prototype (proposal section 3)."
+    }
+  ],
+  "neighbourhoods": [
+    {
+      "name": "Osu",
+      "lat": 5.556,
+      "lng": -0.182
+    },
+    {
+      "name": "Labone",
+      "lat": 5.565,
+      "lng": -0.17
+    },
+    {
+      "name": "Airport Residential",
+      "lat": 5.605,
+      "lng": -0.177
+    },
+    {
+      "name": "East Legon",
+      "lat": 5.636,
+      "lng": -0.161
+    },
+    {
+      "name": "Madina",
+      "lat": 5.668,
+      "lng": -0.165
+    },
+    {
+      "name": "Adenta",
+      "lat": 5.707,
+      "lng": -0.163
+    },
+    {
+      "name": "Spintex",
+      "lat": 5.637,
+      "lng": -0.11
+    },
+    {
+      "name": "Achimota",
+      "lat": 5.614,
+      "lng": -0.233
+    },
+    {
+      "name": "Kaneshie",
+      "lat": 5.567,
+      "lng": -0.235
+    },
+    {
+      "name": "Dansoman",
+      "lat": 5.541,
+      "lng": -0.265
+    },
+    {
+      "name": "Tema Community 1",
+      "lat": 5.669,
+      "lng": -0.017
+    },
+    {
+      "name": "Kasoa",
+      "lat": 5.534,
+      "lng": -0.417
+    }
+  ],
+  "mechanics": [
+    {
+      "id": "E01",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E01",
+      "neighbourhood": "Osu",
+      "lat": 5.5482,
+      "lng": -0.1821,
+      "service_radius_km": 8,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "unavailable",
+      "availability_updated_at": "2026-11-21T20:28:59Z",
+      "published": true
+    },
+    {
+      "id": "E02",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E02",
+      "neighbourhood": "Osu",
+      "lat": 5.559,
+      "lng": -0.1889,
+      "service_radius_km": 10,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "self_reported"
+        },
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T15:57:57Z",
+      "published": true
+    },
+    {
+      "id": "E03",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E03",
+      "neighbourhood": "Osu",
+      "lat": 5.55,
+      "lng": -0.2022,
+      "service_radius_km": 15,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T12:29:50Z",
+      "published": true
+    },
+    {
+      "id": "E04",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E04",
+      "neighbourhood": "Osu",
+      "lat": 5.5548,
+      "lng": -0.1604,
+      "service_radius_km": 8,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-23T04:15:58Z",
+      "published": true
+    },
+    {
+      "id": "E05",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E05",
+      "neighbourhood": "Labone",
+      "lat": 5.5479,
+      "lng": -0.1652,
+      "service_radius_km": 15,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T17:11:19Z",
+      "published": true
+    },
+    {
+      "id": "E06",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E06",
+      "neighbourhood": "Labone",
+      "lat": 5.5666,
+      "lng": -0.1853,
+      "service_radius_km": 8,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "cooling_system",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T08:35:21Z",
+      "published": true
+    },
+    {
+      "id": "E07",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E07",
+      "neighbourhood": "Labone",
+      "lat": 5.5798,
+      "lng": -0.1804,
+      "service_radius_km": 8,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": null,
+      "availability_updated_at": null,
+      "published": true
+    },
+    {
+      "id": "E08",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E08",
+      "neighbourhood": "Labone",
+      "lat": 5.5837,
+      "lng": -0.1753,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "cooling_system",
+          "verification": "self_reported"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T01:30:12Z",
+      "published": true
+    },
+    {
+      "id": "E09",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E09",
+      "neighbourhood": "Airport Residential",
+      "lat": 5.5926,
+      "lng": -0.1668,
+      "service_radius_km": 8,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T20:06:01Z",
+      "published": true
+    },
+    {
+      "id": "E10",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E10",
+      "neighbourhood": "Airport Residential",
+      "lat": 5.5895,
+      "lng": -0.1737,
+      "service_radius_km": 8,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-23T07:34:58Z",
+      "published": true
+    },
+    {
+      "id": "E11",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E11",
+      "neighbourhood": "Airport Residential",
+      "lat": 5.6214,
+      "lng": -0.1846,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "cooling_system",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T16:24:20Z",
+      "published": true
+    },
+    {
+      "id": "E12",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E12",
+      "neighbourhood": "Airport Residential",
+      "lat": 5.6094,
+      "lng": -0.1683,
+      "service_radius_km": 20,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "cooling_system",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T10:11:05Z",
+      "published": true
+    },
+    {
+      "id": "E13",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E13",
+      "neighbourhood": "East Legon",
+      "lat": 5.6476,
+      "lng": -0.1772,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-23T06:13:54Z",
+      "published": true
+    },
+    {
+      "id": "E14",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E14",
+      "neighbourhood": "East Legon",
+      "lat": 5.6296,
+      "lng": -0.1583,
+      "service_radius_km": 15,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "cooling_system",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T18:35:25Z",
+      "published": true
+    },
+    {
+      "id": "E15",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E15",
+      "neighbourhood": "East Legon",
+      "lat": 5.6567,
+      "lng": -0.1532,
+      "service_radius_km": 8,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "cooling_system",
+          "verification": "assessed"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": null,
+      "availability_updated_at": null,
+      "published": true
+    },
+    {
+      "id": "E16",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E16",
+      "neighbourhood": "East Legon",
+      "lat": 5.648,
+      "lng": -0.1753,
+      "service_radius_km": 10,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T15:27:32Z",
+      "published": true
+    },
+    {
+      "id": "E17",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E17",
+      "neighbourhood": "Madina",
+      "lat": 5.665,
+      "lng": -0.1816,
+      "service_radius_km": 10,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-20T18:43:23Z",
+      "published": true
+    },
+    {
+      "id": "E18",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E18",
+      "neighbourhood": "Madina",
+      "lat": 5.676,
+      "lng": -0.1468,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-20T14:25:33Z",
+      "published": true
+    },
+    {
+      "id": "E19",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E19",
+      "neighbourhood": "Madina",
+      "lat": 5.655,
+      "lng": -0.1667,
+      "service_radius_km": 10,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T10:18:32Z",
+      "published": true
+    },
+    {
+      "id": "E20",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E20",
+      "neighbourhood": "Madina",
+      "lat": 5.6653,
+      "lng": -0.1483,
+      "service_radius_km": 8,
+      "assessment_status": "self_reported",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "self_reported"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-22T23:09:02Z",
+      "published": true
+    },
+    {
+      "id": "E21",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E21",
+      "neighbourhood": "Adenta",
+      "lat": 5.7155,
+      "lng": -0.1833,
+      "service_radius_km": 20,
+      "assessment_status": "pending",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "self_reported"
+        },
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-23T07:10:20Z",
+      "published": true
+    },
+    {
+      "id": "E22",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E22",
+      "neighbourhood": "Adenta",
+      "lat": 5.7131,
+      "lng": -0.1716,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-21T17:56:24Z",
+      "published": true
+    },
+    {
+      "id": "E23",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E23",
+      "neighbourhood": "Adenta",
+      "lat": 5.7202,
+      "lng": -0.1653,
+      "service_radius_km": 8,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-20T13:38:54Z",
+      "published": true
+    },
+    {
+      "id": "E24",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E24",
+      "neighbourhood": "Adenta",
+      "lat": 5.726,
+      "lng": -0.1549,
+      "service_radius_km": 20,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-23T04:06:53Z",
+      "published": true
+    },
+    {
+      "id": "E25",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E25",
+      "neighbourhood": "Spintex",
+      "lat": 5.6447,
+      "lng": -0.1243,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T12:58:14Z",
+      "published": true
+    },
+    {
+      "id": "E26",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E26",
+      "neighbourhood": "Spintex",
+      "lat": 5.6403,
+      "lng": -0.1189,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T01:01:21Z",
+      "published": true
+    },
+    {
+      "id": "E27",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E27",
+      "neighbourhood": "Spintex",
+      "lat": 5.6477,
+      "lng": -0.1119,
+      "service_radius_km": 20,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-20T15:19:36Z",
+      "published": true
+    },
+    {
+      "id": "E28",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E28",
+      "neighbourhood": "Spintex",
+      "lat": 5.6226,
+      "lng": -0.1026,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-22T11:59:32Z",
+      "published": true
+    },
+    {
+      "id": "E29",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E29",
+      "neighbourhood": "Achimota",
+      "lat": 5.6141,
+      "lng": -0.2354,
+      "service_radius_km": 10,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-21T22:05:39Z",
+      "published": true
+    },
+    {
+      "id": "E30",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E30",
+      "neighbourhood": "Achimota",
+      "lat": 5.6303,
+      "lng": -0.2234,
+      "service_radius_km": 15,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": null,
+      "availability_updated_at": null,
+      "published": true
+    },
+    {
+      "id": "E31",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E31",
+      "neighbourhood": "Achimota",
+      "lat": 5.6224,
+      "lng": -0.2406,
+      "service_radius_km": 15,
+      "assessment_status": "pending",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "cooling_system",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-21T18:51:55Z",
+      "published": true
+    },
+    {
+      "id": "E32",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E32",
+      "neighbourhood": "Achimota",
+      "lat": 5.6032,
+      "lng": -0.2391,
+      "service_radius_km": 10,
+      "assessment_status": "pending",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "cooling_system",
+          "verification": "self_reported"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T04:15:09Z",
+      "published": true
+    },
+    {
+      "id": "E33",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E33",
+      "neighbourhood": "Kaneshie",
+      "lat": 5.5861,
+      "lng": -0.2394,
+      "service_radius_km": 15,
+      "assessment_status": "suspended",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "self_reported"
+        },
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T16:31:17Z",
+      "published": false
+    },
+    {
+      "id": "E34",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E34",
+      "neighbourhood": "Kaneshie",
+      "lat": 5.5634,
+      "lng": -0.2425,
+      "service_radius_km": 8,
+      "assessment_status": "self_reported",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "cooling_system",
+          "verification": "self_reported"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-21T04:29:55Z",
+      "published": true
+    },
+    {
+      "id": "E35",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E35",
+      "neighbourhood": "Kaneshie",
+      "lat": 5.5634,
+      "lng": -0.2236,
+      "service_radius_km": 20,
+      "assessment_status": "pending",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T12:28:31Z",
+      "published": true
+    },
+    {
+      "id": "E36",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E36",
+      "neighbourhood": "Kaneshie",
+      "lat": 5.5519,
+      "lng": -0.2395,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T15:27:06Z",
+      "published": true
+    },
+    {
+      "id": "E37",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E37",
+      "neighbourhood": "Dansoman",
+      "lat": 5.5511,
+      "lng": -0.2482,
+      "service_radius_km": 12,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T10:19:58Z",
+      "published": true
+    },
+    {
+      "id": "E38",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E38",
+      "neighbourhood": "Dansoman",
+      "lat": 5.5595,
+      "lng": -0.2687,
+      "service_radius_km": 20,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-23T06:51:51Z",
+      "published": true
+    },
+    {
+      "id": "E39",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E39",
+      "neighbourhood": "Dansoman",
+      "lat": 5.5278,
+      "lng": -0.2828,
+      "service_radius_km": 8,
+      "assessment_status": "self_reported",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "self_reported"
+        },
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-23T02:40:46Z",
+      "published": true
+    },
+    {
+      "id": "E40",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E40",
+      "neighbourhood": "Dansoman",
+      "lat": 5.5224,
+      "lng": -0.2724,
+      "service_radius_km": 20,
+      "assessment_status": "suspended",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "cooling_system",
+          "verification": "self_reported"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-21T15:23:41Z",
+      "published": false
+    },
+    {
+      "id": "E41",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E41",
+      "neighbourhood": "Tema Community 1",
+      "lat": 5.6775,
+      "lng": -0.0372,
+      "service_radius_km": 10,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-22T17:23:04Z",
+      "published": true
+    },
+    {
+      "id": "E42",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E42",
+      "neighbourhood": "Tema Community 1",
+      "lat": 5.6662,
+      "lng": -0.0147,
+      "service_radius_km": 10,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "cooling_system",
+          "verification": "self_reported"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T09:51:36Z",
+      "published": true
+    },
+    {
+      "id": "E43",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E43",
+      "neighbourhood": "Tema Community 1",
+      "lat": 5.6783,
+      "lng": -0.0302,
+      "service_radius_km": 20,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-23T07:54:06Z",
+      "published": true
+    },
+    {
+      "id": "E44",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E44",
+      "neighbourhood": "Tema Community 1",
+      "lat": 5.6787,
+      "lng": -0.0051,
+      "service_radius_km": 15,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "assessed"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "cooling_system",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "suspension_steering",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-22T11:34:07Z",
+      "published": true
+    },
+    {
+      "id": "E45",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E45",
+      "neighbourhood": "Kasoa",
+      "lat": 5.5348,
+      "lng": -0.3947,
+      "service_radius_km": 15,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "air_conditioning",
+          "verification": "self_reported"
+        },
+        {
+          "category": "brake_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-22T17:56:48Z",
+      "published": true
+    },
+    {
+      "id": "E46",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E46",
+      "neighbourhood": "Kasoa",
+      "lat": 5.5135,
+      "lng": -0.419,
+      "service_radius_km": 15,
+      "assessment_status": "self_reported",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "busy",
+      "availability_updated_at": "2026-11-23T06:19:30Z",
+      "published": true
+    },
+    {
+      "id": "E47",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E47",
+      "neighbourhood": "Kasoa",
+      "lat": 5.5535,
+      "lng": -0.4076,
+      "service_radius_km": 10,
+      "assessment_status": "assessed",
+      "assessed_on": "2026-11-15",
+      "services": [
+        {
+          "category": "battery_electrical",
+          "verification": "assessed"
+        },
+        {
+          "category": "diagnostics",
+          "verification": "assessed"
+        },
+        {
+          "category": "oil_service",
+          "verification": "assessed"
+        },
+        {
+          "category": "transmission",
+          "verification": "assessed"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "assessed"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-23T04:39:52Z",
+      "published": true
+    },
+    {
+      "id": "E48",
+      "is_demo": true,
+      "name": "EVAL - Mechanic E48",
+      "neighbourhood": "Kasoa",
+      "lat": 5.5369,
+      "lng": -0.4083,
+      "service_radius_km": 10,
+      "assessment_status": "pending",
+      "assessed_on": null,
+      "services": [
+        {
+          "category": "brake_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "oil_service",
+          "verification": "self_reported"
+        },
+        {
+          "category": "transmission",
+          "verification": "self_reported"
+        },
+        {
+          "category": "tyre_service",
+          "verification": "self_reported"
+        }
+      ],
+      "availability_status": "available",
+      "availability_updated_at": "2026-11-20T10:52:00Z",
+      "published": true
+    }
+  ]
+}
