@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of your car so you can tell your cars apart. Only you can see it.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of your car so you can tell your cars apart. Only you can see it.</string>
 </dict>
 </plist>

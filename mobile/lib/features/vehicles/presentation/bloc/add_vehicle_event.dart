@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/vehicle_enums.dart';
@@ -112,5 +114,11 @@ class AddVehicleStepBacked extends AddVehicleEvent {
 }
 
 class AddVehicleSubmitted extends AddVehicleEvent {
-  const AddVehicleSubmitted();
+  const AddVehicleSubmitted({this.photo});
+
+  /// Optional photo (C5). Uploaded once the car is saved.
+  final Uint8List? photo;
+
+  @override
+  List<Object?> get props => [photo];
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/vehicle_inputs.dart';
@@ -22,6 +24,10 @@ abstract class VehiclesRemoteDataSource {
   Future<void> deleteVehicle(int id);
 
   Future<List<VehicleReminderItemDto>> listVehicleReminders(int vehicleId);
+
+  Future<VehicleDto> uploadPhoto(int id, Uint8List bytes);
+
+  Future<Uint8List> getPhoto(int id);
 }
 
 class VehiclesRemoteDataSourceImpl implements VehiclesRemoteDataSource {
@@ -98,6 +104,26 @@ class VehiclesRemoteDataSourceImpl implements VehiclesRemoteDataSource {
       authenticated: true,
     );
     return VehicleDto.fromJson(json);
+  }
+
+  @override
+  Future<VehicleDto> uploadPhoto(int id, Uint8List bytes) async {
+    // The server checks the image by its bytes; the type here is a hint.
+    final json = await _apiClient.putBytes(
+      '/api/v1/vehicles/$id/photo',
+      body: bytes,
+      contentType: 'image/jpeg',
+      authenticated: true,
+    );
+    return VehicleDto.fromJson(json);
+  }
+
+  @override
+  Future<Uint8List> getPhoto(int id) {
+    return _apiClient.getBytes(
+      '/api/v1/vehicles/$id/photo',
+      authenticated: true,
+    );
   }
 
   @override
