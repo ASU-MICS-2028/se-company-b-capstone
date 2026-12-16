@@ -7,6 +7,8 @@ import 'package:autocare_mobile/core/storage/token_storage.dart';
 import 'package:autocare_mobile/features/auth/data/models/auth_session_model.dart';
 import 'package:autocare_mobile/features/auth/data/models/user_model.dart';
 import 'package:autocare_mobile/features/auth/data/verification_api.dart';
+import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -17,6 +19,8 @@ import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_r
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
 
 class _Vehicles extends Mock implements VehiclesRepository {}
+
+class _Auth extends Mock implements AuthRepository {}
 
 class _MemoryTokens implements TokenStorage {
   String? token;
@@ -109,6 +113,8 @@ void main() {
       sessionCubit: session,
       initialLocation: at ?? AppRoutes.garage,
       verificationApiFactory: () => api,
+      authBlocFactory: () =>
+          AuthBloc(authRepository: _Auth(), sessionCubit: session),
       garageCubitFactory: () => GarageCubit(vehicles),
     );
     addTearDown(router.dispose);
@@ -164,6 +170,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(r.location, AppRoutes.verify);
     await tester.pump(const Duration(seconds: 61));
+  });
+
+  testWidgets('the log-in link opens reset password; back returns', (
+    tester,
+  ) async {
+    await session.signedOut();
+    final r = await start(tester, at: AppRoutes.login);
+    final link = find.byKey(const Key('login_forgot_password_link'));
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(r.location, AppRoutes.forgotPassword);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(r.location, AppRoutes.login);
   });
 
   testWidgets('forgot password: code and new password sign this phone in', (

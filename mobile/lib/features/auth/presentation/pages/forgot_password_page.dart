@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/app_router.dart';
 import '../../../../core/session/session_cubit.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../../l10n/l10n.dart';
@@ -14,9 +12,17 @@ import '../widgets/resend_timer.dart';
 /// A9 · Reset password: phone or email, then the code and a new password. Success signs
 /// this phone in and every other device out.
 class ForgotPasswordPage extends StatefulWidget {
-  const ForgotPasswordPage({super.key, required this.api});
+  const ForgotPasswordPage({
+    super.key,
+    required this.api,
+    required this.onBack,
+  });
 
   final VerificationApi api;
+
+  /// Back from the first step. Each app returns to its own log-in; success
+  /// needs no callback, since signing in makes the router move on.
+  final VoidCallback onBack;
 
   @override
   State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
@@ -123,7 +129,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 AuthTopBar(
                   onBack: () => _codeStep
                       ? setState(() => _codeStep = false)
-                      : context.go(AppRoutes.login),
+                      : widget.onBack(),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 Text(l10n.forgotTitle, style: AppTypography.h1(c.ink)),

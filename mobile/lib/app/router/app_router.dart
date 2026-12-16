@@ -197,7 +197,9 @@ class AppRouter {
           path: AppRoutes.login,
           builder: (context, state) => BlocProvider<AuthBloc>(
             create: (_) => createAuthBloc(),
-            child: const LoginPage(),
+            child: LoginPage(
+              onForgotPassword: () => context.go(AppRoutes.forgotPassword),
+            ),
           ),
         ),
         GoRoute(
@@ -213,8 +215,10 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.forgotPassword,
-          builder: (context, state) =>
-              ForgotPasswordPage(api: verificationApi()),
+          builder: (context, state) => ForgotPasswordPage(
+            api: verificationApi(),
+            onBack: () => context.go(AppRoutes.login),
+          ),
         ),
         GoRoute(
           path: AppRoutes.accountCreated,

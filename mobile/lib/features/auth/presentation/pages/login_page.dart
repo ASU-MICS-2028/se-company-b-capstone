@@ -14,7 +14,12 @@ import '../../../../l10n/failure_messages.dart';
 
 /// A1 · Log in & A2 · Wrong details (Figma `48:342`).
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, this.forMechanics = false, this.onOpenInvite});
+  const LoginPage({
+    super.key,
+    this.forMechanics = false,
+    this.onOpenInvite,
+    this.onForgotPassword,
+  });
 
   /// The mechanic app's log-in: its first screen, so no back button, and no
   /// sign-up or "Mechanic?" note, since Nkenten creates mechanic accounts.
@@ -23,6 +28,9 @@ class LoginPage extends StatefulWidget {
   /// Opens M0 (set up with the code Nkenten texted). Only the mechanic app
   /// passes it, so only its log-in shows the link.
   final VoidCallback? onOpenInvite;
+
+  /// Opens A9 (reset password). Each app routes it; hidden when null.
+  final VoidCallback? onForgotPassword;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -166,18 +174,21 @@ class _LoginPageState extends State<LoginPage> {
                       shakeTrigger: _shakeTrigger,
                       onPressed: _submit,
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    Center(
-                      child: TextButton(
-                        onPressed: isSubmitting
-                            ? null
-                            : () => context.go(AppRoutes.forgotPassword),
-                        child: Text(
-                          context.l10n.loginForgotPassword,
-                          style: AppTypography.label(c.accent),
+                    if (widget.onForgotPassword != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Center(
+                        child: TextButton(
+                          key: const Key('login_forgot_password_link'),
+                          onPressed: isSubmitting
+                              ? null
+                              : widget.onForgotPassword,
+                          child: Text(
+                            context.l10n.loginForgotPassword,
+                            style: AppTypography.label(c.accent),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                     if (!widget.forMechanics) ...[
                       const SizedBox(height: AppSpacing.lg),
                       Center(
