@@ -172,7 +172,7 @@
   "accountComfortHeading": "COMFORT",
   "accountDataHeading": "YOUR DATA",
   "accountWhatWeStore": "What we store",
-  "accountWhatWeStoreBody": "We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.",
+  "accountWhatWeStoreBody": "We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. Your location is only used while you search for nearby mechanics and is never stored.",
   "accountDeleteData": "Ask us to delete your data",
   "accountDeleteDataBody": "We'll remove your account, cars, photos and service history. This can't be undone.\n\nEnter your current password to confirm.",
   "accountLogOut": "Log out",
@@ -1167,5 +1167,114 @@
   "@garageRequestsMore": {"description": "Garage request card: other requests still waiting for an answer.", "placeholders": {"count": {"type": "int"}}},
   "garageRequestSection": "YOUR SERVICE REQUEST",
   "@garageRequestSection": {"description": "Garage: label over the open service request card."},
-  "garageRequestSectionBody": "A request you sent to a garage, and their answer. Tap it to see all your requests."
+  "garageRequestSectionBody": "A request you sent to a garage, and their answer. Tap it to see all your requests.",
+  "authCodeLabel": "Code",
+  "@authCodeLabel": {
+    "description": "A8/A9: label of the 6-digit code field."
+  },
+  "authCodeEnterSix": "Enter the 6-digit code.",
+  "@authCodeEnterSix": {
+    "description": "A8/A9: the code field is not 6 digits."
+  },
+  "authCodeWrong": "That code isn't right.",
+  "@authCodeWrong": {
+    "description": "A8/A9: wrong code, tries left unknown."
+  },
+  "authCodeWrongTriesLeft": "{count, plural, =1{That code isn't right. 1 try left.} other{That code isn't right. {count} tries left.}}",
+  "@authCodeWrongTriesLeft": {
+    "description": "A8/A9: wrong code, with the tries left.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authCodeExpired": "This code has expired. Tap \"Send a new code\".",
+  "@authCodeExpired": {
+    "description": "A8/A9: the code is older than 10 minutes."
+  },
+  "authResendCode": "Send a new code",
+  "@authResendCode": {
+    "description": "A8/A9: resend button once the wait is over."
+  },
+  "authResendCodeIn": "Send a new code in {seconds}s",
+  "@authResendCodeIn": {
+    "description": "A8/A9: resend button while the 60 s wait counts down.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyTitle": "Confirm it’s you",
+  "@verifyTitle": {
+    "description": "A8 Confirm it's you: title."
+  },
+  "verifySentTo": "We sent a 6-digit code to {where}. It expires in 10 minutes.",
+  "@verifySentTo": {
+    "description": "A8: where the code went, a masked phone or email, or verifySentToFallback.",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "verifySentToFallback": "the phone number or email you signed up with",
+  "@verifySentToFallback": {
+    "description": "A8: used in verifySentTo when the contact can't be loaded."
+  },
+  "verifyNewCodeSent": "New code sent to {where}.",
+  "@verifyNewCodeSent": {
+    "description": "A8: after a resend.",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyConfirm": "Confirm",
+  "@verifyConfirm": {
+    "description": "A8: submit button."
+  },
+  "verifyOtherAccount": "Use a different account",
+  "@verifyOtherAccount": {
+    "description": "A8: signs out to use another account."
+  },
+  "forgotTitle": "Reset your password",
+  "@forgotTitle": {
+    "description": "A9 Reset password: title."
+  },
+  "forgotIntro": "Enter the email or phone number you signed up with. We’ll send you a code.",
+  "@forgotIntro": {
+    "description": "A9 step 1: intro."
+  },
+  "forgotSent": "If an account uses {login}, we sent it a 6-digit code. It expires in 10 minutes.",
+  "@forgotSent": {
+    "description": "A9 step 2: intro; {login} is what the user typed.",
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotEnterLogin": "Enter your email or phone number.",
+  "@forgotEnterLogin": {
+    "description": "A9 step 1: the field is empty."
+  },
+  "forgotPasswordTooShort": "Use at least 8 characters for the new password.",
+  "@forgotPasswordTooShort": {
+    "description": "A9 step 2: password too short."
+  },
+  "forgotSendCode": "Send code",
+  "@forgotSendCode": {
+    "description": "A9 step 1: button."
+  },
+  "forgotNewPassword": "New password",
+  "@forgotNewPassword": {
+    "description": "A9 step 2: password field label."
+  },
+  "forgotSetPassword": "Set new password",
+  "@forgotSetPassword": {
+    "description": "A9 step 2: button."
+  }
 }
