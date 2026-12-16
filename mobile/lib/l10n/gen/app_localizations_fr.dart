@@ -1630,7 +1630,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mechRequestBody(String name) {
-    return '$name reçoit votre demande et l\'accepte ou la refuse. Vous pouvez la suivre dans Mécaniciens.';
+    return '$name reçoit votre demande et l\'accepte ou la refuse. Vous pouvez la suivre dans Mes demandes.';
   }
 
   @override
@@ -1641,7 +1641,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mechRequestSentBody(String name) {
-    return '$name va accepter ou refuser. Vous verrez la réponse dans Mécaniciens.';
+    return '$name va accepter ou refuser. Vous verrez la réponse dans Mes demandes.';
   }
 
   @override
@@ -1649,7 +1649,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mechRequestPending =>
-      'Vous avez déjà envoyé une demande à ce garage. Vous verrez sa réponse dans Mécaniciens.';
+      'Vous avez déjà envoyé une demande à ce garage. Vous verrez sa réponse dans Mes demandes.';
 
   @override
   String get mechRequestPaused =>
@@ -1931,4 +1931,78 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get wrongAppDriverBody =>
       'Vous êtes connecté en tant que conducteur. Vos voitures et vos rappels sont dans l\'application AutoCare.';
+
+  @override
+  String get myRequestsTitle => 'Mes demandes';
+
+  @override
+  String get myRequestsView => 'Voir mes demandes';
+
+  @override
+  String get myRequestsAccountSubtitle => 'Voir quels garages ont répondu';
+
+  @override
+  String get myRequestsEmptyTitle => 'Aucune demande pour l\'instant';
+
+  @override
+  String get myRequestsEmptyBody =>
+      'Trouvez un mécanicien et touchez Demander le service. Sa réponse s\'affiche ici.';
+
+  @override
+  String get myRequestsFind => 'Trouver un mécanicien';
+
+  @override
+  String myRequestsSent(String service, String date) {
+    return '$service · envoyée le $date';
+  }
+
+  @override
+  String myRequestsPendingBody(String name) {
+    return 'En attente de la réponse de $name.';
+  }
+
+  @override
+  String myRequestsAcceptedBody(String name) {
+    return '$name a accepté et va vous appeler.';
+  }
+
+  @override
+  String get myRequestsDeclinedBody =>
+      'Ce garage ne peut pas la prendre. Essayez un autre mécanicien.';
+
+  @override
+  String get myRequestsCancel => 'Annuler la demande';
+
+  @override
+  String get myRequestsCancelTitle => 'Annuler cette demande ?';
+
+  @override
+  String myRequestsCancelBody(String name) {
+    return '$name ne la verra plus. Vous pourrez redemander plus tard.';
+  }
+
+  @override
+  String get myRequestsKeep => 'La garder';
+
+  @override
+  String get myRequestsCancelled => 'Demande annulée';
+
+  @override
+  String get requestStatusPending => 'En attente de réponse';
+
+  @override
+  String get requestStatusAccepted => 'Acceptée';
+
+  @override
+  String get requestStatusDeclined => 'Refusée';
+
+  @override
+  String get requestStatusCancelled => 'Annulée';
+
+  @override
+  String get errorRequestClosed => 'Cette demande a déjà une réponse.';
+
+  @override
+  String get mrCancelledNotice =>
+      'Le conducteur a annulé cette demande. La liste est maintenant à jour.';
 }

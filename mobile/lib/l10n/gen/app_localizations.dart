@@ -2753,7 +2753,7 @@ abstract class AppLocalizations {
   /// No description provided for @mechRequestBody.
   ///
   /// In en, this message translates to:
-  /// **'{name} gets your request and accepts or declines it. You can follow it in Mechanics.'**
+  /// **'{name} gets your request and accepts or declines it. You can follow it in My requests.'**
   String mechRequestBody(String name);
 
   /// No description provided for @mechSendRequest.
@@ -2771,7 +2771,7 @@ abstract class AppLocalizations {
   /// No description provided for @mechRequestSentBody.
   ///
   /// In en, this message translates to:
-  /// **'{name} will accept or decline. You will see the answer in Mechanics.'**
+  /// **'{name} will accept or decline. You will see the answer in My requests.'**
   String mechRequestSentBody(String name);
 
   /// No description provided for @mechBackToMechanics.
@@ -2783,7 +2783,7 @@ abstract class AppLocalizations {
   /// No description provided for @mechRequestPending.
   ///
   /// In en, this message translates to:
-  /// **'You already sent this garage a request. You will see its answer in Mechanics.'**
+  /// **'You already sent this garage a request. You will see its answer in My requests.'**
   String get mechRequestPending;
 
   /// No description provided for @mechRequestPaused.
@@ -3223,6 +3223,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.'**
   String get wrongAppDriverBody;
+
+  /// Screen listing the driver's service requests and their answers.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get myRequestsTitle;
+
+  /// No description provided for @myRequestsView.
+  ///
+  /// In en, this message translates to:
+  /// **'View my requests'**
+  String get myRequestsView;
+
+  /// Account row that opens My requests.
+  ///
+  /// In en, this message translates to:
+  /// **'See which garages have answered'**
+  String get myRequestsAccountSubtitle;
+
+  /// No description provided for @myRequestsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get myRequestsEmptyTitle;
+
+  /// No description provided for @myRequestsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic and tap Request service. Their answer shows here.'**
+  String get myRequestsEmptyBody;
+
+  /// No description provided for @myRequestsFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic'**
+  String get myRequestsFind;
+
+  /// No description provided for @myRequestsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} · sent {date}'**
+  String myRequestsSent(String service, String date);
+
+  /// No description provided for @myRequestsPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to accept or decline.'**
+  String myRequestsPendingBody(String name);
+
+  /// No description provided for @myRequestsAcceptedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted and will call you.'**
+  String myRequestsAcceptedBody(String name);
+
+  /// No description provided for @myRequestsDeclinedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This garage can\'t take it. Try another mechanic.'**
+  String get myRequestsDeclinedBody;
+
+  /// No description provided for @myRequestsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get myRequestsCancel;
+
+  /// No description provided for @myRequestsCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get myRequestsCancelTitle;
+
+  /// No description provided for @myRequestsCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t see it any more. You can ask again later.'**
+  String myRequestsCancelBody(String name);
+
+  /// Cancel dialog: don't cancel the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get myRequestsKeep;
+
+  /// Snackbar after cancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get myRequestsCancelled;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for reply'**
+  String get requestStatusPending;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get requestStatusAccepted;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get requestStatusDeclined;
+
+  /// Request status tag: the driver cancelled it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get requestStatusCancelled;
+
+  /// 409 request_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request already has an answer.'**
+  String get errorRequestClosed;
+
+  /// Snackbar: 409 request_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The driver cancelled this request. The list is now up to date.'**
+  String get mrCancelledNotice;
 }
 
 class _AppLocalizationsDelegate

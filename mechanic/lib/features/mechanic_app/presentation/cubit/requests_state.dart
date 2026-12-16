@@ -13,6 +13,9 @@ enum RequestsNoticeKind {
   /// 409 `request_closed`: handled elsewhere (another device, or Nkenten).
   closed,
 
+  /// 409 `request_cancelled`: the driver withdrew it.
+  cancelled,
+
   /// 409 `listing_paused`: the listing was suspended (M3).
   paused,
   error,

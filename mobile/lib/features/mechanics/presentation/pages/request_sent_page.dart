@@ -5,14 +5,15 @@ import '../../../../l10n/l10n.dart';
 import '../../domain/mechanic_display.dart';
 import '../widgets/contact_sheet.dart';
 
-/// F12 · Request sent (#216). The list where the driver sees the answer
-/// isn't designed yet, so "Back to Mechanics" goes to the search (F1).
+/// F12 · Request sent (#216). "View my requests" opens the list where the
+/// answer shows; "Back to Mechanics" goes to the search (F1).
 class RequestSentPage extends StatelessWidget {
   const RequestSentPage({
     super.key,
     required this.name,
     required this.isDemo,
     required this.onBackToMechanics,
+    this.onViewRequests,
     this.onBack,
   });
 
@@ -21,6 +22,7 @@ class RequestSentPage extends StatelessWidget {
   /// D-007: "Call the garage" shows the demo sheet, never a number.
   final bool isDemo;
   final VoidCallback onBackToMechanics;
+  final VoidCallback? onViewRequests;
   final VoidCallback? onBack;
 
   @override
@@ -30,7 +32,13 @@ class RequestSentPage extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          // 112: clear of the floating tab bar, like the other tab screens.
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+            112,
+          ),
           children: [
             Row(
               children: [
@@ -78,8 +86,18 @@ class RequestSentPage extends StatelessWidget {
                     style: AppTypography.small(c.muted),
                   ),
                   const SizedBox(height: AppSpacing.xl),
+                  if (onViewRequests != null) ...[
+                    AppButton(
+                      label: l10n.myRequestsView,
+                      onPressed: onViewRequests,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   AppButton(
                     label: l10n.mechBackToMechanics,
+                    variant: onViewRequests == null
+                        ? AppButtonVariant.primary
+                        : AppButtonVariant.secondary,
                     onPressed: onBackToMechanics,
                   ),
                   const SizedBox(height: AppSpacing.sm),

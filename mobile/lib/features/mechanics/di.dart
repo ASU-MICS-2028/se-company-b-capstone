@@ -14,6 +14,7 @@ import 'domain/usecases/request_service.dart';
 import 'domain/usecases/search_mechanics.dart';
 import 'presentation/cubit/find_mechanic_cubit.dart';
 import 'presentation/cubit/mechanic_profile_cubit.dart';
+import 'presentation/cubit/my_requests_cubit.dart';
 import 'presentation/cubit/request_service_cubit.dart';
 import 'presentation/cubit/search_results_cubit.dart';
 
@@ -65,5 +66,8 @@ void registerMechanicsFeature(GetIt sl) {
   );
   sl.registerFactory<RequestServiceCubit>(
     () => RequestServiceCubit(requestService: sl<RequestService>()),
+  );
+  sl.registerFactory<MyRequestsCubit>(
+    () => MyRequestsCubit(sl<MechanicsRepository>()),
   );
 }

@@ -107,11 +107,17 @@ class RequestsCubit extends Cubit<RequestsState> {
     switch (result) {
       case Success(:final value):
         emit(onDone(value));
-      case Err(:final failure) when failure.code == 'request_closed':
+      case Err(:final failure)
+          when failure.code == 'request_closed' ||
+              failure.code == 'request_cancelled':
         emit(
           state.copyWith(
             clearBusy: true,
-            notice: _notice(RequestsNoticeKind.closed),
+            notice: _notice(
+              failure.code == 'request_cancelled'
+                  ? RequestsNoticeKind.cancelled
+                  : RequestsNoticeKind.closed,
+            ),
           ),
         );
         await refresh();

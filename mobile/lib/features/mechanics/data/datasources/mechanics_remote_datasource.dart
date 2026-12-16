@@ -1,5 +1,6 @@
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/mechanic_profile.dart';
+import '../../domain/entities/my_request.dart';
 import '../../domain/entities/search_query.dart';
 import '../../domain/entities/search_results.dart';
 import '../../domain/entities/service_category.dart';
@@ -16,6 +17,10 @@ abstract interface class MechanicsRemoteDataSource {
   Future<MechanicProfile> fetchProfile(String mechanicId);
 
   Future<void> sendRequest(ServiceRequest request);
+
+  Future<List<MyRequest>> fetchMyRequests();
+
+  Future<MyRequest> cancelRequest(int requestId);
 }
 
 class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
@@ -77,5 +82,26 @@ class MechanicsRemoteDataSourceImpl implements MechanicsRemoteDataSource {
       },
       authenticated: true,
     );
+  }
+
+  @override
+  Future<List<MyRequest>> fetchMyRequests() async {
+    final list = await _apiClient.getList(
+      '/api/v1/me/requests',
+      authenticated: true,
+    );
+    return list
+        .map((e) => myRequestFromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<MyRequest> cancelRequest(int requestId) async {
+    final json = await _apiClient.postJson(
+      '/api/v1/me/requests/$requestId/cancel',
+      body: const {},
+      authenticated: true,
+    );
+    return myRequestFromJson(json as Map<String, dynamic>);
   }
 }

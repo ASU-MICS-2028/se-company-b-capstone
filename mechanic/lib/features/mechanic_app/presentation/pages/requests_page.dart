@@ -71,6 +71,7 @@ class _RequestsPageState extends State<RequestsPage> {
             : l10n.mrAcceptedNotice(notice.driverName!),
       RequestsNoticeKind.declined => l10n.mrDeclinedNotice,
       RequestsNoticeKind.closed => l10n.mrClosedNotice,
+      RequestsNoticeKind.cancelled => l10n.mrCancelledNotice,
       RequestsNoticeKind.paused => l10n.mrPausedNotice,
       RequestsNoticeKind.error =>
         notice.failure == null

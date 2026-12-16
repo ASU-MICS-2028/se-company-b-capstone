@@ -12,7 +12,10 @@ import '../../../../l10n/failure_messages.dart';
 
 /// G4 · Account screen (Figma `54:568`).
 class AccountPage extends StatelessWidget {
-  const AccountPage({super.key});
+  const AccountPage({super.key, this.onMyRequests});
+
+  /// Opens My requests (the driver's service requests).
+  final VoidCallback? onMyRequests;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +41,23 @@ class AccountPage extends StatelessWidget {
                   state: state,
                   onRetry: () => context.read<AccountCubit>().loadProfile(),
                 ),
+                if (onMyRequests != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(AppRadii.banner),
+                      boxShadow: AppShadows.card,
+                    ),
+                    child: _DataActionRow(
+                      icon: Icons.build_outlined,
+                      title: context.l10n.myRequestsTitle,
+                      subtitle: context.l10n.myRequestsAccountSubtitle,
+                      onTap: onMyRequests!,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
                 _SectionHeading(context.l10n.accountComfortHeading),
                 const SizedBox(height: AppSpacing.sm),

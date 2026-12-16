@@ -246,7 +246,7 @@ void main() {
       expect(
         find.text(
           'Kojo Auto Works gets your request and accepts or declines it. '
-          'You can follow it in Mechanics.',
+          'You can follow it in My requests.',
         ),
         findsOneWidget,
       );
@@ -293,7 +293,7 @@ void main() {
       (
         const ServerFailure('x', code: 'request_pending', statusCode: 409),
         'You already sent this garage a request. You will see its answer in '
-            'Mechanics.',
+            'My requests.',
       ),
       (
         const ServerFailure('x', code: 'listing_paused', statusCode: 409),
