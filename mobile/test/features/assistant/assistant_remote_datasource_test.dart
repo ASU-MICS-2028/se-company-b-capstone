@@ -7,6 +7,8 @@ import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/assistant/data/datasources/assistant_remote_datasource.dart';
 import 'package:autocare_mobile/features/assistant/data/repositories/assistant_repository_impl.dart';
 import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/availability.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/geo_point.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -73,6 +75,7 @@ void main() {
     expect(body, contains('content-type: audio/wav'));
     expect(body, contains('name="image"; filename="photo.jpg"'));
     expect(body, contains('content-type: image/jpeg'));
+    expect(body, isNot(contains('name="lat"'))); // only when shared
 
     expect(
       reply,
@@ -90,6 +93,86 @@ void main() {
           ],
         ),
       ),
+    );
+  });
+
+  test('sends a shared location as lat/lng and reads needs_location and '
+      'the mechanics', () async {
+    late http.Request captured;
+    final api = ApiClient(
+      client: MockClient((request) async {
+        captured = request;
+        return http.Response(
+          jsonEncode({
+            'reply': 'Here are brake mechanics near you.',
+            'urgency': 'none',
+            'suggestions': [],
+            'find_mechanic': true,
+            'needs_location': false,
+            'mechanics': [
+              {
+                'id': 'M01',
+                'name': 'DEMO - Kojo Auto Works',
+                'neighbourhood': 'Osu',
+                'distance_km': 0.0,
+                'availability': 'available',
+                'service': 'Brake inspection and repair',
+                'assessed_for_service': true,
+                'is_demo': true,
+              },
+              {
+                'id': 'M09',
+                'name': 'Somewhere',
+                'neighbourhood': 'Labone',
+                'distance_km': 2,
+                'availability': 'on_holiday', // unknown status
+                'service': 'Brake inspection and repair',
+                'assessed_for_service': false,
+                'is_demo': false,
+              },
+            ],
+            'sound': null,
+          }),
+          200,
+        );
+      }),
+      baseUrl: 'http://localhost:8000',
+      tokenProvider: () async => 'tok',
+    );
+
+    final reply = await AssistantRemoteDataSource(api).send(
+      history: const [],
+      text: 'Mechanic near me',
+      location: const GeoPoint(5.556, -0.182),
+    );
+
+    final body = latin1.decode(captured.bodyBytes);
+    expect(body, contains('name="lat"\r\n\r\n5.556\r\n'));
+    expect(body, contains('name="lng"\r\n\r\n-0.182\r\n'));
+    expect(reply.needsLocation, isFalse);
+    expect(reply.mechanics, const [
+      AssistantMechanic(
+        id: 'M01',
+        name: 'DEMO - Kojo Auto Works',
+        neighbourhood: 'Osu',
+        distanceKm: 0,
+        availability: AvailabilityStatus.available,
+        service: 'Brake inspection and repair',
+        assessedForService: true,
+        isDemo: true,
+      ),
+      AssistantMechanic(
+        id: 'M09',
+        name: 'Somewhere',
+        neighbourhood: 'Labone',
+        distanceKm: 2,
+        availability: AvailabilityStatus.unknown,
+        service: 'Brake inspection and repair',
+      ),
+    ]);
+    expect(
+      assistantReplyFromJson({'reply': 'x', 'needs_location': true}),
+      const AssistantReply(reply: 'x', needsLocation: true),
     );
   });
 

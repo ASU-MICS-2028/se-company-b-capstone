@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../mechanics/domain/entities/availability.dart';
 
 /// Who a chat bubble belongs to. [greeting] is the local welcome message: it
 /// is shown but never sent to the backend.
@@ -57,12 +58,54 @@ enum Urgency {
       values.firstWhere((u) => u.name == value, orElse: () => none);
 }
 
+/// A mechanic the assistant found with the Find a mechanic search. Built by
+/// the server from the search result, never from the model's words.
+class AssistantMechanic extends Equatable {
+  const AssistantMechanic({
+    required this.id,
+    required this.name,
+    required this.neighbourhood,
+    required this.distanceKm,
+    required this.availability,
+    required this.service,
+    this.assessedForService = false,
+    this.isDemo = false,
+  });
+
+  final String id;
+  final String name;
+  final String neighbourhood;
+  final double distanceKm;
+  final AvailabilityStatus availability;
+
+  /// Label of the service searched for, e.g. "Brake inspection and repair".
+  final String service;
+
+  /// Checked by a Nkenten assessor for [service].
+  final bool assessedForService;
+  final bool isDemo;
+
+  @override
+  List<Object?> get props => [
+    id,
+    name,
+    neighbourhood,
+    distanceKm,
+    availability,
+    service,
+    assessedForService,
+    isDemo,
+  ];
+}
+
 class AssistantReply extends Equatable {
   const AssistantReply({
     required this.reply,
     this.urgency = Urgency.none,
     this.suggestions = const [],
     this.findMechanic = false,
+    this.needsLocation = false,
+    this.mechanics = const [],
     this.sound,
   });
 
@@ -75,10 +118,25 @@ class AssistantReply extends Equatable {
 
   /// Offer a button to the Mechanics tab.
   final bool findMechanic;
+
+  /// The driver asked for mechanics near them without sharing a location:
+  /// offer "Use my location", then resend the question with it.
+  final bool needsLocation;
+
+  /// Up to 5, checked first.
+  final List<AssistantMechanic> mechanics;
   final SoundMatch? sound;
 
   @override
-  List<Object?> get props => [reply, urgency, suggestions, findMechanic, sound];
+  List<Object?> get props => [
+    reply,
+    urgency,
+    suggestions,
+    findMechanic,
+    needsLocation,
+    mechanics,
+    sound,
+  ];
 }
 
 /// One earlier turn, sent as context with the next message.
@@ -103,6 +161,9 @@ class ChatMessage extends Equatable {
     this.urgency = Urgency.none,
     this.suggestions = const [],
     this.findMechanic = false,
+    this.needsLocation = false,
+    this.mechanics = const [],
+    this.sharedLocation = false,
     this.failure,
   });
 
@@ -119,6 +180,12 @@ class ChatMessage extends Equatable {
   final Urgency urgency;
   final List<String> suggestions;
   final bool findMechanic;
+  final bool needsLocation;
+  final List<AssistantMechanic> mechanics;
+
+  /// User messages only: sent with the phone's location. Only this flag is
+  /// kept; the position itself is used for that one request (US-09).
+  final bool sharedLocation;
 
   /// Set on a user message that could not be sent; it can be retried.
   final Failure? failure;
@@ -141,6 +208,9 @@ class ChatMessage extends Equatable {
     urgency: urgency,
     suggestions: suggestions,
     findMechanic: findMechanic,
+    needsLocation: needsLocation,
+    mechanics: mechanics,
+    sharedLocation: sharedLocation,
     failure: failure,
   );
 
@@ -155,6 +225,9 @@ class ChatMessage extends Equatable {
     urgency,
     suggestions,
     findMechanic,
+    needsLocation,
+    mechanics,
+    sharedLocation,
     failure,
   ];
 }

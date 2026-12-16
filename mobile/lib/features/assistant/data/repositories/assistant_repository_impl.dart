@@ -3,6 +3,7 @@ import 'dart:io';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
+import '../../../mechanics/domain/entities/geo_point.dart';
 import '../../domain/entities/assistant_entities.dart';
 import '../../domain/repositories/assistant_repository.dart';
 import '../datasources/assistant_remote_datasource.dart';
@@ -18,6 +19,7 @@ class AssistantRepositoryImpl implements AssistantRepository {
     String? text,
     AudioClip? audio,
     String? imagePath,
+    GeoPoint? location,
   }) async {
     try {
       return Success(
@@ -26,6 +28,7 @@ class AssistantRepositoryImpl implements AssistantRepository {
           text: text,
           audio: audio,
           imagePath: imagePath,
+          location: location,
         ),
       );
     } on FileSystemException catch (e) {

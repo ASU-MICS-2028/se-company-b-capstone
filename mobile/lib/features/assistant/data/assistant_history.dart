@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/error/failures.dart';
 import '../domain/entities/assistant_entities.dart';
+import 'datasources/assistant_remote_datasource.dart';
 
 /// Assistant chats kept on this phone only, per signed-in user, so a shared
 /// phone never shows one person's chats to another. The open chat is marked
@@ -144,6 +145,11 @@ Map<String, dynamic> _messageJson(ChatMessage m) => {
   if (m.urgency != Urgency.none) 'urgency': m.urgency.name,
   if (m.suggestions.isNotEmpty) 'suggestions': m.suggestions,
   if (m.findMechanic) 'find_mechanic': true,
+  if (m.needsLocation) 'needs_location': true,
+  if (m.mechanics.isNotEmpty)
+    'mechanics': [for (final x in m.mechanics) assistantMechanicToJson(x)],
+  // The flag only: coordinates are never saved.
+  if (m.sharedLocation) 'shared_location': true,
   if (m.failure case final f?)
     'failure': {
       'kind': switch (f) {
@@ -201,6 +207,12 @@ ChatMessage _message(Map<String, dynamic> j) {
       for (final s in (j['suggestions'] as List<dynamic>? ?? [])) s as String,
     ],
     findMechanic: j['find_mechanic'] == true,
+    needsLocation: j['needs_location'] == true,
+    mechanics: [
+      for (final x in (j['mechanics'] as List<dynamic>? ?? []))
+        assistantMechanicFromJson(x as Map<String, dynamic>),
+    ],
+    sharedLocation: j['shared_location'] == true,
     failure: _failure(j['failure'] as Map<String, dynamic>?),
   );
 }
