@@ -482,6 +482,8 @@ void main() {
     final action = find.text('Ask us to delete your data');
     final confirm = find.widgetWithText(FilledButton, 'Delete my data');
     await tester.scrollUntilVisible(action, 150);
+    await tester.ensureVisible(action);
+    await tester.pumpAndSettle();
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
