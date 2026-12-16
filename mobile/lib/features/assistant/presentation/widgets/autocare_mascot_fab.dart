@@ -513,9 +513,3 @@ const _browRight = <double>[
   448,
   23,
 ];
-
-// Usage:
-// Scaffold(
-//   floatingActionButton: AutoCareMascotFab(onPressed: () => openChat(context)),
-//   ...
-// )
