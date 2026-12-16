@@ -26,11 +26,12 @@ from app.modules.job_requests.models import JobRequest
 from app.modules.mechanics import repository, service
 from app.modules.mechanics.models import Mechanic
 from app.modules.ussd import menu
-from app.modules.ussd.models import UssdPick
+from app.modules.ussd.models import USSD_NOTE, UssdPick
 
 router = APIRouter(tags=["ussd"], responses=ERRORS)
 
 MAX_AGE_S = 300
+EXPIRED = "This session has expired, so nothing was sent. Please dial again."
 
 
 class UssdIn(BaseModel):
@@ -137,11 +138,18 @@ def ussd(
             db.rollback()
         return db.get(UssdPick, body.session_id).mechanic_id
 
-    def send(title: str, area: str) -> str:
+    def picked() -> tuple[UssdPick | None, Mechanic | None]:
         pick = db.get(UssdPick, body.session_id)
-        m = db.get(Mechanic, pick.mechanic_id) if pick else None
+        return pick, db.get(Mechanic, pick.mechanic_id) if pick else None
+
+    def confirm() -> tuple[str, bool]:
+        _, m = picked()
+        return (menu.confirm_text(m.name, m.is_demo), False) if m else (EXPIRED, True)
+
+    def send(title: str, area: str) -> str:
+        pick, m = picked()
         if m is None:
-            return "This session has expired, so nothing was sent. Please dial again."
+            return EXPIRED
         if body.simulated and not m.is_demo:
             return "Simulator: requests go to demo garages only. Nothing was sent."
         phone = None if m.is_demo else _e164(body.phone)
@@ -161,7 +169,7 @@ def ussd(
                     source="driver",
                     title=title,
                     neighbourhood=area,
-                    note="Sent by USSD",
+                    note=USSD_NOTE,
                     driver_name="USSD caller",
                     driver_phone=phone,
                     is_demo=m.is_demo,
@@ -177,7 +185,7 @@ def ussd(
         return f"Request sent to {name}.\nYou will get an SMS when they accept."
 
     areas = [n.name for n in repository.list_neighbourhoods(db)]
-    message, end = menu.screen(body.path, areas, find, shown, send)
+    message, end = menu.screen(body.path, areas, find, shown, confirm, send)
     return UssdOut(message=message, end=end)
 
 

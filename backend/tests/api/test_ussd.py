@@ -141,9 +141,10 @@ def ussd_requests(db):
 
 
 def send(client, path, **kw):
-    """Open the mechanic's details, then press 1, as a caller does in one session."""
+    """Open the mechanic's details, press 1, then confirm with 1, as a caller does."""
     assert screen(client, *path, **kw)["message"].endswith("1. Send my request")
-    return screen(client, *path, "1", **kw)
+    assert screen(client, *path, "1", **kw)["message"].endswith("\n1. Send\n2. Cancel")
+    return screen(client, *path, "1", "1", **kw)
 
 
 @pytest.fixture
@@ -180,7 +181,7 @@ def test_real_mechanic_and_caller_are_texted_once(client, db, texts):
     assert done["message"].endswith("You will get an SMS when they accept.")
     assert [to for to, _ in texts] == ["+233241234567", "+233200000000"]
     assert all(len(msg) <= 160 for _, msg in texts)
-    screen(client, *path, "1", simulated=False)  # a gateway retry sends nothing new
+    screen(client, *path, "1", "1", simulated=False)  # a gateway retry sends nothing new
     assert len(texts) == 2
     [r] = ussd_requests(db)
     assert (r.driver_phone, r.is_demo) == ("+233200000000", False)
@@ -207,7 +208,7 @@ def test_send_goes_to_the_mechanic_on_screen_even_if_results_reorder(
 
     monkeypatch.setattr(service, "search", reordered)
     assert not screen(client, *path[:-1])["message"].split("\n")[1].startswith("1. DEMO Kojo")
-    done = screen(client, *path, "1")
+    done = screen(client, *path, "1", "1")
     assert done["message"].startswith("Request sent to DEMO Kojo Auto Works.")
     assert [r.mechanic_id for r in ussd_requests(db)] == ["M01"]
 
@@ -216,12 +217,12 @@ def test_separate_callers_to_one_demo_garage_are_separate_requests(client, db, t
     path = [*area_path(client, "1", "Osu"), "1"]
     send(client, path, session="caller-a")
     send(client, path, session="caller-b")
-    screen(client, *path, "1", session="caller-a")  # retry of the first
+    screen(client, *path, "1", "1", session="caller-a")  # retry of the first
     assert len(ussd_requests(db)) == 2
 
 
 def test_send_without_seeing_details_sends_nothing(client, db, texts):
-    done = screen(client, *area_path(client, "1", "Osu"), "1", "1", session="fresh")
+    done = screen(client, *area_path(client, "1", "Osu"), "1", "1", "1", session="fresh")
     assert done["message"].startswith("This session has expired")
     assert ussd_requests(db) == []
 
@@ -238,7 +239,7 @@ def test_retried_details_step_keeps_the_first_mechanic(client, db, texts, monkey
 
     monkeypatch.setattr(service, "search", reordered)
     assert screen(client, *path)["message"] == first  # gateway retry of the details step
-    done = screen(client, *path, "1")
+    done = screen(client, *path, "1", "1")
     assert done["message"].startswith("Request sent to DEMO Kojo Auto Works.")
     assert [r.mechanic_id for r in ussd_requests(db)] == ["M01"]
 
@@ -274,5 +275,52 @@ def test_overlapping_details_requests_show_the_same_mechanic(client, db, texts, 
     first, second = (r.json()["message"] for r in results)
     assert first == second
     monkeypatch.setattr(service, "search", search)
-    done = screen(client, *path, "1", session="race")
+    done = screen(client, *path, "1", "1", session="race")
     assert done["message"].startswith(f"Request sent to {first.split(chr(10))[0]}.")
+
+
+def real_kojo(client, db):
+    """M01 as a real garage whose owner has a phone, so sends are texted."""
+    m = db.get(Mechanic, "M01")
+    m.is_demo, m.name = False, "Kojo Auto Works"
+    user(client, db, "kojo@example.com", listing="M01")
+    db.scalar(select(User).where(User.email == "kojo@example.com")).phone = "+233241234567"
+    db.commit()
+
+
+def test_confirm_screen_asks_before_texting(client, db, texts):
+    real_kojo(client, db)
+    path = [*area_path(client, "1", "Osu"), "1"]
+    screen(client, *path, simulated=False)
+    ask = screen(client, *path, "1", simulated=False)
+    assert ask == {
+        "message": "We'll text you, and give Kojo Auto Works your number once they accept."
+        "\n1. Send\n2. Cancel",
+        "end": False,
+    }
+    assert ussd_requests(db) == [] and texts == []  # nothing sent until confirmed
+
+
+def test_confirm_sends_once(client, db, texts):
+    real_kojo(client, db)
+    path = [*area_path(client, "1", "Osu"), "1"]
+    send(client, path, simulated=False)
+    screen(client, *path, "1", "1", simulated=False)  # gateway retry
+    assert len(ussd_requests(db)) == 1 and len(texts) == 2
+
+
+def test_cancel_sends_nothing(client, db, texts):
+    real_kojo(client, db)
+    path = [*area_path(client, "1", "Osu"), "1"]
+    screen(client, *path, simulated=False)
+    screen(client, *path, "1", simulated=False)
+    done = screen(client, *path, "1", "2", simulated=False)
+    assert done == {"message": menu.CANCELLED, "end": True}
+    assert ussd_requests(db) == [] and texts == []
+
+
+@pytest.mark.parametrize("is_demo", [False, True])
+def test_confirm_screen_fits_with_the_longest_name(is_demo):
+    text = menu.confirm_text("W" * 120, is_demo)  # mechanics.name is String(120)
+    assert len(text) <= menu.MAX_CHARS, len(text)
+    assert "W" * (menu.NAME_CHARS - 1) + "…" in text

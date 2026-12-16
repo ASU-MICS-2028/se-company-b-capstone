@@ -5,6 +5,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, UTCDateTime
 
+USSD_NOTE = "Sent by USSD"  # marks job requests sent from USSD
+
 
 class UssdPick(Base):
     """The mechanic a USSD session last opened, so "Send" goes to the one the caller saw even

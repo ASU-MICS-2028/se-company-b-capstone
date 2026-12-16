@@ -3,7 +3,8 @@
 Stateless: the shared gateway sends ``path``, everything typed since the caller chose
 AutoCare, and each screen is rebuilt from it. Pure, apart from the callbacks the router
 passes in: ``find`` runs the existing mechanic search, ``shown`` remembers the mechanic on
-the details screen, and ``send`` sends the caller's request to that mechanic. Every screen
+the details screen, ``confirm`` asks before anything is sent, and ``send`` sends the
+caller's request to that mechanic. Every screen
 stays under 160 characters (``MAX_CHARS``).
 """
 
@@ -56,11 +57,19 @@ Finder = Callable[[str, str], tuple[int, list[Found], str | None]]
 # gets the first mechanic back, so a reordered search can't swap it (review of #208).
 Viewer = Callable[[Found], str]
 Sender = Callable[[str, str], str]  # (service label, area) -> last screen; uses that mechanic
+Confirmer = Callable[[], tuple[str, bool]]  # the confirm screen for that mechanic
 SEND = "1"
+CANCEL = "2"
+CANCELLED = "Nothing was sent. Thank you for using AutoCare."
 
 
 def screen(
-    path: Sequence[str], areas: Sequence[str], find: Finder, shown: Viewer, send: Sender
+    path: Sequence[str],
+    areas: Sequence[str],
+    find: Finder,
+    shown: Viewer,
+    confirm: Confirmer,
+    send: Sender,
 ) -> tuple[str, bool]:
     """(message, end) for this point in the session."""
     if not path:
@@ -112,7 +121,13 @@ def screen(
 
     if rest[2] != SEND:
         return "Invalid choice. Dial again to start over.", True
-    # Not found[pick]: the results may have reordered since the details screen.
+    # Not found[pick] from here on: the results may have reordered since the details screen.
+    if len(rest) == 3:
+        return confirm()  # consent before we text anyone or share the number (#214)
+    if rest[3] == CANCEL:
+        return CANCELLED, True
+    if rest[3] != SEND:
+        return "Invalid choice. Dial again to start over.", True
     return send(service_label, area_name), True
 
 
@@ -124,6 +139,14 @@ def _pick(key: str, count: int) -> int | None:
 def short(name: str) -> str:
     name = name.replace("DEMO - ", "DEMO ")  # D-007: the DEMO label always stays
     return name if len(name) <= NAME_CHARS else name[: NAME_CHARS - 1] + "…"
+
+
+def confirm_text(name: str, is_demo: bool) -> str:
+    if is_demo:
+        ask = f"Send your request to {short(name)}? Demo garage: no call or SMS is sent."
+    else:
+        ask = f"We'll text you, and give {short(name)} your number once they accept."
+    return f"{ask}\n{SEND}. Send\n{CANCEL}. Cancel"
 
 
 def _line(m: Found) -> str:
