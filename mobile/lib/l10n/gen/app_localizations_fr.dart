@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -504,8 +503,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginNewHere => 'Nouveau ? ';
 
   @override
-  String get loginMechanicNote =>
-      'Mécanicien ? Nkenten crée votre compte. Utilisez le lien envoyé par SMS.';
+  String get loginMechanicNote => 'Mécanicien ? Nkenten crée votre compte. ';
+
+  @override
+  String get loginMechanicCodeLink => 'Utilisez le code reçu par SMS.';
+
+  @override
+  String get inviteTitle => 'Configurez votre compte';
+
+  @override
+  String get inviteBody =>
+      'Nkenten a créé votre fiche. Saisissez le code de connexion reçu par SMS, puis choisissez un mot de passe pour mettre à jour votre disponibilité.';
+
+  @override
+  String get inviteCodeLabel => 'Code de connexion';
+
+  @override
+  String get inviteCodeHelper => 'Dans le SMS envoyé par Nkenten';
+
+  @override
+  String get inviteCodeRequired => 'Saisissez le code reçu par SMS';
+
+  @override
+  String get inviteNewPassword => 'Nouveau mot de passe';
+
+  @override
+  String get inviteSubmit => 'Définir le mot de passe et continuer';
+
+  @override
+  String get inviteWrongCode =>
+      'Ce code n\'est pas valide. Vérifiez le SMS de Nkenten et réessayez.';
+
+  @override
+  String get inviteExpired =>
+      'Ce code a expiré ou a déjà été utilisé. Demandez-en un nouveau à Nkenten.';
+
+  @override
+  String get inviteAccountExists =>
+      'Ce numéro a déjà un compte. Connectez-vous plutôt.';
 
   @override
   String get commonBack => 'Retour';
