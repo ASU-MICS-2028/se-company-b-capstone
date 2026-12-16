@@ -24,7 +24,7 @@ const listingCalls = (fetchMock: ReturnType<typeof stubApi>) =>
 function renderSignedIn() {
   render(
     <AuthProvider>
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={['/listings']}>
         <AppRoutes />
       </MemoryRouter>
     </AuthProvider>,
@@ -73,9 +73,18 @@ describe('mechanic listings', () => {
     const demo = within(rows[1])
     expect(demo.getByText('DEMO')).toBeInTheDocument()
     expect(demo.getByText('Assessed by Nkenten')).toBeInTheDocument()
-    expect(demo.getByText('15 Nov 2026')).toBeInTheDocument()
-    expect(demo.getByText(/^Available · reported/)).toBeInTheDocument()
+    expect(demo.getByText('Available')).toBeInTheDocument()
     expect(demo.getByText('Live in search')).toBeInTheDocument()
+
+    // The details live in a quick view, so the row stays short.
+    fireEvent.click(demo.getByRole('button', { name: 'Kojo Auto Works' }))
+    const view = screen.getByRole('dialog', { name: /Kojo Auto Works/ })
+    expect(within(view).getByText('15 Nov 2026')).toBeInTheDocument()
+    expect(within(view).getByText(/^Available · reported/)).toBeInTheDocument()
+    expect(within(view).getByRole('link', { name: 'Open listing' })).toHaveAttribute('href', '/mechanics/M01')
+    expect(within(view).getByRole('button', { name: 'Close' })).toHaveFocus()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     const suspended = within(rows[2])
     expect(suspended.queryByText('DEMO')).not.toBeInTheDocument()
@@ -114,7 +123,7 @@ describe('mechanic listings', () => {
   it('says so when no listing matches', async () => {
     stubApi(() => json(200, page([])))
     renderSignedIn()
-    expect(await screen.findByText('No listings match this filter.')).toBeInTheDocument()
+    expect(await screen.findByText('No listings match this filter')).toBeInTheDocument()
   })
 
   it('shows an error and loads again on Try again', async () => {

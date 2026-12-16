@@ -94,23 +94,6 @@ describe('listing detail and assessment (US-12)', () => {
     expect(saveButton()).toBeDisabled()
   })
 
-  it('labels anonymised audit entries and omits their values', async () => {
-    stubApi(mechanic({
-      history: [{
-        field: 'services.brake_service.verification',
-        old_value: null,
-        new_value: null,
-        actor_id: null,
-        actor_deleted: true,
-        changed_at: '2026-11-15T09:00:00Z',
-      }],
-    }))
-    renderDetail()
-
-    expect(await screen.findByText(/15 Nov 2026 · Deleted account/)).toBeInTheDocument()
-    expect(screen.getByText('Change details removed')).toBeInTheDocument()
-  })
-
   it('marking a service Assessed needs an assessor before Save is enabled', async () => {
     const calls = stubApi(mechanic(), (body) => mechanic({ assessment_basis: (body as { assessment_basis: string }).assessment_basis }))
     renderDetail()

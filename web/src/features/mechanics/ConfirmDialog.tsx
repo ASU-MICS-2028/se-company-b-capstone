@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { useT } from '../../i18n/i18nContext'
 
 type Props = {
   title: string
@@ -17,7 +16,6 @@ type Props = {
  * Cancel gets focus first, so pressing Enter by habit never confirms.
  */
 export function ConfirmDialog({ title, children, confirmLabel, busyLabel, busy, disabled, onConfirm, onCancel }: Props) {
-  const t = useT()
   const cancelRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -37,7 +35,7 @@ export function ConfirmDialog({ title, children, confirmLabel, busyLabel, busy, 
             {busy ? busyLabel : confirmLabel}
           </button>
           <button type="button" className="secondary" ref={cancelRef} disabled={busy} onClick={onCancel}>
-            {t.cancel}
+            Cancel
           </button>
         </div>
       </div>
