@@ -4,7 +4,12 @@
 
 ## Result
 
-**Server side (the NFR-01 measure):** _pending the web container's nginx access log for the run window._
+**NFR-01 is met.** On the server side, **99.8%** of the 922 responses took under 500 ms, against a target of at least 95%. For the reminder and search endpoints alone it was 99.7% (613 of 615), with a p95 of 110 ms. Every endpoint, in both phases, had a p95 of 128 ms or less. Every response was `200`.
+
+| Scope | n | p95 ms | Under 500 ms | Target | Verdict |
+|---|---|---|---|---|---|
+| reminder and search | 615 | 110 | **99.7%** | at least 95% under 500 ms | Met |
+| all three endpoints | 922 | 96 | **99.8%** | at least 95% under 500 ms | Met |
 
 **Client side:** 922 requests, **no errors**. These times include the network and a new TLS connection per request, so they aren't the NFR-01 measure (see "Why the server-side figure decides" below).
 
@@ -22,11 +27,26 @@ The probe driver account (D-008) signs in once at the start. Login calls aren't 
 
 ## Server side (nginx `$request_time`)
 
-_Pending._ Command, once the log is in:
+Eugene provided the web container's access log for the run window. It has 923 lines with this run's user agent: the 922 requests plus the one login. The log isn't committed, because it can hold other visitors' IP addresses.
 
 ```
-python tools/perf/bench.py nginx web-access.log --run-id 20261216T163829Z
+python tools/perf/bench.py nginx staging-web-access-20261216T163829Z.log --run-id 20261216T163829Z
 ```
+
+| Phase | Endpoint | n | Errors | p50 ms | p95 ms | p99 ms | Max ms | Under 500 ms |
+|---|---|---|---|---|---|---|---|---|
+| sequential | health | 100 | 0 (0.0%) | 6 | 19 | 38 | 157 | 100.0% |
+| sequential | reminder | 100 | 0 (0.0%) | 22 | 54 | 83 | 1199 | 99.0% |
+| sequential | search | 100 | 0 (0.0%) | 19 | 77 | 229 | 1675 | 99.0% |
+| concurrent | health | 207 | 0 (0.0%) | 12 | 67 | 90 | 130 | 100.0% |
+| concurrent | reminder | 208 | 0 (0.0%) | 39 | 128 | 186 | 199 | 100.0% |
+| concurrent | search | 207 | 0 (0.0%) | 28 | 107 | 158 | 160 | 100.0% |
+
+Only two responses took 500 ms or more, both in the sequential phase, and the calls after each were fast again:
+- the **first** reminder call, at 16:40:04 UTC: 1,199 ms, likely a cold start for that query;
+- one search call in the middle of its run, at 16:42:54 UTC: 1,675 ms.
+
+With 10 clients, times went up (reminder p95 54 → 128 ms) but stayed well under the target, and the slowest response was 199 ms.
 
 ## Client side
 
