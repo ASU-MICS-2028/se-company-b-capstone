@@ -1158,5 +1158,8 @@
   "mrCancelledNotice": "The driver cancelled this request. The list is now up to date.",
   "@mrCancelledNotice": {"description": "Snackbar: 409 request_cancelled."},
   "garageRequestsMore": "{count, plural, =1{+1 more waiting} other{+{count} more waiting}}",
-  "@garageRequestsMore": {"description": "Garage request card: other requests still waiting for an answer.", "placeholders": {"count": {"type": "int"}}}
+  "@garageRequestsMore": {"description": "Garage request card: other requests still waiting for an answer.", "placeholders": {"count": {"type": "int"}}},
+  "garageRequestSection": "YOUR SERVICE REQUEST",
+  "@garageRequestSection": {"description": "Garage: label over the open service request card."},
+  "garageRequestSectionBody": "A request you sent to a garage, and their answer. Tap it to see all your requests."
 }

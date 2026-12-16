@@ -2019,4 +2019,11 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get garageRequestSection => 'VOTRE DEMANDE DE SERVICE';
+
+  @override
+  String get garageRequestSectionBody =>
+      'Une demande envoyée à un garage, et sa réponse. Touchez-la pour voir toutes vos demandes.';
 }

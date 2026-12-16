@@ -1979,4 +1979,11 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get garageRequestSection => 'YOUR SERVICE REQUEST';
+
+  @override
+  String get garageRequestSectionBody =>
+      'A request you sent to a garage, and their answer. Tap it to see all your requests.';
 }
