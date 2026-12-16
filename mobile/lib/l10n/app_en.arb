@@ -174,7 +174,7 @@
   "accountWhatWeStore": "What we store",
   "accountWhatWeStoreBody": "We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.",
   "accountDeleteData": "Ask us to delete your data",
-  "accountDeleteDataBody": "Are you sure you want to delete your account? This immediately deletes your account, cars, photos, odometer readings, service history and reminder snoozes. You’ll be signed out on all devices. You can’t undo this or restore your account.\n\nEnter your current password to confirm.",
+  "accountDeleteDataBody": "We'll remove your account, cars, photos and service history. This can't be undone.\n\nEnter your current password to confirm.",
   "accountLogOut": "Log out",
   "commonClose": "Close",
   "accountWhatWeStoreSummary": "Your car records and photos. Location only while searching.",

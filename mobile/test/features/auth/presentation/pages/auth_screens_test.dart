@@ -486,7 +486,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
     expect(
-      find.textContaining('You can’t undo this or restore your account'),
+      find.text(
+        "We'll remove your account, cars, photos and service history. "
+        "This can't be undone.\n\nEnter your current password to confirm.",
+      ),
       findsOneWidget,
     );
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);

@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete your account? This immediately deletes your account, cars, photos, odometer readings, service history and reminder snoozes. You’ll be signed out on all devices. You can’t undo this or restore your account.\n\nEnter your current password to confirm.'**
+  /// **'We\'ll remove your account, cars, photos and service history. This can\'t be undone.\n\nEnter your current password to confirm.'**
   String get accountDeleteDataBody;
 
   /// No description provided for @accountLogOut.

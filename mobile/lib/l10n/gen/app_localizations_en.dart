@@ -429,7 +429,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteDataBody =>
-      'Are you sure you want to delete your account? This immediately deletes your account, cars, photos, odometer readings, service history and reminder snoozes. You’ll be signed out on all devices. You can’t undo this or restore your account.\n\nEnter your current password to confirm.';
+      'We\'ll remove your account, cars, photos and service history. This can\'t be undone.\n\nEnter your current password to confirm.';
 
   @override
   String get accountLogOut => 'Log out';

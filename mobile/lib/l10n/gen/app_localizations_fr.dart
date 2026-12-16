@@ -442,7 +442,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountDeleteDataBody =>
-      'Voulez-vous vraiment supprimer votre compte ? Votre compte, vos voitures, vos photos, vos relevés kilométriques, votre historique d’entretien et vos reports de rappels seront supprimés immédiatement. Vous serez déconnecté de tous vos appareils. Vous ne pourrez ni annuler cette action ni restaurer votre compte.\n\nSaisissez votre mot de passe actuel pour confirmer.';
+      'Nous supprimerons votre compte, vos voitures, vos photos et votre historique d\'entretien. Cette action est irréversible.\n\nSaisissez votre mot de passe actuel pour confirmer.';
 
   @override
   String get accountLogOut => 'Se déconnecter';
