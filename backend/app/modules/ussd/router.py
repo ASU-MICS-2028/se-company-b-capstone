@@ -221,7 +221,7 @@ def _text_both(
             toolkit.send_sms,
             owner.phone,
             f"AutoCare: new request by USSD, {title} in {area}. "
-            "Open the AutoCare app to accept or decline.",
+            "Open AutoCare Mechanic to accept or decline.",
         )
     if phone:
         background.add_task(

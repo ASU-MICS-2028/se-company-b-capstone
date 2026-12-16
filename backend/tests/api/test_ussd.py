@@ -308,6 +308,8 @@ def test_confirm_sends_once(client, db, texts):
     send(client, path, simulated=False)
     screen(client, *path, "1", "1", simulated=False)  # gateway retry
     assert len(ussd_requests(db)) == 1 and len(texts) == 2
+    mechanic_sms = texts[0][1]
+    assert "Open AutoCare Mechanic to accept or decline." in mechanic_sms
 
 
 def test_cancel_sends_nothing(client, db, texts):
