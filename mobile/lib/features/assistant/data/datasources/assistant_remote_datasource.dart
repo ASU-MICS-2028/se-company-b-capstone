@@ -34,7 +34,7 @@ class AssistantRemoteDataSource {
         ]),
         if (text != null && text.isNotEmpty) 'text': text,
       },
-      files: [
+      files: () async => [
         if (audio != null)
           await http.MultipartFile.fromPath(
             'audio',

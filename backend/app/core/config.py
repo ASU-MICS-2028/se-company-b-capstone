@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     token_ttl_minutes: int = 12 * 60
     # Shared USSD gateway app secret (https://ussd.mesorablocks.online). Empty = USSD off (503).
     ussd_gateway_secret: str = ""
+    # Refresh tokens keep the app signed in; each use replaces it, so 30 days of inactivity
+    # signs a device out.
+    refresh_ttl_days: int = 30
     # AutoCare assistant (Claude). Empty key = assistant off (503).
     anthropic_api_key: str = ""
     assistant_model: str = "claude-haiku-5-5"

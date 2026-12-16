@@ -489,8 +489,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginNewHere => 'New here? ';
 
   @override
-  String get loginMechanicNote =>
-      'Mechanic? Nkenten sets up your account. Use the link we texted you.';
+  String get loginMechanicNote => 'Mechanic? Nkenten sets up your account. ';
+
+  @override
+  String get loginMechanicCodeLink => 'Use the code Nkenten texted you.';
+
+  @override
+  String get inviteTitle => 'Set up your account';
+
+  @override
+  String get inviteBody =>
+      'Nkenten has set up your listing. Enter the sign-in code they texted you, then choose a password so you can update your availability.';
+
+  @override
+  String get inviteCodeLabel => 'Sign-in code';
+
+  @override
+  String get inviteCodeHelper => 'From the text Nkenten sent you';
+
+  @override
+  String get inviteCodeRequired => 'Enter the code from the text';
+
+  @override
+  String get inviteNewPassword => 'New password';
+
+  @override
+  String get inviteSubmit => 'Set password and continue';
+
+  @override
+  String get inviteWrongCode =>
+      'That code isn\'t right. Check the text from Nkenten and try again.';
+
+  @override
+  String get inviteExpired =>
+      'This code has expired or was already used. Ask Nkenten for a new one.';
+
+  @override
+  String get inviteAccountExists =>
+      'This phone number already has an account. Log in instead.';
 
   @override
   String get commonBack => 'Back';
