@@ -13,6 +13,7 @@ import '../../core/storage/token_storage.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_cubit.dart';
 import '../../core/sync/sync_queue_service.dart';
+import '../../features/assistant/di.dart';
 import '../../features/auth/di.dart';
 import '../../features/health/di.dart';
 import '../../features/mechanics/di.dart';
@@ -82,4 +83,5 @@ void initDependencies({String baseUrl = AppEnv.apiBaseUrl}) {
   registerRemindersFeature(sl);
   registerHealthFeature(sl);
   registerMechanicsFeature(sl);
+  registerAssistantFeature(sl);
 }

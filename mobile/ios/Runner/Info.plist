@@ -79,5 +79,11 @@
 	<string>Take a photo of your car so you can tell your cars apart. Only you can see it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a photo of your car so you can tell your cars apart. Only you can see it.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record your engine sound so the AutoCare assistant can help work out what is wrong.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of your car, a warning light or a part. Only you and the AutoCare assistant see it.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of your car, a warning light or a part. Only you and the AutoCare assistant see it.</string>
 </dict>
 </plist>

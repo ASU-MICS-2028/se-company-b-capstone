@@ -13,7 +13,6 @@ REAL = {
     ("post", "/auth/register"),
     ("post", "/auth/login"),
     ("get", "/auth/me"),
-    ("delete", "/auth/me"),
     ("get", "/vehicle-models"),
     ("get", "/vehicles"),
     ("post", "/vehicles"),
@@ -43,6 +42,21 @@ REAL = {
     ("get", "/mechanic/listing"),  # test_my_listing.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
+    ("post", "/assistant/messages"),  # test_assistant.py
+    ("post", "/auth/refresh"),  # test_refresh.py
+    ("post", "/auth/logout"),
+    ("post", "/auth/verify/send"),  # test_verification.py
+    ("post", "/auth/verify"),
+    ("post", "/auth/password/forgot"),
+    ("post", "/auth/password/reset"),
+    ("delete", "/auth/me"),  # test_account_deletion.py (#168)
+    ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
+    ("get", "/vehicles/1/photo"),
+    ("delete", "/vehicles/1/photo"),
+    ("post", "/admin/mechanics"),  # test_invites.py (#162)
+    ("post", "/admin/mechanics/M01/invite"),
+    ("post", "/auth/invites/check"),
+    ("post", "/auth/invites/accept"),
     ("get", "/admin/staff"),  # test_staff.py (#226)
     ("post", "/admin/staff"),
     ("patch", "/admin/staff/1"),

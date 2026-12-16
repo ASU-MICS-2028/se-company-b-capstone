@@ -12,6 +12,7 @@ from app.core import errors, log_redaction
 from app.core.config import get_settings
 from app.core.db import DbSession
 from app.modules.auth.deletion import purge_expired_accounts_periodically
+from app.modules.assistant.router import router as assistant_router
 from app.modules.auth.router import router as auth_router
 from app.modules.insights.router import router as insights_router
 from app.modules.invites.router import admin as invites_admin_router
@@ -63,6 +64,7 @@ for r in (
     staff_invites_router,
     insights_router,
     ussd_router,
+    assistant_router,
 ):
     app.include_router(r, prefix="/api/v1")
 

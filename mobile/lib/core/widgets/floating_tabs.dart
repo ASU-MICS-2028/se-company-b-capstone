@@ -18,6 +18,7 @@ class FloatingTabsScaffold extends StatelessWidget {
     required this.items,
     required this.iconSize,
     required this.labelsWhenInactive,
+    this.floatingActionButton,
   });
 
   final StatefulNavigationShell navigationShell;
@@ -27,6 +28,10 @@ class FloatingTabsScaffold extends StatelessWidget {
   /// The driver's three tabs show only their icon when inactive; the
   /// mechanic's two always show their label.
   final bool labelsWhenInactive;
+
+  /// Shown above the bar (the driver app's assistant button). Scaffold keeps
+  /// it clear of the bottom bar, so it never covers the tabs.
+  final Widget? floatingActionButton;
 
   void _onTap(int index) {
     HapticFeedback.selectionClick();
@@ -42,6 +47,7 @@ class FloatingTabsScaffold extends StatelessWidget {
 
     return Scaffold(
       body: navigationShell,
+      floatingActionButton: floatingActionButton,
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, 18),
         child: Center(
