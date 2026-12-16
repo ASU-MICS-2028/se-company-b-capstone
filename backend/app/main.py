@@ -9,6 +9,7 @@ from app.core import errors, log_redaction
 from app.core.config import get_settings
 from app.core.db import DbSession
 from app.modules.auth.router import router as auth_router
+from app.modules.devices.router import router as devices_router
 from app.modules.job_requests.router import driver as driver_requests_router
 from app.modules.job_requests.router import router as job_requests_router
 from app.modules.mechanics.router import admin as admin_router
@@ -29,6 +30,7 @@ errors.install(app)
 log_redaction.install()  # MT-15: lat/lng never reach the access log
 for r in (
     auth_router,
+    devices_router,
     vehicles_router,
     service_logs_router,
     reminders_router,

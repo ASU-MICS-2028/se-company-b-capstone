@@ -50,6 +50,8 @@ REAL = {
     ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
     ("get", "/vehicles/1/photo"),
     ("delete", "/vehicles/1/photo"),
+    ("post", "/me/devices"),  # test_devices.py (push notifications)
+    ("delete", "/me/devices/t1"),
 }
 
 ROUTES = [

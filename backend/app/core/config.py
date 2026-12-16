@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     toolkit_url: str = "https://kit.mesorablocks.online"
     toolkit_app_id: str = ""
     toolkit_app_secret: str = ""
+    # Firebase service account for push notifications: the JSON itself, or a path to it.
+    # Both empty = push off (skipped silently).
+    firebase_service_account_json: str = ""
+    firebase_service_account_file: str = ""
     # Refresh tokens keep the app signed in; each use replaces it, so 30 days of inactivity
     # signs a device out.
     refresh_ttl_days: int = 30

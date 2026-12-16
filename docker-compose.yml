@@ -10,6 +10,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set}
       DEMO_MODE: ${DEMO_MODE:-true}
       TOKEN_TTL_MINUTES: ${TOKEN_TTL_MINUTES:-720}
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
     volumes:
       - autocare-data:/data
     healthcheck:

@@ -15,6 +15,7 @@ from app.core.db import DbSession
 from app.core.errors import ERRORS, ApiError
 from app.modules.auth.deps import CurrentUser, require_role
 from app.modules.auth.models import User
+from app.modules.devices import push
 from app.modules.job_requests.models import JobRequest
 from app.modules.job_requests.notify import notify_driver_decision, notify_mechanic_new_request
 from app.modules.mechanics import matching, repository, service
@@ -122,6 +123,17 @@ def accept(
     r.status, r.responded_at = "accepted", now
     db.commit()
     notify_driver_decision(background, _driver(db, r), m, r)
+    if not r.is_demo:
+        push.notify(
+            background,
+            db,
+            r.driver_id,
+            "driver",
+            "Request accepted",
+            f"{m.name} accepted your request ({r.title}) and will call you soon.",
+            type="request_accepted",
+            request_id=r.id,
+        )
     return _out(db, m, r)
 
 
@@ -142,6 +154,17 @@ def decline(
     r.decline_reason = body.reason if body else None
     db.commit()
     notify_driver_decision(background, _driver(db, r), m, r)
+    if not r.is_demo:
+        push.notify(
+            background,
+            db,
+            r.driver_id,
+            "driver",
+            "Request declined",
+            f"{m.name} can't take your request ({r.title}). Try another garage.",
+            type="request_declined",
+            request_id=r.id,
+        )
     return _out(db, m, r)
 
 
@@ -260,6 +283,17 @@ def request_mechanic(
     db.commit()
     owner = db.get(User, m.user_id) if m.user_id else None
     notify_mechanic_new_request(background, owner, r)
+    if not r.is_demo:
+        push.notify(
+            background,
+            db,
+            m.user_id,
+            "mechanic",
+            "New request",
+            f"{r.title} near {r.neighbourhood}. Open to accept or decline.",
+            type="new_request",
+            request_id=r.id,
+        )
     return _mine(m, r, owner)
 
 

@@ -71,6 +71,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `POST` | `/api/v1/mechanics/{mechanic_id}/requests` | Request service | driver | US-24 · F11, F12 |
 | `GET` | `/api/v1/me/requests` | My sent requests | driver | US-24 · My requests |
 | `POST` | `/api/v1/me/requests/{request_id}/cancel` | Cancel my request | driver (own) | US-24 · My requests |
+| `POST` | `/api/v1/me/devices` | Register for push | any signed-in user | US-24, US-25, US-26 |
+| `DELETE` | `/api/v1/me/devices/{token}` | Stop push | any signed-in user | US-24, US-25, US-26 |
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
@@ -1213,6 +1215,24 @@ Job request updates go out by SMS (shared toolkit, #204) and email (any SMTP pro
 | The mechanic declines a `source: driver` request | the driver | as above | as above |
 
 Each message is one SMS (160 characters or fewer; names are cut to fit) and the email body is the same text. They're sent after the response and are best effort: a failed or skipped send never fails the API call. Demo requests (D-007) never text or email anyone. Phone numbers and emails are never logged. The toolkit's 50-a-day SMS limit applies. With the toolkit or SMTP unset (dev, CI), sends are skipped.
+
+## Push notifications
+
+The apps get Firebase Cloud Messaging pushes (Android only; iOS will not get push): the mechanic on a new driver request, the driver when it is accepted or declined. Demo requests never push (D-007). The server sends only when `FIREBASE_SERVICE_ACCOUNT_JSON` or `FIREBASE_SERVICE_ACCOUNT_FILE` is set; it removes tokens FCM reports as unregistered. Each push carries `data.type` (`new_request`, `request_accepted`, `request_declined`) and `data.request_id`, so a tap opens the right screen.
+
+### POST `/api/v1/me/devices` — Register for push
+
+- **Purpose:** Save this phone's FCM token after sign-in and whenever it changes. Body: `{"token": "...", "platform": "android" | "ios", "app": "driver" | "mechanic"}`. A token already saved (even for another account on the same phone) moves to the caller.
+- **Auth:** any signed-in user
+- **Success:** `204`
+- **Errors:** 401 · 422
+
+### DELETE `/api/v1/me/devices/{token}` — Stop push
+
+- **Purpose:** Called on sign-out. Removes the token if it is the caller's. The token is redacted from the access log.
+- **Auth:** any signed-in user
+- **Success:** `204` (also when there was nothing to remove)
+- **Errors:** 401
 
 ## USSD
 
