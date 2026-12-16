@@ -15,6 +15,12 @@ services:
       USSD_GATEWAY_SECRET: ${USSD_GATEWAY_SECRET:-}
       TOOLKIT_APP_ID: ${TOOLKIT_APP_ID:-}
       TOOLKIT_APP_SECRET: ${TOOLKIT_APP_SECRET:-}
+      # Email (job request updates). Unset = email skipped.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     volumes:
       - autocare-data:/data
     healthcheck:
