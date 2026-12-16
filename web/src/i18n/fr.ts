@@ -145,6 +145,8 @@ export const fr: Messages = {
   discardChanges: 'Annuler les modifications',
   historyTitle: 'Historique des modifications',
   noHistory: 'Aucune modification enregistrée pour le moment.',
+  actorDeleted: 'Compte supprimé',
+  changeDetailsRemoved: 'Détails de la modification effacés',
   actorSystem: 'Système',
   actorYou: 'Vous',
   actorAdmin: (id) => `Admin n°\u00a0${id}`,

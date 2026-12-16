@@ -4,9 +4,17 @@ from fastapi import APIRouter, Response, status
 
 from app.core.db import DbSession
 from app.core.errors import ERRORS
-from app.modules.auth import service
+from app.modules.auth import deletion, service
 from app.modules.auth.deps import CurrentUser
-from app.modules.auth.schemas import LoginRequest, RefreshIn, RegisterRequest, TokenOut, UserOut
+from app.modules.auth.schemas import (
+    DeleteAccountOut,
+    DeleteAccountRequest,
+    LoginRequest,
+    RefreshIn,
+    RegisterRequest,
+    TokenOut,
+    UserOut,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"], responses=ERRORS)
 
@@ -44,3 +52,9 @@ def logout(body: RefreshIn, db: DbSession) -> Response:
 @router.get("/me")
 def me(user: CurrentUser) -> UserOut:
     return UserOut.model_validate(user, from_attributes=True)
+
+
+@router.delete("/me")
+def delete_me(body: DeleteAccountRequest, user: CurrentUser, db: DbSession) -> DeleteAccountOut:
+    """Permanently delete the signed-in driver's account or schedule it for deletion."""
+    return deletion.request_deletion(db, user, body)
