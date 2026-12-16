@@ -83,52 +83,66 @@ class _AutoCareMascotFabState extends State<AutoCareMascotFab>
       child: Tooltip(
         message: widget.tooltip,
         child: GestureDetector(
+          // The spanner is narrower than 44 (NFR-04): the tap area is padded
+          // to 44 × 44 around it, the picture keeps its own size.
+          behavior: HitTestBehavior.opaque,
           onTap: widget.onPressed,
           onTapDown: (_) => setState(() => _pressed = true),
           onTapUp: (_) => setState(() => _pressed = false),
           onTapCancel: () => setState(() => _pressed = false),
-          child: AnimatedScale(
-            scale: _pressed ? 0.92 : 1,
-            duration: const Duration(milliseconds: 120),
-            child: SizedBox(
-              width: w,
-              height: h,
-              child: _noBody
-                  ? _fallback(context)
-                  : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // spanner body sits below the brow area of the canvas
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top:
-                              h *
-                              _MascotPainter.bodyTop /
-                              _MascotPainter.height,
-                          bottom: 0,
-                          child: Image.asset(
-                            'assets/images/autocare-mascot-body.png',
-                            fit: BoxFit.fill,
-                            filterQuality: FilterQuality.medium,
-                            errorBuilder: (_, _, _) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted && !_noBody) {
-                                  // Nothing left to animate.
-                                  _face.stop();
-                                  _blink.stop();
-                                  setState(() => _noBody = true);
-                                }
-                              });
-                              return const SizedBox.shrink();
-                            },
-                          ),
+          child: SizedBox(
+            width: math.max(w, 44),
+            height: math.max(h, 44),
+            child: Center(
+              child: AnimatedScale(
+                scale: _pressed ? 0.92 : 1,
+                duration: const Duration(milliseconds: 120),
+                child: SizedBox(
+                  width: w,
+                  height: h,
+                  child: _noBody
+                      ? _fallback(context)
+                      : Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // spanner body sits below the brow area of the canvas
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top:
+                                  h *
+                                  _MascotPainter.bodyTop /
+                                  _MascotPainter.height,
+                              bottom: 0,
+                              child: Image.asset(
+                                'assets/images/autocare-mascot-body.png',
+                                fit: BoxFit.fill,
+                                filterQuality: FilterQuality.medium,
+                                errorBuilder: (_, _, _) {
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
+                                    if (mounted && !_noBody) {
+                                      // Nothing left to animate.
+                                      _face.stop();
+                                      _blink.stop();
+                                      setState(() => _noBody = true);
+                                    }
+                                  });
+                                  return const SizedBox.shrink();
+                                },
+                              ),
+                            ),
+                            CustomPaint(
+                              painter: _MascotPainter(
+                                face: _face,
+                                blink: _blink,
+                              ),
+                            ),
+                          ],
                         ),
-                        CustomPaint(
-                          painter: _MascotPainter(face: _face, blink: _blink),
-                        ),
-                      ],
-                    ),
+                ),
+              ),
             ),
           ),
         ),

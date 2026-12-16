@@ -24,6 +24,7 @@ class AppShell extends StatelessWidget {
       navigationShell: navigationShell,
       iconSize: 22,
       labelsWhenInactive: false,
+      showAssistant: true,
       items: [
         (icon: Icons.directions_car_outlined, label: l10n.navGarage),
         (icon: Icons.build_outlined, label: l10n.navMechanics),
@@ -65,12 +66,16 @@ class _FloatingTabsScaffold extends StatelessWidget {
     required this.items,
     required this.iconSize,
     required this.labelsWhenInactive,
+    this.showAssistant = false,
   });
 
   final StatefulNavigationShell navigationShell;
   final List<_TabItem> items;
   final double iconSize;
   final bool labelsWhenInactive;
+
+  /// Drivers only: the router sends mechanics away from /assistant.
+  final bool showAssistant;
 
   void _onTap(int index) {
     HapticFeedback.selectionClick();
@@ -88,10 +93,12 @@ class _FloatingTabsScaffold extends StatelessWidget {
       body: navigationShell,
       // Scaffold keeps the button above the bottom bar, so it never covers
       // the nav pill.
-      floatingActionButton: AutoCareMascotFab(
-        tooltip: context.l10n.assistantFabLabel,
-        onPressed: () => context.push(AppRoutes.assistant),
-      ),
+      floatingActionButton: showAssistant
+          ? AutoCareMascotFab(
+              tooltip: context.l10n.assistantFabLabel,
+              onPressed: () => context.push(AppRoutes.assistant),
+            )
+          : null,
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, 18),
         child: Center(
