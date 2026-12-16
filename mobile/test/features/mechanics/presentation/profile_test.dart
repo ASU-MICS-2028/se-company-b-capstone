@@ -16,6 +16,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../fixtures.dart';
 import '../../../helpers/localized_material_app.dart';
+import '../../../helpers/a11y.dart';
 
 class _MockGetMechanicProfile extends Mock implements GetMechanicProfile {}
 
@@ -116,6 +117,7 @@ void main() {
       expect(find.text('Diagnostics'), findsNothing);
       await tester.tap(find.text('2 more skills, not checked'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       expect(find.text('Diagnostics'), findsOneWidget);
       expect(find.text('Electrical'), findsOneWidget);
       expect(
@@ -139,6 +141,7 @@ void main() {
 
       await tester.tap(find.text('Contact this garage'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Contact Kojo Auto Works'), findsOneWidget);
       expect(find.textContaining('Demo garage, made up for testing'), findsOne);
@@ -202,6 +205,7 @@ void main() {
       when(() => getProfile('M01')).thenAnswer((_) async => Success(profile()));
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       expect(find.text('Kojo Auto Works'), findsOneWidget);
     });
   });

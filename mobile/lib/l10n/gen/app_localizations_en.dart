@@ -422,14 +422,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.';
+      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.';
 
   @override
   String get accountDeleteData => 'Ask us to delete your data';
 
   @override
   String get accountDeleteDataBody =>
-      'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.';
+      'We\'ll remove your account, cars, photos and service history. This can\'t be undone.\n\nEnter your current password to confirm.';
 
   @override
   String get accountLogOut => 'Log out';
@@ -439,7 +439,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreSummary =>
-      'Your car records. Location only while searching.';
+      'Your car records and photos. Location only while searching.';
+
+  @override
+  String get accountDeletionTitle => 'Delete your account?';
+
+  @override
+  String get accountDeletedBody =>
+      'We’ve deleted your account, cars and records. You’re now logged out.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get accountDeletionSubmitting => 'Submitting…';
+
+  @override
+  String get accountDeletionImmediate => 'Delete my data';
+
+  @override
+  String get accountDeletionWrongPassword => 'Incorrect password';
 
   @override
   String get accountDeleteDataSummary =>
@@ -489,7 +508,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginNewHere => 'New here? ';
 
   @override
-  String get loginMechanicNote => 'Mechanic? Nkenten sets up your account. ';
+  String get loginMechanicNote =>
+      'Mechanic? Use the AutoCare Mechanic app. Nkenten sets up your account.';
+
+  @override
+  String get loginInviteLead => 'First time here? ';
 
   @override
   String get loginMechanicCodeLink => 'Use the code Nkenten texted you.';
@@ -727,11 +750,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Optional. Until you add one, we show an illustration of a similar car.';
+      'Optional. Only you can see it. Try to keep number plates and people out of the picture. Until you add one, we show an illustration of a similar car.';
 
   @override
-  String get addPhotoComingSoon =>
-      'Photo upload is coming soon — saving with an illustration for now.';
+  String get photoSheetBody =>
+      'Only you can see it. It helps you tell your cars apart.';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose from your photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Your car is saved, but the photo didn\'t upload. We show an illustration for now.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo of $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Take or choose a photo';
@@ -1670,4 +1708,171 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountIllustrationCredit =>
       'Illustrations by Storyset (storyset.com)';
+
+  @override
+  String get mrNavRequests => 'Requests';
+
+  @override
+  String get mrNavListing => 'My listing';
+
+  @override
+  String get mrTitle => 'Requests';
+
+  @override
+  String get mrSubtitle => 'Jobs from drivers near you';
+
+  @override
+  String mrNewCount(int count) {
+    return 'NEW · $count';
+  }
+
+  @override
+  String get mrAcceptedHeader => 'ACCEPTED';
+
+  @override
+  String mrAway(String place, String km) {
+    return '$place · $km km away';
+  }
+
+  @override
+  String mrAssigned(String place, String km) {
+    return 'Assigned by Nkenten · $place · $km km';
+  }
+
+  @override
+  String mrAssignedNoDistance(String place) {
+    return 'Assigned by Nkenten · $place';
+  }
+
+  @override
+  String get mrAgeNow => 'Now';
+
+  @override
+  String mrAgeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String mrAgeHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String mrAgeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mrDetails => 'Details';
+
+  @override
+  String get mrHideDetails => 'Hide details';
+
+  @override
+  String mrCar(String car) {
+    return 'Car: $car';
+  }
+
+  @override
+  String mrNote(String note) {
+    return 'Note: \"$note\"';
+  }
+
+  @override
+  String get mrNumberAfterAccept => 'Their number is shared once you accept.';
+
+  @override
+  String mrDriver(String name, String phone) {
+    return 'Driver: $name · $phone';
+  }
+
+  @override
+  String mrDriverNoPhone(String name) {
+    return 'Driver: $name';
+  }
+
+  @override
+  String get mrDecline => 'Decline';
+
+  @override
+  String get mrAccept => 'Accept';
+
+  @override
+  String get mrCallDriver => 'Call driver';
+
+  @override
+  String mrAcceptedNotice(String name) {
+    return 'Accepted. Call $name to confirm.';
+  }
+
+  @override
+  String get mrAcceptedNoticeNoName => 'Accepted. Call the driver to confirm.';
+
+  @override
+  String get mrDeclinedNotice => 'Job declined.';
+
+  @override
+  String get mrClosedNotice =>
+      'This request was already answered. The list is now up to date.';
+
+  @override
+  String get mrPausedNotice =>
+      'Your listing is paused, so you can\'t take requests for now.';
+
+  @override
+  String get mrDeclineTitle => 'Decline this job?';
+
+  @override
+  String get mrDeclineHint => 'Optional: tell us why. The driver isn\'t told.';
+
+  @override
+  String get mrReasonTooFar => 'Too far';
+
+  @override
+  String get mrReasonBusy => 'Busy right now';
+
+  @override
+  String get mrReasonNotMyJob => 'Not a job I do';
+
+  @override
+  String get mrDeclineJob => 'Decline job';
+
+  @override
+  String get mrEmptyTitle => 'No requests right now';
+
+  @override
+  String get mrEmptyBody =>
+      'Keep your availability up to date so drivers can find you.';
+
+  @override
+  String get mrDemoCall =>
+      'Demo request, made up for testing. In the live app this would call the driver. No call is made.';
+
+  @override
+  String mrCallFailed(String phone) {
+    return 'Couldn\'t open the phone app. The number is $phone.';
+  }
+
+  @override
+  String get appTitleMechanic => 'Nkenten AutoCare Mechanic';
+
+  @override
+  String get wrongAppMechanicTitle => 'This app is for drivers';
+
+  @override
+  String get wrongAppMechanicBody =>
+      'You\'re signed in as a mechanic. Your requests and listing are in the AutoCare Mechanic app.';
+
+  @override
+  String get wrongAppDriverTitle => 'This app is for mechanics';
+
+  @override
+  String get wrongAppDriverBody =>
+      'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.';
 }

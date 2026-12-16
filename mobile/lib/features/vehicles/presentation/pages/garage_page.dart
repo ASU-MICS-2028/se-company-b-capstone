@@ -236,11 +236,8 @@ class _CarRow extends StatelessWidget {
                   child: SizedBox(
                     width: 72,
                     height: 56,
-                    child: Image.asset(
-                      vehicleIllustrationAsset(vehicle),
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
-                      errorBuilder: (_, _, _) => ColoredBox(color: c.card),
+                    child: VehicleImage(
+                      vehicle: vehicle,
                     ),
                   ),
                 ),

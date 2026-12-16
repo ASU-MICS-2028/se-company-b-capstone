@@ -12,11 +12,10 @@ import '../../features/auth/presentation/cubit/account_cubit.dart';
 import '../../features/auth/presentation/pages/account_created_page.dart';
 import '../../features/auth/presentation/pages/account_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
-import '../../features/auth/presentation/pages/invite_code_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
-import '../../features/mechanic_app/presentation/cubit/my_listing_cubit.dart';
-import '../../features/mechanic_app/presentation/pages/my_listing_page.dart';
+import '../../features/auth/presentation/pages/wrong_app_page.dart';
+import '../../l10n/l10n.dart';
 import '../../features/mechanics/domain/entities/geo_point.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
@@ -53,8 +52,6 @@ class AppRoutes {
   static const String login = '/login';
   static const String signup = '/signup';
 
-  /// M0 · Type the code Nkenten texted you and set a password (D-015).
-  static const String invite = '/invite';
   static const String accountCreated = '/account-created';
   static const String garage = '/garage';
   static const String addVehicle = '/vehicles/add';
@@ -70,12 +67,9 @@ class AppRoutes {
   static const String account = '/account';
   static const String reminders = '/reminders';
 
-  /// The mechanic's screens (#194, Figma sheet M). Everything under
-  /// [mechanicHome] is for the `mechanic` role only.
-  static const String mechanicHome = '/mechanic';
-
-  /// M1–M3 · My listing: where a mechanic lands after log-in.
-  static const String myListing = '/mechanic/listing';
+  /// A mechanic signed in here: the mechanic screens are in their own app
+  /// (`mechanic/`), so this says where to go instead.
+  static const String mechanicApp = '/use-mechanic-app';
 
   static String logServicePath(int vehicleId) =>
       '/vehicles/$vehicleId/log-service';
@@ -103,7 +97,6 @@ class AppRouter {
     SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
     MechanicProfileCubit Function(String mechanicId)?
     mechanicProfileCubitFactory,
-    MyListingCubit Function()? myListingCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -131,8 +124,6 @@ class AppRouter {
     final createMechanicProfileCubit =
         mechanicProfileCubitFactory ??
         (id) => sl<MechanicProfileCubit>(param1: id);
-    final createMyListingCubit =
-        myListingCubitFactory ?? () => sl<MyListingCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -146,23 +137,20 @@ class AppRouter {
         final isPublicAuthRoute =
             location == AppRoutes.auth ||
             location == AppRoutes.login ||
-            location == AppRoutes.signup ||
-            location == AppRoutes.invite;
+            location == AppRoutes.signup;
 
         if (!session.isAuthenticated) {
           return isPublicAuthRoute ? null : AppRoutes.auth;
         }
 
-        // One log-in screen for everyone; the role decides where it lands
-        // (Figma note "Log-in routing"). Mechanics only see sheet M, and
-        // drivers never see it.
-        final inMechanicApp =
-            location == AppRoutes.mechanicHome ||
-            location.startsWith('${AppRoutes.mechanicHome}/');
+        // Mechanics have their own app (`mechanic/`). One who signs in here
+        // only sees where to go instead; the server checks the role anyway.
         if (session.isMechanic) {
-          return inMechanicApp ? null : AppRoutes.myListing;
+          return location == AppRoutes.mechanicApp
+              ? null
+              : AppRoutes.mechanicApp;
         }
-        if (inMechanicApp) return AppRoutes.garage;
+        if (location == AppRoutes.mechanicApp) return AppRoutes.garage;
 
         if (session.justRegistered) {
           return location == AppRoutes.accountCreated
@@ -178,20 +166,12 @@ class AppRouter {
       },
       routes: [
         GoRoute(
-          path: AppRoutes.mechanicHome,
-          redirect: (context, state) =>
-              state.matchedLocation == AppRoutes.mechanicHome
-              ? AppRoutes.myListing
-              : null,
-          routes: [
-            GoRoute(
-              path: 'listing',
-              builder: (context, state) => BlocProvider<MyListingCubit>(
-                create: (_) => createMyListingCubit()..load(),
-                child: MyListingPage(onLogOut: sessionCubit.signedOut),
-              ),
-            ),
-          ],
+          path: AppRoutes.mechanicApp,
+          builder: (context, state) => WrongAppPage(
+            title: context.l10n.wrongAppMechanicTitle,
+            body: context.l10n.wrongAppMechanicBody,
+            onLogOut: sessionCubit.signedOut,
+          ),
         ),
         GoRoute(
           path: AppRoutes.auth,
@@ -209,13 +189,6 @@ class AppRouter {
           builder: (context, state) => BlocProvider<AuthBloc>(
             create: (_) => createAuthBloc(),
             child: const SignupPage(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.invite,
-          builder: (context, state) => BlocProvider<AuthBloc>(
-            create: (_) => createAuthBloc(),
-            child: const InviteCodePage(),
           ),
         ),
         GoRoute(

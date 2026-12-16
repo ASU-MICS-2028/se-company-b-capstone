@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -836,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.'**
+  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.'**
   String get accountWhatWeStoreBody;
 
   /// No description provided for @accountDeleteData.
@@ -848,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.'**
+  /// **'We\'ll remove your account, cars, photos and service history. This can\'t be undone.\n\nEnter your current password to confirm.'**
   String get accountDeleteDataBody;
 
   /// No description provided for @accountLogOut.
@@ -866,8 +869,44 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreSummary.
   ///
   /// In en, this message translates to:
-  /// **'Your car records. Location only while searching.'**
+  /// **'Your car records and photos. Location only while searching.'**
   String get accountWhatWeStoreSummary;
+
+  /// No description provided for @accountDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeletionTitle;
+
+  /// No description provided for @accountDeletedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ve deleted your account, cars and records. You’re now logged out.'**
+  String get accountDeletedBody;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountDeleted;
+
+  /// No description provided for @accountDeletionSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get accountDeletionSubmitting;
+
+  /// No description provided for @accountDeletionImmediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my data'**
+  String get accountDeletionImmediate;
+
+  /// No description provided for @accountDeletionWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password'**
+  String get accountDeletionWrongPassword;
 
   /// No description provided for @accountDeleteDataSummary.
   ///
@@ -956,8 +995,14 @@ abstract class AppLocalizations {
   /// No description provided for @loginMechanicNote.
   ///
   /// In en, this message translates to:
-  /// **'Mechanic? Nkenten sets up your account. '**
+  /// **'Mechanic? Use the AutoCare Mechanic app. Nkenten sets up your account.'**
   String get loginMechanicNote;
+
+  /// No description provided for @loginInviteLead.
+  ///
+  /// In en, this message translates to:
+  /// **'First time here? '**
+  String get loginInviteLead;
 
   /// No description provided for @loginMechanicCodeLink.
   ///
@@ -1394,14 +1439,38 @@ abstract class AppLocalizations {
   /// No description provided for @addPhotoBody.
   ///
   /// In en, this message translates to:
-  /// **'Optional. Until you add one, we show an illustration of a similar car.'**
+  /// **'Optional. Only you can see it. Try to keep number plates and people out of the picture. Until you add one, we show an illustration of a similar car.'**
   String get addPhotoBody;
 
-  /// No description provided for @addPhotoComingSoon.
+  /// No description provided for @photoSheetBody.
   ///
   /// In en, this message translates to:
-  /// **'Photo upload is coming soon — saving with an illustration for now.'**
-  String get addPhotoComingSoon;
+  /// **'Only you can see it. It helps you tell your cars apart.'**
+  String get photoSheetBody;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from your photos'**
+  String get photoChoose;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car is saved, but the photo didn\'t upload. We show an illustration for now.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @vehiclePhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of {vehicle}'**
+  String vehiclePhotoOf(String vehicle);
 
   /// No description provided for @addTakePhoto.
   ///
@@ -2878,6 +2947,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Illustrations by Storyset (storyset.com)'**
   String get accountIllustrationCredit;
+
+  /// Mechanic tab bar: the Requests tab (M4).
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get mrNavRequests;
+
+  /// Mechanic tab bar: the My listing tab (M1).
+  ///
+  /// In en, this message translates to:
+  /// **'My listing'**
+  String get mrNavListing;
+
+  /// Requests (M4): page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get mrTitle;
+
+  /// Requests (M4): under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs from drivers near you'**
+  String get mrSubtitle;
+
+  /// Requests (M4): section header for pending requests.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW · {count}'**
+  String mrNewCount(int count);
+
+  /// Requests (M5): section header for accepted requests.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCEPTED'**
+  String get mrAcceptedHeader;
+
+  /// Request card: area and distance, for a driver's request.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · {km} km away'**
+  String mrAway(String place, String km);
+
+  /// Request card: area and distance, for a job Nkenten assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned by Nkenten · {place} · {km} km'**
+  String mrAssigned(String place, String km);
+
+  /// Request card: a Nkenten job without a known distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned by Nkenten · {place}'**
+  String mrAssignedNoDistance(String place);
+
+  /// Request card: received less than a minute ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get mrAgeNow;
+
+  /// Request card: received this many minutes ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String mrAgeMinutes(int minutes);
+
+  /// Request card: received this many hours ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String mrAgeHours(int hours);
+
+  /// Request card: received this many days ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String mrAgeDays(int days);
+
+  /// Request card: opens the details (M4e).
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get mrDetails;
+
+  /// Request card: closes the details.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get mrHideDetails;
+
+  /// Request details: the driver's car.
+  ///
+  /// In en, this message translates to:
+  /// **'Car: {car}'**
+  String mrCar(String car);
+
+  /// Request details: the driver's note, quoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: \"{note}\"'**
+  String mrNote(String note);
+
+  /// Request details (M4e): before accepting.
+  ///
+  /// In en, this message translates to:
+  /// **'Their number is shared once you accept.'**
+  String get mrNumberAfterAccept;
+
+  /// Accepted request (M5): the driver's name and number.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver: {name} · {phone}'**
+  String mrDriver(String name, String phone);
+
+  /// Accepted request: the driver's name when there is no number (demo).
+  ///
+  /// In en, this message translates to:
+  /// **'Driver: {name}'**
+  String mrDriverNoPhone(String name);
+
+  /// Request card: decline button (opens M6).
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get mrDecline;
+
+  /// Request card: accept button (M5).
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get mrAccept;
+
+  /// Accepted request (M5): opens the phone app.
+  ///
+  /// In en, this message translates to:
+  /// **'Call driver'**
+  String get mrCallDriver;
+
+  /// Snackbar after accepting (M5).
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. Call {name} to confirm.'**
+  String mrAcceptedNotice(String name);
+
+  /// Snackbar after accepting, when the driver's name is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. Call the driver to confirm.'**
+  String get mrAcceptedNoticeNoName;
+
+  /// Snackbar after declining (M6).
+  ///
+  /// In en, this message translates to:
+  /// **'Job declined.'**
+  String get mrDeclinedNotice;
+
+  /// Snackbar: 409 request_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already answered. The list is now up to date.'**
+  String get mrClosedNotice;
+
+  /// Snackbar: 409 listing_paused (M3).
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing is paused, so you can\'t take requests for now.'**
+  String get mrPausedNotice;
+
+  /// Decline sheet (M6): title.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this job?'**
+  String get mrDeclineTitle;
+
+  /// Decline sheet (M6): under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: tell us why. The driver isn\'t told.'**
+  String get mrDeclineHint;
+
+  /// Decline reason: too_far.
+  ///
+  /// In en, this message translates to:
+  /// **'Too far'**
+  String get mrReasonTooFar;
+
+  /// Decline reason: busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy right now'**
+  String get mrReasonBusy;
+
+  /// Decline reason: not_my_job.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a job I do'**
+  String get mrReasonNotMyJob;
+
+  /// Decline sheet (M6): confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline job'**
+  String get mrDeclineJob;
+
+  /// No requests (M7): title.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests right now'**
+  String get mrEmptyTitle;
+
+  /// No requests (M7): body.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your availability up to date so drivers can find you.'**
+  String get mrEmptyBody;
+
+  /// Call driver on a demo request (D-007).
+  ///
+  /// In en, this message translates to:
+  /// **'Demo request, made up for testing. In the live app this would call the driver. No call is made.'**
+  String get mrDemoCall;
+
+  /// Call driver: the dialer could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the phone app. The number is {phone}.'**
+  String mrCallFailed(String phone);
+
+  /// The mechanic app's title (task switcher).
+  ///
+  /// In en, this message translates to:
+  /// **'Nkenten AutoCare Mechanic'**
+  String get appTitleMechanic;
+
+  /// A mechanic signed in to the driver app.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is for drivers'**
+  String get wrongAppMechanicTitle;
+
+  /// No description provided for @wrongAppMechanicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as a mechanic. Your requests and listing are in the AutoCare Mechanic app.'**
+  String get wrongAppMechanicBody;
+
+  /// A driver signed in to the mechanic app.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is for mechanics'**
+  String get wrongAppDriverTitle;
+
+  /// No description provided for @wrongAppDriverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.'**
+  String get wrongAppDriverBody;
 }
 
 class _AppLocalizationsDelegate

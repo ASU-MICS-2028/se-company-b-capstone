@@ -5,7 +5,7 @@ WEB_PORT ?= 5173
 VENV := backend/.venv
 BIN := $(VENV)/bin
 
-.PHONY: dev-backend dev-web dev-frontend dev-mobile test test-mobile lint lint-mobile seed install
+.PHONY: dev-backend dev-web dev-frontend dev-mobile dev-mechanic test test-mobile test-mechanic lint lint-mobile lint-mechanic seed install
 
 $(BIN)/activate: backend/requirements.txt backend/requirements-dev.txt
 	$(PYTHON) -m venv $(VENV)
@@ -29,6 +29,9 @@ dev-frontend: dev-web
 dev-mobile:
 	cd mobile && flutter pub get && flutter run
 
+dev-mechanic:
+	cd mechanic && flutter pub get && flutter run
+
 test: install
 	cd backend && .venv/bin/pytest -m "not pending"
 	cd web && npm test
@@ -36,12 +39,18 @@ test: install
 test-mobile:
 	cd mobile && flutter test
 
+test-mechanic:
+	cd mechanic && flutter test
+
 lint: install
 	cd backend && .venv/bin/ruff check .
 	cd web && npm run lint && npm run typecheck
 
 lint-mobile:
 	cd mobile && flutter analyze
+
+lint-mechanic:
+	cd mechanic && flutter analyze
 
 seed: $(BIN)/activate
 	cd backend && .venv/bin/python -m app.seed
