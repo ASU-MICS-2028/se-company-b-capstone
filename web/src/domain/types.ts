@@ -11,6 +11,59 @@ export type User = {
   email: string | null // `string | null` is Dart's `String?`
   phone: string | null
   role: Role
+  staff_role?: StaffRole | null // console role for admins (#226); null for drivers and mechanics
+}
+
+export type StaffRole = 'owner' | 'reviewer' | 'viewer'
+
+/** GET /admin/staff (#226). */
+export type StaffMember = {
+  id: number
+  full_name: string
+  email: string | null
+  role: StaffRole | null // null once access is removed
+  status: 'active' | 'invited' | 'removed'
+  last_sign_in_at: string | null
+}
+
+export type StaffCode = { code: string; expires_at: string }
+export type NewStaffResult = { staff: StaffMember; invite: StaffCode }
+export type NewStaffInput = { full_name: string; email: string; role: StaffRole }
+
+/** GET /admin/users (#226): masked contact details, counts only. */
+export type UserRow = {
+  id: number
+  full_name: string
+  role: Role
+  staff_role: StaffRole | null
+  email: string | null // masked: a***@gmail.com
+  phone: string | null // masked: +233 24 *** 4567
+  joined_at: string
+  last_sign_in_at: string | null
+  vehicles: number
+  services_logged: number
+}
+
+/** null means "fewer than 5" for counts about drivers (#226). */
+export type Count = { label: string; count: number | null }
+
+/** GET /admin/usage (#226). */
+export type Usage = {
+  generated_at: string
+  min_count: number
+  drivers: number | null
+  new_drivers_7d: number | null
+  vehicles: number | null
+  vehicles_by_model: Count[]
+  services_logged: number | null
+  services_logged_7d: number | null
+  weekly: { week_start: string; sign_ups: number | null; services_logged: number | null }[]
+  listings: number
+  listings_by_status: Count[]
+  published: number
+  available_now: number
+  job_requests_by_status: Count[]
+  complaints_by_status: Count[]
 }
 
 export type LoginResponse = {

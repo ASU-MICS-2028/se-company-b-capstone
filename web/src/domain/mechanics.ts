@@ -51,6 +51,11 @@ export function availabilityLabel(availability: Availability, now: Date = new Da
   return reported_at ? t.reported(words, timeAgo(reported_at, now, t)) : words
 }
 
+/** One word for a table cell: "Available", "Busy", "Unavailable" or "Unknown". */
+export function availabilityShort(availability: Availability, t: Messages = en): string {
+  return availability.status === 'unknown' ? t.availabilityUnknownShort : t.availabilityWords[availability.status]
+}
+
 export type ListingState = 'live' | 'suspended' | 'hidden'
 
 /** Whether drivers can find this listing. Suspended wins over unpublished. */

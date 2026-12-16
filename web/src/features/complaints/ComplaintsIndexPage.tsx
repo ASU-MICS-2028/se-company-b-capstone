@@ -4,6 +4,7 @@ import { useT } from '../../i18n/i18nContext'
 import { displayName } from '../../domain/mechanics'
 import { AssessmentChip, DemoTag } from '../mechanics/StatusChips'
 import { useMechanics } from '../mechanics/useMechanics'
+import { Loading } from '../common/Loading'
 
 /** Complaints are kept per listing (contract), so this page picks the listing first. */
 export function ComplaintsIndexPage() {
@@ -15,7 +16,7 @@ export function ComplaintsIndexPage() {
       <h1>Complaints</h1>
       <p className="muted">Complaints are kept per listing. Choose the listing the driver complained about.</p>
 
-      {state.kind === 'loading' && <p role="status">Loading listings…</p>}
+      {state.kind === 'loading' && <Loading label="Loading listings…" />}
       {state.kind === 'error' && (
         <div role="alert" className="error">
           {errorText(t, state.error, t.loadListingsError)}{' '}

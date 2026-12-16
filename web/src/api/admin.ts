@@ -6,6 +6,13 @@ import type {
   Neighbourhood,
   NewMechanicInput,
   NewMechanicResult,
+  NewStaffInput,
+  NewStaffResult,
+  StaffCode,
+  StaffMember,
+  StaffRole,
+  Usage,
+  UserRow,
   Page,
   ServiceCategory,
 } from '../domain/types'
@@ -82,4 +89,40 @@ export function listServiceCategories(): Promise<ServiceCategory[]> {
 
 export function listNeighbourhoods(): Promise<Neighbourhood[]> {
   return apiFetch<Neighbourhood[]>('/neighbourhoods')
+}
+
+// ---- Staff, Users and Usage (#226) ----
+
+export function listStaff(token: string): Promise<StaffMember[]> {
+  return apiFetch<StaffMember[]>('/admin/staff', { token })
+}
+
+export function issueStaff(token: string, body: NewStaffInput): Promise<NewStaffResult> {
+  return apiFetch<NewStaffResult>('/admin/staff', { method: 'POST', body, token })
+}
+
+export function changeStaffRole(token: string, id: number, role: StaffRole): Promise<StaffMember> {
+  return apiFetch<StaffMember>(`/admin/staff/${id}`, { method: 'PATCH', body: { role }, token })
+}
+
+export function removeStaff(token: string, id: number): Promise<void> {
+  return apiFetch<void>(`/admin/staff/${id}`, { method: 'DELETE', token })
+}
+
+export function newStaffCode(token: string, id: number): Promise<StaffCode> {
+  return apiFetch<StaffCode>(`/admin/staff/${id}/invite`, { method: 'POST', token })
+}
+
+export function listUsers(
+  token: string,
+  { page, pageSize, role, q }: { page: number; pageSize: number; role?: string; q?: string },
+): Promise<Page<UserRow>> {
+  const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
+  if (role) params.set('role', role)
+  if (q?.trim()) params.set('q', q.trim())
+  return apiFetch<Page<UserRow>>(`/admin/users?${params}`, { token })
+}
+
+export function getUsage(token: string): Promise<Usage> {
+  return apiFetch<Usage>('/admin/usage', { token })
 }
