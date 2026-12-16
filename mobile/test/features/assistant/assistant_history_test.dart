@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/assistant/data/assistant_history.dart';
@@ -138,6 +140,40 @@ void main() {
     await cubit.deleteSession(id);
     expect(await cubit.sessions(), isEmpty);
     expect(cubit.state.messages, hasLength(1));
+  });
+
+  test('deleting a chat deletes its recordings and photos', () async {
+    final dir = Directory.systemTemp.createTempSync('assistant_files');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final wav = File('${dir.path}/a.wav')..writeAsBytesSync([1]);
+    final jpg = File('${dir.path}/b.jpg')..writeAsBytesSync([2]);
+    final other = File('${dir.path}/c.jpg')..writeAsBytesSync([3]);
+    final history = AssistantHistory('7');
+    ChatSession chat(String id, List<ChatMessage> messages) =>
+        ChatSession(id: id, updatedAt: DateTime(2026), messages: messages);
+    await history.save(
+      chat('keep', [
+        ChatMessage(id: 1, role: ChatRole.user, imagePath: other.path),
+      ]),
+    );
+    await history.save(
+      chat('gone', [
+        ChatMessage(
+          id: 1,
+          role: ChatRole.user,
+          audio: AudioClip(path: wav.path, duration: Duration.zero),
+        ),
+        ChatMessage(id: 2, role: ChatRole.user, imagePath: jpg.path),
+        // Already cleared: deleting still works.
+        ChatMessage(id: 3, role: ChatRole.user, imagePath: '${dir.path}/x'),
+      ]),
+    );
+
+    await history.delete('gone');
+    expect(wav.existsSync(), isFalse);
+    expect(jpg.existsSync(), isFalse);
+    expect(other.existsSync(), isTrue);
+    expect((await history.all()).single.id, 'keep');
   });
 
   test('each signed-in user sees only their own chats', () async {

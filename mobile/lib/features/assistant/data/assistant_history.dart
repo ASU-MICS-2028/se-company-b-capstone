@@ -1,5 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/error/failures.dart';
@@ -11,8 +14,8 @@ import '../domain/entities/assistant_entities.dart';
 ///
 /// ponytail: one JSON list in shared preferences, capped at [maxSessions];
 /// move to sqflite if chats ever need search or much longer histories.
-/// Photos are referenced by path, so a photo the OS has cleaned from the temp
-/// folder shows as a placeholder in an old chat.
+/// Recordings and photos live in the app's own folder (see
+/// [newAttachmentPath]) and are deleted with their chat.
 class AssistantHistory {
   AssistantHistory(String userKey)
     : _sessionsKey = 'assistant_sessions_$userKey',
@@ -55,13 +58,25 @@ class AssistantHistory {
 
   Future<void> save(ChatSession session) async {
     final rest = (await all()).where((s) => s.id != session.id);
-    await _write([session, ...rest].take(maxSessions).toList());
+    final sessions = [session, ...rest];
+    await _write(sessions.take(maxSessions).toList());
+    await _deleteFiles(sessions.skip(maxSessions));
   }
 
   Future<void> delete(String id) async {
-    await _write((await all()).where((s) => s.id != id).toList());
+    final sessions = await all();
+    await _write(sessions.where((s) => s.id != id).toList());
+    await _deleteFiles(sessions.where((s) => s.id == id));
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getString(_activeKey) == id) await prefs.remove(_activeKey);
+  }
+
+  Future<void> _deleteFiles(Iterable<ChatSession> sessions) async {
+    for (final m in sessions.expand((s) => s.messages)) {
+      for (final path in [?m.audio?.path, ?m.imagePath]) {
+        await deleteAttachment(path);
+      }
+    }
   }
 
   Future<void> _write(List<ChatSession> sessions) async {
@@ -70,6 +85,29 @@ class AssistantHistory {
       _sessionsKey,
       jsonEncode([for (final s in sessions) _sessionJson(s)]),
     );
+  }
+}
+
+/// A new file path in the app's own folder for a recording or photo, so the
+/// OS doesn't clear it from a saved chat the way it clears the temp folder.
+///
+/// ponytail: saved chats keep the absolute path. iOS moves the app's folder
+/// on some updates, so older attachments then show the placeholder; store
+/// paths relative to this folder if that matters.
+Future<String> newAttachmentPath(String extension) async {
+  final dir = Directory(
+    p.join((await getApplicationSupportDirectory()).path, 'assistant'),
+  );
+  await dir.create(recursive: true);
+  return p.join(dir.path, '${DateTime.now().microsecondsSinceEpoch}$extension');
+}
+
+/// Removes an attachment that is no longer needed; a missing file is fine.
+Future<void> deleteAttachment(String path) async {
+  try {
+    await File(path).delete();
+  } on FileSystemException {
+    // already gone
   }
 }
 

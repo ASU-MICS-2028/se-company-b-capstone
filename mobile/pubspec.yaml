@@ -50,6 +50,9 @@ dependencies:
   shared_preferences: ^2.5.6
   sqflite: ^2.4.2
   path: ^1.9.1
+  # AutoCare assistant: keep chat photos and recordings in the app's folder
+  # (already resolved through shared_preferences).
+  path_provider: ^2.1.6
   # Location for F2 (US-09). The platform parts only: the geolocator wrapper
   # adds Linux support, whose dbus clashes with connectivity_plus.
   geolocator_android: ^5.2.1

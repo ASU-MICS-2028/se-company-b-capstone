@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:record/record.dart';
 
 import '../../../../core/widgets/design_system.dart';
 import '../../../../l10n/formatters.dart';
 import '../../../../l10n/l10n.dart';
+import '../../data/assistant_history.dart';
 import '../../domain/entities/assistant_entities.dart';
 import '../cubit/assistant_cubit.dart';
 import '../cubit/assistant_state.dart';
@@ -486,8 +488,7 @@ class _ComposerState extends State<_Composer> {
       if (mounted) _toast(micDenied);
       return;
     }
-    final path =
-        '${Directory.systemTemp.path}/engine_${DateTime.now().millisecondsSinceEpoch}.wav';
+    final path = await newAttachmentPath('.wav');
     await recorder.start(
       const RecordConfig(
         encoder: AudioEncoder.wav,
@@ -556,8 +557,19 @@ class _ComposerState extends State<_Composer> {
         maxHeight: 1600,
         imageQuality: 85,
       );
-      if (file != null && mounted) setState(() => _imagePath = file.path);
+      if (file == null) return;
+      // Kept in the app's folder: image_picker's cache is cleared by the OS.
+      final kept = await File(
+        file.path,
+      ).copy(await newAttachmentPath(p.extension(file.path)));
+      if (mounted) {
+        setState(() => _imagePath = kept.path);
+      } else {
+        await deleteAttachment(kept.path);
+      }
     } on PlatformException {
+      if (mounted) _toast(l10n.assistantPhotoFailed);
+    } on FileSystemException {
       if (mounted) _toast(l10n.assistantPhotoFailed);
     }
   }
@@ -615,12 +627,18 @@ class _ComposerState extends State<_Composer> {
                 children: [
                   if (_imagePath case final path?)
                     _Removable(
-                      onRemove: () => setState(() => _imagePath = null),
+                      onRemove: () {
+                        deleteAttachment(path);
+                        setState(() => _imagePath = null);
+                      },
                       child: PhotoThumb(path: path, size: 64),
                     ),
                   if (_audio case final audio?)
                     _Removable(
-                      onRemove: () => setState(() => _audio = null),
+                      onRemove: () {
+                        deleteAttachment(audio.path);
+                        setState(() => _audio = null);
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
