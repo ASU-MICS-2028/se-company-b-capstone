@@ -1165,7 +1165,6 @@
   "@garageRequestsMore": {"description": "Garage request card: other requests still waiting for an answer.", "placeholders": {"count": {"type": "int"}}},
   "garageRequestSection": "YOUR SERVICE REQUEST",
   "@garageRequestSection": {"description": "Garage: label over the open service request card."},
-  "garageRequestSectionBody": "A request you sent to a garage, and their answer. Tap it to see all your requests.",
   "authCodeLabel": "Code",
   "@authCodeLabel": {
     "description": "A8/A9: label of the 6-digit code field."
