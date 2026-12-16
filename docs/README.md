@@ -7,6 +7,7 @@
 | Mechanic filters, ranking, fallbacks and edge cases | [Matching specification](rules/02-mechanic-matching-spec.md) |
 | Catalogue and ten labelled fictional mechanic records | [Vehicle catalogue](../data/seed/vehicles.json) · [Mechanics JSON](../data/seed/mechanics.json) |
 | Tests from rule boundaries to end-to-end workflows | [Test plan](test/03-test-plan-outline.md) |
+| Hi-fi screens (driver app, mechanic app, admin) and W1–W3 workflow diagrams, exported from Figma | [UX screens and workflows](ux/README.md) |
 | Thirteen scored risks with triggers, owners and responses | [Risk register](risk/04-risk-register-v1.md) · [Editable CSV](risk/risk-register-v1.csv) |
 | Availability and reliability formulas, probe method and simulated example | [Quality calculations](test/05-availability-reliability.md) |
 | Steps, source decisions and package verification | [Work log](test/06-steps-and-verification.md) |
