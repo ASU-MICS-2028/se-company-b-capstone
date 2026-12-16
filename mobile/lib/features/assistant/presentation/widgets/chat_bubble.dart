@@ -266,31 +266,19 @@ class ReplyParagraph extends ReplyLine {
   const ReplyParagraph(super.text);
 }
 
-/// `- item`, `* item`, `• item`, or `1. item` ([number] set).
+/// `- item`, `* item` or `• item`.
 class ReplyBullet extends ReplyLine {
-  const ReplyBullet(super.text, {this.number});
-  final String? number;
-}
-
-/// `# Heading` lines, shown bold. The prompt asks for none; this is a guard.
-class ReplyHeading extends ReplyLine {
-  const ReplyHeading(super.text);
+  const ReplyBullet(super.text);
 }
 
 final _bullet = RegExp(r'^\s*[-*•]\s+(.*)$');
-final _numbered = RegExp(r'^\s*(\d{1,2})[.)]\s+(.*)$');
-final _heading = RegExp(r'^\s*#{1,6}\s+(.*)$');
 
-/// Splits a reply into paragraphs, bullets and headings. Blank lines only
-/// separate; they are dropped.
+/// Splits a reply into paragraphs and bullets; the prompt asks for nothing
+/// else. Blank lines only separate; they are dropped.
 List<ReplyLine> parseReply(String text) => [
   for (final raw in text.split('\n'))
     if (raw.trim().isNotEmpty)
-      if (_heading.firstMatch(raw) case final m?)
-        ReplyHeading(m.group(1)!.trim())
-      else if (_numbered.firstMatch(raw) case final m?)
-        ReplyBullet(m.group(2)!.trim(), number: m.group(1))
-      else if (_bullet.firstMatch(raw) case final m?)
+      if (_bullet.firstMatch(raw) case final m?)
         ReplyBullet(m.group(1)!.trim())
       else
         ReplyParagraph(raw.trim()),
@@ -310,8 +298,7 @@ List<TextSpan> boldSpans(String text, TextStyle bold) {
   ];
 }
 
-/// A reply formatted for a phone: paragraphs, bullet and numbered lines, and
-/// bold words.
+/// A reply formatted for a phone: paragraphs, bullet lines and bold words.
 class ReplyText extends StatelessWidget {
   const ReplyText({super.key, required this.text, required this.color});
 
@@ -338,31 +325,22 @@ class ReplyText extends StatelessWidget {
                   : AppSpacing.md,
             ),
             child: switch (lines[i]) {
-              ReplyHeading(:final text) => Text.rich(
-                TextSpan(children: boldSpans(text, bold)),
-                style: bold,
-              ),
-              ReplyBullet(:final text, :final number) => Row(
+              ReplyBullet(:final text) => Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
                     width: 22,
-                    child: number == null
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: 8, left: 4),
-                            child: Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: c.accent,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          )
-                        : Text(
-                            '$number.',
-                            style: AppTypography.label(c.accent),
-                          ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8, left: 4),
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: c.accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: Text.rich(

@@ -18,18 +18,17 @@ class _MockRepo extends Mock implements AssistantRepository {}
 
 void main() {
   group('parseReply', () {
-    test('splits paragraphs, bullets, numbers and headings', () {
+    test('splits paragraphs and bullets', () {
       final lines = parseReply(
-        'Likely causes:\n\n- Worn **belt**\n* Loose pulley\n2. Check oil\n## Next',
+        'Likely causes:\n\n- Worn **belt**\n* Loose pulley\n• Low fluid\nCheck it.',
       );
       expect(lines.map((l) => (l.runtimeType, l.text)), [
         (ReplyParagraph, 'Likely causes:'),
         (ReplyBullet, 'Worn **belt**'),
         (ReplyBullet, 'Loose pulley'),
-        (ReplyBullet, 'Check oil'),
-        (ReplyHeading, 'Next'),
+        (ReplyBullet, 'Low fluid'),
+        (ReplyParagraph, 'Check it.'),
       ]);
-      expect((lines[3] as ReplyBullet).number, '2');
     });
 
     test('bold runs pair up; an unpaired marker stays as typed', () {
