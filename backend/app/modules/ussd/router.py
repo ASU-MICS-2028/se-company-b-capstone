@@ -2,7 +2,8 @@
 
 The gateway signs each request with our app secret; anything unsigned, wrongly signed or
 older than five minutes gets 401. The phone number is never logged (MT-15). It is stored
-only when the caller sends a request to a real mechanic, so the mechanic can call back.
+only when the caller sends a request to a real mechanic, so the mechanic can call back,
+and blanked 30 days after the request is closed (`retention.py`, NFR-06).
 """
 
 import hashlib
