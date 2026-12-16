@@ -118,7 +118,7 @@ def _invite(db: Session, m: Mechanic, now: datetime) -> InviteOut:
     sent = toolkit.send_sms(
         m.owner_phone,
         f"AutoCare: {m.owner_name[:20]}, {m.name[:30]} is listed. Enter code {code} "
-        "in the AutoCare app to set your password. Valid 7 days.",
+        "in the AutoCare Mechanic app to set a password. 7 days.",
     )
     return InviteOut(code=code, expires_at=expires, sms_sent=sent)
 

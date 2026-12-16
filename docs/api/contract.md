@@ -1221,7 +1221,7 @@ Response: the listing (Listing detail shape, plus `owner_name`, `owner_phone` an
 }
 ```
 
-SMS (at most 160 characters): `AutoCare: Kojo Mensah, Kojo Auto Works is listed. Enter code K7QM-2XWD-9HNP in the AutoCare app to set your password. Valid 7 days.`
+SMS (at most 160 characters): `AutoCare: Kojo Mensah, Kojo Auto Works is listed. Enter code K7QM-2XWD-9HNP in the AutoCare Mechanic app to set a password. 7 days.`
 
 ### POST `/api/v1/admin/mechanics/{mechanic_id}/invite` — New invite code
 
