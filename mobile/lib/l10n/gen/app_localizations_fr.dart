@@ -455,25 +455,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les dossiers et photos de votre voiture. Position uniquement pendant la recherche.';
 
   @override
-  String get accountDeletionTitle => 'Supprimer votre compte ?';
-
-  @override
-  String get accountDeletedBody =>
-      'Votre compte, vos voitures et vos dossiers ont été supprimés. Vous êtes maintenant déconnecté.';
-
-  @override
-  String get accountDeleted => 'Compte supprimé';
-
-  @override
-  String get accountDeletionSubmitting => 'Envoi…';
-
-  @override
-  String get accountDeletionImmediate => 'Supprimer mes données';
-
-  @override
-  String get accountDeletionWrongPassword => 'Mot de passe incorrect';
-
-  @override
   String get accountDeleteDataSummary =>
       'Supprime votre compte, vos photos et vos dossiers';
 
@@ -766,11 +747,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Facultatif. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
+      'Facultatif. Vous seul pouvez la voir. Évitez de photographier les plaques d\'immatriculation et les personnes. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
 
   @override
-  String get addPhotoComingSoon =>
-      'L\'envoi de photos arrive bientôt — enregistrement avec une illustration pour l\'instant.';
+  String get photoSheetBody =>
+      'Vous seul pouvez la voir. Elle vous aide à distinguer vos voitures.';
+
+  @override
+  String get photoTake => 'Prendre une photo';
+
+  @override
+  String get photoChoose => 'Choisir dans vos photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Votre voiture est enregistrée, mais la photo n\'a pas été envoyée. Nous affichons une illustration pour l\'instant.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo de $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Prendre ou choisir une photo';
@@ -1730,137 +1726,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Illustrations de Storyset (storyset.com)';
 
   @override
-  String get assistantFabLabel => 'Demander à l\'assistant AutoCare';
-
-  @override
-  String get assistantTitle => 'Assistant AutoCare';
-
-  @override
-  String get assistantGreeting =>
-      'Bonjour ! Je suis votre assistant AutoCare. Dites-moi ce qui ne va pas avec votre voiture, enregistrez le bruit du moteur ou prenez en photo un voyant ou une pièce, et je vous aiderai à comprendre.';
-
-  @override
-  String get assistantSuggestNoise => 'Bruit moteur étrange';
-
-  @override
-  String get assistantSuggestWarningLight => 'Voyant allumé';
-
-  @override
-  String get assistantSuggestNoStart => 'La voiture ne démarre pas';
-
-  @override
-  String get assistantInputHint => 'Décrivez le problème';
-
-  @override
-  String get assistantSend => 'Envoyer';
-
-  @override
-  String get assistantRecord => 'Enregistrer le bruit du moteur';
-
-  @override
-  String get assistantStopRecording => 'Arrêter l\'enregistrement';
-
-  @override
-  String assistantRecording(String elapsed, String max) {
-    return 'Enregistrement $elapsed / $max';
-  }
-
-  @override
-  String get assistantAddPhoto => 'Ajouter une photo';
-
-  @override
-  String get assistantTakePhoto => 'Prendre une photo';
-
-  @override
-  String get assistantChoosePhoto => 'Choisir dans la galerie';
-
-  @override
-  String assistantEngineSound(String duration) {
-    return 'Bruit du moteur · $duration';
-  }
-
-  @override
-  String get assistantPhoto => 'Photo';
-
-  @override
-  String get assistantRemoveAttachment => 'Retirer';
-
-  @override
-  String get assistantTyping => 'AutoCare réfléchit…';
-
-  @override
-  String get assistantSoundMatch => 'Son reconnu';
-
-  @override
-  String get assistantOffline =>
-      'Vous êtes hors ligne. Vérifiez votre connexion, puis touchez Réessayer.';
-
-  @override
-  String get assistantTooLarge =>
-      'Ce fichier est trop lourd. Essayez un enregistrement plus court ou une autre photo.';
-
-  @override
-  String get assistantUnavailable =>
-      'L\'assistant n\'est pas disponible pour le moment. Réessayez dans quelques minutes.';
-
-  @override
-  String get assistantAttachmentMissing =>
-      'L\'enregistrement ou la photo n\'est plus sur le téléphone. Ajoutez-le à nouveau.';
-
-  @override
-  String get assistantMicDenied =>
-      'Autorisez l\'accès au micro pour AutoCare dans les Réglages pour enregistrer le bruit du moteur.';
-
-  @override
-  String get assistantPhotoFailed =>
-      'Impossible d\'ouvrir l\'appareil photo ou les photos. Vérifiez les autorisations d\'AutoCare dans les Réglages.';
-
-  @override
-  String get assistantSubtitle =>
-      'De l\'aide pour votre voiture, à tout moment';
-
-  @override
-  String get assistantWelcomeTitle => 'Que se passe-t-il avec votre voiture ?';
-
-  @override
-  String get assistantUrgencyStop => 'Arrêtez de rouler maintenant';
-
-  @override
-  String get assistantUrgencySoon => 'Voyez un mécanicien bientôt';
-
-  @override
-  String get assistantUrgencySafe => 'Vous pouvez rouler';
-
-  @override
-  String get assistantFindMechanic => 'Trouver un mécanicien';
-
-  @override
-  String get assistantRecordingHint => 'Tenez le téléphone près du moteur';
-
-  @override
-  String get assistantQuickReplies => 'Réponses rapides';
-
-  @override
-  String get assistantHistory => 'Conversations passées';
-
-  @override
-  String get assistantHistoryEmpty =>
-      'Vos conversations sont gardées ici, sur ce téléphone uniquement.';
-
-  @override
-  String get assistantEndChat => 'Terminer la conversation';
-
-  @override
-  String get assistantChatEnded =>
-      'Conversation terminée. Retrouvez-la dans Conversations passées.';
-
-  @override
-  String get assistantOpenNow => 'En cours';
-
-  @override
-  String get assistantDeleteChat => 'Supprimer la conversation';
-
-  @override
   String get mrNavRequests => 'Demandes';
 
   @override
@@ -2033,6 +1898,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous êtes connecté en tant que conducteur. Vos voitures et vos rappels sont dans l\'application AutoCare.';
 
   @override
+  String get addPhotoComingSoon =>
+      'L\'envoi de photos arrive bientôt — enregistrement avec une illustration pour l\'instant.';
+
+  @override
   String get authCodeLabel => 'Code';
 
   @override
@@ -2115,4 +1984,154 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get forgotSetPassword => 'Enregistrer le mot de passe';
+
+  @override
+  String get accountDeletionTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get accountDeletedBody =>
+      'Votre compte, vos voitures et vos dossiers ont été supprimés. Vous êtes maintenant déconnecté.';
+
+  @override
+  String get accountDeleted => 'Compte supprimé';
+
+  @override
+  String get accountDeletionSubmitting => 'Envoi…';
+
+  @override
+  String get accountDeletionImmediate => 'Supprimer mes données';
+
+  @override
+  String get accountDeletionWrongPassword => 'Mot de passe incorrect';
+
+  @override
+  String get assistantFabLabel => 'Demander à l\'assistant AutoCare';
+
+  @override
+  String get assistantTitle => 'Assistant AutoCare';
+
+  @override
+  String get assistantGreeting =>
+      'Bonjour ! Je suis votre assistant AutoCare. Dites-moi ce qui ne va pas avec votre voiture, enregistrez le bruit du moteur ou prenez en photo un voyant ou une pièce, et je vous aiderai à comprendre.';
+
+  @override
+  String get assistantSuggestNoise => 'Bruit moteur étrange';
+
+  @override
+  String get assistantSuggestWarningLight => 'Voyant allumé';
+
+  @override
+  String get assistantSuggestNoStart => 'La voiture ne démarre pas';
+
+  @override
+  String get assistantInputHint => 'Décrivez le problème';
+
+  @override
+  String get assistantSend => 'Envoyer';
+
+  @override
+  String get assistantRecord => 'Enregistrer le bruit du moteur';
+
+  @override
+  String get assistantStopRecording => 'Arrêter l\'enregistrement';
+
+  @override
+  String assistantRecording(String elapsed, String max) {
+    return 'Enregistrement $elapsed / $max';
+  }
+
+  @override
+  String get assistantAddPhoto => 'Ajouter une photo';
+
+  @override
+  String get assistantTakePhoto => 'Prendre une photo';
+
+  @override
+  String get assistantChoosePhoto => 'Choisir dans la galerie';
+
+  @override
+  String assistantEngineSound(String duration) {
+    return 'Bruit du moteur · $duration';
+  }
+
+  @override
+  String get assistantPhoto => 'Photo';
+
+  @override
+  String get assistantRemoveAttachment => 'Retirer';
+
+  @override
+  String get assistantTyping => 'AutoCare réfléchit…';
+
+  @override
+  String get assistantSoundMatch => 'Son reconnu';
+
+  @override
+  String get assistantOffline =>
+      'Vous êtes hors ligne. Vérifiez votre connexion, puis touchez Réessayer.';
+
+  @override
+  String get assistantTooLarge =>
+      'Ce fichier est trop lourd. Essayez un enregistrement plus court ou une autre photo.';
+
+  @override
+  String get assistantUnavailable =>
+      'L\'assistant n\'est pas disponible pour le moment. Réessayez dans quelques minutes.';
+
+  @override
+  String get assistantAttachmentMissing =>
+      'L\'enregistrement ou la photo n\'est plus sur le téléphone. Ajoutez-le à nouveau.';
+
+  @override
+  String get assistantMicDenied =>
+      'Autorisez l\'accès au micro pour AutoCare dans les Réglages pour enregistrer le bruit du moteur.';
+
+  @override
+  String get assistantPhotoFailed =>
+      'Impossible d\'ouvrir l\'appareil photo ou les photos. Vérifiez les autorisations d\'AutoCare dans les Réglages.';
+
+  @override
+  String get assistantSubtitle =>
+      'De l\'aide pour votre voiture, à tout moment';
+
+  @override
+  String get assistantWelcomeTitle => 'Que se passe-t-il avec votre voiture ?';
+
+  @override
+  String get assistantUrgencyStop => 'Arrêtez de rouler maintenant';
+
+  @override
+  String get assistantUrgencySoon => 'Voyez un mécanicien bientôt';
+
+  @override
+  String get assistantUrgencySafe => 'Vous pouvez rouler';
+
+  @override
+  String get assistantFindMechanic => 'Trouver un mécanicien';
+
+  @override
+  String get assistantRecordingHint => 'Tenez le téléphone près du moteur';
+
+  @override
+  String get assistantQuickReplies => 'Réponses rapides';
+
+  @override
+  String get assistantHistory => 'Conversations passées';
+
+  @override
+  String get assistantHistoryEmpty =>
+      'Vos conversations sont gardées ici, sur ce téléphone uniquement.';
+
+  @override
+  String get assistantEndChat => 'Terminer la conversation';
+
+  @override
+  String get assistantChatEnded =>
+      'Conversation terminée. Retrouvez-la dans Conversations passées.';
+
+  @override
+  String get assistantOpenNow => 'En cours';
+
+  @override
+  String get assistantDeleteChat => 'Supprimer la conversation';
 }

@@ -442,25 +442,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your car records and photos. Location only while searching.';
 
   @override
-  String get accountDeletionTitle => 'Delete your account?';
-
-  @override
-  String get accountDeletedBody =>
-      'We’ve deleted your account, cars and records. You’re now logged out.';
-
-  @override
-  String get accountDeleted => 'Account deleted';
-
-  @override
-  String get accountDeletionSubmitting => 'Submitting…';
-
-  @override
-  String get accountDeletionImmediate => 'Delete my data';
-
-  @override
-  String get accountDeletionWrongPassword => 'Incorrect password';
-
-  @override
   String get accountDeleteDataSummary =>
       'Removes your account, photos and records';
 
@@ -750,11 +731,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Optional. Until you add one, we show an illustration of a similar car.';
+      'Optional. Only you can see it. Try to keep number plates and people out of the picture. Until you add one, we show an illustration of a similar car.';
 
   @override
-  String get addPhotoComingSoon =>
-      'Photo upload is coming soon — saving with an illustration for now.';
+  String get photoSheetBody =>
+      'Only you can see it. It helps you tell your cars apart.';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose from your photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Your car is saved, but the photo didn\'t upload. We show an illustration for now.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo of $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Take or choose a photo';
@@ -1695,135 +1691,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Illustrations by Storyset (storyset.com)';
 
   @override
-  String get assistantFabLabel => 'Ask AutoCare assistant';
-
-  @override
-  String get assistantTitle => 'AutoCare assistant';
-
-  @override
-  String get assistantGreeting =>
-      'Hi! I\'m your AutoCare assistant. Tell me what\'s wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I\'ll help you figure it out.';
-
-  @override
-  String get assistantSuggestNoise => 'Strange engine noise';
-
-  @override
-  String get assistantSuggestWarningLight => 'Warning light on';
-
-  @override
-  String get assistantSuggestNoStart => 'Car won\'t start';
-
-  @override
-  String get assistantInputHint => 'Describe the problem';
-
-  @override
-  String get assistantSend => 'Send';
-
-  @override
-  String get assistantRecord => 'Record engine sound';
-
-  @override
-  String get assistantStopRecording => 'Stop recording';
-
-  @override
-  String assistantRecording(String elapsed, String max) {
-    return 'Recording $elapsed / $max';
-  }
-
-  @override
-  String get assistantAddPhoto => 'Add a photo';
-
-  @override
-  String get assistantTakePhoto => 'Take photo';
-
-  @override
-  String get assistantChoosePhoto => 'Choose from gallery';
-
-  @override
-  String assistantEngineSound(String duration) {
-    return 'Engine sound · $duration';
-  }
-
-  @override
-  String get assistantPhoto => 'Photo';
-
-  @override
-  String get assistantRemoveAttachment => 'Remove';
-
-  @override
-  String get assistantTyping => 'AutoCare is thinking…';
-
-  @override
-  String get assistantSoundMatch => 'Sound match';
-
-  @override
-  String get assistantOffline =>
-      'You\'re offline. Check your connection, then tap Retry.';
-
-  @override
-  String get assistantTooLarge =>
-      'That file is too big to send. Try a shorter recording or another photo.';
-
-  @override
-  String get assistantUnavailable =>
-      'The assistant isn\'t available right now. Please try again in a few minutes.';
-
-  @override
-  String get assistantAttachmentMissing =>
-      'The recording or photo is no longer on the phone. Please add it again.';
-
-  @override
-  String get assistantMicDenied =>
-      'Allow microphone access for AutoCare in Settings to record the engine sound.';
-
-  @override
-  String get assistantPhotoFailed =>
-      'Couldn\'t open the camera or photos. Check AutoCare\'s permissions in Settings.';
-
-  @override
-  String get assistantSubtitle => 'Car trouble help, any time';
-
-  @override
-  String get assistantWelcomeTitle => 'What\'s going on with your car?';
-
-  @override
-  String get assistantUrgencyStop => 'Stop driving now';
-
-  @override
-  String get assistantUrgencySoon => 'See a mechanic soon';
-
-  @override
-  String get assistantUrgencySafe => 'Safe to drive';
-
-  @override
-  String get assistantFindMechanic => 'Find a mechanic';
-
-  @override
-  String get assistantRecordingHint => 'Hold the phone near the engine';
-
-  @override
-  String get assistantQuickReplies => 'Quick replies';
-
-  @override
-  String get assistantHistory => 'Past chats';
-
-  @override
-  String get assistantHistoryEmpty =>
-      'Your chats are kept here, on this phone only.';
-
-  @override
-  String get assistantEndChat => 'End chat';
-
-  @override
-  String get assistantChatEnded => 'Chat ended. Find it in Past chats.';
-
-  @override
-  String get assistantOpenNow => 'Open now';
-
-  @override
-  String get assistantDeleteChat => 'Delete chat';
-
-  @override
   String get mrNavRequests => 'Requests';
 
   @override
@@ -1991,6 +1858,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.';
 
   @override
+  String get addPhotoComingSoon =>
+      'Photo upload is coming soon — saving with an illustration for now.';
+
+  @override
   String get authCodeLabel => 'Code';
 
   @override
@@ -2072,4 +1943,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotSetPassword => 'Set new password';
+
+  @override
+  String get accountDeletionTitle => 'Delete your account?';
+
+  @override
+  String get accountDeletedBody =>
+      'We’ve deleted your account, cars and records. You’re now logged out.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get accountDeletionSubmitting => 'Submitting…';
+
+  @override
+  String get accountDeletionImmediate => 'Delete my data';
+
+  @override
+  String get accountDeletionWrongPassword => 'Incorrect password';
+
+  @override
+  String get assistantFabLabel => 'Ask AutoCare assistant';
+
+  @override
+  String get assistantTitle => 'AutoCare assistant';
+
+  @override
+  String get assistantGreeting =>
+      'Hi! I\'m your AutoCare assistant. Tell me what\'s wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I\'ll help you figure it out.';
+
+  @override
+  String get assistantSuggestNoise => 'Strange engine noise';
+
+  @override
+  String get assistantSuggestWarningLight => 'Warning light on';
+
+  @override
+  String get assistantSuggestNoStart => 'Car won\'t start';
+
+  @override
+  String get assistantInputHint => 'Describe the problem';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantRecord => 'Record engine sound';
+
+  @override
+  String get assistantStopRecording => 'Stop recording';
+
+  @override
+  String assistantRecording(String elapsed, String max) {
+    return 'Recording $elapsed / $max';
+  }
+
+  @override
+  String get assistantAddPhoto => 'Add a photo';
+
+  @override
+  String get assistantTakePhoto => 'Take photo';
+
+  @override
+  String get assistantChoosePhoto => 'Choose from gallery';
+
+  @override
+  String assistantEngineSound(String duration) {
+    return 'Engine sound · $duration';
+  }
+
+  @override
+  String get assistantPhoto => 'Photo';
+
+  @override
+  String get assistantRemoveAttachment => 'Remove';
+
+  @override
+  String get assistantTyping => 'AutoCare is thinking…';
+
+  @override
+  String get assistantSoundMatch => 'Sound match';
+
+  @override
+  String get assistantOffline =>
+      'You\'re offline. Check your connection, then tap Retry.';
+
+  @override
+  String get assistantTooLarge =>
+      'That file is too big to send. Try a shorter recording or another photo.';
+
+  @override
+  String get assistantUnavailable =>
+      'The assistant isn\'t available right now. Please try again in a few minutes.';
+
+  @override
+  String get assistantAttachmentMissing =>
+      'The recording or photo is no longer on the phone. Please add it again.';
+
+  @override
+  String get assistantMicDenied =>
+      'Allow microphone access for AutoCare in Settings to record the engine sound.';
+
+  @override
+  String get assistantPhotoFailed =>
+      'Couldn\'t open the camera or photos. Check AutoCare\'s permissions in Settings.';
+
+  @override
+  String get assistantSubtitle => 'Car trouble help, any time';
+
+  @override
+  String get assistantWelcomeTitle => 'What\'s going on with your car?';
+
+  @override
+  String get assistantUrgencyStop => 'Stop driving now';
+
+  @override
+  String get assistantUrgencySoon => 'See a mechanic soon';
+
+  @override
+  String get assistantUrgencySafe => 'Safe to drive';
+
+  @override
+  String get assistantFindMechanic => 'Find a mechanic';
+
+  @override
+  String get assistantRecordingHint => 'Hold the phone near the engine';
+
+  @override
+  String get assistantQuickReplies => 'Quick replies';
+
+  @override
+  String get assistantHistory => 'Past chats';
+
+  @override
+  String get assistantHistoryEmpty =>
+      'Your chats are kept here, on this phone only.';
+
+  @override
+  String get assistantEndChat => 'End chat';
+
+  @override
+  String get assistantChatEnded => 'Chat ended. Find it in Past chats.';
+
+  @override
+  String get assistantOpenNow => 'Open now';
+
+  @override
+  String get assistantDeleteChat => 'Delete chat';
 }
