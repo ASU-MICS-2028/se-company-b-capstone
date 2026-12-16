@@ -155,11 +155,20 @@ class ApiClient {
     return response.bodyBytes;
   }
 
-  Future<void> delete(String path, {bool authenticated = false}) async {
+  Future<void> delete(
+    String path, {
+    bool authenticated = false,
+    Map<String, dynamic>? body,
+  }) async {
     final uri = _resolve(path);
     final response = await _authed(
-      (headers) => _client.delete(uri, headers: headers),
+      (headers) => _client.delete(
+        uri,
+        headers: headers,
+        body: body == null ? null : jsonEncode(body),
+      ),
       authenticated: authenticated,
+      hasBody: body != null,
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       await _notifyIfUnauthorized(response, authenticated: authenticated);

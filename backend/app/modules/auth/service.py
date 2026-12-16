@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, object_session
 
 from app.core.config import get_settings
 from app.core.errors import ApiError
-from app.modules.auth import repository
+from app.modules.auth import deletion, repository
 from app.modules.auth.models import RefreshToken, User
 from app.modules.auth.schemas import (
     LoginRequest,
@@ -29,7 +29,9 @@ INVALID_MESSAGE = "Incorrect email, phone number or password"  # same for unknow
 def issue_token(user: User, family: str | None = None) -> TokenOut:
     """Access token plus a new refresh token, stored (hashed) in the user's session."""
     s = get_settings()
-    token = create_token(user.id, user.role, s.secret_key, s.token_ttl_minutes * 60)
+    token = create_token(
+        user.id, user.role, s.secret_key, s.token_ttl_minutes * 60, user.session_version
+    )
     refresh = secrets.token_urlsafe(32)
     db = object_session(user)
     db.add(
@@ -73,8 +75,9 @@ def refresh(db: Session, raw: str) -> TokenOut:
         _revoke_family(db, row.family, now)
         db.commit()
         raise ApiError(401, "invalid_refresh_token", REFRESH_INVALID)
-    db.commit()
     user = repository.get(db, row.user_id)
+    if user is None or user.deletion_due_at is not None:
+        raise ApiError(401, "invalid_refresh_token", REFRESH_INVALID)
     return issue_token(user, family=row.family)
 
 
@@ -96,6 +99,7 @@ def _revoke_family(db: Session, family: str, now: datetime) -> None:
 
 def register(db: Session, body: RegisterRequest, role: str = "driver") -> TokenOut:
     """Self sign-up always creates a driver; other roles come from create_user (CLI)."""
+    deletion.purge_expired(db)
     if body.email and repository.get_by_email(db, body.email):
         raise ApiError(409, "account_exists", ACCOUNT_EXISTS["email"], {"field": "email"})
     if body.phone and repository.get_by_phone(db, body.phone):
@@ -127,4 +131,13 @@ def login(db: Session, body: LoginRequest) -> TokenOut:
         user = repository.get_by_phone(db, normalise_phone(login_id))
     if not verify_password(body.password, user.password_hash if user else DUMMY_HASH) or not user:
         raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
+    if user.deletion_due_at is not None:
+        if user.deletion_due_at <= datetime.now(UTC):
+            raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
+        if not body.restore_account:
+            raise ApiError(
+                409, "account_pending_deletion", "This account is scheduled for deletion"
+            )
+        if not deletion.restore(db, user):
+            raise ApiError(401, "invalid_credentials", INVALID_MESSAGE)
     return issue_token(user)

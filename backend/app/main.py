@@ -1,3 +1,6 @@
+import asyncio
+from contextlib import asynccontextmanager, suppress
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -8,6 +11,7 @@ from app import __version__
 from app.core import errors, log_redaction
 from app.core.config import get_settings
 from app.core.db import DbSession
+from app.modules.auth.deletion import purge_expired_accounts_periodically
 from app.modules.auth.router import router as auth_router
 from app.modules.job_requests.router import router as job_requests_router
 from app.modules.mechanics.router import admin as admin_router
@@ -18,7 +22,20 @@ from app.modules.service_logs.router import router as service_logs_router
 from app.modules.ussd.router import router as ussd_router
 from app.modules.vehicles.router import router as vehicles_router
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    purge_task = asyncio.create_task(purge_expired_accounts_periodically())
+    try:
+        yield
+    finally:
+        purge_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await purge_task
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Nkenten AutoCare API",
     version=__version__,
     description="Contract v1. Routes under /api/v1 are stubs returning example data "
