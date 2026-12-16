@@ -1,5 +1,6 @@
 import 'package:autocare_mobile/app/app.dart';
 import 'package:autocare_mobile/app/di/injection.dart';
+import 'package:autocare_mobile/app/push_notifications.dart';
 import 'package:autocare_mobile/core/comfort/comfort_cubit.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/sync/sync_cubit.dart';
@@ -20,10 +21,16 @@ Future<void> main() async {
     sl<ComfortCubit>().load(),
     sl<SyncCubit>().initialize(),
   ]);
+  final router = MechanicRouter.create(sessionCubit: sl<SessionCubit>());
+  await startPushNotifications(
+    app: 'mechanic',
+    router: router,
+    openRoute: MechanicRoutes.requests,
+  );
   runApp(
     AutoCareApp(
       showIntro: true,
-      router: MechanicRouter.create(sessionCubit: sl<SessionCubit>()),
+      router: router,
       onGenerateTitle: (context) => context.l10n.appTitleMechanic,
     ),
   );
