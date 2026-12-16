@@ -189,6 +189,9 @@ class MechanicChangeOut(BaseModel):
 class AdminMechanicOut(MechanicProfile):
     published: bool
     suspension_reason: str | None
+    owner_name: str | None = None  # set on listings added by an admin (#162)
+    owner_phone: str | None = None
+    references: str | None = None
     history: list[MechanicChangeOut]
 
 

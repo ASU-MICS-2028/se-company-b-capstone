@@ -25,11 +25,12 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
   | Status | `code` | When |
   |---|---|---|
-  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id` | well-formed request the domain rejects |
+  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id`, `no_owner_phone` | well-formed request the domain rejects |
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden` | wrong role |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
   | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
+  | 410 | `invite_expired` | mechanic invite code already used, replaced or past its expiry |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -70,6 +71,10 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
+| `POST` | `/api/v1/auth/invites/check` | Check invite code | none | US-23 · M0 |
+| `POST` | `/api/v1/auth/invites/accept` | Set password from invite | none | US-23 · M0 |
+| `POST` | `/api/v1/admin/mechanics` | Add a mechanic | admin | US-28 · H6, H6s |
+| `POST` | `/api/v1/admin/mechanics/{mechanic_id}/invite` | New invite code | admin | US-23 · H6s |
 | `GET` | `/api/v1/admin/mechanics` | List listings | admin | Admin: review |
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}` | Listing detail | admin | MT-14 |
 | `PUT` | `/api/v1/admin/mechanics/{mechanic_id}/assessment` | Update assessment | admin | US-12, US-14 · Admin: review |
@@ -1116,6 +1121,101 @@ Response:
   "end": false
 }
 ```
+
+## Mechanic invites (#162)
+
+An admin adds a listing (H6). The owner gets a one-time code by SMS through the shared toolkit (#204) and types it into the app (M0) to set a password. Codes look like `K7QM-2XWD-9HNP`; case, spaces and dashes are ignored. They are single use, expire after 7 days, and only a SHA-256 hash is stored. A newer code for the same listing cancels older ones. Codes only travel in request bodies, never in a URL, so they never reach the access logs (review of #197). There is no invite link: nothing serves one yet, and a typed code works without deep-link setup.
+
+**When drivers see the listing (H6):** it's created unpublished. Setting the password links the account but keeps it unpublished. It's published when an admin first marks a service `assessed` (`PUT /admin/mechanics/{id}/assessment`), and that change is written to the history. Owner details and `references` are returned on admin routes only.
+
+### POST `/api/v1/admin/mechanics` — Add a mechanic
+
+- **Purpose:** Creates the listing from the H6 form with the next ID (`M13`, …) at the neighbourhood's centre. Overall status `pending`, every service `self_reported`, `contact_mode: phone`, not published. Texts the owner their code and also returns it once (H6s), so the admin can pass it on if the SMS doesn't arrive. The creation is written to the change history.
+- **Auth:** admin
+- **Supports:** US-28 · H6, H6s
+- **Implemented in:** #162
+- **Success:** `201`
+- **Errors:** 401 · 403 · 400 `unknown_neighbourhood` · 400 `unknown_category` · 409 `account_exists` (the owner's phone already has an account) · 422 `validation_error` (blank name or owner name, not a Ghana mobile, radius outside 1–50 km, no services)
+
+Request:
+
+```json
+{
+  "name": "Kojo Auto Works",
+  "owner_name": "Kojo Mensah",
+  "owner_phone": "020 000 0099",
+  "neighbourhood": "Osu",
+  "service_radius_km": 8,
+  "services": ["brake_service", "tyre_service"],
+  "references": "Known to the Osu taxi rank"
+}
+```
+
+Response: the listing (Listing detail shape, plus `owner_name`, `owner_phone` and `references`) and the invite. `sms_sent` is `false` when the toolkit isn't configured or the SMS failed; the code still works.
+
+```json
+{
+  "mechanic": {
+    "id": "M13",
+    "name": "Kojo Auto Works",
+    "assessment_status": "pending",
+    "published": false,
+    "owner_name": "Kojo Mensah",
+    "owner_phone": "+233200000099",
+    "references": "Known to the Osu taxi rank",
+    "...": "the other Listing detail fields"
+  },
+  "invite": {
+    "code": "K7QM-2XWD-9HNP",
+    "expires_at": "2026-11-30T08:00:00Z",
+    "sms_sent": true
+  }
+}
+```
+
+SMS (at most 160 characters): `AutoCare: Kojo Mensah, Kojo Auto Works is listed. Enter code K7QM-2XWD-9HNP in the AutoCare Mechanic app to set a password. 7 days.`
+
+### POST `/api/v1/admin/mechanics/{mechanic_id}/invite` — New invite code
+
+- **Purpose:** For a lost or expired code. Cancels older codes, texts a new one, and returns it (same `invite` shape as above).
+- **Auth:** admin
+- **Supports:** US-23 · H6s
+- **Implemented in:** #162
+- **Success:** `201`
+- **Errors:** 401 · 403 · 404 · 400 `no_owner_phone` (a listing that wasn't added with an owner, e.g. the seed) · 409 `account_exists` (the owner already set a password, so they should log in)
+
+### POST `/api/v1/auth/invites/check` — Check invite code
+
+- **Purpose:** M0 greets the owner by name before they choose a password.
+- **Auth:** none
+- **Supports:** US-23 · M0
+- **Implemented in:** #162
+- **Success:** `200`
+- **Errors:** 404 `not_found` (wrong code) · 410 `invite_expired` (used, replaced by a newer code, or past `expires_at`)
+
+Request: `{"code": "K7QM-2XWD-9HNP"}`
+
+Response:
+
+```json
+{
+  "mechanic_name": "Kojo Auto Works",
+  "owner_name": "Kojo Mensah",
+  "phone": "+233200000099",
+  "expires_at": "2026-11-30T08:00:00Z"
+}
+```
+
+### POST `/api/v1/auth/invites/accept` — Set password from invite
+
+- **Purpose:** Creates the owner's `mechanic` account with the owner's name and phone, links it to the listing (`mechanics.user_id`), uses up the code and logs them in. The listing stays unpublished until a service is assessed (see above). Afterwards they sign in with `POST /auth/login` and their phone.
+- **Auth:** none
+- **Supports:** US-23 · M0
+- **Implemented in:** #162
+- **Success:** `201`, the same shape as log-in.
+- **Errors:** 404 `not_found` · 410 `invite_expired` · 409 `account_exists` (the phone now belongs to another account) · 422 `validation_error` (password under 8 characters)
+
+Request: `{"code": "K7QM-2XWD-9HNP", "password": "Kojo-pass-2026"}`
 
 ## Admin
 
