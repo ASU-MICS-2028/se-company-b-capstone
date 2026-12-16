@@ -435,7 +435,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité.';
+      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est conservée dans un stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS lorsqu\'il accepte. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée.';
 
   @override
   String get accountDeleteData => 'Demander la suppression de vos données';
@@ -452,7 +452,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreSummary =>
-      'Les dossiers de votre voiture. Position uniquement pendant la recherche.';
+      'Les dossiers et photos de votre voiture. Position uniquement pendant la recherche.';
 
   @override
   String get accountDeleteDataSummary =>
@@ -747,11 +747,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Facultatif. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
+      'Facultatif. Vous seul pouvez la voir. Évitez de photographier les plaques d\'immatriculation et les personnes. En attendant, nous affichons l\'illustration d\'une voiture similaire.';
 
   @override
-  String get addPhotoComingSoon =>
-      'L\'envoi de photos arrive bientôt — enregistrement avec une illustration pour l\'instant.';
+  String get photoSheetBody =>
+      'Vous seul pouvez la voir. Elle vous aide à distinguer vos voitures.';
+
+  @override
+  String get photoTake => 'Prendre une photo';
+
+  @override
+  String get photoChoose => 'Choisir dans vos photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Votre voiture est enregistrée, mais la photo n\'a pas été envoyée. Nous affichons une illustration pour l\'instant.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo de $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Prendre ou choisir une photo';

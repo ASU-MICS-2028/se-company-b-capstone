@@ -49,6 +49,9 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/vehicles/{vehicle_id}` | Get vehicle | owner | US-02 |
 | `PATCH` | `/api/v1/vehicles/{vehicle_id}` | Update vehicle | owner | US-02 |
 | `DELETE` | `/api/v1/vehicles/{vehicle_id}` | Delete vehicle | owner | AC-06 |
+| `PUT` | `/api/v1/vehicles/{vehicle_id}/photo` | Upload car photo | owner | US-02, US-19 · C5 |
+| `GET` | `/api/v1/vehicles/{vehicle_id}/photo` | Car photo | owner | US-19 · B4 |
+| `DELETE` | `/api/v1/vehicles/{vehicle_id}/photo` | Remove car photo | owner | US-19 |
 | `GET` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Service history | owner | US-04 · Log service |
 | `POST` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Log service | owner | US-04 · Log service |
 | `GET` | `/api/v1/vehicles/{vehicle_id}/odometer-readings` | Odometer history | owner | US-02 |
@@ -286,6 +289,7 @@ Response:
       "last_oil_meets_spec": true,
       "handbook_confirmed": true,
       "nickname": null,
+      "photo_updated_at": null,
       "reminder_support": "supported",
       "latest_odometer_km": 48000.0,
       "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -340,6 +344,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": null,
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -372,6 +377,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": null,
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -412,6 +418,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": "Blue",
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -427,6 +434,40 @@ Response:
 - **Success:** `204`
 - **Errors:** 401 · 404
 
+
+**Toolkit limits (#204):** the shared toolkit allows each app **50 SMS a day** and **100 MB of storage**. Past the SMS limit, texts are skipped: the action they belong to still succeeds, and nothing is retried. Past the storage limit, an upload gets `503 storage_unavailable` ("Photo upload isn't available right now") and the car keeps its current photo or illustration.
+
+### PUT `/api/v1/vehicles/{vehicle_id}/photo` — Upload car photo
+
+- **Purpose:** Stores or replaces the car's photo in the shared toolkit's storage (#204). The **request body is the image itself**, not JSON or a form. The server checks the file's own bytes, so a wrong `Content-Type` doesn't matter. The photo is private: it's never given a public link, and only the owner can fetch it.
+- **Auth:** owner
+- **Supports:** US-02, US-19 · C5
+- **Implemented in:** #204
+- **Success:** `200` with the vehicle, where `photo_updated_at` is now set
+- **Errors:** 400 `invalid_content_length` (a `Content-Length` that isn't a number) · 401 · 404 not yours · 413 `photo_too_large` (over 5 MB) · 415 `unsupported_photo` (not JPEG, PNG or WebP) · 503 `storage_unavailable` (storage not configured in this environment, or down)
+
+```http
+PUT /api/v1/vehicles/1/photo
+Authorization: Bearer <token>
+Content-Type: image/jpeg
+
+<jpeg bytes>
+```
+
+### GET `/api/v1/vehicles/{vehicle_id}/photo` — Car photo
+
+- **Purpose:** The image bytes, with its own `Content-Type` and `Cache-Control: private, max-age=86400`. Load it with the bearer token, for example `Image.network(url, headers: {...})`. Add `?v=<photo_updated_at>` so a new photo isn't served from the cache.
+- **Auth:** owner
+- **Supports:** US-19 · B4
+- **Success:** `200` image
+- **Errors:** 401 · 404 not yours or no photo (show the illustration) · 503 `storage_unavailable`
+
+### DELETE `/api/v1/vehicles/{vehicle_id}/photo` — Remove car photo
+
+- **Purpose:** Removes the photo, and the garage goes back to the illustration (US-19). Deleting the car also deletes its photo.
+- **Auth:** owner
+- **Success:** `200` with the vehicle, where `photo_updated_at` is `null`
+- **Errors:** 401 · 404
 
 ## Service logs and odometer
 
@@ -1066,7 +1107,7 @@ Response:
 
 ### POST `/api/v1/mechanic/requests/{request_id}/accept` — Accept
 
-- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). Telling the driver is future work (no SMS provider), so nothing is sent.
+- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). US-25: for a non-demo request with a phone number, the driver then gets an SMS naming the mechanic, sent through the shared toolkit (#204) after the response. Demo requests never send anything (D-007).
 - **Auth:** mechanic (own)
 - **Supports:** US-25 · M5
 - **Implemented in:** #194

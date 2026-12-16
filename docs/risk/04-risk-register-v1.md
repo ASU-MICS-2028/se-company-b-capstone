@@ -18,6 +18,7 @@ Score = likelihood × impact. Rate likelihood from 1 Rare to 5 Almost certain. R
 | R-11 | Imported schedule applied to wrong market or conditions | Safety | 4 | 4 | 16 | High | Germain | Open |
 | R-12 | Reminder mistaken for diagnosis during a critical fault | Safety | 2 | 5 | 10 | Medium | Alice and Elise (proposed) | Open |
 | R-13 | Monitoring gaps or simulations misreported as measurements | Quality | 3 | 4 | 12 | Medium | Isaac | Open |
+| R-14 | One toolkit secret covers USSD signing, SMS and photo storage | Security | 2 | 4 | 8 | Medium | Eugene | Open |
 
 ## Responses
 
@@ -34,6 +35,7 @@ Score = likelihood × impact. Rate likelihood from 1 Rare to 5 Almost certain. R
 - **R-11** · Trigger when origin or operating conditions are unconfirmed. Require source market, body style, powertrain and use-condition evidence. Response if triggered. Keep manual entry available with Unknown schedule.
 - **R-12** · Trigger when users interpret a reminder state as evidence a vehicle is safe. Use task-specific copy and safety routing. Confirm interpretation in usability sessions. Response if triggered. Point the driver to qualified assistance and record a UX defect.
 - **R-13** · Trigger when unknown slots or controlled outages mixed into measured report. Track coverage, censoring, environment and experiment labels. Cross-check calculations. Response if triggered. Publish coverage bounds and qualify or rerun the observation.
+- **R-14** · Trigger when the toolkit secret leaks (a log, a screenshot, a committed `.env`). The shared toolkit issues one secret per app, so it signs USSD requests and authorises SMS and photo storage alike (#204). Production uses a separate toolkit app from staging, so a staging leak can't reach production texts or photos, and the secret is only ever set in Coolify. Response if triggered: rotate the app's secret in the toolkit admin, update Coolify, and check the toolkit's SMS log and stored files for misuse.
 
 Risk R-03 refers to the Ghana Data Protection Commission’s guidance for organisations. The team should review the obligations that apply before public deployment or collection of real customer data. [Data Protection Commission Ghana](https://dpc.gov.gh/for-organisations/)
 
