@@ -143,7 +143,8 @@
   "loginEnterPassword": "Saisissez votre mot de passe",
   "loginForgotPassword": "Mot de passe oublié ?",
   "loginNewHere": "Nouveau ? ",
-  "loginMechanicNote": "Mécanicien ? Nkenten crée votre compte. ",
+  "loginMechanicNote": "Mécanicien ? Utilisez l'application AutoCare Mechanic. Nkenten crée votre compte.",
+  "loginInviteLead": "Première connexion ? ",
   "loginMechanicCodeLink": "Utilisez le code reçu par SMS.",
   "inviteTitle": "Configurez votre compte",
   "inviteBody": "Nkenten a créé votre fiche. Saisissez le code de connexion reçu par SMS, puis choisissez un mot de passe pour mettre à jour votre disponibilité.",
@@ -540,5 +541,10 @@
   "mrEmptyTitle": "Aucune demande pour le moment",
   "mrEmptyBody": "Tenez votre disponibilité à jour pour que les conducteurs vous trouvent.",
   "mrDemoCall": "Demande de démonstration, inventée pour les tests. Dans l'application réelle, vous appelleriez le conducteur d'ici. Aucun appel n'est passé.",
-  "mrCallFailed": "Impossible d'ouvrir l'application Téléphone. Le numéro est le {phone}."
+  "mrCallFailed": "Impossible d'ouvrir l'application Téléphone. Le numéro est le {phone}.",
+  "appTitleMechanic": "Nkenten AutoCare Mechanic",
+  "wrongAppMechanicTitle": "Cette application est pour les conducteurs",
+  "wrongAppMechanicBody": "Vous êtes connecté en tant que mécanicien. Vos demandes et votre fiche sont dans l'application AutoCare Mechanic.",
+  "wrongAppDriverTitle": "Cette application est pour les mécaniciens",
+  "wrongAppDriverBody": "Vous êtes connecté en tant que conducteur. Vos voitures et vos rappels sont dans l'application AutoCare."
 }

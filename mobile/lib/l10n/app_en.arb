@@ -199,7 +199,8 @@
   "loginEnterPassword": "Enter your password",
   "loginForgotPassword": "Forgot your password?",
   "loginNewHere": "New here? ",
-  "loginMechanicNote": "Mechanic? Nkenten sets up your account. ",
+  "loginMechanicNote": "Mechanic? Use the AutoCare Mechanic app. Nkenten sets up your account.",
+  "loginInviteLead": "First time here? ",
   "loginMechanicCodeLink": "Use the code Nkenten texted you.",
   "inviteTitle": "Set up your account",
   "inviteBody": "Nkenten has set up your listing. Enter the sign-in code they texted you, then choose a password so you can update your availability.",
@@ -1155,5 +1156,13 @@
   "mrDemoCall": "Demo request, made up for testing. In the live app this would call the driver. No call is made.",
   "@mrDemoCall": {"description": "Call driver on a demo request (D-007)."},
   "mrCallFailed": "Couldn't open the phone app. The number is {phone}.",
-  "@mrCallFailed": {"description": "Call driver: the dialer could not be opened.", "placeholders": {"phone": {"type": "String"}}}
+  "@mrCallFailed": {"description": "Call driver: the dialer could not be opened.", "placeholders": {"phone": {"type": "String"}}},
+  "appTitleMechanic": "Nkenten AutoCare Mechanic",
+  "@appTitleMechanic": {"description": "The mechanic app's title (task switcher)."},
+  "wrongAppMechanicTitle": "This app is for drivers",
+  "@wrongAppMechanicTitle": {"description": "A mechanic signed in to the driver app."},
+  "wrongAppMechanicBody": "You're signed in as a mechanic. Your requests and listing are in the AutoCare Mechanic app.",
+  "wrongAppDriverTitle": "This app is for mechanics",
+  "@wrongAppDriverTitle": {"description": "A driver signed in to the mechanic app."},
+  "wrongAppDriverBody": "You're signed in as a driver. Your cars and reminders are in the AutoCare app."
 }

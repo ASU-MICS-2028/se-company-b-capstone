@@ -29,6 +29,7 @@ class AutoCareApp extends StatefulWidget {
     this.syncCubit,
     this.themeMode,
     this.showIntro = false,
+    this.onGenerateTitle,
   });
 
   final GoRouter? router;
@@ -40,6 +41,10 @@ class AutoCareApp extends StatefulWidget {
   /// Plays the animated launch intro over the first screen (#130).
   /// `main()` turns it on; tests leave it off.
   final bool showIntro;
+
+  /// The app's title in the task switcher. Defaults to "Nkenten AutoCare";
+  /// the mechanic app (`mechanic/`) passes its own.
+  final String Function(BuildContext context)? onGenerateTitle;
 
   @override
   State<AutoCareApp> createState() => _AutoCareAppState();
@@ -151,7 +156,8 @@ class _AutoCareAppState extends State<AutoCareApp> with WidgetsBindingObserver {
       child: BlocBuilder<ComfortCubit, ComfortState>(
         builder: (context, comfort) {
           return MaterialApp.router(
-            onGenerateTitle: (context) => context.l10n.appTitle,
+            onGenerateTitle:
+                widget.onGenerateTitle ?? (context) => context.l10n.appTitle,
             localizationsDelegates: const [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,

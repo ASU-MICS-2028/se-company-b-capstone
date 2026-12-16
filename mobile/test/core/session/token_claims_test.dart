@@ -2,7 +2,7 @@ import 'package:autocare_mobile/core/session/session_state.dart';
 import 'package:autocare_mobile/core/session/token_claims.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../features/mechanic_app/fixtures.dart';
+import '../../helpers/tokens.dart';
 
 void main() {
   test('reads the role from a backend-shaped token', () {

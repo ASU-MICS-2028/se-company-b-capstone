@@ -14,7 +14,15 @@ import '../../../../l10n/failure_messages.dart';
 
 /// A1 · Log in & A2 · Wrong details (Figma `48:342`).
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.forMechanics = false, this.onOpenInvite});
+
+  /// The mechanic app's log-in: its first screen, so no back button, and no
+  /// sign-up or "Mechanic?" note, since Nkenten creates mechanic accounts.
+  final bool forMechanics;
+
+  /// Opens M0 (set up with the code Nkenten texted). Only the mechanic app
+  /// passes it, so only its log-in shows the link.
+  final VoidCallback? onOpenInvite;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -112,7 +120,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AuthTopBar(onBack: _onBack),
+                    AuthTopBar(onBack: widget.forMechanics ? null : _onBack),
                     const SizedBox(height: AppSpacing.xl),
                     SvgPicture.asset(
                       'assets/images/logo_mark_colour.svg',
@@ -197,48 +205,60 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Center(
-                      child: TextButton(
-                        onPressed: isSubmitting
-                            ? null
-                            : () => context.go(AppRoutes.signup),
-                        child: Text.rich(
-                          TextSpan(
-                            style: AppTypography.small(c.muted),
-                            children: [
-                              TextSpan(text: context.l10n.loginNewHere),
-                              TextSpan(
-                                text: context.l10n.authCreateAccountTitle,
-                                style: AppTypography.label(c.accent),
-                              ),
-                            ],
+                    if (!widget.forMechanics) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      Center(
+                        child: TextButton(
+                          onPressed: isSubmitting
+                              ? null
+                              : () => context.go(AppRoutes.signup),
+                          child: Text.rich(
+                            TextSpan(
+                              style: AppTypography.small(c.muted),
+                              children: [
+                                TextSpan(text: context.l10n.loginNewHere),
+                                TextSpan(
+                                  text: context.l10n.authCreateAccountTitle,
+                                  style: AppTypography.label(c.accent),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Center(
-                      child: TextButton(
-                        key: const Key('login_invite_link'),
-                        onPressed: isSubmitting
-                            ? null
-                            : () => context.push(AppRoutes.invite),
-                        child: Text.rich(
-                          TextSpan(
-                            style: AppTypography.caption(c.muted),
-                            children: [
-                              TextSpan(text: context.l10n.loginMechanicNote),
-                              TextSpan(
-                                text: context.l10n.loginMechanicCodeLink,
-                                style: AppTypography.captionBold(c.accent),
-                              ),
-                            ],
-                          ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Center(
+                        child: Text(
+                          context.l10n.loginMechanicNote,
                           textAlign: TextAlign.center,
+                          style: AppTypography.caption(c.muted),
                         ),
                       ),
-                    ),
+                    ],
+                    // M0: a mechanic's first log-in starts from the code
+                    // Nkenten texted them (D-015).
+                    if (widget.onOpenInvite != null) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      Center(
+                        child: TextButton(
+                          key: const Key('login_invite_link'),
+                          onPressed: isSubmitting ? null : widget.onOpenInvite,
+                          child: Text.rich(
+                            TextSpan(
+                              style: AppTypography.small(c.muted),
+                              children: [
+                                TextSpan(text: context.l10n.loginInviteLead),
+                                TextSpan(
+                                  text: context.l10n.loginMechanicCodeLink,
+                                  style: AppTypography.label(c.accent),
+                                ),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
