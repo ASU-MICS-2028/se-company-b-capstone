@@ -3686,12 +3686,6 @@ abstract class AppLocalizations {
   /// **'YOUR SERVICE REQUEST'**
   String get garageRequestSection;
 
-  /// No description provided for @garageRequestSectionBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A request you sent to a garage, and their answer. Tap it to see all your requests.'**
-  String get garageRequestSectionBody;
-
   /// A8/A9: label of the 6-digit code field.
   ///
   /// In en, this message translates to:

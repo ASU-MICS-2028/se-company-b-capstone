@@ -598,7 +598,6 @@
   "mrCancelledNotice": "Le conducteur a annulé cette demande. La liste est maintenant à jour.",
   "garageRequestsMore": "{count, plural, =1{+1 autre en attente} other{+{count} autres en attente}}",
   "garageRequestSection": "VOTRE DEMANDE DE SERVICE",
-  "garageRequestSectionBody": "Une demande envoyée à un garage, et sa réponse. Touchez-la pour voir toutes vos demandes.",
   "authCodeLabel": "Code",
   "authCodeEnterSix": "Saisissez le code à 6 chiffres.",
   "authCodeWrong": "Ce code n'est pas correct.",

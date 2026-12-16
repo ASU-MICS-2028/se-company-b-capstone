@@ -2211,10 +2211,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get garageRequestSection => 'VOTRE DEMANDE DE SERVICE';
 
   @override
-  String get garageRequestSectionBody =>
-      'Une demande envoyée à un garage, et sa réponse. Touchez-la pour voir toutes vos demandes.';
-
-  @override
   String get authCodeLabel => 'Code';
 
   @override

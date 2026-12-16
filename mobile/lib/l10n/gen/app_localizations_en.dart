@@ -2163,10 +2163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get garageRequestSection => 'YOUR SERVICE REQUEST';
 
   @override
-  String get garageRequestSectionBody =>
-      'A request you sent to a garage, and their answer. Tap it to see all your requests.';
-
-  @override
   String get authCodeLabel => 'Code';
 
   @override

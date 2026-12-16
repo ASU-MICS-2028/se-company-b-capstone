@@ -85,11 +85,6 @@ class _ActiveRequestCardState extends State<ActiveRequestCard> {
                   style: AppTypography.overline(context.colors.muted),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                context.l10n.garageRequestSectionBody,
-                style: AppTypography.small(context.colors.muted),
-              ),
               const SizedBox(height: AppSpacing.md),
               _Card(
                 request: r,
