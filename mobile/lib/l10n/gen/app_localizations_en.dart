@@ -490,7 +490,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginMechanicNote =>
-      'Mechanic? Nkenten sets up your account. Use the link we texted you.';
+      'Mechanic? Use the AutoCare Mechanic app. Nkenten sets up your account.';
 
   @override
   String get commonBack => 'Back';
@@ -1784,4 +1784,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String mrCallFailed(String phone) {
     return 'Couldn\'t open the phone app. The number is $phone.';
   }
+
+  @override
+  String get appTitleMechanic => 'Nkenten AutoCare Mechanic';
+
+  @override
+  String get wrongAppMechanicTitle => 'This app is for drivers';
+
+  @override
+  String get wrongAppMechanicBody =>
+      'You\'re signed in as a mechanic. Your requests and listing are in the AutoCare Mechanic app.';
+
+  @override
+  String get wrongAppDriverTitle => 'This app is for mechanics';
+
+  @override
+  String get wrongAppDriverBody =>
+      'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.';
 }
