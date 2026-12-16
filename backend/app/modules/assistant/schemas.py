@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.modules.mechanics.schemas import Availability
+
 MAX_TURNS = 20
 
 
@@ -22,6 +24,19 @@ class SoundResult(SoundGuess):
 Urgency = Literal["none", "safe", "soon", "stop"]
 
 
+class MechanicCard(BaseModel):
+    """A mechanic the assistant found, built from the search result (never from model text)."""
+
+    id: str = Field(examples=["M01"])
+    name: str
+    neighbourhood: str
+    distance_km: float
+    availability: Availability = Field(description="Effective status (24 h freshness)")
+    service: str = Field(description="Label of the service searched for")
+    assessed_for_service: bool = Field(description="Checked for that service")
+    is_demo: bool
+
+
 class AssistantReply(BaseModel):
     reply: str = Field(description="Plain text; `**bold**` and lines starting `- ` only")
     urgency: Urgency = Field(
@@ -31,4 +46,12 @@ class AssistantReply(BaseModel):
     )
     suggestions: list[str] = Field([], description="Up to 3 short replies the driver can tap")
     find_mechanic: bool = Field(False, description="Show a button to the Mechanics tab")
+    needs_location: bool = Field(
+        False,
+        description="The driver asked for mechanics near them but shared no location: offer "
+        "'Use my location', then resend the question with lat/lng",
+    )
+    mechanics: list[MechanicCard] = Field(
+        [], description="Up to 5 mechanics from the search, checked ones first"
+    )
     sound: SoundResult | None = None

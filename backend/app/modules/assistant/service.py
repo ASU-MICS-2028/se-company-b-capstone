@@ -1,16 +1,29 @@
-"""Build the Claude request and call it. Nothing here logs message text, images or audio,
-and no user identity is sent to Anthropic."""
+"""Build the Claude request and run it, with one client tool: find_mechanics. Nothing here
+logs message text, images, audio or location, and no user identity is sent to Anthropic.
+Device coordinates stay on the server: Claude only learns that a location was shared and
+sees the distances the search returns."""
 
 import base64
 import json
 import logging
+from datetime import datetime
 from functools import lru_cache
+from typing import Literal
 
 import anthropic
+from pydantic import BaseModel, ValidationError
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import ApiError
-from app.modules.assistant.schemas import MAX_TURNS, AssistantReply, SoundResult, Turn
+from app.modules.assistant.schemas import (
+    MAX_TURNS,
+    AssistantReply,
+    MechanicCard,
+    SoundResult,
+    Turn,
+)
+from app.modules.mechanics import service as mechanics
 
 log = logging.getLogger(__name__)
 
@@ -26,8 +39,9 @@ REPLY_FORMAT = {
             "urgency": {"type": "string", "enum": ["none", "safe", "soon", "stop"]},
             "suggestions": {"type": "array", "items": {"type": "string"}},
             "find_mechanic": {"type": "boolean"},
+            "needs_location": {"type": "boolean"},
         },
-        "required": ["reply", "urgency", "suggestions", "find_mechanic"],
+        "required": ["reply", "urgency", "suggestions", "find_mechanic", "needs_location"],
         "additionalProperties": False,
     },
 }
@@ -57,7 +71,28 @@ The other fields:
 - suggestions: up to 3 short answers the driver might tap next, written as the driver
   (for example "Only when cold", "The light is red"). Empty when nothing fits.
 - find_mechanic: true when the driver should see a mechanic; the app then offers a button
-  to the Mechanics tab, where mechanics are checked.
+  to the Mechanics tab. It does not search: to show mechanics, call find_mechanics.
+- needs_location: true only when the driver wants mechanics near them (near me, my area,
+  around here) and the message does not say a device location was shared. Then do not call
+  find_mechanics and do not guess a place: ask them to tap "Use my location" or type their
+  neighbourhood. False otherwise.
+
+Finding mechanics (find_mechanics tool):
+- The driver sees mechanics only from a find_mechanics result in this turn; your reply text
+  cannot show any. So when the driver asks you to find, suggest or show a mechanic or garage
+  and you know where (a place they name, or a shared device location), call find_mechanics
+  first, then reply. Do not answer "I'll search" or "I searched" without calling it.
+- Pick the service that fits the problem (squealing or grinding brakes -> brake_service; when
+  unsure, diagnostics).
+- "Near Osu", "in Osu" or "around Osu" names the neighbourhood Osu: search it. Use
+  use_device_location only when the message says a device location was shared. Never invent
+  a location.
+- The app shows a "Use my location" button itself, so never put that in suggestions.
+- After the search, the app shows the mechanics as cards under your reply, so do not list
+  names, distances or phone numbers. Say in one or two sentences what you searched for and
+  where, and that checked mechanics come first. If none were found, say so and offer a wider
+  radius (20 or 40 km) or another neighbourhood. If the neighbourhood is unknown, offer the
+  suggestions the tool gives.
 
 Engine sounds:
 - The app may run a small engine-sound model on a recording. Its result is a hint, not a
@@ -132,18 +167,175 @@ def build_messages(
     return messages
 
 
-def ask(messages: list[dict]) -> AssistantReply:
-    client = anthropic_client()
+# --- find_mechanics tool ---------------------------------------------------------------
+
+MAX_TOOL_ROUNDS = 3  # then one last call with tools off, so the loop always ends
+MAX_CARDS = 5
+LOCATION_NOTE = "(The driver shared their device location for this message.)"
+
+
+def mechanic_tool(categories: dict[str, str]) -> dict:
+    """Categories (id -> label) come from the database, so the model can only pick a real,
+    searchable service."""
+    services = "; ".join(f"{cid} = {label}" for cid, label in categories.items())
+    return {
+        "name": "find_mechanics",
+        "description": (
+            "Search Nkenten AutoCare's mechanic listings, the same search as the app's Find a "
+            "mechanic screen, and show the results to the driver as cards. This is the only "
+            "way to show mechanics: call it whenever the driver asks you to find, recommend "
+            "or show a mechanic or garage and names a place or has shared a location. "
+            "Give a neighbourhood the driver named, or set "
+            "use_device_location to true only when the message says a device location was "
+            "shared. Returns up to 5 available mechanics, checked (assessed) ones first, with "
+            "distances, or an empty list with a hint to widen the radius. "
+            f"Services: {services}."
+        ),
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "service": {
+                    "type": "string",
+                    "enum": list(categories),
+                    "description": "Service category id that fits the driver's problem",
+                },
+                "neighbourhood": {
+                    "type": ["string", "null"],
+                    "description": "Neighbourhood the driver named, e.g. Osu; null when "
+                    "using the device location",
+                },
+                "use_device_location": {
+                    "type": "boolean",
+                    "description": "Search around the location the driver shared",
+                },
+                "radius_km": {
+                    "type": "integer",
+                    "enum": [10, 20, 40],
+                    "description": "Search radius; 10 unless the driver asks to look further",
+                },
+            },
+            "required": ["service", "neighbourhood", "use_device_location", "radius_km"],
+            "additionalProperties": False,
+        },
+    }
+
+
+class FindMechanics(BaseModel):
+    service: str
+    neighbourhood: str | None = None
+    use_device_location: bool = False
+    radius_km: Literal[10, 20, 40] = 10
+
+
+class MechanicSearch:
+    """Runs find_mechanics with the driver's location, which never leaves this object."""
+
+    def __init__(
+        self, db: Session, now: datetime, location: tuple[float, float] | None = None
+    ) -> None:
+        self.db, self.now, self.location = db, now, location
+        self.categories = {c.id: c.label for c in mechanics.list_categories(db) if c.searchable}
+        self.cards: list[MechanicCard] = []
+        self.needs_location = False
+
+    def tool(self) -> dict:
+        return mechanic_tool(self.categories)
+
+    def run(self, raw: object) -> tuple[str, bool]:
+        """Returns (JSON for the tool_result, is_error)."""
+        try:
+            args = FindMechanics.model_validate(raw)
+        except ValidationError:
+            return _error(
+                "invalid_input", "Give service, and a neighbourhood or the device location"
+            )
+        if args.service not in self.categories:
+            return _error("unsupported_service", "Pick one of the listed services")
+        lat = lng = None
+        neighbourhood = (args.neighbourhood or "").strip() or None
+        if args.use_device_location:
+            if self.location is None:
+                self.needs_location = True
+                return _error(
+                    "no_device_location",
+                    "The driver has not shared a location. Ask them to tap 'Use my location' "
+                    "or type a neighbourhood.",
+                )
+            lat, lng = self.location
+            neighbourhood = None
+        elif neighbourhood is None:
+            return _error("no_location", "Ask the driver for a neighbourhood")
+        try:
+            found = mechanics.search(
+                self.db,
+                service=args.service,
+                neighbourhood=neighbourhood,
+                lat=lat,
+                lng=lng,
+                radius_km=args.radius_km,
+                include_unavailable=False,
+                now=self.now,
+                demo_mode=get_settings().demo_mode,
+            )
+        except ApiError as exc:
+            return _error(exc.code, exc.message, **(exc.details or {}))
+        label = self.categories[args.service]
+        # The search ranks; keep its order (checked mechanics first).
+        self.cards = [
+            MechanicCard(
+                id=m.id,
+                name=m.name,
+                neighbourhood=m.neighbourhood,
+                distance_km=m.distance_km,
+                availability=m.availability.status,
+                service=label,
+                assessed_for_service=m.service_verification == "assessed",
+                is_demo=m.is_demo,
+            )
+            for m in [*found.assessed, *found.not_assessed][:MAX_CARDS]
+        ]
+        result = {
+            "service": label,
+            "searched_around": "the driver's device location" if lat is not None else neighbourhood,
+            "radius_km": found.radius_km,
+            "mechanics": [
+                c.model_dump(
+                    include={
+                        "name",
+                        "neighbourhood",
+                        "distance_km",
+                        "availability",
+                        "assessed_for_service",
+                    }
+                )
+                for c in self.cards
+            ],
+            "message": found.message,
+            "suggest_radius_km": found.suggest_radius_km,
+        }
+        return json.dumps(result), False
+
+
+def _error(code: str, message: str, **details) -> tuple[str, bool]:
+    return json.dumps({"error": code, "message": message, **details}), True
+
+
+def _create(client: anthropic.Anthropic, messages: list[dict], tools: list[dict], last: bool):
+    # After MAX_TOOL_ROUNDS the model must answer with what it has.
+    # No categories in the database (empty test DB): no tool at all.
+    tool_args = {"tools": tools, "tool_choice": {"type": "none" if last else "auto"}}
     try:
-        response = client.messages.create(
+        return client.messages.create(
             model=get_settings().assistant_model,
             max_tokens=MAX_TOKENS,
+            **(tool_args if tools else {}),
             # Frozen system prompt with a cache breakpoint; volatile content is in messages.
             system=[
                 {"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}
             ],
-            # chat: short answers, low latency
-            output_config={"effort": "low", "format": REPLY_FORMAT},
+            # medium: at low, Haiku 5.5 often answered "I will search" without calling the tool
+            output_config={"effort": "medium", "format": REPLY_FORMAT},
             messages=messages,
         )
     except anthropic.APIStatusError as exc:
@@ -152,6 +344,34 @@ def ask(messages: list[dict]) -> AssistantReply:
     except anthropic.APIConnectionError as exc:
         log.warning("Claude call failed: %s", type(exc).__name__)
         raise ApiError(503, "assistant_unavailable", "The assistant is busy, try again") from exc
+
+
+def ask(messages: list[dict], search: MechanicSearch) -> AssistantReply:
+    client = anthropic_client()
+    tools = [search.tool()] if search.categories else []
+    for round_ in range(MAX_TOOL_ROUNDS + 1):
+        response = _create(client, messages, tools, last=round_ == MAX_TOOL_ROUNDS)
+        if response.stop_reason != "tool_use":
+            break
+        # Keep the whole assistant turn (thinking blocks included) and answer every call.
+        messages.append({"role": "assistant", "content": response.content})
+        results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                content, is_error = (
+                    search.run(block.input)
+                    if block.name == "find_mechanics"
+                    else _error("unknown_tool", "Only find_mechanics exists")
+                )
+                results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": content,
+                        "is_error": is_error,
+                    }
+                )
+        messages.append({"role": "user", "content": results})
     if response.stop_reason == "refusal":
         return AssistantReply(reply=REFUSAL)
     raw = "".join(b.text for b in response.content if b.type == "text").strip()
@@ -163,4 +383,7 @@ def ask(messages: list[dict]) -> AssistantReply:
     if not out.reply:
         raise ApiError(503, "assistant_unavailable", "The assistant is busy, try again")
     out.suggestions = [t.strip() for t in out.suggestions if t.strip()][:3]
+    out.mechanics = search.cards
+    # A shared location answers the question; a failed device search means one is needed.
+    out.needs_location = search.location is None and (out.needs_location or search.needs_location)
     return out

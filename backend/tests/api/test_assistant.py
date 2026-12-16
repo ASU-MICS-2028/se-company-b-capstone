@@ -3,14 +3,19 @@
 import io
 import json
 import wave
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+from app.core import clock
 from app.core.config import get_settings
+from app.core.db import get_db
+from app.main import app
 from app.modules.assistant import service, sound
 from app.modules.assistant.schemas import SoundGuess, SoundResult
+from app.seed import DEFAULT_DIR, load
 
 V = "/api/v1"
 URL = f"{V}/assistant/messages"
@@ -21,6 +26,7 @@ REPLY = {
     "urgency": "safe",
     "suggestions": ["Only when cold"],
     "find_mechanic": True,
+    "needs_location": False,
 }
 
 
@@ -29,11 +35,20 @@ class FakeClaude:
         self.calls = []
         self.messages = self
         self.text = json.dumps(REPLY)
-
         self.stop_reason = "end_turn"
+        self.tool_calls = []  # inputs for find_mechanics, one per round, before the answer
 
     def create(self, **kwargs):
-        self.calls.append(kwargs)
+        # Copy: the service appends to the same list after the call.
+        self.calls.append({**kwargs, "messages": list(kwargs["messages"])})
+        if self.tool_calls:
+            block = SimpleNamespace(
+                type="tool_use",
+                id=f"toolu_{len(self.calls)}",
+                name="find_mechanics",
+                input=self.tool_calls.pop(0),
+            )
+            return SimpleNamespace(stop_reason="tool_use", content=[block])
         return SimpleNamespace(
             stop_reason=self.stop_reason, content=[SimpleNamespace(type="text", text=self.text)]
         )
@@ -77,7 +92,7 @@ def test_text_only(client, headers, claude):
         URL, headers=headers, data={"history": json.dumps(history), "text": "On cold starts"}
     )
     assert res.status_code == 200, res.text
-    assert res.json() == {**REPLY, "sound": None}
+    assert res.json() == {**REPLY, "mechanics": [], "sound": None}
     sent = claude.calls[0]
     assert [m["role"] for m in sent["messages"]] == ["user", "assistant", "user"]
     assert sent["messages"][-1]["content"][-1]["text"] == "On cold starts"
@@ -102,6 +117,8 @@ def test_refusal_gets_the_fixed_reply(client, headers, claude):
         "urgency": "none",
         "suggestions": [],
         "find_mechanic": False,
+        "needs_location": False,
+        "mechanics": [],
         "sound": None,
     }
 
@@ -186,6 +203,126 @@ def test_missing_api_key(client, headers, monkeypatch):
 
 def test_unauthenticated(client, claude):
     assert client.post(URL, data={"text": "hi"}).status_code == 401
+
+
+# --- find_mechanics -------------------------------------------------------------------
+
+
+@pytest.fixture
+def seeded(client):
+    """The real seed at its reference time, as in test_mechanics.py."""
+    session = next(app.dependency_overrides[get_db]())
+    load(DEFAULT_DIR, session.get_bind(), demo=True)
+    app.dependency_overrides[clock.now] = lambda: datetime(2026, 11, 23, 8, 0, tzinfo=UTC)
+    yield
+    session.close()
+
+
+def tool_results(call):
+    return [b for b in call["messages"][-1]["content"] if b.get("type") == "tool_result"]
+
+
+def test_tool_round_trip_by_neighbourhood(client, headers, claude, seeded):
+    claude.tool_calls = [
+        {"service": "brake_service", "neighbourhood": "Osu", "use_device_location": False}
+    ]
+    res = client.post(
+        URL, headers=headers, data={"text": "Find me a mechanic for my brakes in Osu"}
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert [m["id"] for m in body["mechanics"]] == ["M01", "M02"]  # checked first, as in search
+    assert body["mechanics"][0] == {
+        "id": "M01",
+        "name": body["mechanics"][0]["name"],
+        "neighbourhood": "Osu",
+        "distance_km": 0.0,
+        "availability": "available",
+        "service": "Brake inspection and repair",
+        "assessed_for_service": True,
+        "is_demo": True,
+    }
+    assert body["needs_location"] is False
+    first, second = claude.calls
+    tool = first["tools"][0]
+    assert tool["name"] == "find_mechanics" and tool["strict"] is True
+    assert "brake_service" in tool["input_schema"]["properties"]["service"]["enum"]
+    assert "ev_high_voltage" not in tool["input_schema"]["properties"]["service"]["enum"]
+    [result] = tool_results(second)
+    assert result["tool_use_id"] == "toolu_1" and result["is_error"] is False
+    assert "Brake inspection" in result["content"]
+    assert second["messages"][-2]["role"] == "assistant"  # the tool_use turn is kept
+
+
+def test_near_me_without_location_needs_location(client, headers, claude, seeded):
+    claude.tool_calls = [{"service": "brake_service", "use_device_location": True}]
+    res = client.post(URL, headers=headers, data={"text": "Find a mechanic near me"})
+    assert res.status_code == 200, res.text
+    assert res.json()["needs_location"] is True and res.json()["mechanics"] == []
+    [result] = tool_results(claude.calls[1])
+    assert result["is_error"] is True and "no_device_location" in result["content"]
+
+
+def test_model_can_ask_for_location_without_calling_the_tool(client, headers, claude, seeded):
+    claude.text = json.dumps({**REPLY, "needs_location": True})
+    res = client.post(URL, headers=headers, data={"text": "Mechanic in my area?"})
+    assert res.json()["needs_location"] is True
+
+
+def test_location_supplied_searches_by_device(client, headers, claude, seeded, caplog):
+    claude.tool_calls = [{"service": "brake_service", "use_device_location": True}]
+    claude.text = json.dumps({**REPLY, "needs_location": True})  # ignored: location was shared
+    res = client.post(
+        URL,
+        headers=headers,
+        data={"text": "Find a mechanic near me", "lat": "5.556", "lng": "-0.182"},
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert [m["id"] for m in body["mechanics"]] == ["M01", "M02"]
+    assert body["needs_location"] is False
+    sent = json.dumps(claude.calls, default=str)
+    assert "5.556" not in sent and "-0.182" not in sent  # coordinates never go to Anthropic
+    assert service.LOCATION_NOTE in claude.calls[0]["messages"][-1]["content"][-1]["text"]
+    assert "5.556" not in caplog.text
+
+
+def test_half_a_location_is_rejected(client, headers, claude):
+    res = client.post(URL, headers=headers, data={"text": "near me", "lat": "5.5"})
+    assert res.status_code == 422
+
+
+def test_no_results(client, headers, claude, seeded):
+    claude.tool_calls = [
+        {"service": "suspension_steering", "neighbourhood": "Osu", "use_device_location": False}
+    ]
+    res = client.post(URL, headers=headers, data={"text": "Steering mechanic in Osu"})
+    assert res.status_code == 200, res.text
+    assert res.json()["mechanics"] == []
+    [result] = tool_results(claude.calls[1])
+    assert json.loads(result["content"])["mechanics"] == []
+    assert "unavailable" in json.loads(result["content"])["message"]
+
+
+def test_unknown_neighbourhood_goes_back_to_the_model(client, headers, claude, seeded):
+    claude.tool_calls = [
+        {"service": "brake_service", "neighbourhood": "Osuu", "use_device_location": False}
+    ]
+    client.post(URL, headers=headers, data={"text": "Brakes, Osuu"})
+    [result] = tool_results(claude.calls[1])
+    assert result["is_error"] is True
+    assert json.loads(result["content"])["error"] == "unknown_neighbourhood"
+    assert "Osu" in json.loads(result["content"])["suggestions"]
+
+
+def test_tool_loop_is_capped(client, headers, claude, seeded):
+    call = {"service": "brake_service", "neighbourhood": "Osu", "use_device_location": False}
+    claude.tool_calls = [call] * service.MAX_TOOL_ROUNDS
+    res = client.post(URL, headers=headers, data={"text": "Brakes in Osu"})
+    assert res.status_code == 200, res.text
+    assert len(claude.calls) == service.MAX_TOOL_ROUNDS + 1
+    assert [c["tool_choice"]["type"] for c in claude.calls] == ["auto"] * 3 + ["none"]
+    assert len(res.json()["mechanics"]) == 2
 
 
 def test_fit_loops_and_center_crops():

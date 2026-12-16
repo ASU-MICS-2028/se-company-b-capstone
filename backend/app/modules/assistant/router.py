@@ -1,4 +1,5 @@
-"""POST /assistant/messages: one chat turn (text, engine-sound WAV and/or photo)."""
+"""POST /assistant/messages: one chat turn (text, engine-sound WAV and/or photo), plus the
+driver's location when they chose to share it for this message (US-09, NFR-06)."""
 
 import json
 from typing import Annotated
@@ -6,6 +7,8 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import TypeAdapter, ValidationError
 
+from app.core.clock import Now
+from app.core.db import DbSession
 from app.core.errors import ERRORS, ApiError, ErrorResponse
 from app.modules.assistant import service, sound
 from app.modules.assistant.schemas import AssistantReply, Turn
@@ -40,10 +43,14 @@ def _media_type(data: bytes) -> str:
 @router.post("/messages")
 def send_message(
     _: CurrentUser,
+    db: DbSession,
+    now: Now,
     history: Annotated[str, Form()] = "[]",
     text: Annotated[str | None, Form(max_length=2000)] = None,
     audio: Annotated[UploadFile | None, File()] = None,
     image: Annotated[UploadFile | None, File()] = None,
+    lat: Annotated[float | None, Form(ge=-90, le=90)] = None,
+    lng: Annotated[float | None, Form(ge=-180, le=180)] = None,
 ) -> AssistantReply:
     try:
         turns = _HISTORY.validate_python(json.loads(history))
@@ -53,6 +60,11 @@ def send_message(
     if not (text or audio or image):
         raise ApiError(422, "validation_error", "Send a message, a recording or a photo")
 
+    if (lat is None) != (lng is None):
+        raise ApiError(422, "validation_error", "Send both lat and lng, or neither")
+    # Used for this request's mechanic search only: not stored, logged or sent to Anthropic.
+    location = (lat, lng) if lat is not None and lng is not None else None
+
     picture = None
     if image:
         data = _read(image, MAX_IMAGE, "Photo")
@@ -61,8 +73,11 @@ def send_message(
     if audio:
         sound_result = sound.classify(sound.decode_wav(_read(audio, MAX_AUDIO, "Recording")))
 
-    note = service.sound_note(audio is not None, sound_result)
+    notes = [service.sound_note(audio is not None, sound_result)]
+    if location:
+        notes.append(service.LOCATION_NOTE)
+    note = "\n".join(n for n in notes if n) or None
     messages = service.build_messages(turns, text, picture, note)
-    out = service.ask(messages)
+    out = service.ask(messages, service.MechanicSearch(db, now, location))
     out.sound = sound_result
     return out
