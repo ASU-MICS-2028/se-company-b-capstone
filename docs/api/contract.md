@@ -1140,7 +1140,17 @@ Response:
   | `audio` | file | optional. WAV, 16 kHz, mono, 16-bit PCM, at most 30 s and 2 MB |
   | `image` | file | optional. JPEG or PNG, at most 5 MB |
 
-- **Success:** `200`. `sound` is `null` when no recording was sent or the sound model is not installed. `confidence` is 0–1; `top` holds up to three guesses, best first. Sound labels are hints, not a diagnosis.
+- **Success:** `200`.
+
+  | Field | Type | Meaning |
+  |---|---|---|
+  | `reply` | string | The answer, never empty. Plain text: only `**bold**` and lines starting `- ` are used. It does not state the urgency; the app shows that from `urgency`. |
+  | `urgency` | `"none"` \| `"safe"` \| `"soon"` \| `"stop"` | default `"none"`. `none` while the assistant is still asking questions; `safe` safe to drive; `soon` drive gently to a mechanic soon; `stop` stop driving now. |
+  | `suggestions` | string[] | default `[]`. Up to 3 short replies the driver can tap, written as the driver. Blank entries are dropped. |
+  | `find_mechanic` | boolean | default `false`. `true` when the driver should see a mechanic; the app shows a button to the Mechanics tab. |
+  | `sound` | object \| null | `null` when no recording was sent or the sound model is not installed. `confidence` is 0–1; `top` holds up to three guesses, best first. Sound labels are hints, not a diagnosis. |
+
+  If Claude declines to answer, `reply` is a short fixed message and the other fields keep their defaults. If the reply was cut off, its text comes back as `reply` with the defaults.
 - **Errors:** `401 unauthorized` · `413 file_too_large` · `422 validation_error` (nothing sent, `text` too long, malformed `history`) · `422 invalid_audio` (not a 16 kHz mono 16-bit WAV, or longer than 30 s) · `422 invalid_image` (not JPEG/PNG) · `503 assistant_unavailable` (no `ANTHROPIC_API_KEY` set, or Claude did not answer)
 
 Request (as form fields):
@@ -1155,7 +1165,10 @@ Response:
 
 ```json
 {
-  "reply": "That sounds most like a slipping drive belt...\n\nUrgency: safe to drive gently, but have it checked this week. You can find a checked mechanic in the Mechanics tab.",
+  "reply": "That sounds most like a **slipping drive belt**, which often squeals on cold mornings.\n- Have it checked this week\n- Don't drive far if the squeal turns into a grinding noise",
+  "urgency": "soon",
+  "suggestions": ["It stops when warm", "It squeals when I turn"],
+  "find_mechanic": true,
   "sound": {
     "label": "belt_squeal",
     "confidence": 0.81,
