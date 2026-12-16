@@ -422,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.';
+      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.';
 
   @override
   String get accountDeleteData => 'Ask us to delete your data';
@@ -439,7 +439,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreSummary =>
-      'Your car records. Location only while searching.';
+      'Your car records and photos. Location only while searching.';
 
   @override
   String get accountDeleteDataSummary =>
@@ -731,11 +731,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Optional. Until you add one, we show an illustration of a similar car.';
+      'Optional. Only you can see it. Try to keep number plates and people out of the picture. Until you add one, we show an illustration of a similar car.';
 
   @override
-  String get addPhotoComingSoon =>
-      'Photo upload is coming soon — saving with an illustration for now.';
+  String get photoSheetBody =>
+      'Only you can see it. It helps you tell your cars apart.';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose from your photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Your car is saved, but the photo didn\'t upload. We show an illustration for now.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo of $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Take or choose a photo';

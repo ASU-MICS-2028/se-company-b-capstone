@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -143,6 +144,41 @@ class ApiClient {
       timeout: timeout,
     );
     return _decodeObject(response, authenticated: authenticated);
+  }
+
+  /// PUT a raw body, such as an image, and decode the JSON object reply.
+  Future<Map<String, dynamic>> putBytes(
+    String path, {
+    required Uint8List body,
+    required String contentType,
+    bool authenticated = false,
+    Duration timeout = const Duration(seconds: 60),
+  }) async {
+    final uri = _resolve(path);
+    final response = await _authed(
+      (headers) => _client.put(
+        uri,
+        headers: headers..[HttpHeaders.contentTypeHeader] = contentType,
+        body: body,
+      ),
+      authenticated: authenticated,
+      timeout: timeout,
+    );
+    return _decodeObject(response, authenticated: authenticated);
+  }
+
+  /// GET a binary response, such as an image.
+  Future<Uint8List> getBytes(String path, {bool authenticated = false}) async {
+    final uri = _resolve(path);
+    final response = await _authed(
+      (headers) => _client.get(uri, headers: headers),
+      authenticated: authenticated,
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      await _notifyIfUnauthorized(response, authenticated: authenticated);
+      throw _parseApiError(response);
+    }
+    return response.bodyBytes;
   }
 
   Future<void> delete(String path, {bool authenticated = false}) async {
