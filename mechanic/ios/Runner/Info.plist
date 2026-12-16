@@ -32,7 +32,7 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Used once to find mechanics near you. Never saved or shared.</string>
+	<string>AutoCare Mechanic does not use your location. It is never collected.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Allows AutoCare Mechanic to connect to your local development API server.</string>
 	<key>UIApplicationSceneManifest</key>
