@@ -1462,6 +1462,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNotNow => 'Not now';
 
   @override
+  String get pushOpen => 'Open';
+
+  @override
   String get mechYou => 'you';
 
   @override

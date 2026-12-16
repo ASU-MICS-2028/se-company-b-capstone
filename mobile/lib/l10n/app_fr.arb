@@ -404,6 +404,7 @@
   "commonShow": "Afficher",
   "commonOk": "OK",
   "commonNotNow": "Pas maintenant",
+  "pushOpen": "Ouvrir",
   "mechYou": "vous",
   "mechNearWithin": "Près de {origin} · dans un rayon de {km} km",
   "mechSearching": "Recherche…",

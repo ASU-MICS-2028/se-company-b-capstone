@@ -2522,6 +2522,12 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get commonNotNow;
 
+  /// Action on the banner shown when a push notification arrives while the app is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pushOpen;
+
   /// No description provided for @mechYou.
   ///
   /// In en, this message translates to:
