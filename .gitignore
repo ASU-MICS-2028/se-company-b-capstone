@@ -27,3 +27,5 @@ coverage/
 
 # python -m app.emails preview
 backend/email-previews/
+# Engine sound model (ml/engine_sound): trained on non-redistributable data, never commit.
+backend/models/

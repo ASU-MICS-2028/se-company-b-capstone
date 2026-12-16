@@ -11,6 +11,10 @@ services:
       DEMO_MODE: ${DEMO_MODE:-true}
       TOKEN_TTL_MINUTES: ${TOKEN_TTL_MINUTES:-720}
       FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-claude-haiku-5-5}
+      # Not in the image (data licences): copy engine_sound.onnx + labels.txt here once.
+      ENGINE_SOUND_MODEL_DIR: /data/models/engine_sound
       # Empty = USSD off (503) and no SMS; values live in Coolify, never in git.
       USSD_GATEWAY_SECRET: ${USSD_GATEWAY_SECRET:-}
       TOOLKIT_APP_ID: ${TOOLKIT_APP_ID:-}

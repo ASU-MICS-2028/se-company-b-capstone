@@ -124,6 +124,32 @@ class ApiClient {
     return _decodeObject(response, authenticated: authenticated);
   }
 
+  /// POST `multipart/form-data` (text fields plus files) and decode the JSON
+  /// object reply. Uploads get a longer [timeout] than JSON calls. [files] is
+  /// a builder because a multipart body can be sent only once and a 401 retry
+  /// after a session refresh needs fresh file streams.
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    Map<String, String> fields = const {},
+    Future<List<http.MultipartFile>> Function()? files,
+    bool authenticated = false,
+    Duration timeout = const Duration(seconds: 60),
+  }) async {
+    final uri = _resolve(path);
+    final response = await _authed(
+      (headers) async {
+        final request = http.MultipartRequest('POST', uri)
+          ..headers.addAll(headers)
+          ..fields.addAll(fields)
+          ..files.addAll(files == null ? const [] : await files());
+        return http.Response.fromStream(await _client.send(request));
+      },
+      authenticated: authenticated,
+      timeout: timeout,
+    );
+    return _decodeObject(response, authenticated: authenticated);
+  }
+
   /// PUT a raw body, such as an image, and decode the JSON object reply.
   Future<Map<String, dynamic>> putBytes(
     String path, {

@@ -1783,6 +1783,155 @@ class AppLocalizationsFr extends AppLocalizations {
       'Illustrations de Storyset (storyset.com)';
 
   @override
+  String get assistantFabLabel => 'Demander à l\'assistant AutoCare';
+
+  @override
+  String get assistantTitle => 'Assistant AutoCare';
+
+  @override
+  String get assistantGreeting =>
+      'Bonjour ! Je suis votre assistant AutoCare. Dites-moi ce qui ne va pas avec votre voiture, enregistrez le bruit du moteur ou prenez en photo un voyant ou une pièce, et je vous aiderai à comprendre.';
+
+  @override
+  String get assistantSuggestNoise => 'Bruit moteur étrange';
+
+  @override
+  String get assistantSuggestWarningLight => 'Voyant allumé';
+
+  @override
+  String get assistantSuggestNoStart => 'La voiture ne démarre pas';
+
+  @override
+  String get assistantInputHint => 'Décrivez le problème';
+
+  @override
+  String get assistantSend => 'Envoyer';
+
+  @override
+  String get assistantRecord => 'Enregistrer le bruit du moteur';
+
+  @override
+  String get assistantStopRecording => 'Arrêter l\'enregistrement';
+
+  @override
+  String assistantRecording(String elapsed, String max) {
+    return 'Enregistrement $elapsed / $max';
+  }
+
+  @override
+  String get assistantAddPhoto => 'Ajouter une photo';
+
+  @override
+  String get assistantTakePhoto => 'Prendre une photo';
+
+  @override
+  String get assistantChoosePhoto => 'Choisir dans la galerie';
+
+  @override
+  String assistantEngineSound(String duration) {
+    return 'Bruit du moteur · $duration';
+  }
+
+  @override
+  String get assistantPhoto => 'Photo';
+
+  @override
+  String get assistantRemoveAttachment => 'Retirer';
+
+  @override
+  String get assistantTyping => 'AutoCare réfléchit…';
+
+  @override
+  String get assistantSoundMatch => 'Son reconnu';
+
+  @override
+  String get assistantOffline =>
+      'Vous êtes hors ligne. Vérifiez votre connexion, puis touchez Réessayer.';
+
+  @override
+  String get assistantTooLarge =>
+      'Ce fichier est trop lourd. Essayez un enregistrement plus court ou une autre photo.';
+
+  @override
+  String get assistantUnavailable =>
+      'L\'assistant n\'est pas disponible pour le moment. Réessayez dans quelques minutes.';
+
+  @override
+  String get assistantAttachmentMissing =>
+      'L\'enregistrement ou la photo n\'est plus sur le téléphone. Ajoutez-le à nouveau.';
+
+  @override
+  String get assistantMicDenied =>
+      'Autorisez l\'accès au micro pour AutoCare dans les Réglages pour enregistrer le bruit du moteur.';
+
+  @override
+  String get assistantPhotoFailed =>
+      'Impossible d\'ouvrir l\'appareil photo ou les photos. Vérifiez les autorisations d\'AutoCare dans les Réglages.';
+
+  @override
+  String get assistantSubtitle =>
+      'De l\'aide pour votre voiture, à tout moment';
+
+  @override
+  String get assistantWelcomeTitle => 'Que se passe-t-il avec votre voiture ?';
+
+  @override
+  String get assistantUrgencyStop => 'Arrêtez de rouler maintenant';
+
+  @override
+  String get assistantUrgencySoon => 'Voyez un mécanicien bientôt';
+
+  @override
+  String get assistantUrgencySafe => 'Vous pouvez rouler';
+
+  @override
+  String get assistantFindMechanic => 'Trouver un mécanicien';
+
+  @override
+  String get assistantRecordingHint => 'Tenez le téléphone près du moteur';
+
+  @override
+  String get assistantQuickReplies => 'Réponses rapides';
+
+  @override
+  String get assistantHistory => 'Conversations passées';
+
+  @override
+  String get assistantHistoryEmpty =>
+      'Vos conversations sont gardées ici, sur ce téléphone uniquement.';
+
+  @override
+  String get assistantEndChat => 'Terminer la conversation';
+
+  @override
+  String get assistantChatEnded =>
+      'Conversation terminée. Retrouvez-la dans Conversations passées.';
+
+  @override
+  String get assistantOpenNow => 'En cours';
+
+  @override
+  String get assistantDeleteChat => 'Supprimer la conversation';
+
+  @override
+  String get assistantUseMyLocation => 'Utiliser ma position';
+
+  @override
+  String get assistantTypeNeighbourhood =>
+      'Ou tapez votre quartier, par exemple Osu.';
+
+  @override
+  String get assistantLocationShared => 'Position partagée pour ce message';
+
+  @override
+  String get assistantMechanicsFound => 'Mécaniciens trouvés';
+
+  @override
+  String assistantCheckedFor(String service) {
+    return 'Vérifié pour $service';
+  }
+
+  @override
   String get mrNavRequests => 'Demandes';
 
   @override

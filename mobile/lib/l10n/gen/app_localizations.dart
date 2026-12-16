@@ -3008,6 +3008,270 @@ abstract class AppLocalizations {
   /// **'Illustrations by Storyset (storyset.com)'**
   String get accountIllustrationCredit;
 
+  /// No description provided for @assistantFabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AutoCare assistant'**
+  String get assistantFabLabel;
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AutoCare assistant'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! I\'m your AutoCare assistant. Tell me what\'s wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I\'ll help you figure it out.'**
+  String get assistantGreeting;
+
+  /// No description provided for @assistantSuggestNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Strange engine noise'**
+  String get assistantSuggestNoise;
+
+  /// No description provided for @assistantSuggestWarningLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning light on'**
+  String get assistantSuggestWarningLight;
+
+  /// No description provided for @assistantSuggestNoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Car won\'t start'**
+  String get assistantSuggestNoStart;
+
+  /// No description provided for @assistantInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem'**
+  String get assistantInputHint;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// No description provided for @assistantRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record engine sound'**
+  String get assistantRecord;
+
+  /// No description provided for @assistantStopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get assistantStopRecording;
+
+  /// No description provided for @assistantRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording {elapsed} / {max}'**
+  String assistantRecording(String elapsed, String max);
+
+  /// No description provided for @assistantAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get assistantAddPhoto;
+
+  /// No description provided for @assistantTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get assistantTakePhoto;
+
+  /// No description provided for @assistantChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get assistantChoosePhoto;
+
+  /// No description provided for @assistantEngineSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine sound · {duration}'**
+  String assistantEngineSound(String duration);
+
+  /// No description provided for @assistantPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get assistantPhoto;
+
+  /// No description provided for @assistantRemoveAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get assistantRemoveAttachment;
+
+  /// No description provided for @assistantTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'AutoCare is thinking…'**
+  String get assistantTyping;
+
+  /// No description provided for @assistantSoundMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound match'**
+  String get assistantSoundMatch;
+
+  /// No description provided for @assistantOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Check your connection, then tap Retry.'**
+  String get assistantOffline;
+
+  /// No description provided for @assistantTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too big to send. Try a shorter recording or another photo.'**
+  String get assistantTooLarge;
+
+  /// No description provided for @assistantUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant isn\'t available right now. Please try again in a few minutes.'**
+  String get assistantUnavailable;
+
+  /// No description provided for @assistantAttachmentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording or photo is no longer on the phone. Please add it again.'**
+  String get assistantAttachmentMissing;
+
+  /// No description provided for @assistantMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access for AutoCare in Settings to record the engine sound.'**
+  String get assistantMicDenied;
+
+  /// No description provided for @assistantPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the camera or photos. Check AutoCare\'s permissions in Settings.'**
+  String get assistantPhotoFailed;
+
+  /// No description provided for @assistantSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Car trouble help, any time'**
+  String get assistantSubtitle;
+
+  /// No description provided for @assistantWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s going on with your car?'**
+  String get assistantWelcomeTitle;
+
+  /// No description provided for @assistantUrgencyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop driving now'**
+  String get assistantUrgencyStop;
+
+  /// No description provided for @assistantUrgencySoon.
+  ///
+  /// In en, this message translates to:
+  /// **'See a mechanic soon'**
+  String get assistantUrgencySoon;
+
+  /// No description provided for @assistantUrgencySafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to drive'**
+  String get assistantUrgencySafe;
+
+  /// No description provided for @assistantFindMechanic.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic'**
+  String get assistantFindMechanic;
+
+  /// No description provided for @assistantRecordingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone near the engine'**
+  String get assistantRecordingHint;
+
+  /// No description provided for @assistantQuickReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick replies'**
+  String get assistantQuickReplies;
+
+  /// No description provided for @assistantHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Past chats'**
+  String get assistantHistory;
+
+  /// No description provided for @assistantHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats are kept here, on this phone only.'**
+  String get assistantHistoryEmpty;
+
+  /// No description provided for @assistantEndChat.
+  ///
+  /// In en, this message translates to:
+  /// **'End chat'**
+  String get assistantEndChat;
+
+  /// No description provided for @assistantChatEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat ended. Find it in Past chats.'**
+  String get assistantChatEnded;
+
+  /// No description provided for @assistantOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get assistantOpenNow;
+
+  /// No description provided for @assistantDeleteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat'**
+  String get assistantDeleteChat;
+
+  /// No description provided for @assistantUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get assistantUseMyLocation;
+
+  /// No description provided for @assistantTypeNeighbourhood.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type your neighbourhood, like Osu.'**
+  String get assistantTypeNeighbourhood;
+
+  /// No description provided for @assistantLocationShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Location shared for this message'**
+  String get assistantLocationShared;
+
+  /// No description provided for @assistantMechanicsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanics found'**
+  String get assistantMechanicsFound;
+
+  /// Under a mechanic the assistant found, when a Nkenten assessor checked them for the service searched. service is lower case, e.g. 'brake inspection and repair'.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked for {service}'**
+  String assistantCheckedFor(String service);
+
   /// Mechanic tab bar: the Requests tab (M4).
   ///
   /// In en, this message translates to:
