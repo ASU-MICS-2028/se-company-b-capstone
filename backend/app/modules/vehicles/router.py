@@ -1,9 +1,11 @@
 """Vehicle catalogue and a driver's vehicles (US-02, #50)."""
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 
+from app.core.clock import Now
 from app.core.db import DbSession
-from app.core.errors import ERRORS
+from app.core.errors import ERRORS, ApiError
 from app.core.pagination import Page, Paging
 from app.modules.auth.deps import CurrentUser
 from app.modules.vehicles import service
@@ -51,3 +53,36 @@ def update_vehicle(
 def delete_vehicle(vehicle_id: int, user: CurrentUser, db: DbSession) -> Response:
     service.delete(db, user.id, vehicle_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/vehicles/{vehicle_id}/photo")
+async def upload_photo(
+    vehicle_id: int, request: Request, user: CurrentUser, db: DbSession, now: Now
+) -> VehicleOut:
+    """US-02, US-19. The request body is the image itself (JPEG, PNG or WebP, up to 5 MB),
+    checked by its content, not its Content-Type. Replaces any earlier photo.
+    413 `photo_too_large`; 415 `unsupported_photo`; 503 `storage_unavailable`."""
+    length = request.headers.get("content-length") or "0"
+    if not length.isdigit():
+        raise ApiError(400, "invalid_content_length", "Content-Length must be a number")
+    if int(length) > service.MAX_PHOTO_BYTES:
+        raise ApiError(413, "photo_too_large", "Photos can be up to 5 MB")
+    data = await request.body()
+    return await run_in_threadpool(service.set_photo, db, user.id, vehicle_id, data, now)
+
+
+@router.get(
+    "/vehicles/{vehicle_id}/photo",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}, "image/png": {}, "image/webp": {}}}},
+)
+def get_photo(vehicle_id: int, user: CurrentUser, db: DbSession) -> Response:
+    """The car's photo, for its owner only. Cache it until `photo_updated_at` changes."""
+    data, ctype = service.get_photo(db, user.id, vehicle_id)
+    return Response(data, media_type=ctype, headers={"Cache-Control": "private, max-age=86400"})
+
+
+@router.delete("/vehicles/{vehicle_id}/photo")
+def delete_photo(vehicle_id: int, user: CurrentUser, db: DbSession) -> VehicleOut:
+    """Back to the illustration (US-19)."""
+    return service.delete_photo(db, user.id, vehicle_id)
