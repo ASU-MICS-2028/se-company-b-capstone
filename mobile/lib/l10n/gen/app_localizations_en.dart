@@ -1820,6 +1820,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantDeleteChat => 'Delete chat';
 
   @override
+  String get assistantUseMyLocation => 'Use my location';
+
+  @override
+  String get assistantTypeNeighbourhood =>
+      'Or type your neighbourhood, like Osu.';
+
+  @override
+  String get assistantLocationShared => 'Location shared for this message';
+
+  @override
+  String get assistantMechanicsFound => 'Mechanics found';
+
+  @override
+  String assistantCheckedFor(String service) {
+    return 'Checked for $service';
+  }
+
+  @override
   String get mrNavRequests => 'Requests';
 
   @override

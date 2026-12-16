@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import '../../core/network/api_client.dart';
 import '../../core/session/session_cubit.dart';
 import '../../core/session/token_claims.dart';
+import '../mechanics/domain/usecases/get_current_location.dart';
 import 'data/assistant_history.dart';
 import 'data/datasources/assistant_remote_datasource.dart';
 import 'data/repositories/assistant_repository_impl.dart';
@@ -25,6 +26,7 @@ void registerAssistantFeature(GetIt sl) {
     return AssistantCubit(
       sl<AssistantRepository>(),
       AssistantHistory(user ?? 'signed-out'),
+      sl<GetCurrentLocation>(),
     );
   });
 }

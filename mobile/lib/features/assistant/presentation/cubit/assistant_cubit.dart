@@ -1,6 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
+import '../../../mechanics/domain/entities/geo_point.dart';
+import '../../../mechanics/domain/usecases/get_current_location.dart';
 import '../../data/assistant_history.dart';
 import '../../domain/entities/assistant_entities.dart';
 import '../../domain/repositories/assistant_repository.dart';
@@ -11,11 +14,14 @@ import 'assistant_state.dart';
 /// the message fails. Chats are saved after every turn and stay open until
 /// the driver ends them; ended chats stay in the history.
 class AssistantCubit extends Cubit<AssistantState> {
-  AssistantCubit(this._repository, [this._history])
+  AssistantCubit(this._repository, [this._history, this._getLocation])
     : super(const AssistantState());
 
   final AssistantRepository _repository;
   final AssistantHistory? _history;
+
+  /// The Find a mechanic screen's location use case (US-09).
+  final GetCurrentLocation? _getLocation;
   String? _sessionId;
   int _nextId = 1;
 
@@ -84,6 +90,38 @@ class AssistantCubit extends Cubit<AssistantState> {
     return _deliver(failed.first.withFailure(null));
   }
 
+  /// After the driver agreed on the consent sheet: gets the phone's position
+  /// once and sends their last question again with it. Returns the failure
+  /// when location is off, denied or slow, so the page can say so.
+  Future<Failure?> useMyLocation() async {
+    final getLocation = _getLocation;
+    final question = state.messages.reversed
+        .where((m) => m.role == ChatRole.user && m.failure == null)
+        .firstOrNull;
+    if (getLocation == null || state.typing || question == null) return null;
+    emit(AssistantState(messages: state.messages, typing: true));
+    final result = await getLocation();
+    if (isClosed) return null;
+    switch (result) {
+      case Success(:final value):
+        // ponytail: the question's text only; a photo or recording it came
+        // with is already in the history as "[photo]" / "[engine sound]".
+        await _deliver(
+          ChatMessage(
+            id: _nextId++,
+            role: ChatRole.user,
+            text: question.text.isEmpty ? question.historyText : question.text,
+            sharedLocation: true,
+          ),
+          location: value,
+        );
+        return null;
+      case Err(:final failure):
+        emit(AssistantState(messages: state.messages));
+        return failure;
+    }
+  }
+
   void _show(ChatSession session) {
     _sessionId = session.id;
     _nextId = session.messages.fold(0, (top, m) => m.id > top ? m.id : top) + 1;
@@ -109,7 +147,9 @@ class AssistantCubit extends Cubit<AssistantState> {
     await history.setActive(id);
   }
 
-  Future<void> _deliver(ChatMessage message) async {
+  /// [location] is used for this request only. A retry of a failed message
+  /// goes without it, and the assistant asks again.
+  Future<void> _deliver(ChatMessage message, {GeoPoint? location}) async {
     final earlier = [
       for (final m in state.messages)
         if (m.id != message.id) m,
@@ -128,6 +168,7 @@ class AssistantCubit extends Cubit<AssistantState> {
       text: message.text.isEmpty ? null : message.text,
       audio: message.audio,
       imagePath: message.imagePath,
+      location: location,
     );
     switch (result) {
       case Success(:final value):
@@ -141,6 +182,8 @@ class AssistantCubit extends Cubit<AssistantState> {
             urgency: value.urgency,
             suggestions: value.suggestions,
             findMechanic: value.findMechanic,
+            needsLocation: value.needsLocation,
+            mechanics: value.mechanics,
           ),
         ];
         // Saved even if the screen closed meanwhile, so the reply is there

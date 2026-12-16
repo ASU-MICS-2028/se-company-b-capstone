@@ -1086,6 +1086,19 @@
   "assistantChatEnded": "Chat ended. Find it in Past chats.",
   "assistantOpenNow": "Open now",
   "assistantDeleteChat": "Delete chat",
+  "assistantUseMyLocation": "Use my location",
+  "assistantTypeNeighbourhood": "Or type your neighbourhood, like Osu.",
+  "assistantLocationShared": "Location shared for this message",
+  "assistantMechanicsFound": "Mechanics found",
+  "assistantCheckedFor": "Checked for {service}",
+  "@assistantCheckedFor": {
+    "description": "Under a mechanic the assistant found, when a Nkenten assessor checked them for the service searched. service is lower case, e.g. 'brake inspection and repair'.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
   "mrNavRequests": "Requests",
   "@mrNavRequests": {"description": "Mechanic tab bar: the Requests tab (M4)."},
   "mrNavListing": "My listing",

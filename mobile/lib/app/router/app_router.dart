@@ -216,6 +216,9 @@ class AppRouter {
                     ? context.pop()
                     : context.go(AppRoutes.garage),
                 onFindMechanic: () => context.go(AppRoutes.mechanics),
+                // The chat is saved and reopens from the assistant button.
+                onOpenMechanic: (id) =>
+                    context.go(AppRoutes.mechanicProfile(id)),
               ),
             ),
           ),

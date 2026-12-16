@@ -9,9 +9,11 @@ import 'package:path/path.dart' as p;
 import 'package:record/record.dart';
 
 import '../../../../core/widgets/design_system.dart';
+import '../../../../l10n/failure_messages.dart';
 import '../../../../l10n/formatters.dart';
 import '../../../../l10n/l10n.dart';
 import '../../data/assistant_history.dart';
+import '../../../mechanics/presentation/widgets/location_consent_sheet.dart';
 import '../../domain/entities/assistant_entities.dart';
 import '../cubit/assistant_cubit.dart';
 import '../cubit/assistant_state.dart';
@@ -19,12 +21,20 @@ import '../widgets/chat_bubble.dart';
 
 /// Full-screen AutoCare assistant chat, opened from the shell's chat button.
 class AssistantPage extends StatelessWidget {
-  const AssistantPage({super.key, this.onClose, this.onFindMechanic});
+  const AssistantPage({
+    super.key,
+    this.onClose,
+    this.onFindMechanic,
+    this.onOpenMechanic,
+  });
 
   final VoidCallback? onClose;
 
   /// Opens the Mechanics tab; replies that need a mechanic offer it.
   final VoidCallback? onFindMechanic;
+
+  /// Opens the profile of a mechanic the assistant found, by id.
+  final ValueChanged<String>? onOpenMechanic;
 
   @override
   Widget build(BuildContext context) {
@@ -96,8 +106,11 @@ class AssistantPage extends StatelessWidget {
           children: [
             Expanded(
               child: BlocBuilder<AssistantCubit, AssistantState>(
-                builder: (context, state) =>
-                    _Conversation(state: state, onFindMechanic: onFindMechanic),
+                builder: (context, state) => _Conversation(
+                  state: state,
+                  onFindMechanic: onFindMechanic,
+                  onOpenMechanic: onOpenMechanic,
+                ),
               ),
             ),
             const _Composer(),
@@ -283,10 +296,15 @@ class _HistoryTile extends StatelessWidget {
 }
 
 class _Conversation extends StatelessWidget {
-  const _Conversation({required this.state, this.onFindMechanic});
+  const _Conversation({
+    required this.state,
+    this.onFindMechanic,
+    this.onOpenMechanic,
+  });
 
   final AssistantState state;
   final VoidCallback? onFindMechanic;
+  final ValueChanged<String>? onOpenMechanic;
 
   @override
   Widget build(BuildContext context) {
@@ -301,8 +319,13 @@ class _Conversation extends StatelessWidget {
           message: m,
           onRetry: m.failure == null ? null : () => cubit.retry(m.id),
           onFindMechanic: onFindMechanic,
+          onOpenMechanic: onOpenMechanic,
         ),
       if (fresh) const _StarterTiles(),
+      if (!state.typing &&
+          last.role == ChatRole.assistant &&
+          last.needsLocation)
+        const _LocationPrompt(),
       if (!state.typing &&
           last.role == ChatRole.assistant &&
           last.suggestions.isNotEmpty)
@@ -407,6 +430,55 @@ class _StarterTiles extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Under a reply that needs the driver's location: "Use my location" opens
+/// the same consent sheet as Find a mechanic (F2); nothing location-related
+/// happens before the tap. Typing a neighbourhood works too.
+class _LocationPrompt extends StatelessWidget {
+  const _LocationPrompt();
+
+  Future<void> _use(BuildContext context) async {
+    final cubit = context.read<AssistantCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    if (!await showLocationConsentSheet(context)) return;
+    final failure = await cubit.useMyLocation();
+    if (failure != null) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, failure))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(left: 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ActionChip(
+            avatar: Icon(Icons.my_location, size: 18, color: c.accent),
+            label: Text(
+              context.l10n.assistantUseMyLocation,
+              style: AppTypography.label(c.accent),
+            ),
+            backgroundColor: c.surface,
+            side: BorderSide(color: c.accent.withValues(alpha: 0.4)),
+            shape: const StadiumBorder(),
+            onPressed: () => _use(context),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            context.l10n.assistantTypeNeighbourhood,
+            style: AppTypography.caption(c.muted),
+          ),
+        ],
+      ),
     );
   }
 }

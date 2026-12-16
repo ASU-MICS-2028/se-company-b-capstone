@@ -7,6 +7,9 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../../l10n/failure_messages.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../mechanics/domain/entities/availability.dart';
+import '../../../mechanics/domain/mechanic_display.dart';
+import '../../../mechanics/presentation/utils/mechanic_text.dart';
 import '../../domain/entities/assistant_entities.dart';
 import 'autocare_mascot_fab.dart';
 
@@ -18,24 +21,33 @@ const _mascotAsset = 'assets/images/autocare-mascot-body.png';
 
 /// One chat bubble. The driver's sit on the right in accent; the assistant's
 /// sit on the left beside the mascot, with the urgency label, the formatted
-/// reply, the sound match and a "Find a mechanic" button when it applies.
+/// reply, the mechanics it found, the sound match and a "Find a mechanic"
+/// button when it applies.
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
     super.key,
     required this.message,
     this.onRetry,
     this.onFindMechanic,
+    this.onOpenMechanic,
   });
 
   final ChatMessage message;
   final VoidCallback? onRetry;
   final VoidCallback? onFindMechanic;
 
+  /// Opens a found mechanic's profile, by id.
+  final ValueChanged<String>? onOpenMechanic;
+
   @override
   Widget build(BuildContext context) {
     return message.role == ChatRole.user
         ? _UserBubble(message: message, onRetry: onRetry)
-        : _AssistantBubble(message: message, onFindMechanic: onFindMechanic);
+        : _AssistantBubble(
+            message: message,
+            onFindMechanic: onFindMechanic,
+            onOpenMechanic: onOpenMechanic,
+          );
   }
 }
 
@@ -99,6 +111,23 @@ class _UserBubble extends StatelessWidget {
                     ),
                   if (message.text.isNotEmpty)
                     Text(message.text, style: AppTypography.body(c.onAccent)),
+                  if (message.sharedLocation)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.my_location, size: 14, color: c.onAccent),
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              context.l10n.assistantLocationShared,
+                              style: AppTypography.caption(c.onAccent),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -112,10 +141,15 @@ class _UserBubble extends StatelessWidget {
 }
 
 class _AssistantBubble extends StatelessWidget {
-  const _AssistantBubble({required this.message, this.onFindMechanic});
+  const _AssistantBubble({
+    required this.message,
+    this.onFindMechanic,
+    this.onOpenMechanic,
+  });
 
   final ChatMessage message;
   final VoidCallback? onFindMechanic;
+  final ValueChanged<String>? onOpenMechanic;
 
   @override
   Widget build(BuildContext context) {
@@ -164,6 +198,35 @@ class _AssistantBubble extends StatelessWidget {
                           child: ReplyText(text: text, color: c.ink),
                         ),
                       ),
+                      if (message.mechanics.isNotEmpty)
+                        Semantics(
+                          container: true,
+                          label: l10n.assistantMechanicsFound,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              0,
+                              AppSpacing.md,
+                              AppSpacing.base,
+                            ),
+                            child: Column(
+                              children: [
+                                for (final m in message.mechanics)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: AppSpacing.sm,
+                                    ),
+                                    child: ChatMechanicCard(
+                                      mechanic: m,
+                                      onTap: onOpenMechanic == null
+                                          ? null
+                                          : () => onOpenMechanic!(m.id),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
                       if (message.findMechanic && onFindMechanic != null)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
@@ -197,6 +260,119 @@ class _AssistantBubble extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A compact mechanic card inside a reply: name, DEMO tag, area and
+/// distance, availability (dot and words, never colour alone) and whether
+/// they were checked for the service. Tapping opens the profile, where the
+/// driver can request service.
+class ChatMechanicCard extends StatelessWidget {
+  const ChatMechanicCard({super.key, required this.mechanic, this.onTap});
+
+  final AssistantMechanic mechanic;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final dot = switch (mechanic.availability) {
+      AvailabilityStatus.available => c.ok,
+      AvailabilityStatus.busy => c.warn,
+      AvailabilityStatus.unavailable => c.overdue,
+      AvailabilityStatus.unknown => c.unknown,
+    };
+    return Material(
+      color: c.stage,
+      borderRadius: BorderRadius.circular(AppRadii.md),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          displayName(mechanic.name),
+                          style: AppTypography.label(c.ink),
+                        ),
+                        if (mechanic.isDemo)
+                          const AppTag(kind: AppTagKind.demo),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      distanceLine(
+                        l10n,
+                        mechanic.neighbourhood,
+                        mechanic.distanceKm,
+                      ),
+                      style: AppTypography.caption(c.muted),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: dot,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            availabilityLine(
+                              l10n,
+                              Availability(status: mechanic.availability),
+                              DateTime.now(),
+                            ),
+                            style: AppTypography.small(c.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (mechanic.assessedForService &&
+                        mechanic.service.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        children: [
+                          Icon(Icons.verified_outlined, size: 14, color: c.ok),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              l10n.assistantCheckedFor(
+                                mechanic.service.toLowerCase(),
+                              ),
+                              style: AppTypography.small(c.ink),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (onTap != null)
+                Icon(Icons.chevron_right, size: 20, color: c.ink),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -3146,6 +3146,36 @@ abstract class AppLocalizations {
   /// **'Delete chat'**
   String get assistantDeleteChat;
 
+  /// No description provided for @assistantUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get assistantUseMyLocation;
+
+  /// No description provided for @assistantTypeNeighbourhood.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type your neighbourhood, like Osu.'**
+  String get assistantTypeNeighbourhood;
+
+  /// No description provided for @assistantLocationShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Location shared for this message'**
+  String get assistantLocationShared;
+
+  /// No description provided for @assistantMechanicsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanics found'**
+  String get assistantMechanicsFound;
+
+  /// Under a mechanic the assistant found, when a Nkenten assessor checked them for the service searched. service is lower case, e.g. 'brake inspection and repair'.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked for {service}'**
+  String assistantCheckedFor(String service);
+
   /// Mechanic tab bar: the Requests tab (M4).
   ///
   /// In en, this message translates to:

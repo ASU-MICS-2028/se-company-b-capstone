@@ -1857,6 +1857,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assistantDeleteChat => 'Supprimer la conversation';
 
   @override
+  String get assistantUseMyLocation => 'Utiliser ma position';
+
+  @override
+  String get assistantTypeNeighbourhood =>
+      'Ou tapez votre quartier, par exemple Osu.';
+
+  @override
+  String get assistantLocationShared => 'Position partagée pour ce message';
+
+  @override
+  String get assistantMechanicsFound => 'Mécaniciens trouvés';
+
+  @override
+  String assistantCheckedFor(String service) {
+    return 'Vérifié pour $service';
+  }
+
+  @override
   String get mrNavRequests => 'Demandes';
 
   @override
