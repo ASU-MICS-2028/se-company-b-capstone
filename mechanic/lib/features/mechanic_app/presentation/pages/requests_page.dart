@@ -1,3 +1,4 @@
+import 'package:autocare_mobile/core/push/push_focus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -45,21 +46,41 @@ class RequestsPage extends StatefulWidget {
 }
 
 class _RequestsPageState extends State<RequestsPage> {
-  // There is no push yet, so check for new requests when the app comes back.
+  // Also check for new requests when the app comes back.
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
     onResume: () => context.read<RequestsCubit>().refresh(),
   );
+
+  final _keys = <int, GlobalKey>{};
 
   @override
   void initState() {
     super.initState();
     _lifecycle; // start listening
+    pushFocusRequest.addListener(_focusFromPush);
+    _focusFromPush();
   }
 
   @override
   void dispose() {
+    pushFocusRequest.removeListener(_focusFromPush);
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// A tapped push: reload, open that request's details and scroll to it.
+  Future<void> _focusFromPush() async {
+    final id = pushFocusRequest.value;
+    if (id == null) return;
+    pushFocusRequest.value = null;
+    final cubit = context.read<RequestsCubit>();
+    await cubit.refresh();
+    if (!mounted) return;
+    cubit.showDetails(id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _keys[id]?.currentContext;
+      if (target != null) Scrollable.ensureVisible(target, alignment: 0.1);
+    });
   }
 
   void _showNotice(BuildContext context, RequestsNotice notice) {
@@ -134,6 +155,7 @@ class _RequestsPageState extends State<RequestsPage> {
             onOpenListing: widget.onOpenListing,
             onDecline: (r) => _decline(context, r),
             onCall: (r) => _call(context, r),
+            keyFor: (id) => _keys.putIfAbsent(id, GlobalKey.new),
           ),
         },
       ),
@@ -148,8 +170,10 @@ class _Loaded extends StatelessWidget {
     required this.onOpenListing,
     required this.onDecline,
     required this.onCall,
+    required this.keyFor,
   });
 
+  final GlobalKey Function(int id) keyFor;
   final RequestsState state;
   final DateTime now;
   final VoidCallback onOpenListing;
@@ -166,6 +190,7 @@ class _Loaded extends StatelessWidget {
     const gap = AppSpacing.md + AppSpacing.xxs;
 
     Widget card(JobRequest r) => Padding(
+      key: keyFor(r.id),
       padding: const EdgeInsets.only(bottom: gap),
       child: RequestCard(
         request: r,

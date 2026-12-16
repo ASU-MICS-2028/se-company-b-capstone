@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/config/env.dart';
 import '../core/network/api_client.dart';
+import '../core/push/push_focus.dart';
 import '../core/push/push_token_registrar.dart';
 import '../core/session/session_cubit.dart';
 import '../l10n/l10n.dart';
@@ -44,13 +45,20 @@ Future<void> startPushNotifications({
     ),
   ).start();
 
-  void open() => router.go(openRoute);
-  FirebaseMessaging.onMessageOpenedApp.listen((_) => open());
+  // Open the screen and the very request the push is about.
+  void open(RemoteMessage m) {
+    pushFocusRequest.value = int.tryParse('${m.data['request_id']}');
+    router.go(openRoute);
+  }
+
+  FirebaseMessaging.onMessageOpenedApp.listen(open);
   final initial = await messaging.getInitialMessage();
   if (initial != null) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => open());
+    WidgetsBinding.instance.addPostFrameCallback((_) => open(initial));
   }
-  FirebaseMessaging.onMessage.listen((m) => _showBanner(router, m, open));
+  FirebaseMessaging.onMessage.listen(
+    (m) => _showBanner(router, m, () => open(m)),
+  );
 }
 
 /// A push that arrives while the app is open: Android shows nothing itself.
