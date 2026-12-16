@@ -61,6 +61,10 @@ class Mechanic(Base):
     availability_updated_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # UTC
     contact_mode: Mapped[str] = mapped_column(choice("contact_mode", *CONTACT_MODES))
     test_purpose: Mapped[str | None] = mapped_column(String(300))  # fixture documentation only
+    # Set when an admin adds the listing (#162, H6); admin-only, never on a driver route.
+    owner_name: Mapped[str | None] = mapped_column(String(120))
+    owner_phone: Mapped[str | None] = mapped_column(String(20))  # E.164, gets the invite SMS
+    owner_references: Mapped[str | None] = mapped_column(String(500))
 
     services: Mapped[list["MechanicService"]] = relationship(cascade="all, delete-orphan")
 

@@ -2,6 +2,7 @@
 
 from app.modules.auth.models import *  # noqa: F403
 from app.modules.devices.models import *  # noqa: F403
+from app.modules.invites.models import *  # noqa: F403
 from app.modules.job_requests.models import *  # noqa: F403
 from app.modules.mechanics.models import *  # noqa: F403
 from app.modules.reminders.models import *  # noqa: F403
