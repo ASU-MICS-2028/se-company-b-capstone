@@ -120,11 +120,11 @@ void main() {
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.text('Add your first car'), findsOneWidget);
 
-    await tester.tap(find.text('Mechanics'));
+    await tester.tap(find.byTooltip('Mechanics'));
     await tester.pumpAndSettle();
     expect(find.text('Find a mechanic'), findsOneWidget);
 
-    await tester.tap(find.text('Account'));
+    await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
     expect(find.text('Ama Mensah'), findsOneWidget);
     expect(find.text('COMFORT'), findsOneWidget);

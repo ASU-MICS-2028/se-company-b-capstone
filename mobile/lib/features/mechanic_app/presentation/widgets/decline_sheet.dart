@@ -21,7 +21,8 @@ Future<DeclineChoice?> showDeclineSheet(BuildContext context) =>
     showModalBottomSheet<DeclineChoice>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
+      // Figma `197:765` draws its own handle, at the left.
+      showDragHandle: false,
       backgroundColor: context.colors.surface,
       builder: (_) => const _DeclineSheet(),
     );
@@ -44,18 +45,30 @@ class _DeclineSheetState extends State<_DeclineSheet> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xl,
-          0,
+          AppSpacing.md,
           AppSpacing.xl,
-          AppSpacing.xl,
+          AppSpacing.xxl,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: c.line,
+                  borderRadius: BorderRadius.circular(AppRadii.xs),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             Text(l10n.mrDeclineTitle, style: AppTypography.h2(c.ink)),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
             Text(l10n.mrDeclineHint, style: AppTypography.small(c.muted)),
-            const SizedBox(height: AppSpacing.base),
+            const SizedBox(height: AppSpacing.md),
             for (final reason in DeclineReason.values) ...[
               AppOptionTile(
                 label: declineReasonLabel(l10n, reason),
@@ -64,11 +77,11 @@ class _DeclineSheetState extends State<_DeclineSheet> {
                 onTap: () =>
                     setState(() => _reason = _reason == reason ? null : reason),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
             ],
-            const SizedBox(height: AppSpacing.sm),
             AppButton(
               label: l10n.mrDeclineJob,
+              compact: true,
               onPressed: () =>
                   Navigator.of(context).pop(DeclineChoice(_reason)),
             ),

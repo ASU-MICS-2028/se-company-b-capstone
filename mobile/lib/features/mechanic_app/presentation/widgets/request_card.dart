@@ -45,29 +45,33 @@ class RequestCard extends StatelessWidget {
     final accepted = r.status == RequestStatus.accepted;
     final driver = r.driver;
 
+    // Figma `197:630` (Request card): 16 × 14 padding, radius 18, 12 between
+    // the header, details, Details toggle and buttons.
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.base),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.base,
+        vertical: 14,
+      ),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
+        borderRadius: BorderRadius.circular(AppRadii.banner),
         boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: accepted ? c.okTint : c.card,
+                  color: accepted ? c.okTint : c.stage,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   accepted ? Icons.check : Icons.build_outlined,
-                  size: 20,
+                  size: 18,
                   color: accepted ? c.ok : c.ink,
                 ),
               ),
@@ -85,32 +89,36 @@ class RequestCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.md),
               Text(
                 requestAge(l10n, r.respondedAt ?? r.createdAt, now),
-                style: AppTypography.caption(c.muted),
+                style: AppTypography.caption(c.accent),
               ),
             ],
           ),
           if (expanded) ...[
             const SizedBox(height: AppSpacing.md),
             Divider(height: 1, color: c.line),
-            const SizedBox(height: AppSpacing.md),
-            if (accepted && driver != null)
-              _Line(
-                driver.phone == null
-                    ? l10n.mrDriverNoPhone(driver.name)
-                    : l10n.mrDriver(driver.name, driver.phone!),
-              ),
-            if (r.vehicle != null) _Line(l10n.mrCar(r.vehicle!)),
-            if (r.note != null) _Line(l10n.mrNote(r.note!)),
-            if (!accepted)
-              Text(
-                l10n.mrNumberAfterAccept,
-                style: AppTypography.small(c.muted),
-              ),
+            const SizedBox(height: 10),
+            ..._spaced([
+              if (accepted && driver != null)
+                _Line(
+                  driver.phone == null
+                      ? l10n.mrDriverNoPhone(driver.name)
+                      : l10n.mrDriver(driver.name, driver.phone!),
+                ),
+              if (r.vehicle != null) _Line(l10n.mrCar(r.vehicle!)),
+              if (r.note != null) _Line(l10n.mrNote(r.note!)),
+              if (!accepted)
+                Text(
+                  l10n.mrNumberAfterAccept,
+                  style: AppTypography.small(c.muted),
+                ),
+            ]),
           ],
-          const SizedBox(height: AppSpacing.sm),
+          // Figma's toggle row is 32 tall with 12 around it; ours is 44 for
+          // the touch target, so 6 around it keeps the same visible spacing.
+          const SizedBox(height: 6),
           InkWell(
             onTap: onToggleDetails,
             borderRadius: BorderRadius.circular(AppRadii.sm),
@@ -127,17 +135,18 @@ class RequestCard extends StatelessWidget {
                   ),
                   Icon(
                     expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
                     color: c.ink,
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: 6),
           if (accepted)
             AppButton(
               label: l10n.mrCallDriver,
-              icon: Icons.call_outlined,
+              compact: true,
               onPressed: onCall,
             )
           else
@@ -147,13 +156,15 @@ class RequestCard extends StatelessWidget {
                   child: AppButton(
                     label: l10n.mrDecline,
                     variant: AppButtonVariant.secondary,
+                    compact: true,
                     onPressed: actionsEnabled ? onDecline : null,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: 10),
                 Expanded(
                   child: AppButton(
                     label: l10n.mrAccept,
+                    compact: true,
                     isLoading: busy,
                     onPressed: actionsEnabled ? onAccept : null,
                   ),
@@ -166,14 +177,20 @@ class RequestCard extends StatelessWidget {
   }
 }
 
+/// The detail lines, 6 apart (Figma `197:639`).
+List<Widget> _spaced(List<Widget> lines) => [
+  for (var i = 0; i < lines.length; i++) ...[
+    if (i > 0) const SizedBox(height: 6),
+    lines[i],
+  ],
+];
+
 class _Line extends StatelessWidget {
   const _Line(this.text);
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Text(text, style: AppTypography.body(context.colors.ink)),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, style: AppTypography.small(context.colors.ink));
 }

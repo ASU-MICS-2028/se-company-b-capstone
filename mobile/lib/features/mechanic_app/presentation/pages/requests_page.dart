@@ -161,8 +161,11 @@ class _Loaded extends StatelessWidget {
     final l10n = context.l10n;
     final cubit = context.read<RequestsCubit>();
 
+    // Figma M4: 14 between the section label and cards, and between cards.
+    const gap = AppSpacing.md + AppSpacing.xxs;
+
     Widget card(JobRequest r) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: gap),
       child: RequestCard(
         request: r,
         now: now,
@@ -177,7 +180,7 @@ class _Loaded extends StatelessWidget {
     );
 
     Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: gap),
       child: Text(title, style: AppTypography.overline(c.muted)),
     );
 
@@ -195,10 +198,10 @@ class _Loaded extends StatelessWidget {
           AppSpacing.xxl,
         ),
         children: [
-          Text(l10n.mrTitle, style: AppTypography.display(c.ink)),
-          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.mrTitle, style: AppTypography.h1(c.ink)),
+          const SizedBox(height: AppSpacing.xxs),
           Text(l10n.mrSubtitle, style: AppTypography.small(c.muted)),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: gap),
           if (state.isEmpty)
             _Empty(onOpenListing: onOpenListing)
           else ...[
@@ -217,7 +220,8 @@ class _Loaded extends StatelessWidget {
   }
 }
 
-/// M7 · No requests.
+/// M7 · No requests: a card with the illustration, text and a way to My
+/// listing (Figma `197:791`).
 class _Empty extends StatelessWidget {
   const _Empty({required this.onOpenListing});
 
@@ -227,13 +231,23 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xxl),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.base,
+        22,
+        AppSpacing.base,
+        AppSpacing.lg,
+      ),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(AppRadii.banner),
+        boxShadow: AppShadows.card,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Center(child: AppIllustrationView(AppIllustration.noRequests)),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.mrEmptyTitle,
             textAlign: TextAlign.center,
@@ -243,12 +257,13 @@ class _Empty extends StatelessWidget {
           Text(
             l10n.mrEmptyBody,
             textAlign: TextAlign.center,
-            style: AppTypography.body(c.muted),
+            style: AppTypography.small(c.muted),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.sm),
           AppButton(
             label: l10n.mlUpdate,
             variant: AppButtonVariant.secondary,
+            compact: true,
             onPressed: onOpenListing,
           ),
         ],

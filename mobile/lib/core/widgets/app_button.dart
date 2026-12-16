@@ -24,6 +24,7 @@ class AppButton extends StatefulWidget {
     this.icon,
     this.enableHaptics = true,
     this.shakeTrigger = 0,
+    this.compact = false,
   });
 
   final String label;
@@ -37,6 +38,10 @@ class AppButton extends StatefulWidget {
   /// trigger error haptics and a damped horizontal shake animation (honors
   /// `Reduce motion` by keeping haptics while skipping motion).
   final int shakeTrigger;
+
+  /// 44 dp tall instead of 52, for buttons inside a card or sheet (Figma
+  /// sheet M: request cards, M6, M7). Still a 44 dp touch target (NFR-04).
+  final bool compact;
 
   @override
   State<AppButton> createState() => _AppButtonState();
@@ -128,10 +133,7 @@ class _AppButtonState extends State<AppButton>
       case AppButtonVariant.secondary:
         bg = c.surface;
         fg = enabled ? c.accent : c.muted;
-        border = Border.all(
-          color: enabled ? c.accent : c.line,
-          width: 1.5,
-        );
+        border = Border.all(color: enabled ? c.accent : c.line, width: 1.5);
         shadow = const [];
       case AppButtonVariant.ghost:
         bg = c.surface;
@@ -154,14 +156,14 @@ class _AppButtonState extends State<AppButton>
           onTap: enabled ? _handleTap : null,
           borderRadius: BorderRadius.circular(AppRadii.lg),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: 52,
+            constraints: BoxConstraints(
+              minHeight: widget.compact ? 44 : 52,
               minWidth: double.infinity,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
-                vertical: 14,
+                vertical: widget.compact ? 12 : 14,
               ),
               child: Center(
                 child: widget.isLoading
