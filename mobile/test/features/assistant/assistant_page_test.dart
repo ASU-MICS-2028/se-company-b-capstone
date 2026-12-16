@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/a11y.dart';
 import '../../helpers/localized_material_app.dart';
 
 class _MockRepo extends Mock implements AssistantRepository {}
@@ -73,8 +74,10 @@ void main() {
     );
 
     expect(find.text("What's going on with your car?"), findsOneWidget);
+    await expectAccessible(tester);
     await tester.tap(find.text('Warning light on'));
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     expect(find.text("What's going on with your car?"), findsNothing);
     expect(find.text('Stop driving now'), findsOneWidget);

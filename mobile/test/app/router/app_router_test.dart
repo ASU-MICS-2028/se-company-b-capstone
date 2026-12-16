@@ -4,6 +4,7 @@ import 'package:autocare_mobile/app/router/app_shell.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/storage/token_storage.dart';
+import 'package:autocare_mobile/features/assistant/presentation/widgets/autocare_mascot_fab.dart';
 import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
@@ -32,6 +33,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../features/mechanic_app/fixtures.dart';
 import '../../features/mechanics/fixtures.dart';
+import '../../helpers/a11y.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? _token;
@@ -123,6 +125,9 @@ void main() {
 
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.text('Add your first car'), findsOneWidget);
+    // Drivers get the assistant button on their tabs.
+    expect(find.byType(AutoCareMascotFab), findsOneWidget);
+    await expectAccessible(tester);
 
     await tester.tap(find.byTooltip('Mechanics'));
     await tester.pumpAndSettle();
@@ -250,6 +255,8 @@ void main() {
       expect(find.byType(MyListingPage), findsOneWidget);
       expect(find.byType(AppShell), findsNothing);
       expect(find.byType(MechanicShell), findsOneWidget);
+      // The router sends mechanics away from /assistant: no button for them.
+      expect(find.byType(AutoCareMascotFab), findsNothing);
 
       router.go(AppRoutes.mechanics);
       await tester.pumpAndSettle();
@@ -273,6 +280,7 @@ void main() {
       await tester.tap(find.text('Requests'));
       await tester.pumpAndSettle();
       expect(find.byType(RequestsPage), findsOneWidget);
+      expect(find.byType(AutoCareMascotFab), findsNothing);
       expect(find.text("Car won't start"), findsOneWidget);
 
       await tester.tap(find.text('My listing'));
