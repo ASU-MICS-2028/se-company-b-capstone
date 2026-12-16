@@ -16,8 +16,7 @@ import 'di/injection.dart';
 
 /// Starts Firebase Cloud Messaging for [app] (`driver` or `mechanic`).
 ///
-/// Android only for now: iOS needs an APNs key and `GoogleService-Info.plist`,
-/// so elsewhere this does nothing. A tapped notification opens [openRoute];
+/// Android only: iOS will not get push, so elsewhere this does nothing. A tapped notification opens [openRoute];
 /// one that arrives while the app is open shows a snackbar with an Open
 /// action. Call before `runApp`.
 Future<void> startPushNotifications({
