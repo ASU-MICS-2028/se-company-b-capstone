@@ -125,12 +125,17 @@ if [ "${WEB:-1}" = 1 ]; then
 fi
 
 if [ "${APP:-1}" = 1 ] && adb get-state >/dev/null 2>&1; then
-  cd "$WT/mobile"
-  flutter build apk --debug --dart-define=API_BASE_URL="$API_URL"
-  for d in $(adb devices | awk 'NR>1 && $2=="device" {print $1}'); do   # phones and emulators
-    adb -s "$d" install -r -d build/app/outputs/flutter-apk/app-debug.apk >/dev/null   # -d: allow lower versionCode
-    adb -s "$d" reverse tcp:8000 tcp:8000 >/dev/null
-    adb -s "$d" shell monkey -p com.nkenten.autocare_mobile -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-    echo "app: installed and launched on $d"
+  # Driver app, plus the mechanic app once its own project (mechanic/, #241) is in.
+  for app in mobile:com.nkenten.autocare_mobile mechanic:com.nkenten.autocare_mechanic; do
+    dir=${app%%:*} pkg=${app#*:}
+    [ -d "$WT/$dir" ] || continue
+    (cd "$WT/$dir" && flutter build apk --debug --dart-define=API_BASE_URL="$API_URL")
+    git -C "$WT" checkout -q -- "$dir/pubspec.lock" 2>/dev/null || true
+    for d in $(adb devices | awk 'NR>1 && $2=="device" {print $1}'); do   # phones and emulators
+      adb -s "$d" install -r -d "$WT/$dir/build/app/outputs/flutter-apk/app-debug.apk" >/dev/null   # -d: allow lower versionCode
+      adb -s "$d" reverse tcp:8000 tcp:8000 >/dev/null
+      adb -s "$d" shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+      echo "app: $dir installed and launched on $d"
+    done
   done
 fi
