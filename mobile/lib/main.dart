@@ -17,11 +17,10 @@ Future<void> main() async {
     sl<SyncCubit>().initialize(),
   ]);
   final router = AppRouter.create(sessionCubit: sl<SessionCubit>());
-  // Request answers open Garage until drivers have a "My requests" screen.
   await startPushNotifications(
     app: 'driver',
     router: router,
-    openRoute: AppRoutes.garage,
+    openRoute: AppRoutes.myRequests,
   );
   runApp(AutoCareApp(showIntro: true, router: router));
 }
