@@ -129,9 +129,15 @@ class _HistorySheet extends StatefulWidget {
 }
 
 class _HistorySheetState extends State<_HistorySheet> {
-  late Future<List<ChatSession>> _sessions = context
-      .read<AssistantCubit>()
-      .sessions();
+  List<ChatSession>? _sessions;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<AssistantCubit>().sessions().then((sessions) {
+      if (mounted) setState(() => _sessions = sessions);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,10 +166,9 @@ class _HistorySheetState extends State<_HistorySheet> {
               ),
             ),
             Flexible(
-              child: FutureBuilder<List<ChatSession>>(
-                future: _sessions,
-                builder: (context, snap) {
-                  final sessions = snap.data;
+              child: Builder(
+                builder: (context) {
+                  final sessions = _sessions;
                   if (sessions == null) {
                     return const Padding(
                       padding: EdgeInsets.all(AppSpacing.xl),
@@ -204,12 +209,9 @@ class _HistorySheetState extends State<_HistorySheet> {
                         ),
                         onDismissed: (_) {
                           cubit.deleteSession(session.id);
-                          setState(() {
-                            _sessions = Future.value([
-                              for (final s in sessions)
-                                if (s.id != session.id) s,
-                            ]);
-                          });
+                          // Removed in this frame: a dismissed tile must
+                          // leave the tree at once.
+                          setState(() => sessions.remove(session));
                         },
                         child: _HistoryTile(
                           session: session,
