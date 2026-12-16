@@ -2924,6 +2924,24 @@ abstract class AppLocalizations {
   /// **'My listing'**
   String get mrNavListing;
 
+  /// Mechanic tab bar: what a screen reader says for the Requests tab when it has a badge with the number of pending requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests, {count} new'**
+  String mrNavRequestsBadge(int count);
+
+  /// Mechanic app: snackbar shown on any tab when a new job request arrives while the app is open.
+  ///
+  /// In en, this message translates to:
+  /// **'New request: {title} near {area}'**
+  String mrNewRequestBanner(String title, String area);
+
+  /// Mechanic app: action on the new-request snackbar that opens the Requests tab.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get mrNewRequestView;
+
   /// Requests (M4): page title.
   ///
   /// In en, this message translates to:

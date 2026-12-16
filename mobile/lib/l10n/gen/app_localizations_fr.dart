@@ -1732,6 +1732,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mrNavListing => 'Ma fiche';
 
   @override
+  String mrNavRequestsBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouvelles',
+      one: '$count nouvelle',
+    );
+    return 'Demandes, $_temp0';
+  }
+
+  @override
+  String mrNewRequestBanner(String title, String area) {
+    return 'Nouvelle demande : $title près de $area';
+  }
+
+  @override
+  String get mrNewRequestView => 'Voir';
+
+  @override
   String get mrTitle => 'Demandes';
 
   @override

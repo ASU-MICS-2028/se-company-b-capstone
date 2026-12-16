@@ -40,6 +40,7 @@ class RequestsState extends Equatable {
     this.busyId,
     this.loadFailure,
     this.notice,
+    this.arrival,
   });
 
   final RequestsStatus status;
@@ -54,6 +55,10 @@ class RequestsState extends Equatable {
   final int? busyId;
   final Failure? loadFailure;
   final RequestsNotice? notice;
+
+  /// A pending request that came in on a refresh (not on the first load):
+  /// the app tells the mechanic on any tab. [seq] as on [RequestsNotice].
+  final ({JobRequest request, int seq})? arrival;
 
   List<JobRequest> get pending => [
     for (final r in requests)
@@ -76,6 +81,7 @@ class RequestsState extends Equatable {
     bool clearBusy = false,
     Failure? loadFailure,
     RequestsNotice? notice,
+    ({JobRequest request, int seq})? arrival,
   }) => RequestsState(
     status: status ?? this.status,
     requests: requests ?? this.requests,
@@ -83,6 +89,7 @@ class RequestsState extends Equatable {
     busyId: clearBusy ? null : (busyId ?? this.busyId),
     loadFailure: loadFailure ?? this.loadFailure,
     notice: notice ?? this.notice,
+    arrival: arrival ?? this.arrival,
   );
 
   @override
@@ -93,5 +100,6 @@ class RequestsState extends Equatable {
     busyId,
     loadFailure,
     notice,
+    arrival,
   ];
 }
