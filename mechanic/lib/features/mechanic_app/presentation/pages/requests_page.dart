@@ -46,17 +46,13 @@ class RequestsPage extends StatefulWidget {
 }
 
 class _RequestsPageState extends State<RequestsPage> {
-  // Also check for new requests when the app comes back.
-  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
-    onResume: () => context.read<RequestsCubit>().refresh(),
-  );
+  // MechanicShell checks for new requests while the app is open.
 
   final _keys = <int, GlobalKey>{};
 
   @override
   void initState() {
     super.initState();
-    _lifecycle; // start listening
     pushFocusRequest.addListener(_focusFromPush);
     _focusFromPush();
   }
@@ -64,7 +60,6 @@ class _RequestsPageState extends State<RequestsPage> {
   @override
   void dispose() {
     pushFocusRequest.removeListener(_focusFromPush);
-    _lifecycle.dispose();
     super.dispose();
   }
 

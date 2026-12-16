@@ -82,6 +82,38 @@ void main() {
     expect(cubit.state.notice?.kind, RequestsNoticeKind.error);
   });
 
+  group('new requests while the app is open', () {
+    final fresh = jobRequest(id: 13, title: 'Brakes squeal');
+
+    test('the first load announces nothing', () async {
+      await cubit.load();
+      expect(cubit.state.arrival, isNull);
+    });
+
+    test('a refresh announces a pending request it had not seen', () async {
+      await cubit.load();
+      when(
+        () => repo.getRequests(),
+      ).thenAnswer((_) async => Success([fresh, pending, accepted, older]));
+      await cubit.refresh(quiet: true);
+      expect(cubit.state.arrival?.request, fresh);
+
+      final first = cubit.state.arrival;
+      await cubit.refresh(quiet: true);
+      expect(cubit.state.arrival, first, reason: 'announced once');
+    });
+
+    test('a quiet refresh that fails says nothing', () async {
+      await cubit.load();
+      when(
+        () => repo.getRequests(),
+      ).thenAnswer((_) async => const Err(NetworkFailure()));
+      await cubit.refresh(quiet: true);
+      expect(cubit.state.notice, isNull);
+      expect(cubit.state.requests, hasLength(3));
+    });
+  });
+
   test('toggles details for one card', () async {
     await cubit.load();
     cubit.toggleDetails(12);
