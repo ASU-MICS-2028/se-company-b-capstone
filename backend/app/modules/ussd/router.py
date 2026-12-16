@@ -8,12 +8,12 @@ only when the caller sends a request to a real mechanic, so the mechanic can cal
 import hashlib
 import hmac
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, Request
 from pydantic import BaseModel
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.core import toolkit
@@ -31,6 +31,7 @@ from app.modules.ussd.models import USSD_NOTE, UssdPick
 router = APIRouter(tags=["ussd"], responses=ERRORS)
 
 MAX_AGE_S = 300
+DAILY_SENDS = 3  # real sends per caller number in 24 h: the toolkit allows 50 SMS a day (#214)
 EXPIRED = "This session has expired, so nothing was sent. Please dial again."
 
 
@@ -155,6 +156,10 @@ def ussd(
         phone = None if m.is_demo else _e164(body.phone)
         if not m.is_demo and phone is None:
             return "We could not read your number, so nothing was sent. Please dial again."
+        # ponytail: two sessions from one caller sending at the same instant can both pass;
+        # fine for a flood guard, lock per number if it ever needs to be exact.
+        if phone and pick.sent_at is None and _sent_today(db, phone, now) >= DAILY_SENDS:
+            return f"You've sent {DAILY_SENDS} requests today. Please try again tomorrow."
         # One conditional UPDATE claims the session: a retry or a concurrent duplicate finds
         # sent_at already set and sends nothing. The claim and the request commit together.
         claimed = db.execute(
@@ -187,6 +192,18 @@ def ussd(
     areas = [n.name for n in repository.list_neighbourhoods(db)]
     message, end = menu.screen(body.path, areas, find, shown, confirm, send)
     return UssdOut(message=message, end=end)
+
+
+def _sent_today(db, phone: str, now: datetime) -> int:
+    return db.scalar(
+        select(func.count())
+        .select_from(JobRequest)
+        .where(
+            JobRequest.note == USSD_NOTE,
+            JobRequest.driver_phone == phone,
+            JobRequest.created_at > now - timedelta(hours=24),
+        )
+    )
 
 
 def _e164(phone: str) -> str | None:

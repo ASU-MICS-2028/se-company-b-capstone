@@ -6,6 +6,7 @@ import hmac
 import json
 import threading
 import time
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -324,3 +325,29 @@ def test_confirm_screen_fits_with_the_longest_name(is_demo):
     text = menu.confirm_text("W" * 120, is_demo)  # mechanics.name is String(120)
     assert len(text) <= menu.MAX_CHARS, len(text)
     assert "W" * (menu.NAME_CHARS - 1) + "…" in text
+
+
+def test_caller_can_send_three_real_requests_a_day(client, db, texts):
+    real_kojo(client, db)
+    path = [*area_path(client, "1", "Osu"), "1"]
+    for i in range(3):
+        assert send(client, path, simulated=False, session=f"s{i}")["message"].startswith(
+            "Request sent"
+        )
+    capped = send(client, path, simulated=False, session="s3")
+    assert capped == {
+        "message": "You've sent 3 requests today. Please try again tomorrow.",
+        "end": True,
+    }
+    assert len(ussd_requests(db)) == 3 and len(texts) == 6
+    screen(client, *path, "1", "1", simulated=False, session="s2")  # retry of the 3rd
+    assert len(ussd_requests(db)) == 3
+    app.dependency_overrides[clock.now] = lambda: SEED_TIME + timedelta(hours=25)
+    assert send(client, path, simulated=False, session="s4")["message"].startswith("Request sent")
+
+
+def test_demo_sends_are_not_capped(client, db, texts):
+    path = [*area_path(client, "1", "Osu"), "1"]
+    for i in range(4):
+        send(client, path, simulated=False, session=f"d{i}")
+    assert len(ussd_requests(db)) == 4
