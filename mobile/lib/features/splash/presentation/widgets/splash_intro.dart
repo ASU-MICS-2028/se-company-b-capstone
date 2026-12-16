@@ -70,12 +70,13 @@ class _SplashIntroState extends State<SplashIntro>
   @override
   void initState() {
     super.initState();
-    _main = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: (_Timeline.total * 1000).round()),
-    )
-      ..addListener(_onTick)
-      ..addStatusListener(_onStatus);
+    _main =
+        AnimationController(
+            vsync: this,
+            duration: Duration(milliseconds: (_Timeline.total * 1000).round()),
+          )
+          ..addListener(_onTick)
+          ..addStatusListener(_onStatus);
     _idle = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -162,8 +163,9 @@ class _SplashIntroState extends State<SplashIntro>
       builder: (context, child) {
         final t = _reduceMotion ? 0.0 : _t;
         final zoom = _seg(t, _Timeline.zoomStart, _Timeline.zoomEnd);
-        final screenScale =
-            _reduceMotion ? 1.0 : 1.08 - 0.08 * _easeOutCubic(zoom);
+        final screenScale = _reduceMotion
+            ? 1.0
+            : 1.08 - 0.08 * _easeOutCubic(zoom);
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -173,7 +175,7 @@ class _SplashIntroState extends State<SplashIntro>
               behavior: HitTestBehavior.opaque,
               onTap: _skip,
               child: Semantics(
-                label: 'Nkenten AutoCare',
+                label: 'Nkenten AutoCare', // l10n-ignore: brand name
                 child: CustomPaint(
                   size: Size.infinite,
                   painter: _IntroPainter(
@@ -226,8 +228,7 @@ class _IntroPainter extends CustomPainter {
       canvas
         ..save()
         ..translate(center.dx, center.dy);
-      KenteWheel.paint(canvas,
-          radius: r, tyreColor: _line, grooveColor: _bg);
+      KenteWheel.paint(canvas, radius: r, tyreColor: _line, grooveColor: _bg);
       canvas
         ..restore()
         ..restore();
@@ -247,7 +248,7 @@ class _IntroPainter extends CustomPainter {
 
     final speed = roll < 1
         ? (_easeOutBackSlope(roll) * (center.dx - x0) / (2.6 * size.width))
-            .clamp(0.0, 1.0)
+              .clamp(0.0, 1.0)
         : 0.0;
 
     // Settle: a small squash anchored at the ground.
@@ -276,7 +277,8 @@ class _IntroPainter extends CustomPainter {
       ..addRect(Offset.zero & size);
     if (holeRadius > 0.5) {
       bg.addOval(
-          Rect.fromCircle(center: Offset(cx, center.dy), radius: holeRadius));
+        Rect.fromCircle(center: Offset(cx, center.dy), radius: holeRadius),
+      );
     }
     canvas.drawPath(bg, Paint()..color = _bg);
 

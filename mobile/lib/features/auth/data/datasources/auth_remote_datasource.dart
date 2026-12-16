@@ -17,6 +17,11 @@ abstract class AuthRemoteDataSource {
     required String password,
   });
 
+  Future<AuthSessionModel> acceptInvite({
+    required String code,
+    required String password,
+  });
+
   Future<UserModel> getCurrentUser();
 }
 
@@ -59,6 +64,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     return _parseSession(decoded);
   }
 
+  /// The server ignores case, spaces and dashes in [code], so it is sent as
+  /// typed, trimmed.
+  @override
+  Future<AuthSessionModel> acceptInvite({
+    required String code,
+    required String password,
+  }) async {
+    final decoded = await _apiClient.postJson(
+      '/api/v1/auth/invites/accept',
+      body: {'code': code.trim(), 'password': password},
+    );
+    return _parseSession(decoded);
+  }
+
   @override
   Future<UserModel> getCurrentUser() async {
     final json = await _apiClient.getJson(
@@ -75,7 +94,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     throw const ApiException(
       statusCode: 500,
       code: 'invalid_response',
-      message: 'Unexpected response from server',
+      message: 'Unexpected response from server', // l10n-ignore
     );
   }
 }

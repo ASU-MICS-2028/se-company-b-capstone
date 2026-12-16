@@ -1,3 +1,4 @@
+import '../../../../core/validation/odometer_input_error.dart';
 import '../entities/service_log_inputs.dart';
 
 /// Pure validation helpers for US-04 service dates and odometer readings.
@@ -9,31 +10,30 @@ class ServiceLogValidator {
 
   /// Rejects dates strictly after today (AT-US04-3, Figma `D2e`).
   /// Today is explicitly allowed.
-  static String? validateServiceDate(DateTime date, {DateTime? now}) {
+  static bool isFutureDate(DateTime date, {DateTime? now}) {
     final reference = now ?? DateTime.now();
     final today = DateTime(reference.year, reference.month, reference.day);
     final candidate = DateTime(date.year, date.month, date.day);
-    if (candidate.isAfter(today)) {
-      return "The date can't be in the future.";
-    }
-    return null;
+    return candidate.isAfter(today);
   }
 
   /// Parses an optional odometer input string into a whole-km integer (`0..1,000,000`).
-  static ({int? value, String? error}) parseOptionalOdometer(String raw) {
+  static ({int? value, OdometerInputError? error}) parseOptionalOdometer(
+    String raw,
+  ) {
     final cleaned = raw.replaceAll(RegExp(r'[\s,]'), '').trim();
     if (cleaned.isEmpty) {
       return (value: null, error: null);
     }
     if (cleaned.startsWith('-')) {
-      return (value: null, error: 'Enter 0 or more.');
+      return (value: null, error: OdometerInputError.negative);
     }
     if (!RegExp(r'^\d+$').hasMatch(cleaned)) {
-      return (value: null, error: 'Enter a whole number in kilometres.');
+      return (value: null, error: OdometerInputError.notWholeNumber);
     }
     final parsed = int.tryParse(cleaned);
     if (parsed == null || parsed < 0 || parsed > maxOdometerKm) {
-      return (value: null, error: 'Enter a number between 0 and 1 000 000 km.');
+      return (value: null, error: OdometerInputError.outOfRange);
     }
     return (value: parsed, error: null);
   }
@@ -98,43 +98,5 @@ class ServiceLogValidator {
       buffer.write(digits[i]);
     }
     return buffer.toString();
-  }
-
-  /// Formats a date as `'27 Nov 2026'` matching Figma Section D copy.
-  static String formatDisplayDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
-  }
-
-  /// Formats a short date as `'21 Nov'` matching Figma `D3c`.
-  static String formatShortDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${date.day} ${months[date.month - 1]}';
   }
 }

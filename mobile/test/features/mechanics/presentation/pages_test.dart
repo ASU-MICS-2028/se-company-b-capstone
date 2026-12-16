@@ -19,6 +19,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../fixtures.dart';
+import '../../../helpers/localized_material_app.dart';
+import '../../../helpers/phone_size.dart';
+import '../../../helpers/a11y.dart';
 
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
@@ -49,7 +52,7 @@ void main() {
     Future<List<(SearchQuery, String)>> pumpPage(WidgetTester tester) async {
       final searches = <(SearchQuery, String)>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) =>
@@ -75,6 +78,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('service-picker')));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       await tester.tap(find.text('Brake service'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -103,6 +107,7 @@ void main() {
       await pumpPage(tester);
       await tester.tap(find.byKey(const Key('service-picker')));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Not available to search yet'), findsOneWidget);
       final handle = tester.ensureSemantics();
@@ -142,7 +147,7 @@ void main() {
       );
       final searches = <SearchQuery>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) =>
@@ -152,6 +157,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       await tester.tap(find.byKey(const Key('service-picker')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Brake service'));
@@ -185,9 +191,13 @@ void main() {
 
     setUp(() => searchMechanics = _MockSearchMechanics());
 
-    Future<void> pumpResults(WidgetTester tester) async {
+    Future<void> pumpResults(
+      WidgetTester tester, {
+      Locale locale = const Locale('en'),
+    }) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
+          locale: locale,
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(
@@ -255,6 +265,7 @@ void main() {
         expect(find.text('Cantonments Car Care'), findsNothing);
         await tester.tap(find.text('2 not checked for brake service'));
         await tester.pumpAndSettle();
+        await expectAccessible(tester);
         expect(find.text('Cantonments Car Care'), findsOneWidget);
         expect(find.text('Adenta Auto Electricals'), findsOneWidget);
         expect(
@@ -278,6 +289,42 @@ void main() {
         );
       },
     );
+
+    testWidgets('reads in French: headings, distances and availability', (
+      tester,
+    ) async {
+      usePhoneSize(tester);
+      final now = DateTime.now();
+      when(() => searchMechanics(any())).thenAnswer(
+        (_) async => Success(
+          SearchResults(
+            radiusKm: 10,
+            assessed: [
+              match(reportedAt: now.subtract(const Duration(hours: 2))),
+              match(
+                id: 'M02',
+                name: 'DEMO - Labone Brake & Tyre',
+                neighbourhood: 'Labone',
+                distanceKm: 1.7,
+                status: AvailabilityStatus.busy,
+                reportedAt: now.subtract(const Duration(hours: 3)),
+              ),
+            ],
+            notAssessed: const [],
+          ),
+        ),
+      );
+
+      await pumpResults(tester, locale: const Locale('fr'));
+
+      expect(find.text('Près de Osu · dans un rayon de 10 km'), findsOneWidget);
+      expect(find.text('MEILLEUR CHOIX'), findsOneWidget);
+      expect(find.text('Disponible · signalé il y a 2 h'), findsOneWidget);
+      expect(find.text('AUTRES OPTIONS'), findsOneWidget);
+      expect(find.text('Labone · environ 1,7 km'), findsOneWidget);
+      expect(find.text('Occupé · signalé il y a 3 h'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('F4: offers the next radius and searches wider', (
       tester,
@@ -314,6 +361,7 @@ void main() {
 
       await tester.tap(find.text('Search within 20 km'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Near Osu · within 20 km'), findsOneWidget);
       expect(find.text('BEST MATCH'), findsOneWidget);
@@ -429,6 +477,7 @@ void main() {
         );
         await tester.tap(find.text('Include unavailable'));
         await tester.pumpAndSettle();
+        await expectAccessible(tester);
 
         expect(find.text('Unavailable'), findsOneWidget);
       },
@@ -466,6 +515,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(ActionChip, 'Labone'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Near Labone · within 10 km'), findsOneWidget);
       expect(find.text('Labone · about 0.0 km'), findsOneWidget);
@@ -491,6 +541,7 @@ void main() {
 
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Kojo Auto Works'), findsOneWidget);
       expect(calls, 2);
@@ -516,7 +567,7 @@ void main() {
       );
       final opened = <String>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(
@@ -531,6 +582,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Labone Brake & Tyre'));
       expect(opened, ['M02']);
@@ -557,7 +609,7 @@ void main() {
       getCurrentLocation = _MockGetCurrentLocation();
       searches = [];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => FindMechanicCubit(
@@ -582,6 +634,7 @@ void main() {
 
       await tester.tap(find.text('Use my location instead'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       expect(find.text('Use your location for this search?'), findsOneWidget);
       expect(
         find.text('Used once for this search. Never saved or shared.'),
@@ -596,11 +649,13 @@ void main() {
 
     testWidgets('"Use my location" searches from the position', (tester) async {
       await pumpAndChooseBrakes(tester);
-      when(() => getCurrentLocation())
-          .thenAnswer((_) async => const Success(GeoPoint(5.556, -0.182)));
+      when(
+        () => getCurrentLocation(),
+      ).thenAnswer((_) async => const Success(GeoPoint(5.556, -0.182)));
 
       await tester.tap(find.text('Use my location instead'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       await tester.tap(find.text('Use my location'));
       await tester.pumpAndSettle();
 
@@ -630,6 +685,7 @@ void main() {
 
       await tester.tap(find.text('Use my location instead'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
       await tester.tap(find.text('Use my location'));
       await tester.pumpAndSettle();
 
@@ -659,7 +715,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        localizedMaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
             create: (_) => SearchResultsCubit(
@@ -671,6 +727,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Near you · within 10 km'), findsOneWidget);
     });

@@ -8,7 +8,10 @@ import 'package:autocare_mobile/features/auth/domain/repositories/auth_repositor
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_event.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_state.dart';
+import 'package:autocare_mobile/l10n/failure_messages.dart';
+import 'package:autocare_mobile/l10n/l10n.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -59,10 +62,8 @@ void main() {
     'AuthLoginSubmitted signs in session and emits AuthSuccess',
     build: () {
       when(
-        () => repository.login(
-          login: 'ama@example.com',
-          password: 'password123',
-        ),
+        () =>
+            repository.login(login: 'ama@example.com', password: 'password123'),
       ).thenAnswer((_) async => const Success(session));
       return AuthBloc(authRepository: repository, sessionCubit: sessionCubit);
     },
@@ -81,6 +82,30 @@ void main() {
       expect(sessionCubit.state.isAuthenticated, isTrue);
       expect(sessionCubit.state.justRegistered, isFalse);
     },
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'AuthInviteAccepted signs the new mechanic in (M0, D-015)',
+    build: () {
+      when(
+        () => repository.acceptInvite(
+          code: 'K7QM-2XWD-9HNP',
+          password: 'Kojo-pass-2026',
+        ),
+      ).thenAnswer((_) async => const Success(session));
+      return AuthBloc(authRepository: repository, sessionCubit: sessionCubit);
+    },
+    act: (bloc) => bloc.add(
+      const AuthInviteAccepted(
+        code: 'K7QM-2XWD-9HNP',
+        password: 'Kojo-pass-2026',
+      ),
+    ),
+    expect: () => const [
+      AuthSubmitting(),
+      AuthSuccess(user: user, isNewAccount: true),
+    ],
+    verify: (_) => expect(tokenStorage.token, 'jwt-123'),
   );
 
   blocTest<AuthBloc, AuthState>(
@@ -187,5 +212,29 @@ void main() {
         field: 'phone',
       ),
     ],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'keeps a network failure so French shows the network message',
+    build: () {
+      when(
+        () => repository.login(login: 'ama@example.com', password: 'pw123456'),
+      ).thenAnswer((_) async => const Err(NetworkFailure()));
+      return AuthBloc(authRepository: repository, sessionCubit: sessionCubit);
+    },
+    act: (bloc) => bloc.add(
+      const AuthLoginSubmitted(login: 'ama@example.com', password: 'pw123456'),
+    ),
+    verify: (bloc) {
+      final state = bloc.state as AuthFailureState;
+      expect(state.failure, isA<NetworkFailure>());
+      expect(
+        failureMessage(
+          lookupAppLocalizations(const Locale('fr')),
+          state.failure,
+        ),
+        'Impossible de joindre le serveur',
+      );
+    },
   );
 }

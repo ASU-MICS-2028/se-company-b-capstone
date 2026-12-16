@@ -21,9 +21,15 @@ import 'package:autocare_mobile/features/vehicles/domain/entities/vehicle_remind
 import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
+import 'package:autocare_mobile/core/comfort/app_language.dart';
+import 'package:autocare_mobile/core/comfort/comfort_cubit.dart';
+import 'package:autocare_mobile/core/comfort/comfort_state.dart';
+import 'package:autocare_mobile/core/comfort/comfort_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/phone_size.dart';
+import '../../../../helpers/a11y.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   String? _token = 'test-token';
@@ -97,12 +103,12 @@ void main() {
     sessionCubit = SessionCubit(_MemoryTokenStorage());
     await sessionCubit.restore();
 
-    when(() => vehiclesRepo.listVehicles()).thenAnswer(
-      (_) async => Success([_corolla]),
-    );
-    when(() => vehiclesRepo.getVehicle(10)).thenAnswer(
-      (_) async => Success(_corolla),
-    );
+    when(
+      () => vehiclesRepo.listVehicles(),
+    ).thenAnswer((_) async => Success([_corolla]));
+    when(
+      () => vehiclesRepo.getVehicle(10),
+    ).thenAnswer((_) async => Success(_corolla));
     when(() => vehiclesRepo.listVehicleReminders(10)).thenAnswer(
       (_) async => const Success<List<VehicleReminderItemEntity>>([]),
     );
@@ -115,7 +121,7 @@ void main() {
     await sessionCubit.close();
   });
 
-  Widget buildApp() {
+  Widget buildApp({ComfortCubit? comfortCubit}) {
     final router = AppRouter.create(
       sessionCubit: sessionCubit,
       initialLocation: '/vehicles/10',
@@ -129,6 +135,7 @@ void main() {
       router: router,
       sessionCubit: sessionCubit,
       syncCubit: syncCubit,
+      comfortCubit: comfortCubit,
     );
   }
 
@@ -152,11 +159,13 @@ void main() {
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // Tap "Log a service" on Car details.
       await tester.ensureVisible(find.text('Log a service'));
       await tester.tap(find.text('Log a service'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D1: What was done?
       expect(find.text('What was done?'), findsOneWidget);
@@ -164,11 +173,13 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D2: When was it done?
       expect(find.text('When was it done?'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D3 -> D3c: Enter lower reading 45 000 km and confirm.
       expect(find.text('What did the odometer say?'), findsOneWidget);
@@ -183,6 +194,7 @@ void main() {
       expect(find.text('Change the reading'), findsOneWidget);
       await tester.tap(find.text('Yes, 45 000 km is right'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D4: One last question (oil grade) + Save service.
       expect(find.text('One last question'), findsOneWidget);
@@ -197,6 +209,7 @@ void main() {
       await tester.ensureVisible(find.text('Save service'));
       await tester.tap(find.text('Save service'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D6: Service logged completion screen.
       expect(find.text('Service logged'), findsOneWidget);
@@ -215,12 +228,13 @@ void main() {
     'offline save shows G8 snackbar and displays pending row in History tab',
     (tester) async {
       network.connected = false;
-      when(() => remote.listServiceLogs(10)).thenThrow(
-        const NetworkException('Offline'),
-      );
+      when(
+        () => remote.listServiceLogs(10),
+      ).thenThrow(const NetworkException('Offline'));
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.ensureVisible(find.text('Log a service'));
       await tester.tap(find.text('Log a service'));
@@ -240,6 +254,7 @@ void main() {
       await tester.ensureVisible(find.text('Save service'));
       await tester.tap(find.text('Save service'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // G8 snackbar appears immediately on return to Car details.
       expect(
@@ -277,7 +292,8 @@ void main() {
           throw const ApiException(
             statusCode: 409,
             code: 'odometer_lower_than_latest',
-            message: 'This mileage is lower than the previous reading. Is it correct?',
+            message:
+                'This mileage is lower than the previous reading. Is it correct?',
             details: {'latest_odometer_km': 53000},
           );
         }
@@ -301,6 +317,7 @@ void main() {
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('History'));
       await tester.pumpAndSettle();
@@ -337,4 +354,30 @@ void main() {
       expect(find.text('Engine oil and filter'), findsOneWidget);
     },
   );
+
+  testWidgets('the service log wizard reads in French with larger text', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final frenchComfort = ComfortCubit(
+      InMemoryComfortStorage(
+        const ComfortState(language: AppLanguage.french, largerText: true),
+      ),
+    );
+    addTearDown(frenchComfort.close);
+    await frenchComfort.load();
+
+    await tester.pumpWidget(buildApp(comfortCubit: frenchComfort));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+
+    await tester.ensureVisible(find.text('Enregistrer un entretien').first);
+    await tester.tap(find.text('Enregistrer un entretien').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text("Qu'est-ce qui a été fait\u00a0?"), findsOneWidget);
+    expect(find.text('Permutation des pneus'), findsOneWidget);
+    expect(find.text('Étape 1 sur 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

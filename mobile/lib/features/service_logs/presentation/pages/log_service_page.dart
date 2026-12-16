@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/comfort/comfort_cubit.dart';
@@ -13,6 +12,10 @@ import '../../domain/validators/service_log_validator.dart';
 import '../bloc/log_service_bloc.dart';
 import '../bloc/log_service_event.dart';
 import '../bloc/log_service_state.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/formatters.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// Result returned when [LogServicePage] finishes and pops back to the caller.
 class LogServiceResult {
@@ -83,7 +86,7 @@ class _LogServicePageState extends State<LogServicePage> {
       initialDate: initial,
       firstDate: DateTime(1990),
       lastDate: DateTime(now.year + 1, 12, 31),
-      helpText: 'Date of service',
+      helpText: context.l10n.logDateOfService,
     );
     if (picked != null && mounted) {
       HapticFeedback.selectionClick();
@@ -92,13 +95,16 @@ class _LogServicePageState extends State<LogServicePage> {
   }
 
   String _onlineSnackbarText(LogServiceState state) {
+    final l10n = context.l10n;
     if (state.includesOilService) {
-      return 'Service saved. Engine oil is up to date.';
+      return l10n.logSavedOil;
     }
     if (state.selectedServices.length == 1) {
-      return 'Service saved. ${state.selectedServices.first.historyLabel} logged.';
+      return l10n.logSavedOne(
+        serviceHistoryLabel(l10n, state.selectedServices.first),
+      );
     }
-    return 'Service saved.';
+    return l10n.logSaved;
   }
 
   @override
@@ -109,15 +115,14 @@ class _LogServicePageState extends State<LogServicePage> {
       listenWhen: (prev, next) =>
           prev.status != next.status ||
           prev.odometerText != next.odometerText ||
-          (next.errorMessage != null &&
-              next.errorMessage != prev.errorMessage) ||
-          (next.dateError != null && next.dateError != prev.dateError) ||
+          (next.error != null && next.error != prev.error) ||
+          (next.dateInFuture && !prev.dateInFuture) ||
           (next.odometerError != null &&
               next.odometerError != prev.odometerError) ||
           (next.needsConfirmation && !prev.needsConfirmation),
       listener: (context, state) {
-        if (state.errorMessage != null ||
-            state.dateError != null ||
+        if (state.error != null ||
+            state.dateInFuture ||
             state.odometerError != null ||
             state.needsConfirmation) {
           setState(() => _shakeTrigger++);
@@ -130,8 +135,7 @@ class _LogServicePageState extends State<LogServicePage> {
           context.pop(
             LogServiceResult(
               savedOffline: true,
-              snackbarMessage:
-                  "Saved on your phone. It'll sync when you're back online.",
+              snackbarMessage: context.l10n.commonSavedOffline,
               logs: state.savedLogs,
             ),
           );
@@ -171,9 +175,7 @@ class _LogServicePageState extends State<LogServicePage> {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight:
-                          constraints.maxHeight -
-                          AppSpacing.md -
-                          AppSpacing.xl,
+                          constraints.maxHeight - AppSpacing.md - AppSpacing.xl,
                     ),
                     child: IntrinsicHeight(
                       child: Column(
@@ -186,10 +188,13 @@ class _LogServicePageState extends State<LogServicePage> {
                           const SizedBox(height: AppSpacing.base),
                           _StepProgressBar(currentStep: state.step, total: 4),
                           const SizedBox(height: AppSpacing.base),
-                          if (state.errorMessage != null) ...[
+                          if (state.error != null) ...[
                             AppBanner(
                               type: AppBannerType.error,
-                              message: state.errorMessage!,
+                              message: failureMessage(
+                                context.l10n,
+                                state.error!,
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.base),
                           ],
@@ -217,16 +222,18 @@ class _LogServicePageState extends State<LogServicePage> {
   /// D1 · Log a service: what was done (Figma `48:212`).
   Widget _buildStep1(BuildContext context, LogServiceState state) {
     final c = context.colors;
-    final primaryKeys = ServiceKey.values.where((k) => k.isPrimaryTile).toList();
+    final primaryKeys = ServiceKey.values
+        .where((k) => k.isPrimaryTile)
+        .toList();
     final extraKeys = ServiceKey.values.where((k) => !k.isPrimaryTile).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('What was done?', style: AppTypography.display(c.ink)),
+        Text(context.l10n.logWhatWasDone, style: AppTypography.display(c.ink)),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Pick everything on the receipt.',
+          context.l10n.logPickEverything,
           style: AppTypography.body(c.muted),
         ),
         const SizedBox(height: AppSpacing.base),
@@ -246,13 +253,18 @@ class _LogServicePageState extends State<LogServicePage> {
           },
           borderRadius: BorderRadius.circular(AppRadii.sm),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            // 12 + 20 + 12 = a 44 dp tap target (NFR-04).
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  _showMoreServices ? 'Fewer services' : 'More services',
-                  style: AppTypography.label(c.accent),
+                Flexible(
+                  child: Text(
+                    _showMoreServices
+                        ? context.l10n.logFewerServices
+                        : context.l10n.logMoreServices,
+                    style: AppTypography.label(c.accent),
+                  ),
                 ),
                 const SizedBox(width: 4),
                 Icon(
@@ -280,10 +292,10 @@ class _LogServicePageState extends State<LogServicePage> {
         const SizedBox(height: AppSpacing.lg),
         const Spacer(),
         AppButton(
-          label: 'Next',
+          label: context.l10n.commonNext,
           shakeTrigger: _shakeTrigger,
           onPressed: () {
-            if (state.selectedServices.isEmpty && state.errorMessage != null) {
+            if (state.selectedServices.isEmpty && state.error != null) {
               setState(() => _shakeTrigger++);
             }
             context.read<LogServiceBloc>().add(
@@ -299,19 +311,22 @@ class _LogServicePageState extends State<LogServicePage> {
   Widget _buildStep2(BuildContext context, LogServiceState state) {
     final c = context.colors;
     final selectedDate = state.serviceDate ?? DateTime.now();
-    final hasError = state.dateError != null;
+    final hasError = state.dateInFuture;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('When was it done?', style: AppTypography.h1(c.ink)),
+        Text(context.l10n.logWhenDone, style: AppTypography.h1(c.ink)),
         const SizedBox(height: AppSpacing.base),
-        Text('Date of service', style: AppTypography.label(c.ink)),
+        Text(context.l10n.logDateOfService, style: AppTypography.label(c.ink)),
         const SizedBox(height: 6),
         Semantics(
           button: true,
-          label: 'Date of service',
-          value: ServiceLogValidator.formatDisplayDate(selectedDate),
+          label: context.l10n.logDateOfService,
+          value: formatDisplayDate(
+            Localizations.localeOf(context),
+            selectedDate,
+          ),
           child: InkWell(
             key: const Key('service_date_picker_field'),
             onTap: () => _pickDate(state),
@@ -332,7 +347,10 @@ class _LogServicePageState extends State<LogServicePage> {
                 children: [
                   Expanded(
                     child: Text(
-                      ServiceLogValidator.formatDisplayDate(selectedDate),
+                      formatDisplayDate(
+                        Localizations.localeOf(context),
+                        selectedDate,
+                      ),
                       style: AppTypography.body(c.ink),
                     ),
                   ),
@@ -348,15 +366,17 @@ class _LogServicePageState extends State<LogServicePage> {
         ),
         const SizedBox(height: 6),
         Text(
-          hasError ? state.dateError! : 'The date on the receipt',
+          hasError
+              ? context.l10n.errorFutureDate
+              : context.l10n.logDateOnReceipt,
           style: AppTypography.small(hasError ? c.overdue : c.muted),
         ),
         const Spacer(),
         AppButton(
-          label: 'Next',
+          label: context.l10n.commonNext,
           shakeTrigger: _shakeTrigger,
           onPressed: () {
-            if (state.dateError != null) {
+            if (state.dateInFuture) {
               setState(() => _shakeTrigger++);
             }
             context.read<LogServiceBloc>().add(
@@ -378,24 +398,33 @@ class _LogServicePageState extends State<LogServicePage> {
     final String helperText;
     final Color helperColor;
     if (hasError) {
-      helperText = state.odometerError!;
+      helperText = odometerErrorText(
+        context.l10n,
+        state.odometerError!,
+        serviceLog: true,
+      );
       helperColor = c.overdue;
     } else if (confirming) {
       helperText =
           state.pendingConfirmationReason ==
               OdometerConfirmationReason.unusualJump
-          ? 'Much higher than your last reading'
-          : 'Lower than your last reading';
+          ? context.l10n.logMuchHigher
+          : context.l10n.logLower;
       helperColor = c.warn;
     } else if (latestKm != null) {
-      final datePart = state.latestOdometerDate != null
-          ? ' on ${ServiceLogValidator.formatDisplayDate(state.latestOdometerDate!)}'
-          : '';
-      helperText =
-          'Optional. Last reading: ${ServiceLogValidator.formatKm(latestKm)} km$datePart';
+      final km = ServiceLogValidator.formatKm(latestKm);
+      helperText = state.latestOdometerDate != null
+          ? context.l10n.logOptionalLastReadingOn(
+              km,
+              formatDisplayDate(
+                Localizations.localeOf(context),
+                state.latestOdometerDate!,
+              ),
+            )
+          : context.l10n.logOptionalLastReading(km);
       helperColor = c.muted;
     } else {
-      helperText = 'Optional. Enter whole kilometres from your dashboard.';
+      helperText = context.l10n.logOptionalEnterKm;
       helperColor = c.muted;
     }
 
@@ -406,10 +435,10 @@ class _LogServicePageState extends State<LogServicePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('What did the odometer say?', style: AppTypography.h1(c.ink)),
+        Text(context.l10n.logWhatOdometerSaid, style: AppTypography.h1(c.ink)),
         const SizedBox(height: AppSpacing.base),
         Text(
-          'Odometer at the service (km)',
+          context.l10n.logOdometerAtService,
           style: AppTypography.label(c.ink),
         ),
         const SizedBox(height: 6),
@@ -418,7 +447,9 @@ class _LogServicePageState extends State<LogServicePage> {
           controller: _odometerController,
           focusNode: _odometerFocusNode,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]'))],
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[\d\s,]')),
+          ],
           style: AppTypography.body(c.ink),
           onChanged: (value) {
             context.read<LogServiceBloc>().add(
@@ -426,7 +457,7 @@ class _LogServicePageState extends State<LogServicePage> {
             );
           },
           decoration: InputDecoration(
-            hintText: 'e.g. 53 400',
+            hintText: context.l10n.commonOdometerHint,
             hintStyle: AppTypography.body(c.muted),
             filled: true,
             fillColor: c.surface,
@@ -437,18 +468,14 @@ class _LogServicePageState extends State<LogServicePage> {
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(
-                color: hasError
-                    ? c.overdue
-                    : (confirming ? c.warn : c.line),
+                color: hasError ? c.overdue : (confirming ? c.warn : c.line),
                 width: (hasError || confirming) ? 2 : 1.5,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(
-                color: hasError
-                    ? c.overdue
-                    : (confirming ? c.warn : c.accent),
+                color: hasError ? c.overdue : (confirming ? c.warn : c.accent),
                 width: 2,
               ),
             ),
@@ -476,7 +503,7 @@ class _LogServicePageState extends State<LogServicePage> {
         const Spacer(),
         if (confirming)
           AppButton(
-            label: 'Change the reading',
+            label: context.l10n.logChangeReading,
             shakeTrigger: _shakeTrigger,
             onPressed: () {
               context.read<LogServiceBloc>().add(
@@ -487,7 +514,7 @@ class _LogServicePageState extends State<LogServicePage> {
           )
         else ...[
           AppButton(
-            label: 'Next',
+            label: context.l10n.commonNext,
             shakeTrigger: _shakeTrigger,
             onPressed: () {
               if (state.odometerError != null) {
@@ -508,7 +535,7 @@ class _LogServicePageState extends State<LogServicePage> {
                 );
               },
               child: Text(
-                "Skip, I don't know",
+                context.l10n.logSkipDontKnow,
                 style: AppTypography.label(c.accent),
               ),
             ),
@@ -527,21 +554,23 @@ class _LogServicePageState extends State<LogServicePage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          includesOil ? 'One last question' : 'Check and save',
+          includesOil
+              ? context.l10n.logOneLastQuestion
+              : context.l10n.logCheckAndSave,
           style: AppTypography.h1(c.ink),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           includesOil
-              ? "Was the oil the grade in your owner's manual?"
-              : 'Review your service details before saving.',
+              ? context.l10n.logOilGradeQuestion
+              : context.l10n.logReviewDetails,
           style: AppTypography.body(c.ink),
         ),
         if (includesOil) ...[
           const SizedBox(height: AppSpacing.base),
           AppOptionTile(
-            label: 'Yes',
-            hint: 'Reminders use the normal interval',
+            label: context.l10n.commonYes,
+            hint: context.l10n.logOilYesHint,
             selected: state.oilSpecAnswer == OilSpecAnswer.yes,
             onTap: () {
               HapticFeedback.selectionClick();
@@ -552,9 +581,8 @@ class _LogServicePageState extends State<LogServicePage> {
           ),
           const SizedBox(height: AppSpacing.md),
           AppOptionTile(
-            label: 'No',
-            hint:
-                "We won't use the normal oil interval. Check your manual for when to change it next.",
+            label: context.l10n.commonNo,
+            hint: context.l10n.logOilNoHint,
             selected: state.oilSpecAnswer == OilSpecAnswer.no,
             onTap: () {
               HapticFeedback.selectionClick();
@@ -565,9 +593,8 @@ class _LogServicePageState extends State<LogServicePage> {
           ),
           const SizedBox(height: AppSpacing.md),
           AppOptionTile(
-            label: 'Not sure',
-            hint:
-                "We won't use the normal oil interval. We'll ask you to check your manual.",
+            label: context.l10n.commonNotSure,
+            hint: context.l10n.logOilNotSureHint,
             selected: state.oilSpecAnswer == OilSpecAnswer.notSure,
             onTap: () {
               HapticFeedback.selectionClick();
@@ -589,7 +616,10 @@ class _LogServicePageState extends State<LogServicePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("YOU'RE SAVING", style: AppTypography.overline(c.muted)),
+              Text(
+                context.l10n.logYoureSaving,
+                style: AppTypography.overline(c.muted),
+              ),
               const SizedBox(height: 6),
               Text(_buildSummaryLine(state), style: AppTypography.small(c.ink)),
             ],
@@ -597,9 +627,9 @@ class _LogServicePageState extends State<LogServicePage> {
         ),
         const SizedBox(height: AppSpacing.base),
         AppTextField(
-          label: 'Notes (optional)',
+          label: context.l10n.logNotes,
           controller: _notesController,
-          hintText: 'e.g. Garage name or parts used',
+          hintText: context.l10n.logNotesHint,
           onChanged: (value) {
             context.read<LogServiceBloc>().add(LogServiceNotesChanged(value));
           },
@@ -607,7 +637,7 @@ class _LogServicePageState extends State<LogServicePage> {
         const SizedBox(height: AppSpacing.lg),
         const Spacer(),
         AppButton(
-          label: 'Save service',
+          label: context.l10n.logSaveService,
           isLoading: state.isSubmitting,
           shakeTrigger: _shakeTrigger,
           onPressed: () {
@@ -620,9 +650,10 @@ class _LogServicePageState extends State<LogServicePage> {
 
   String _buildSummaryLine(LogServiceState state) {
     final services = state.selectedServices
-        .map((k) => k.historyLabel)
+        .map((k) => serviceHistoryLabel(context.l10n, k))
         .join(', ');
-    final date = ServiceLogValidator.formatDisplayDate(
+    final date = formatDisplayDate(
+      Localizations.localeOf(context),
       state.serviceDate ?? DateTime.now(),
     );
     final parts = <String>[
@@ -648,7 +679,7 @@ class _WizardHeader extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: 'Back',
+          label: context.l10n.commonBack,
           child: Container(
             width: 44,
             height: 44,
@@ -673,8 +704,11 @@ class _WizardHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Log a service', style: AppTypography.label(c.ink)),
-              Text('Step $step of 4', style: AppTypography.caption(c.muted)),
+              Text(context.l10n.logAService, style: AppTypography.label(c.ink)),
+              Text(
+                context.l10n.addStepOf(step),
+                style: AppTypography.caption(c.muted),
+              ),
             ],
           ),
         ),
@@ -791,7 +825,7 @@ class _ServiceCardTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: serviceKey.tileLabel,
+      label: serviceTileLabel(context.l10n, serviceKey),
       child: Material(
         color: c.surface,
         borderRadius: BorderRadius.circular(20),
@@ -826,7 +860,10 @@ class _ServiceCardTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(serviceKey.tileLabel, style: AppTypography.label(c.ink)),
+                Text(
+                  serviceTileLabel(context.l10n, serviceKey),
+                  style: AppTypography.label(c.ink),
+                ),
               ],
             ),
           ),
@@ -860,21 +897,24 @@ class _OdometerConfirmationCard extends StatelessWidget {
     final enteredLabel = '${ServiceLogValidator.formatKm(enteredKm)} km';
     final latestLabel = latestKm != null
         ? '${ServiceLogValidator.formatKm(latestKm!)} km'
-        : 'your last reading';
+        : context.l10n.logYourLastReading;
 
     final title = reason == OdometerConfirmationReason.unusualJump
-        ? '$enteredLabel is much higher than $latestLabel'
-        : '$enteredLabel is lower than $latestLabel';
+        ? context.l10n.logIsMuchHigher(enteredLabel, latestLabel)
+        : context.l10n.logIsLower(enteredLabel, latestLabel);
 
     final String subtitle;
     if (latestKm != null) {
-      final datePart = latestDate != null
-          ? ' on ${ServiceLogValidator.formatShortDate(latestDate!)}'
-          : '';
-      subtitle = 'Last reading: $latestLabel$datePart.';
+      subtitle = latestDate != null
+          ? context.l10n.logLastReadingShortOn(
+              latestLabel,
+              formatShortDate(Localizations.localeOf(context), latestDate!),
+            )
+          : context.l10n.logLastReadingShort(latestLabel);
     } else {
       subtitle =
-          serverMessage ?? 'Double-check this reading before saving.';
+          (context.l10n.localeName == 'en' ? serverMessage : null) ??
+          context.l10n.logDoubleCheck;
     }
 
     return Container(
@@ -915,7 +955,7 @@ class _OdometerConfirmationCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           AppButton(
-            label: 'Yes, $enteredLabel is right',
+            label: context.l10n.commonYesIsRight(enteredLabel),
             variant: AppButtonVariant.secondary,
             onPressed: onConfirm,
           ),
@@ -993,9 +1033,12 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
     );
 
     final primaryService = state.selectedServices.isNotEmpty
-        ? state.selectedServices.map((k) => k.historyLabel).join(', ')
-        : 'Service';
-    final dateLabel = ServiceLogValidator.formatDisplayDate(
+        ? state.selectedServices
+              .map((k) => serviceHistoryLabel(context.l10n, k))
+              .join(', ')
+        : context.l10n.logService;
+    final dateLabel = formatDisplayDate(
+      Localizations.localeOf(context),
       state.serviceDate ?? DateTime.now(),
     );
     final metaParts = <String>[
@@ -1005,16 +1048,12 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
       if (state.vehicleTitle.isNotEmpty) state.vehicleTitle,
     ];
 
-    final subtitle = state.includesOilService &&
-            state.oilSpecAnswer == OilSpecAnswer.yes
-        ? 'Engine oil is up to date. Your reminders have been refreshed.'
-        : 'Your service history and reminders have been updated.';
+    final subtitle =
+        state.includesOilService && state.oilSpecAnswer == OilSpecAnswer.yes
+        ? context.l10n.logOilUpToDateRefreshed
+        : context.l10n.logHistoryUpdated;
 
-    final burst = SvgPicture.asset(
-      'assets/images/success_burst.svg',
-      width: 168,
-      height: 168,
-    );
+    const burst = AppIllustrationView(AppIllustration.serviceLogged);
 
     return Scaffold(
       backgroundColor: c.stage,
@@ -1035,7 +1074,7 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
                 ScaleTransition(scale: _scale, child: burst),
               const SizedBox(height: AppSpacing.base),
               Text(
-                'Service logged',
+                context.l10n.logServiceLogged,
                 textAlign: TextAlign.center,
                 style: AppTypography.h1(c.ink),
               ),
@@ -1070,7 +1109,10 @@ class _ServiceLoggedSuccessViewState extends State<_ServiceLoggedSuccessView>
                 ),
               ),
               const Spacer(),
-              AppButton(label: 'Done', onPressed: widget.onDone),
+              AppButton(
+                label: context.l10n.commonDone,
+                onPressed: widget.onDone,
+              ),
             ],
           ),
         ),

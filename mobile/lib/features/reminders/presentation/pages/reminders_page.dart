@@ -14,6 +14,10 @@ import '../cubit/reminders_state.dart';
 import '../widgets/report_minder_code_sheet.dart';
 import '../widgets/update_odometer_sheet.dart';
 import 'reminder_detail_page.dart';
+import '../../../../l10n/formatters.dart';
+import '../../../../l10n/enum_labels.dart';
+import '../../../../l10n/failure_messages.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Route arguments for standalone [RemindersPage] (`/vehicles/:id/reminders`).
 class RemindersRouteArgs {
@@ -37,11 +41,7 @@ class RemindersRouteArgs {
 /// E1 · Reminders, E3 · Odometer out of date, E4 · No verified schedule,
 /// & E7 · Honda CR-V Maintenance Minder standalone page.
 class RemindersPage extends StatelessWidget {
-  const RemindersPage({
-    super.key,
-    required this.vehicleId,
-    required this.args,
-  });
+  const RemindersPage({super.key, required this.vehicleId, required this.args});
 
   final int vehicleId;
   final RemindersRouteArgs args;
@@ -70,7 +70,7 @@ class RemindersPage extends StatelessWidget {
               children: [
                 Semantics(
                   button: true,
-                  label: 'Back',
+                  label: context.l10n.commonBack,
                   child: Container(
                     width: 44,
                     height: 44,
@@ -102,8 +102,10 @@ class RemindersPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Reminders',
-                        style: AppTypography.label(c.ink).copyWith(fontSize: 18),
+                        context.l10n.vehicleTabReminders,
+                        style: AppTypography.label(
+                          c.ink,
+                        ).copyWith(fontSize: 18),
                       ),
                       if (subtitleParts.isNotEmpty)
                         Text(
@@ -224,15 +226,16 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
       builder: (_) => UpdateOdometerSheet(
         latestOdometerKm: widget.latestOdometerKm,
         latestOdometerDate: widget.latestOdometerDate,
-        onSave: ({
-          required int odometerKm,
-          required bool confirmLower,
-          required bool confirmJump,
-        }) => cubit.updateOdometer(
-          odometerKm: odometerKm,
-          confirmLower: confirmLower,
-          confirmJump: confirmJump,
-        ),
+        onSave:
+            ({
+              required int odometerKm,
+              required bool confirmLower,
+              required bool confirmJump,
+            }) => cubit.updateOdometer(
+              odometerKm: odometerKm,
+              confirmLower: confirmLower,
+              confirmJump: confirmJump,
+            ),
       ),
     );
     if (result != null && mounted) {
@@ -240,14 +243,15 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
       showAppSnackbar(
         context,
         result.savedOffline
-            ? "Saved on your phone. It'll sync when you're back online."
-            : 'Odometer saved. Reminders updated.',
+            ? context.l10n.commonSavedOffline
+            : context.l10n.remindersOdometerSaved,
       );
     }
   }
 
   Future<void> _openReportCodeSheet() async {
     final cubit = context.read<RemindersCubit>();
+    final l10n = context.l10n;
     final code = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -260,14 +264,14 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
             case Success():
               return null;
             case Err(:final failure):
-              return failure.message;
+              return failureMessage(l10n, failure);
           }
         },
       ),
     );
     if (code != null && mounted) {
       widget.onDataChanged?.call();
-      showAppSnackbar(context, 'Dashboard code $code reported.');
+      showAppSnackbar(context, context.l10n.remindersCodeReported(code));
     }
   }
 
@@ -292,8 +296,10 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
             state.vehicleReminders == null) {
           return AppBanner(
             type: AppBannerType.error,
-            message: state.errorMessage ?? 'Could not load reminders.',
-            actionLabel: 'Retry',
+            message: state.error == null
+                ? context.l10n.remindersLoadError
+                : failureMessage(context.l10n, state.error!),
+            actionLabel: context.l10n.commonRetry,
             onAction: () => context.read<RemindersCubit>().loadReminders(
               widget.vehicleId,
               isMinderVehicle: widget.isMinderVehicle,
@@ -346,11 +352,11 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
             if (vehicleReminders.hasStaleOdometer) ...[
               AppBanner(
                 type: AppBannerType.warning,
-                message: 'Your odometer reading is over 30 days old.',
+                message: context.l10n.remindersOdometerStale,
               ),
               const SizedBox(height: AppSpacing.md),
               AppButton(
-                label: 'Update odometer',
+                label: context.l10n.remindersUpdateOdometer,
                 onPressed: _openUpdateOdometerSheet,
               ),
               const SizedBox(height: AppSpacing.base),
@@ -359,9 +365,7 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
             // E1 · Headline
             if (overdue.isNotEmpty) ...[
               Text(
-                overdue.length == 1
-                    ? '1 thing needs doing'
-                    : '${overdue.length} things need doing',
+                context.l10n.remindersThingsNeedDoing(overdue.length),
                 style: AppTypography.display(c.ink),
               ),
               const SizedBox(height: 14),
@@ -382,34 +386,36 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
               const SizedBox(height: 14),
               for (final extra in overdue.skip(1)) ...[
                 AppReminderRow(
-                  title: extra.label,
+                  title: reminderLabel(context.l10n, extra),
                   statusLine: _rowSubtitle(extra),
                   status: toChipStatus(extra.state),
-                  onTap: () => _openReminderDetail(
-                    extra,
-                    vehicleReminders.evaluatedOn,
-                  ),
+                  onTap: () =>
+                      _openReminderDetail(extra, vehicleReminders.evaluatedOn),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
             ] else if (comingUp.isEmpty && upToDate.isNotEmpty) ...[
-              Text('All up to date', style: AppTypography.display(c.ink)),
+              Text(
+                context.l10n.remindersAllUpToDate,
+                style: AppTypography.display(c.ink),
+              ),
               const SizedBox(height: 14),
             ],
 
             // Coming up (Approaching + rule-level Unknown)
             if (comingUp.isNotEmpty) ...[
-              Text('Coming up', style: AppTypography.label(c.muted)),
+              Text(
+                context.l10n.remindersComingUp,
+                style: AppTypography.label(c.muted),
+              ),
               const SizedBox(height: AppSpacing.sm),
               for (final item in comingUp) ...[
                 AppReminderRow(
-                  title: item.label,
+                  title: reminderLabel(context.l10n, item),
                   statusLine: _rowSubtitle(item),
                   status: toChipStatus(item.state),
-                  onTap: () => _openReminderDetail(
-                    item,
-                    vehicleReminders.evaluatedOn,
-                  ),
+                  onTap: () =>
+                      _openReminderDetail(item, vehicleReminders.evaluatedOn),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
@@ -424,10 +430,8 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                   HapticFeedback.selectionClick();
                   setState(() => _fineExpanded = !_fineExpanded);
                 },
-                onSelect: (item) => _openReminderDetail(
-                  item,
-                  vehicleReminders.evaluatedOn,
-                ),
+                onSelect: (item) =>
+                    _openReminderDetail(item, vehicleReminders.evaluatedOn),
               ),
               const SizedBox(height: AppSpacing.base),
             ],
@@ -435,7 +439,7 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
             // Secondary utility row: Log a service & Update odometer
             if (!vehicleReminders.hasStaleOdometer) ...[
               AppButton(
-                label: 'Log a service',
+                label: context.l10n.logAService,
                 onPressed: widget.onLogService,
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -443,14 +447,14 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                 child: TextButton(
                   onPressed: _openUpdateOdometerSheet,
                   child: Text(
-                    'Update odometer',
+                    context.l10n.remindersUpdateOdometer,
                     style: AppTypography.label(c.accent),
                   ),
                 ),
               ),
             ] else ...[
               AppButton(
-                label: 'Log a service',
+                label: context.l10n.logAService,
                 variant: AppButtonVariant.secondary,
                 onPressed: widget.onLogService,
               ),
@@ -490,9 +494,9 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                 alignment: Alignment.center,
                 child: Text(
                   '?',
-                  style: AppTypography.label(c.muted).copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.label(
+                    c.muted,
+                  ).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(width: 12),
@@ -502,15 +506,15 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                   children: [
                     Text(
                       needsManualConfirm
-                          ? 'Reminders limited'
-                          : 'Schedule unknown',
+                          ? context.l10n.vehicleRemindersLimited
+                          : context.l10n.statusScheduleUnknown,
                       style: AppTypography.label(c.ink),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       needsManualConfirm
-                          ? "Confirm your details match your owner's manual to turn on reminders."
-                          : 'No verified schedule for this car.',
+                          ? context.l10n.addConfirmManual
+                          : context.l10n.remindersNoVerifiedSchedule,
                       style: AppTypography.caption(c.muted),
                     ),
                   ],
@@ -543,7 +547,7 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                     children: [
                       Expanded(
                         child: Text(
-                          'What can I do?',
+                          context.l10n.remindersWhatCanIDo,
                           style: AppTypography.label(c.ink),
                         ),
                       ),
@@ -562,8 +566,8 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
                 const SizedBox(height: 6),
                 Text(
                   needsManualConfirm
-                      ? "Check your owner's manual and confirm your car details to unlock verified reminders. You can still log services and find mechanics Nkenten has assessed."
-                      : "We don't guess intervals when we don't have a verified schedule for your car. Check your owner's manual, keep logging services here, or ask a mechanic Nkenten has assessed.",
+                      ? context.l10n.remindersConfirmToUnlock
+                      : context.l10n.remindersNoGuessing,
                   style: AppTypography.small(c.muted),
                 ),
               ],
@@ -573,18 +577,18 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
         const SizedBox(height: 14),
         if (needsManualConfirm && widget.onConfirmManual != null)
           AppButton(
-            label: "Confirm owner's manual",
+            label: context.l10n.vehicleConfirmManualButton,
             variant: AppButtonVariant.secondary,
             onPressed: widget.onConfirmManual,
           )
         else
           AppButton(
-            label: 'Find a mechanic',
+            label: context.l10n.findAMechanic,
             onPressed: widget.onFindMechanic,
           ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
-          label: 'Log a service',
+          label: context.l10n.logAService,
           variant: AppButtonVariant.secondary,
           onPressed: widget.onLogService,
         ),
@@ -593,24 +597,36 @@ class _RemindersSectionViewState extends State<RemindersSectionView> {
   }
 
   String _rowSubtitle(ReminderEntity item) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
+    final state = reminderStateText(l10n, item);
     if (item.isSnoozed) {
-      return '${item.stateLabel} · snoozed until ${ServiceLogValidator.formatShortDate(item.snoozedUntil!)}';
+      return l10n.remindersRowSnoozed(
+        state,
+        formatShortDate(locale, item.snoozedUntil!),
+      );
     }
     if (item.isUnknown) {
       if (item.odometerStale) {
-        return '${item.stateLabel} · update odometer';
+        return l10n.remindersRowUpdateOdometer(state);
       }
       return item.explanation.isNotEmpty
-          ? '${item.stateLabel} · ${item.explanation}'
-          : item.stateLabel;
+          ? '$state · ${item.explanation}'
+          : state;
     }
     if (item.dueDate != null) {
-      return '${item.stateLabel} · due by ${ServiceLogValidator.formatDisplayDate(item.dueDate!)}';
+      return l10n.remindersRowDueBy(
+        state,
+        formatDisplayDate(locale, item.dueDate!),
+      );
     }
     if (item.dueOdometerKm != null) {
-      return '${item.stateLabel} · due at ${ServiceLogValidator.formatKm(item.dueOdometerKm!)} km';
+      return l10n.remindersRowDueAt(
+        state,
+        ServiceLogValidator.formatKm(item.dueOdometerKm!),
+      );
     }
-    return item.stateLabel;
+    return state;
   }
 }
 
@@ -661,9 +677,9 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       '!!',
-                      style: AppTypography.label(c.overdue).copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(
+                        c.overdue,
+                      ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -672,15 +688,18 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          reminder.label,
-                          style: AppTypography.label(c.ink).copyWith(
-                            fontSize: 18,
-                          ),
+                          reminderLabel(context.l10n, reminder),
+                          style: AppTypography.label(
+                            c.ink,
+                          ).copyWith(fontSize: 18),
                         ),
                         const SizedBox(height: 4),
                         AppStatusChip(
                           status: ReminderStatus.overdue,
-                          labelOverride: reminder.stateLabel,
+                          labelOverride: reminderStateText(
+                            context.l10n,
+                            reminder,
+                          ),
                         ),
                       ],
                     ),
@@ -690,7 +709,7 @@ class _LeadOverdueFocusCard extends StatelessWidget {
               if (reminder.hasMechanicSearch) ...[
                 const SizedBox(height: 12),
                 AppButton(
-                  label: 'Find a mechanic',
+                  label: context.l10n.findAMechanic,
                   onPressed: onFindMechanic,
                 ),
               ],
@@ -702,7 +721,8 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                       onTap: onWhyDue,
                       borderRadius: BorderRadius.circular(AppRadii.sm),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        // 12 + 20 + 12 = a 44 dp tap target (NFR-04).
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -714,7 +734,7 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                'Why is this due?',
+                                context.l10n.reminderWhyDue,
                                 style: AppTypography.small(c.muted),
                               ),
                             ),
@@ -723,11 +743,16 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  TextButton(
-                    onPressed: onMarkDone,
-                    child: Text(
-                      'Mark as done',
-                      style: AppTypography.label(c.accent),
+                  // Flexible so longer translations wrap instead of
+                  // pushing the row past a narrow phone's edge.
+                  Flexible(
+                    child: TextButton(
+                      onPressed: onMarkDone,
+                      child: Text(
+                        context.l10n.reminderMarkDone,
+                        textAlign: TextAlign.end,
+                        style: AppTypography.label(c.accent),
+                      ),
                     ),
                   ),
                 ],
@@ -756,10 +781,8 @@ class _UpToDateFoldedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final names = items.map((e) => e.label).join(', ');
-    final heading = items.length == 1
-        ? '1 is up to date'
-        : '${items.length} more are fine';
+    final names = items.map((e) => reminderLabel(context.l10n, e)).join(', ');
+    final heading = context.l10n.remindersUpToDateHeading(items.length);
 
     return Container(
       width: double.infinity,
@@ -774,52 +797,62 @@ class _UpToDateFoldedCard extends StatelessWidget {
           InkWell(
             onTap: onToggle,
             borderRadius: BorderRadius.circular(AppRadii.sm),
-            child: Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: c.okTint,
-                    shape: BoxShape.circle,
+            // At least a 44 dp tap target (NFR-04).
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: c.okTint,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(Icons.check_rounded, size: 16, color: c.ok),
                   ),
-                  alignment: Alignment.center,
-                  child: Icon(Icons.check_rounded, size: 16, color: c.ok),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(heading, style: AppTypography.label(c.ink)),
-                      const SizedBox(height: 2),
-                      Text(
-                        names,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.small(c.muted),
-                      ),
-                    ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(heading, style: AppTypography.label(c.ink)),
+                        const SizedBox(height: 2),
+                        Text(
+                          names,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.small(c.muted),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Icon(
-                  expanded
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                  size: 20,
-                  color: c.muted,
-                ),
-              ],
+                  Icon(
+                    expanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    size: 20,
+                    color: c.muted,
+                  ),
+                ],
+              ),
             ),
           ),
           if (expanded) ...[
             const SizedBox(height: 12),
             for (final item in items) ...[
               AppReminderRow(
-                title: item.label,
+                title: reminderLabel(context.l10n, item),
                 statusLine: item.dueDate != null
-                    ? '${item.stateLabel} · due by ${ServiceLogValidator.formatDisplayDate(item.dueDate!)}'
-                    : item.stateLabel,
+                    ? context.l10n.remindersRowDueBy(
+                        reminderStateText(context.l10n, item),
+                        formatDisplayDate(
+                          Localizations.localeOf(context),
+                          item.dueDate!,
+                        ),
+                      )
+                    : reminderStateText(context.l10n, item),
                 status: ReminderStatus.upToDate,
                 onTap: () => onSelect(item),
               ),
@@ -868,11 +901,7 @@ class _MinderHeroCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  Icons.speed_rounded,
-                  size: 20,
-                  color: c.accent,
-                ),
+                child: Icon(Icons.speed_rounded, size: 20, color: c.accent),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -880,12 +909,12 @@ class _MinderHeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Your dashboard comes first',
+                      context.l10n.remindersDashboardFirst,
                       style: AppTypography.label(c.ink),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Your dashboard may ask for a service sooner.',
+                      context.l10n.remindersDashboardSooner,
                       style: AppTypography.caption(c.muted),
                     ),
                   ],
@@ -902,7 +931,7 @@ class _MinderHeroCard extends StatelessWidget {
                 for (final prompt in activePrompts)
                   InputChip(
                     label: Text(
-                      'Code ${prompt.code}',
+                      context.l10n.remindersCode(prompt.code),
                       style: AppTypography.captionBold(c.overdue),
                     ),
                     backgroundColor: c.overdueTint,
@@ -918,7 +947,7 @@ class _MinderHeroCard extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           AppButton(
-            label: 'Report a dashboard code',
+            label: context.l10n.remindersReportCode,
             variant: AppButtonVariant.secondary,
             onPressed: onReportCode,
           ),

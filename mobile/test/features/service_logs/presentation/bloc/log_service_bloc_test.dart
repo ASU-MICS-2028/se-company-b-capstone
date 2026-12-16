@@ -50,7 +50,7 @@ void main() {
     },
     verify: (bloc) {
       expect(bloc.state.step, 2);
-      expect(bloc.state.dateError, "The date can't be in the future.");
+      expect(bloc.state.dateInFuture, isTrue);
     },
   );
 

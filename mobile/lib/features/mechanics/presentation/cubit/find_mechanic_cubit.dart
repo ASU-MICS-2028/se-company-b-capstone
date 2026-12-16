@@ -39,16 +39,13 @@ class FindMechanicCubit extends Cubit<FindMechanicState> {
         );
       case Err(:final failure):
         emit(
-          state.copyWith(
-            optionsStatus: OptionsStatus.error,
-            errorMessage: failure.message,
-          ),
+          state.copyWith(optionsStatus: OptionsStatus.error, error: failure),
         );
     }
   }
 
   void selectService(String serviceId) =>
-      emit(state.copyWith(serviceId: serviceId, locationMessage: () => null));
+      emit(state.copyWith(serviceId: serviceId, locationFailure: () => null));
 
   /// Typing (or tapping a suggestion) clears the F6 message.
   void setNeighbourhood(String neighbourhood) => emit(
@@ -56,7 +53,7 @@ class FindMechanicCubit extends Cubit<FindMechanicState> {
       neighbourhood: neighbourhood,
       unknownNeighbourhood: () => null,
       neighbourhoodSuggestions: const [],
-      locationMessage: () => null,
+      locationFailure: () => null,
     ),
   );
 
@@ -86,13 +83,13 @@ class FindMechanicCubit extends Cubit<FindMechanicState> {
 
   /// F2, after the driver agreed in the sheet: the phone asks permission,
   /// then we search from their position instead of a neighbourhood.
-  /// Returns null, with [FindMechanicState.locationMessage] set, if the
+  /// Returns null, with [FindMechanicState.locationFailure] set, if the
   /// location can't be used. The position is kept only in the query.
   Future<SearchQuery?> useMyLocation() async {
     final getCurrentLocation = _getCurrentLocation;
     final serviceId = state.serviceId;
     if (getCurrentLocation == null || !state.canUseLocation) return null;
-    emit(state.copyWith(locating: true, locationMessage: () => null));
+    emit(state.copyWith(locating: true, locationFailure: () => null));
     final result = await getCurrentLocation();
     if (isClosed) return null;
     switch (result) {
@@ -105,12 +102,7 @@ class FindMechanicCubit extends Cubit<FindMechanicState> {
           location: value,
         );
       case Err(:final failure):
-        emit(
-          state.copyWith(
-            locating: false,
-            locationMessage: () => failure.message,
-          ),
-        );
+        emit(state.copyWith(locating: false, locationFailure: () => failure));
         return null;
     }
   }

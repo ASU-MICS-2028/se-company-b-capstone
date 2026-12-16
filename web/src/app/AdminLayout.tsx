@@ -1,10 +1,15 @@
-import { NavLink, Outlet } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { HealthStatus } from '../HealthStatus'
 import { useAuth } from '../features/auth/authContext'
+import { useT } from '../i18n/i18nContext'
+import { LanguageToggle } from '../i18n/LanguageToggle'
 
 /** Figma H1/H2: the left sidebar around every signed-in page. <Outlet /> is where the page goes. */
 export function AdminLayout() {
   const { session, signOut } = useAuth()
+  const { pathname } = useLocation()
+  const onComplaints = pathname.startsWith('/complaints') || pathname.endsWith('/complaints')
+  const t = useT()
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -21,26 +26,28 @@ export function AdminLayout() {
           </span>
           <span className="brand-name">NKENTEN</span>
         </div>
-        <p className="brand-sub">Admin</p>
+        <p className="brand-sub">{t.brandSub}</p>
 
-        <nav aria-label="Admin">
-          <NavLink to="/" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+        <nav aria-label={t.navLabel}>
+          <Link to="/" className={`nav-item${onComplaints ? '' : ' active'}`} aria-current={onComplaints ? undefined : 'page'}>
             <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
-            </svg> Listings
-          </NavLink>
-          <span className="nav-item disabled" aria-disabled="true" title="Complaints come after the demo (#126)">
+            </svg> {t.navListings}
+          </Link>
+          <Link to="/complaints" className={`nav-item${onComplaints ? ' active' : ''}`} aria-current={onComplaints ? 'page' : undefined}>
             <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5" />
-            </svg> Complaints <span className="soon">Soon</span>
-          </span>
+            </svg>{' '}
+            {t.navComplaints}
+          </Link>
         </nav>
 
         <div className="sidebar-foot">
           <span className="who">{session?.user.full_name}</span>
           <button type="button" className="link" onClick={signOut}>
-            Sign out
+            {t.signOut}
           </button>
+          <LanguageToggle />
           <div className="health">
             <HealthStatus />
           </div>

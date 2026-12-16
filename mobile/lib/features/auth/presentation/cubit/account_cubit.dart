@@ -29,12 +29,7 @@ class AccountCubit extends Cubit<AccountState> {
           ),
         );
       case Err(:final failure):
-        emit(
-          state.copyWith(
-            status: AccountStatus.error,
-            errorMessage: failure.message,
-          ),
-        );
+        emit(state.copyWith(status: AccountStatus.error, error: failure));
     }
   }
 

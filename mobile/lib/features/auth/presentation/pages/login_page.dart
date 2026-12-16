@@ -9,6 +9,8 @@ import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/auth_top_bar.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/failure_messages.dart';
 
 /// A1 · Log in & A2 · Wrong details (Figma `48:342`).
 class LoginPage extends StatefulWidget {
@@ -64,15 +66,21 @@ class _LoginPageState extends State<LoginPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: c.surface,
-        title: Text('Reset your password', style: AppTypography.h2(c.ink)),
+        title: Text(
+          context.l10n.loginResetTitle,
+          style: AppTypography.h2(c.ink),
+        ),
         content: Text(
-          'Self-service password reset is coming soon. For help accessing your account, contact Nkenten support with the email or phone number you registered with.',
+          context.l10n.loginResetBody,
           style: AppTypography.small(c.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Got it', style: AppTypography.label(c.accent)),
+            child: Text(
+              context.l10n.commonGotIt,
+              style: AppTypography.label(c.accent),
+            ),
           ),
         ],
       ),
@@ -87,8 +95,7 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: c.stage,
       body: SafeArea(
         child: BlocConsumer<AuthBloc, AuthState>(
-          listenWhen: (prev, next) =>
-              next is AuthFailureState && prev != next,
+          listenWhen: (prev, next) => next is AuthFailureState && prev != next,
           listener: (context, state) => _triggerShake(),
           builder: (context, state) {
             final isSubmitting = state is AuthSubmitting;
@@ -113,27 +120,30 @@ class _LoginPageState extends State<LoginPage> {
                       height: 40,
                     ),
                     const SizedBox(height: AppSpacing.base),
-                    Text('Welcome back', style: AppTypography.h1(c.ink)),
+                    Text(
+                      context.l10n.loginWelcomeBack,
+                      style: AppTypography.h1(c.ink),
+                    ),
                     const SizedBox(height: AppSpacing.lg),
                     if (state is AuthFailureState) ...[
                       AppBanner(
                         type: AppBannerType.error,
-                        message: state.message,
+                        message: failureMessage(context.l10n, state.failure),
                       ),
                       const SizedBox(height: AppSpacing.base),
                     ],
                     AppTextField(
                       key: const Key('login_identifier_field'),
-                      label: 'Email or phone number',
+                      label: context.l10n.authEmailOrPhone,
                       controller: _loginController,
-                      hintText: 'ama@example.com or 024 123 4567',
+                      hintText: context.l10n.loginContactHint,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       enabled: !isSubmitting,
                       onChanged: (_) => _clearErrorIfNeeded(state),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Enter your email or phone number';
+                          return context.l10n.loginEnterContact;
                         }
                         return null;
                       },
@@ -141,7 +151,7 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: AppSpacing.base),
                     AppTextField(
                       key: const Key('login_password_field'),
-                      label: 'Password',
+                      label: context.l10n.authPassword,
                       controller: _passwordController,
                       obscureText: _obscurePassword,
                       textInputAction: TextInputAction.done,
@@ -149,8 +159,8 @@ class _LoginPageState extends State<LoginPage> {
                       onChanged: (_) => _clearErrorIfNeeded(state),
                       suffixIcon: IconButton(
                         tooltip: _obscurePassword
-                            ? 'Show password'
-                            : 'Hide password',
+                            ? context.l10n.authShowPassword
+                            : context.l10n.authHidePassword,
                         icon: Icon(
                           _obscurePassword
                               ? Icons.visibility_outlined
@@ -163,14 +173,14 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Enter your password';
+                          return context.l10n.loginEnterPassword;
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     AppButton(
-                      label: 'Log in',
+                      label: context.l10n.authLogIn,
                       isLoading: isSubmitting,
                       shakeTrigger: _shakeTrigger,
                       onPressed: _submit,
@@ -182,7 +192,7 @@ class _LoginPageState extends State<LoginPage> {
                             ? null
                             : _showForgotPasswordDialog,
                         child: Text(
-                          'Forgot your password?',
+                          context.l10n.loginForgotPassword,
                           style: AppTypography.label(c.accent),
                         ),
                       ),
@@ -197,9 +207,9 @@ class _LoginPageState extends State<LoginPage> {
                           TextSpan(
                             style: AppTypography.small(c.muted),
                             children: [
-                              const TextSpan(text: 'New here? '),
+                              TextSpan(text: context.l10n.loginNewHere),
                               TextSpan(
-                                text: 'Create an account',
+                                text: context.l10n.authCreateAccountTitle,
                                 style: AppTypography.label(c.accent),
                               ),
                             ],
@@ -209,10 +219,24 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Center(
-                      child: Text(
-                        'Mechanic? Nkenten sets up your account. Use the link we texted you.',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.caption(c.muted),
+                      child: TextButton(
+                        key: const Key('login_invite_link'),
+                        onPressed: isSubmitting
+                            ? null
+                            : () => context.push(AppRoutes.invite),
+                        child: Text.rich(
+                          TextSpan(
+                            style: AppTypography.caption(c.muted),
+                            children: [
+                              TextSpan(text: context.l10n.loginMechanicNote),
+                              TextSpan(
+                                text: context.l10n.loginMechanicCodeLink,
+                                style: AppTypography.captionBold(c.accent),
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ),
                   ],

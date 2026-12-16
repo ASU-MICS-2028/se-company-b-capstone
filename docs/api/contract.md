@@ -40,6 +40,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 |---|---|---|---|---|
 | `POST` | `/api/v1/auth/register` | Register | none | US-01 · Sign up |
 | `POST` | `/api/v1/auth/login` | Log in | none | US-01 |
+| `POST` | `/api/v1/auth/refresh` | Stay signed in | none (refresh token) | all screens |
+| `POST` | `/api/v1/auth/logout` | Sign this device out | none (refresh token) | Account |
 | `GET` | `/api/v1/auth/me` | Current user | any | all screens |
 | `GET` | `/api/v1/vehicle-models` | List catalogue | none | US-02 · Register vehicle |
 | `GET` | `/api/v1/vehicles` | List my vehicles | driver | US-01 (empty garage), US-02 |
@@ -61,7 +63,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/neighbourhoods` | Neighbourhood list | none | US-08, US-09 |
 | `GET` | `/api/v1/mechanics/search` | Search | none | US-08, US-09, US-10 · Mechanic search |
 | `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
-| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13 |
+| `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
+| `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
@@ -134,6 +137,7 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
+  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -169,6 +173,7 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
+  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -178,6 +183,23 @@ Response:
   }
 }
 ```
+
+### POST `/api/v1/auth/refresh` — Stay signed in
+
+- **Purpose:** The access token lasts 12 hours (`expires_in`). Log-in, sign-up and this route also return a `refresh_token` that lasts 30 days (`REFRESH_TTL_DAYS`). When an authenticated call gets `401`, the app sends the refresh token here once, stores the new pair, and retries the call. Each refresh token works **once**: using it revokes it and returns the next one, so a device stays signed in for as long as it's used at least every 30 days. Reusing an already-used token revokes that device's whole chain (only a stolen copy would do that). Only a SHA-256 hash is stored.
+- **Auth:** none; the refresh token is the credential.
+- **Success:** `200`, the same shape as log-in.
+- **Errors:** `401 invalid_refresh_token` (unknown, expired, revoked or reused): the app clears its tokens and shows sign-in.
+
+Request: `{"refresh_token": "u3Jx…"}`
+
+### POST `/api/v1/auth/logout` — Sign this device out
+
+- **Purpose:** Revokes this device's refresh token chain. Other devices stay signed in. Access tokens are stateless, so one already issued keeps working until it expires (up to `TOKEN_TTL_MINUTES`, 12 hours by default) even after logout. The app deletes it from the phone at logout.
+- **Auth:** none; the refresh token is the credential.
+- **Success:** `204`, also for an unknown token.
+
+Request: `{"refresh_token": "u3Jx…"}`
 
 ### GET `/api/v1/auth/me` — Current user
 
@@ -913,10 +935,10 @@ Response:
 
 - **Purpose:** Server sets `reported_at`; the change is logged in `mechanic_changes` with the old and new status and who made it (MT-14).
 - **Auth:** an admin, or a `mechanic` user linked to this listing (`mechanics.user_id`)
-- **Supports:** US-13
-- **Implemented in:** #107
+- **Supports:** US-13, US-27 · M2, M3
+- **Implemented in:** #107; `listing_paused` in #194
 - **Success:** `200`
-- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 422 status not `available`, `busy` or `unavailable`
+- **Errors:** 401 not signed in · 403 `forbidden` (driver, or another mechanic's listing) · 404 unknown mechanic · 409 `listing_paused` (a mechanic changing a suspended listing; admins can still change it) · 422 status not `available`, `busy` or `unavailable`
 
 Request:
 
@@ -933,6 +955,53 @@ Response:
   "status": "busy",
   "reported_status": "busy",
   "reported_at": "2026-11-23T06:00:00Z"
+}
+```
+
+
+## Mechanic app: My listing
+
+Screens M1–M3 (US-13, US-27, #194). Sign-in (M0) and Add a mechanic are in #209.
+
+### GET `/api/v1/mechanic/listing` — My listing
+
+- **Purpose:** The signed-in mechanic's own listing, for My listing (M1), changing availability (M2) and the paused screen (M3). `paused` is true while the listing is suspended, and `paused_reason` is the admin's suspension reason, shown to the mechanic as written (Figma H4: "shown to the mechanic, not to drivers"). `published` is false for a new listing until Nkenten assesses its first service (H6), so M1 can say it isn't in driver searches yet. `availability.reported_at` drives "last updated". Services carry their verification, so the mechanic sees which ones Nkenten has assessed.
+- **Privacy:** `paused_reason` is returned only here, to the listing's own mechanic, and on admin routes (as `suspension_reason`). No driver route returns it.
+- **Auth:** mechanic (own), with the same rule as every `/mechanic` route (see job requests below)
+- **Supports:** US-13, US-27 · M1–M3
+- **Implemented in:** #194
+- **Success:** `200`
+- **Errors:** 401 · 403 `forbidden` (another role, or a mechanic account with no linked listing)
+
+Response:
+
+```json
+{
+  "id": "M12",
+  "name": "DEMO - Kojo Auto Works",
+  "neighbourhood": "Osu",
+  "service_radius_km": 10.0,
+  "services": [
+    {
+      "category": "brake_service",
+      "label": "Brake service",
+      "verification": "assessed"
+    },
+    {
+      "category": "diagnostics",
+      "label": "Diagnostics",
+      "verification": "self_reported"
+    }
+  ],
+  "availability": {
+    "status": "available",
+    "reported_status": "available",
+    "reported_at": "2026-12-14T08:00:00Z"
+  },
+  "published": true,
+  "paused": false,
+  "paused_reason": null,
+  "is_demo": true
 }
 ```
 

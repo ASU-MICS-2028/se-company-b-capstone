@@ -4,6 +4,8 @@ import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/availability.dart';
 import '../../domain/entities/search_results.dart';
 import '../../domain/mechanic_display.dart';
+import '../utils/mechanic_text.dart';
+import '../../../../l10n/l10n.dart';
 
 /// A result card from F3: initials, name, DEMO tag, distance, availability.
 class MechanicResultCard extends StatelessWidget {
@@ -20,7 +22,7 @@ class MechanicResultCard extends StatelessWidget {
   /// Opens the profile (F7).
   final VoidCallback? onTap;
 
-  /// Shows "Contact this garage" on the best match (F8).
+  /// Shows context.l10n.mechContactGarage on the best match (F8).
   final VoidCallback? onContact;
 
   /// For tests; defaults to the current time.
@@ -88,7 +90,11 @@ class MechanicResultCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          distanceLine(match.neighbourhood, match.distanceKm),
+                          distanceLine(
+                            context.l10n,
+                            match.neighbourhood,
+                            match.distanceKm,
+                          ),
                           style: AppTypography.caption(c.muted),
                         ),
                       ],
@@ -115,6 +121,7 @@ class MechanicResultCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       availabilityLine(
+                        context.l10n,
                         match.availability,
                         now ?? DateTime.now(),
                       ),
@@ -125,7 +132,10 @@ class MechanicResultCard extends StatelessWidget {
               ),
               if (onContact != null) ...[
                 const SizedBox(height: AppSpacing.sm),
-                AppButton(label: 'Contact this garage', onPressed: onContact),
+                AppButton(
+                  label: context.l10n.mechContactGarage,
+                  onPressed: onContact,
+                ),
               ],
             ],
           ),

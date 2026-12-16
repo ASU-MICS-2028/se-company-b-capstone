@@ -126,4 +126,21 @@ void main() {
       ).called(1);
     },
   );
+
+  blocTest<AddVehicleBloc, AddVehicleState>(
+    'step 1 reports a coded error when make and model are missing',
+    build: () {
+      when(
+        () => repository.listVehicleModels(),
+      ).thenAnswer((_) async => const Success([]));
+      return AddVehicleBloc(repository);
+    },
+    act: (bloc) => bloc
+      ..add(const AddVehicleCatalogueRequested())
+      ..add(const AddVehicleStepContinued()),
+    verify: (bloc) {
+      expect(bloc.state.step, 1);
+      expect(bloc.state.stepError?.code, 'missing_make_model');
+    },
+  );
 }

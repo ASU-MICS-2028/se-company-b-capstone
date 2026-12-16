@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/search_query.dart';
 import '../../domain/entities/service_category.dart';
+import '../../../../core/error/failures.dart';
 
 enum OptionsStatus { loading, ready, error }
 
@@ -11,20 +12,20 @@ class FindMechanicState extends Equatable {
     this.optionsStatus = OptionsStatus.loading,
     this.services = const [],
     this.neighbourhoods = const [],
-    this.errorMessage,
+    this.error,
     this.serviceId,
     this.neighbourhood = '',
     this.radiusKm = 10,
     this.unknownNeighbourhood,
     this.neighbourhoodSuggestions = const [],
     this.locating = false,
-    this.locationMessage,
+    this.locationFailure,
   });
 
   final OptionsStatus optionsStatus;
   final List<ServiceCategory> services;
   final List<String> neighbourhoods;
-  final String? errorMessage;
+  final Failure? error;
   final String? serviceId;
   final String neighbourhood;
   final int radiusKm;
@@ -37,7 +38,7 @@ class FindMechanicState extends Equatable {
   final bool locating;
 
   /// F2: why the location couldn't be used, e.g. permission denied.
-  final String? locationMessage;
+  final Failure? locationFailure;
 
   /// "Use my location" needs a searchable service, like Search does.
   bool get canUseLocation => selectedService?.searchable == true && !locating;
@@ -65,19 +66,19 @@ class FindMechanicState extends Equatable {
     OptionsStatus? optionsStatus,
     List<ServiceCategory>? services,
     List<String>? neighbourhoods,
-    String? errorMessage,
+    Failure? error,
     String? serviceId,
     String? neighbourhood,
     int? radiusKm,
     String? Function()? unknownNeighbourhood,
     List<String>? neighbourhoodSuggestions,
     bool? locating,
-    String? Function()? locationMessage,
+    Failure? Function()? locationFailure,
   }) => FindMechanicState(
     optionsStatus: optionsStatus ?? this.optionsStatus,
     services: services ?? this.services,
     neighbourhoods: neighbourhoods ?? this.neighbourhoods,
-    errorMessage: errorMessage ?? this.errorMessage,
+    error: error ?? this.error,
     serviceId: serviceId ?? this.serviceId,
     neighbourhood: neighbourhood ?? this.neighbourhood,
     radiusKm: radiusKm ?? this.radiusKm,
@@ -88,9 +89,9 @@ class FindMechanicState extends Equatable {
     neighbourhoodSuggestions:
         neighbourhoodSuggestions ?? this.neighbourhoodSuggestions,
     locating: locating ?? this.locating,
-    locationMessage: locationMessage != null
-        ? locationMessage()
-        : this.locationMessage,
+    locationFailure: locationFailure != null
+        ? locationFailure()
+        : this.locationFailure,
   );
 
   @override
@@ -98,13 +99,13 @@ class FindMechanicState extends Equatable {
     optionsStatus,
     services,
     neighbourhoods,
-    errorMessage,
+    error,
     serviceId,
     neighbourhood,
     radiusKm,
     unknownNeighbourhood,
     neighbourhoodSuggestions,
     locating,
-    locationMessage,
+    locationFailure,
   ];
 }

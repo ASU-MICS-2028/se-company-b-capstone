@@ -123,6 +123,41 @@ void main() {
     );
   });
 
+  group('acceptInvite (M0, D-015)', () {
+    test('returns the new session', () async {
+      when(
+        () => remote.acceptInvite(code: 'K7QM-2XWD-9HNP', password: 'pw-12345'),
+      ).thenAnswer((_) async => sampleSession);
+
+      final result = await repository.acceptInvite(
+        code: 'K7QM-2XWD-9HNP',
+        password: 'pw-12345',
+      );
+
+      expect(result, isA<Success<AuthSessionEntity>>());
+    });
+
+    for (final (status, code) in [
+      (404, 'not_found'),
+      (410, 'invite_expired'),
+    ]) {
+      test('keeps the $code code from a $status', () async {
+        when(
+          () => remote.acceptInvite(
+            code: any(named: 'code'),
+            password: any(named: 'password'),
+          ),
+        ).thenThrow(ApiException(statusCode: status, code: code, message: 'x'));
+
+        final result = await repository.acceptInvite(code: 'X', password: 'y');
+
+        final failure = (result as Err<AuthSessionEntity>).failure;
+        expect(failure, isA<ValidationFailure>());
+        expect(failure.code, code);
+      });
+    }
+  });
+
   test('getCurrentUser maps NetworkException to NetworkFailure', () async {
     when(
       () => remote.getCurrentUser(),

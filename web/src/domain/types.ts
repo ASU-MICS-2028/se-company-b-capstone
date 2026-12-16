@@ -67,6 +67,9 @@ export type AdminMechanic = {
   is_demo: boolean
   published: boolean
   suspension_reason: string | null
+  owner_name?: string | null // listings added by an admin (#162, #209); admin-only
+  owner_phone?: string | null
+  references?: string | null
   history: MechanicChange[]
 }
 
@@ -95,3 +98,41 @@ export type Page<T> = {
   page_size: number
   total: number
 }
+
+// ---- Complaints (US-14, contract: admin complaints) ----
+
+export type ComplaintStatus = 'open' | 'dismissed' | 'upheld'
+
+export type Complaint = {
+  id: number
+  mechanic_id: string
+  description: string
+  mechanic_response: string | null
+  status: ComplaintStatus
+  created_at: string
+  resolved_at: string | null
+}
+
+// ---- Add a mechanic (#162). Proposed request: POST /admin/mechanics does not exist yet. ----
+
+export type NewMechanicInput = {
+  name: string
+  owner_name: string
+  owner_phone: string // E.164, e.g. +233241234567 (D-003)
+  neighbourhood: string
+  service_radius_km: number
+  services: string[] // service category ids, all start self-reported
+  references: string | null
+}
+
+/** H6s: the one-time sign-in code from POST /admin/mechanics (#209). Shown once; only a hash is kept. */
+export type MechanicInvite = {
+  code: string // "K7QM-2XWD-9HNP"
+  expires_at: string // ISO datetime, 7 days after creation
+  sms_sent: boolean // false when the SMS toolkit is off or the text failed
+}
+
+export type NewMechanicResult = { mechanic: AdminMechanic; invite: MechanicInvite }
+
+export type ServiceCategory = { id: string; label: string; searchable: boolean }
+export type Neighbourhood = { name: string }

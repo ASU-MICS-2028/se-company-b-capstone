@@ -1,21 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { ApiError } from '../../api/client'
-import { looksLikeEmail, WRONG_DETAILS } from '../../domain/auth'
+import { looksLikeEmail } from '../../domain/auth'
+import { errorText } from '../../i18n/errors'
+import { useT } from '../../i18n/i18nContext'
+import { LanguageToggle } from '../../i18n/LanguageToggle'
 import { NotAdminError, useAuth } from './authContext'
-
-function messageFor(err: unknown): string {
-  if (err instanceof ApiError) return err.code === 'invalid_credentials' ? WRONG_DETAILS : err.message
-  return 'Something went wrong. Please try again.'
-}
 
 /** Figma H0 (staff log in), H0e (wrong details) and H00 (no access). Staff log in with email for now. */
 export function LoginPage() {
   const { session, signIn } = useAuth()
+  const t = useT()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<unknown>(null)
   const [refused, setRefused] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
@@ -33,7 +31,7 @@ export function LoginPage() {
       await signIn(email.trim(), password)
     } catch (err) {
       if (err instanceof NotAdminError) setRefused(true)
-      else setError(messageFor(err))
+      else setError(err ?? new Error('unknown'))
       setSubmitting(false)
     }
   }
@@ -42,14 +40,15 @@ export function LoginPage() {
     return (
       <main className="no-access">
         <div className="no-access-card">
+          <LanguageToggle />
           <span className="avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
             </svg>
           </span>
-          <h1>This page is for Nkenten staff</h1>
-          <p className="muted">This account doesn't have staff access. Log in with a staff account to continue.</p>
+          <h1>{t.noAccessTitle}</h1>
+          <p className="muted">{t.noAccessBody}</p>
           <button
             type="button"
             onClick={() => {
@@ -57,7 +56,7 @@ export function LoginPage() {
               setPassword('')
             }}
           >
-            Log in as staff
+            {t.logInAsStaff}
           </button>
         </div>
       </main>
@@ -70,23 +69,24 @@ export function LoginPage() {
     <div className="login-split">
       <div className="brand-panel">
         <img src="/brand-panel.jpg" alt="" />
-        <span className="visually-hidden">Nkenten AutoCare Admin</span>
+        <span className="visually-hidden">{t.brandAlt}</span>
       </div>
 
       <main className="login-side">
         <div className="login-card">
-          <h1>Staff log in</h1>
-          <p className="muted small">For the Nkenten team. Drivers and mechanics use the AutoCare app on their phone.</p>
+          <LanguageToggle />
+          <h1>{t.loginTitle}</h1>
+          <p className="muted small">{t.loginIntro}</p>
 
-          {error && (
+          {error !== null && (
             <p role="alert" className="error">
               <span aria-hidden="true">⚠ </span>
-              {error}
+              {errorText(t, error)}
             </p>
           )}
 
           <form onSubmit={handleSubmit} noValidate>
-            <label htmlFor="email">Work email</label>
+            <label htmlFor="email">{t.workEmail}</label>
             <input
               id="email"
               type="email"
@@ -96,7 +96,7 @@ export function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
 
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t.password}</label>
             <input
               id="password"
               type="password"
@@ -107,11 +107,11 @@ export function LoginPage() {
             />
 
             <button type="submit" disabled={!canSubmit}>
-              {submitting ? 'Logging in…' : 'Log in'}
+              {submitting ? t.loggingIn : t.logIn}
             </button>
           </form>
 
-          <p className="muted small center">Forgot your password? Ask another Nkenten admin to reset it.</p>
+          <p className="muted small center">{t.forgotPassword}</p>
         </div>
       </main>
     </div>

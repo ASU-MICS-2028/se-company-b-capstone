@@ -1,5 +1,9 @@
 import 'package:autocare_mobile/app/app.dart';
 import 'package:autocare_mobile/app/router/app_router.dart';
+import 'package:autocare_mobile/core/comfort/app_language.dart';
+import 'package:autocare_mobile/core/comfort/comfort_cubit.dart';
+import 'package:autocare_mobile/core/comfort/comfort_state.dart';
+import 'package:autocare_mobile/core/comfort/comfort_storage.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/storage/token_storage.dart';
@@ -17,9 +21,12 @@ import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:autocare_mobile/features/vehicles/presentation/widgets/vehicle_artwork.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/phone_size.dart';
+import '../../../../helpers/a11y.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? token;
@@ -136,10 +143,8 @@ void main() {
   GoRouter buildRouter() {
     return AppRouter.create(
       sessionCubit: sessionCubit,
-      authBlocFactory: () => AuthBloc(
-        authRepository: authRepository,
-        sessionCubit: sessionCubit,
-      ),
+      authBlocFactory: () =>
+          AuthBloc(authRepository: authRepository, sessionCubit: sessionCubit),
       accountCubitFactory: () => AccountCubit(
         authRepository: authRepository,
         sessionCubit: sessionCubit,
@@ -211,6 +216,7 @@ void main() {
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // B1 Empty garage
       expect(find.text('Hi Ama'), findsOneWidget);
@@ -218,18 +224,21 @@ void main() {
 
       await tester.tap(find.text('Add a car'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C1 Which car (pre-selected Toyota Corolla 2025)
       expect(find.text('Which car is it?'), findsOneWidget);
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C2 Where it was sold
       expect(find.text('Where was it first sold?'), findsOneWidget);
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C3 Odometer validation checks (AT-US02-3a, 3b, 3c)
       expect(find.text('How far has it driven?'), findsOneWidget);
@@ -272,12 +281,14 @@ void main() {
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C5 Photo (optional) -> Skip for now
       expect(find.text('Add a photo of your car'), findsOneWidget);
       await tester.ensureVisible(find.text('Skip for now'));
       await tester.tap(find.text('Skip for now'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C6 Reminders supported
       expect(find.text('Corolla 2025 added'), findsOneWidget);
@@ -287,15 +298,11 @@ void main() {
       await tester.tap(find.text('Go to garage'));
       await tester.pumpAndSettle();
 
-      // B2 Garage home now displays Toyota Corolla 2025 and timeline toggle (B3)
+      // The garage lists the new car with its reminder status.
       expect(find.text('Toyota Corolla 2025'), findsOneWidget);
-      expect(find.text('Rotate your tyres'), findsOneWidget);
-      expect(find.text("What's next · 1"), findsOneWidget);
-
-      await tester.tap(find.text("What's next · 1"));
-      await tester.pumpAndSettle();
-      expect(find.text('SOON'), findsOneWidget);
-      expect(find.text('Engine oil and filter'), findsOneWidget);
+      expect(find.text('48 000 km'), findsOneWidget);
+      expect(find.text('1 overdue'), findsOneWidget);
+      expect(find.text('Add another car'), findsOneWidget);
     },
   );
 
@@ -317,6 +324,7 @@ void main() {
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Add a car'));
       await tester.pumpAndSettle();
@@ -366,8 +374,9 @@ void main() {
       );
 
       final captured =
-          verify(() => vehiclesRepository.createVehicle(captureAny())).captured
-                  .single
+          verify(
+                () => vehiclesRepository.createVehicle(captureAny()),
+              ).captured.single
               as CreateVehicleInput;
       expect(captured.catalogueId, isNull);
       expect(captured.make, 'Nissan');
@@ -395,16 +404,19 @@ void main() {
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // B4 Multi-car view
       expect(find.text('Your garage'), findsOneWidget);
       expect(find.text('Toyota Corolla 2025'), findsOneWidget);
       expect(find.text('Toyota Corolla 2014'), findsOneWidget);
-      expect(find.text('142 000 km · Schedule unknown'), findsOneWidget);
+      expect(find.text('142 000 km'), findsOneWidget);
+      expect(find.text('Schedule unknown'), findsOneWidget);
 
       await tester.scrollUntilVisible(find.text('Toyota Corolla 2014'), 200);
       await tester.tap(find.text('Toyota Corolla 2014'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // B6 Car details, no schedule
       expect(find.text('Car details'), findsOneWidget);
@@ -440,6 +452,7 @@ void main() {
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // Add a catalogue car without ticking the handbook confirmation checkbox
       await tester.scrollUntilVisible(find.text('Add another car'), 200);
@@ -465,6 +478,7 @@ void main() {
       await tester.ensureVisible(find.text('Skip for now'));
       await tester.tap(find.text('Skip for now'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C7 explains that confirming the owner's manual turns reminders on
       expect(find.text('Reminders limited'), findsOneWidget);
@@ -499,12 +513,76 @@ void main() {
       await tester.pumpAndSettle();
 
       final capturedPatch =
-          verify(() => vehiclesRepository.updateVehicle(4, captureAny()))
-                  .captured
-                  .single
+          verify(
+                () => vehiclesRepository.updateVehicle(4, captureAny()),
+              ).captured.single
               as UpdateVehicleInput;
       expect(capturedPatch.handbookConfirmed, isTrue);
       expect(find.text('Schedule supported'), findsOneWidget);
     },
   );
+
+  testWidgets('the garage reads in French with larger text', (tester) async {
+    usePhoneSize(tester);
+    when(
+      () => vehiclesRepository.listVehicles(),
+    ).thenAnswer((_) async => const Success([corolla2025]));
+    await sessionCubit.signedIn('tok', firstName: 'Ama');
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    final frenchComfort = ComfortCubit(
+      InMemoryComfortStorage(
+        const ComfortState(language: AppLanguage.french, largerText: true),
+      ),
+    );
+    addTearDown(frenchComfort.close);
+    await frenchComfort.load();
+
+    await tester.pumpWidget(
+      AutoCareApp(
+        router: router,
+        sessionCubit: sessionCubit,
+        comfortCubit: frenchComfort,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+
+    expect(find.text('Bonjour Ama'), findsOneWidget);
+    expect(find.text('48 000 km'), findsOneWidget);
+    expect(find.text('1 en retard'), findsOneWidget);
+    expect(find.text('Garage'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('one car is a list row too, and tapping it opens its details', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    when(
+      () => vehiclesRepository.listVehicles(),
+    ).thenAnswer((_) async => const Success([corolla2025]));
+    when(
+      () => vehiclesRepository.getVehicle(corolla2025.id),
+    ).thenAnswer((_) async => const Success(corolla2025));
+    await sessionCubit.signedIn('tok', firstName: 'Ama');
+    final router = buildRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      AutoCareApp(router: router, sessionCubit: sessionCubit),
+    );
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+
+    expect(find.text('Hi Ama'), findsOneWidget);
+    expect(find.byType(VehicleHeroCard), findsNothing);
+
+    await tester.tap(find.text('Toyota Corolla 2025'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Car details'), findsOneWidget);
+    expect(find.byType(VehicleHeroCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/vehicle_entity.dart';
 import '../../domain/entities/vehicle_reminder_summary.dart';
+import '../../../../core/error/failures.dart';
 
 enum VehicleDetailStatus { initial, loading, loaded, error }
 
@@ -15,7 +16,7 @@ class VehicleDetailState extends Equatable {
     this.activeTab = VehicleDetailTab.reminders,
     this.isSaving = false,
     this.deleted = false,
-    this.errorMessage,
+    this.error,
   });
 
   final VehicleDetailStatus status;
@@ -24,7 +25,7 @@ class VehicleDetailState extends Equatable {
   final VehicleDetailTab activeTab;
   final bool isSaving;
   final bool deleted;
-  final String? errorMessage;
+  final Failure? error;
 
   VehicleDetailState copyWith({
     VehicleDetailStatus? status,
@@ -33,7 +34,7 @@ class VehicleDetailState extends Equatable {
     VehicleDetailTab? activeTab,
     bool? isSaving,
     bool? deleted,
-    String? errorMessage,
+    Failure? error,
     bool clearError = false,
   }) {
     return VehicleDetailState(
@@ -43,7 +44,7 @@ class VehicleDetailState extends Equatable {
       activeTab: activeTab ?? this.activeTab,
       isSaving: isSaving ?? this.isSaving,
       deleted: deleted ?? this.deleted,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      error: clearError ? null : (error ?? this.error),
     );
   }
 
@@ -55,6 +56,6 @@ class VehicleDetailState extends Equatable {
     activeTab,
     isSaving,
     deleted,
-    errorMessage,
+    error,
   ];
 }

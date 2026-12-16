@@ -1,3 +1,4 @@
+import 'package:autocare_mobile/core/validation/odometer_input_error.dart';
 import 'package:autocare_mobile/features/service_logs/domain/entities/service_log_inputs.dart';
 import 'package:autocare_mobile/features/service_logs/domain/validators/service_log_validator.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,28 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final today = DateTime(2026, 12, 7);
 
-  group('ServiceLogValidator.validateServiceDate', () {
+  group('ServiceLogValidator.isFutureDate', () {
     test('allows today and past dates (AT-US04-3)', () {
+      expect(ServiceLogValidator.isFutureDate(today, now: today), isFalse);
       expect(
-        ServiceLogValidator.validateServiceDate(today, now: today),
-        isNull,
-      );
-      expect(
-        ServiceLogValidator.validateServiceDate(
-          DateTime(2026, 6, 1),
-          now: today,
-        ),
-        isNull,
+        ServiceLogValidator.isFutureDate(DateTime(2026, 6, 1), now: today),
+        isFalse,
       );
     });
 
-    test('blocks future dates with Figma D2e copy', () {
+    test('flags dates after today (D2e)', () {
       expect(
-        ServiceLogValidator.validateServiceDate(
-          DateTime(2026, 12, 8),
-          now: today,
-        ),
-        "The date can't be in the future.",
+        ServiceLogValidator.isFutureDate(DateTime(2026, 12, 8), now: today),
+        isTrue,
       );
     });
   });
@@ -45,14 +37,17 @@ void main() {
     });
 
     test('rejects negative, decimal, and out-of-range values', () {
-      expect(ServiceLogValidator.parseOptionalOdometer('-5').error, isNotNull);
+      expect(
+        ServiceLogValidator.parseOptionalOdometer('-5').error,
+        OdometerInputError.negative,
+      );
       expect(
         ServiceLogValidator.parseOptionalOdometer('53400.5').error,
-        isNotNull,
+        OdometerInputError.notWholeNumber,
       );
       expect(
         ServiceLogValidator.parseOptionalOdometer('1000001').error,
-        isNotNull,
+        OdometerInputError.outOfRange,
       );
     });
   });
@@ -80,15 +75,18 @@ void main() {
       expect(reason, OdometerConfirmationReason.unusualJump);
     });
 
-    test('allows backdated service at lower mileage without prompt (D-006)', () {
-      final reason = ServiceLogValidator.checkOdometerAgainstLatest(
-        odometerKm: 40000,
-        serviceDate: DateTime(2026, 6, 1),
-        latestOdometerKm: 48000,
-        latestReadingDate: DateTime(2026, 11, 21),
-        now: today,
-      );
-      expect(reason, isNull);
-    });
+    test(
+      'allows backdated service at lower mileage without prompt (D-006)',
+      () {
+        final reason = ServiceLogValidator.checkOdometerAgainstLatest(
+          odometerKm: 40000,
+          serviceDate: DateTime(2026, 6, 1),
+          latestOdometerKm: 48000,
+          latestReadingDate: DateTime(2026, 11, 21),
+          now: today,
+        );
+        expect(reason, isNull);
+      },
+    );
   });
 }

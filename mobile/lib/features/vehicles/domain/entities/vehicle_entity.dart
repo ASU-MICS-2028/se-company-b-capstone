@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import '../utils/odometer_validator.dart';
 import 'vehicle_enums.dart';
 
 class VehicleEntity extends Equatable {
@@ -52,29 +51,6 @@ class VehicleEntity extends Equatable {
   }
 
   String get shortTitle => '$model $modelYear';
-
-  String get powertrainBodyLabel {
-    if (bodyStyle == BodyStyle.unknown || bodyStyle == BodyStyle.other) {
-      return powertrain.displayLabel;
-    }
-    return '${powertrain.displayLabel} ${bodyStyle.displayLabel.toLowerCase()}';
-  }
-
-  String get odometerLabel {
-    if (latestOdometerKm == null) return 'Odometer not set';
-    return '${OdometerValidator.formatKm(latestOdometerKm!)} km';
-  }
-
-  String get homeSubtitle => '$powertrainBodyLabel · $odometerLabel';
-
-  String get detailSubtitle {
-    final parts = <String>[
-      powertrainBodyLabel,
-      if (sourceMarket != SourceMarket.unknown) sourceMarket.apiValue,
-      odometerLabel,
-    ];
-    return parts.join(' · ');
-  }
 
   @override
   List<Object?> get props => [

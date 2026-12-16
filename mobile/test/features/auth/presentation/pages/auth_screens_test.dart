@@ -1,7 +1,9 @@
 import 'package:autocare_mobile/app/app.dart';
 import 'package:autocare_mobile/app/router/app_router.dart';
 import 'package:autocare_mobile/app/router/app_shell.dart';
+import 'package:autocare_mobile/core/comfort/app_language.dart';
 import 'package:autocare_mobile/core/comfort/comfort_cubit.dart';
+import 'package:autocare_mobile/core/comfort/comfort_state.dart';
 import 'package:autocare_mobile/core/comfort/comfort_storage.dart';
 import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
@@ -20,6 +22,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/a11y.dart';
+import '../../../../helpers/phone_size.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? token;
@@ -62,10 +66,8 @@ void main() {
     return AppRouter.create(
       sessionCubit: sessionCubit,
       requireAuth: requireAuth,
-      authBlocFactory: () => AuthBloc(
-        authRepository: authRepository,
-        sessionCubit: sessionCubit,
-      ),
+      authBlocFactory: () =>
+          AuthBloc(authRepository: authRepository, sessionCubit: sessionCubit),
       accountCubitFactory: () => AccountCubit(
         authRepository: authRepository,
         sessionCubit: sessionCubit,
@@ -96,50 +98,54 @@ void main() {
     await comfortCubit.close();
   });
 
-  testWidgets('A0 Welcome opens A5 Comfort settings sheet and updates toggles', (
-    tester,
-  ) async {
-    await sessionCubit.restore();
-    final router = buildRouter();
-    addTearDown(router.dispose);
+  testWidgets(
+    'A0 Welcome opens A5 Comfort settings sheet and updates toggles',
+    (tester) async {
+      await sessionCubit.restore();
+      final router = buildRouter();
+      addTearDown(router.dispose);
 
-    await tester.pumpWidget(
-      AutoCareApp(
-        router: router,
-        sessionCubit: sessionCubit,
-        comfortCubit: comfortCubit,
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        AutoCareApp(
+          router: router,
+          sessionCubit: sessionCubit,
+          comfortCubit: comfortCubit,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
-    expect(
-      find.text("Your car's record, and a mechanic you can trust"),
-      findsOneWidget,
-    );
-    expect(find.text('Get started'), findsOneWidget);
+      expect(
+        find.text("Your car's record, and a mechanic you can trust"),
+        findsOneWidget,
+      );
+      expect(find.text('Get started'), findsOneWidget);
+      await expectAccessible(tester);
 
-    await tester.tap(find.text('Aa'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Aa'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Make the app comfortable'), findsOneWidget);
-    expect(find.text('Larger text'), findsOneWidget);
-    expect(find.text('Dark mode'), findsOneWidget);
-    expect(find.text('Read screens aloud'), findsNothing);
+      expect(find.text('Make the app comfortable'), findsOneWidget);
+      await expectAccessible(tester);
+      expect(find.text('Larger text'), findsOneWidget);
+      expect(find.text('Dark mode'), findsOneWidget);
+      expect(find.text('Read screens aloud'), findsNothing);
 
-    await tester.tap(find.text('Dark mode'));
-    await tester.pumpAndSettle();
-    expect(comfortCubit.state.darkMode, isTrue);
+      await tester.tap(find.text('Dark mode'));
+      await tester.pumpAndSettle();
+      expect(comfortCubit.state.darkMode, isTrue);
 
-    await tester.tap(find.text('Larger text'));
-    await tester.pumpAndSettle();
-    expect(comfortCubit.state.largerText, isTrue);
+      await tester.tap(find.text('Larger text'));
+      await tester.pumpAndSettle();
+      expect(comfortCubit.state.largerText, isTrue);
 
-    await tester.ensureVisible(find.text('Done'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
-    expect(find.text('Make the app comfortable'), findsNothing);
-  });
+      await tester.ensureVisible(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Make the app comfortable'), findsNothing);
+    },
+  );
 
   testWidgets(
     'AT-US01-1: valid sign-up logs in, shows A7 Account created, then enters Garage',
@@ -166,6 +172,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
@@ -232,6 +239,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
@@ -290,6 +298,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
@@ -332,68 +341,70 @@ void main() {
     },
   );
 
-  testWidgets('A1/A2 Log in shows error banner on failure and enters Garage on success', (
-    tester,
-  ) async {
-    await sessionCubit.restore();
-    when(
-      () => authRepository.login(login: 'ama@example.com', password: 'wrong'),
-    ).thenAnswer(
-      (_) async => const Err(
-        AuthFailure(
-          'Incorrect email, phone number or password',
-          code: 'invalid_credentials',
+  testWidgets(
+    'A1/A2 Log in shows error banner on failure and enters Garage on success',
+    (tester) async {
+      await sessionCubit.restore();
+      when(
+        () => authRepository.login(login: 'ama@example.com', password: 'wrong'),
+      ).thenAnswer(
+        (_) async => const Err(
+          AuthFailure(
+            'Incorrect email, phone number or password',
+            code: 'invalid_credentials',
+          ),
         ),
-      ),
-    );
-    when(
-      () => authRepository.login(
-        login: 'ama@example.com',
-        password: 'password123',
-      ),
-    ).thenAnswer((_) async => const Success(amaSession));
+      );
+      when(
+        () => authRepository.login(
+          login: 'ama@example.com',
+          password: 'password123',
+        ),
+      ).thenAnswer((_) async => const Success(amaSession));
 
-    final router = buildRouter();
-    addTearDown(router.dispose);
+      final router = buildRouter();
+      addTearDown(router.dispose);
 
-    await tester.pumpWidget(
-      AutoCareApp(
-        router: router,
-        sessionCubit: sessionCubit,
-        comfortCubit: comfortCubit,
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        AutoCareApp(
+          router: router,
+          sessionCubit: sessionCubit,
+          comfortCubit: comfortCubit,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
-    await tester.tap(find.textContaining('Already registered?'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome back'), findsOneWidget);
+      await tester.tap(find.textContaining('Already registered?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
 
-    await tester.enterText(
-      find.byKey(const Key('login_identifier_field')),
-      'ama@example.com',
-    );
-    await tester.enterText(
-      find.byKey(const Key('login_password_field')),
-      'wrong',
-    );
-    await tester.tap(find.text('Log in'));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('login_identifier_field')),
+        'ama@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('login_password_field')),
+        'wrong',
+      );
+      await tester.tap(find.text('Log in'));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.text('Incorrect email, phone number or password'),
-      findsOneWidget,
-    );
+      expect(
+        find.text('Incorrect email, phone number or password'),
+        findsOneWidget,
+      );
 
-    await tester.enterText(
-      find.byKey(const Key('login_password_field')),
-      'password123',
-    );
-    await tester.tap(find.text('Log in'));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('login_password_field')),
+        'password123',
+      );
+      await tester.tap(find.text('Log in'));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AppShell), findsOneWidget);
-  });
+      expect(find.byType(AppShell), findsOneWidget);
+    },
+  );
 
   testWidgets('G4 Account shows profile, toggles comfort, and logs out', (
     tester,
@@ -410,8 +421,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
-    await tester.tap(find.text('Account'));
+    await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
 
     expect(find.text('AM'), findsOneWidget);
@@ -426,6 +438,10 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('YOUR DATA'), 200);
     expect(find.text('YOUR DATA'), findsOneWidget);
+
+    const credit = 'Illustrations by Storyset (storyset.com)';
+    await tester.scrollUntilVisible(find.text(credit), 200);
+    expect(find.text(credit), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Log out'), 200);
     await tester.tap(find.text('Log out'));
@@ -455,6 +471,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       final scaledAtDefault = MediaQuery.textScalerOf(
         tester.element(find.text('Get started')),
@@ -471,4 +488,42 @@ void main() {
       expect(scaledAtHighSystem, greaterThanOrEqualTo(1.5));
     },
   );
+
+  testWidgets('Welcome and Log in read in French with larger text', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    await sessionCubit.restore();
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    final frenchComfort = ComfortCubit(
+      InMemoryComfortStorage(
+        const ComfortState(language: AppLanguage.french, largerText: true),
+      ),
+    );
+    addTearDown(frenchComfort.close);
+    await frenchComfort.load();
+
+    await tester.pumpWidget(
+      AutoCareApp(
+        router: router,
+        sessionCubit: sessionCubit,
+        comfortCubit: frenchComfort,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+
+    expect(find.text('Commencer'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // The welcome page scrolls; with Larger text the link is below the fold.
+    final logIn = find.textContaining('Se connecter', findRichText: true);
+    await tester.ensureVisible(logIn);
+    await tester.pumpAndSettle();
+    await tester.tap(logIn);
+    await tester.pumpAndSettle();
+    expect(find.text('Bon retour'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

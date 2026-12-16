@@ -2,15 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/widgets/design_system.dart';
-import '../../../service_logs/domain/validators/service_log_validator.dart';
+import '../../../../l10n/formatters.dart';
+import '../../../../l10n/l10n.dart';
 
 /// E5 · Snooze a reminder bottom sheet (Figma `52:428`, D-005 max 30 days).
 class SnoozeReminderSheet extends StatefulWidget {
-  const SnoozeReminderSheet({
-    super.key,
-    required this.onConfirm,
-    this.now,
-  });
+  const SnoozeReminderSheet({super.key, required this.onConfirm, this.now});
 
   final Future<String?> Function(DateTime until) onConfirm;
   final DateTime? now;
@@ -59,10 +56,10 @@ class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
         MediaQuery.viewInsetsOf(context).bottom +
         MediaQuery.viewPaddingOf(context).bottom;
 
-    const presets = <(String, int)>[
-      ('For 1 week', 7),
-      ('For 2 weeks', 14),
-      ('For 1 month', 30),
+    final presets = <(String, int)>[
+      (context.l10n.snoozeOneWeek, 7),
+      (context.l10n.snoozeTwoWeeks, 14),
+      (context.l10n.snoozeOneMonth, 30),
     ];
 
     return Container(
@@ -97,14 +94,11 @@ class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Snooze this reminder',
+              context.l10n.snoozeTitle,
               style: AppTypography.label(c.ink).copyWith(fontSize: 18),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              'It comes back on the date you pick. If it becomes overdue first, it comes back straight away.',
-              style: AppTypography.small(c.muted),
-            ),
+            Text(context.l10n.snoozeBody, style: AppTypography.small(c.muted)),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.md),
               AppBanner(type: AppBannerType.error, message: _error!),
@@ -113,8 +107,12 @@ class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
             for (final preset in presets) ...[
               AppOptionTile(
                 label: preset.$1,
-                hint:
-                    'Until ${ServiceLogValidator.formatDisplayDate(_dateForDays(preset.$2))}',
+                hint: context.l10n.snoozeUntil(
+                  formatDisplayDate(
+                    Localizations.localeOf(context),
+                    _dateForDays(preset.$2),
+                  ),
+                ),
                 selected: _selectedDays == preset.$2,
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -124,7 +122,7 @@ class _SnoozeReminderSheetState extends State<SnoozeReminderSheet> {
               const SizedBox(height: AppSpacing.md),
             ],
             AppButton(
-              label: 'Snooze',
+              label: context.l10n.reminderSnooze,
               isLoading: _submitting,
               shakeTrigger: _shakeTrigger,
               onPressed: _submit,

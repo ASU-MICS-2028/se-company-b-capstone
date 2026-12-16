@@ -13,6 +13,8 @@ REAL = {
     ("post", "/auth/register"),
     ("post", "/auth/login"),
     ("get", "/auth/me"),
+    ("post", "/auth/refresh"),  # test_refresh.py
+    ("post", "/auth/logout"),
     ("get", "/vehicle-models"),
     ("get", "/vehicles"),
     ("post", "/vehicles"),
@@ -39,6 +41,7 @@ REAL = {
     ("post", "/vehicles/1/minder-prompts/1/clear"),
     ("post", "/ussd"),  # test_ussd.py (US-22, shared USSD gateway)
     ("get", "/mechanic/requests"),  # test_job_requests.py (#194)
+    ("get", "/mechanic/listing"),  # test_my_listing.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
 }

@@ -39,8 +39,9 @@ void main() {
     blocTest<FindMechanicCubit, FindMechanicState>(
       'loads services and neighbourhoods',
       build: () {
-        when(() => getSearchOptions())
-            .thenAnswer((_) async => const Success(options));
+        when(
+          () => getSearchOptions(),
+        ).thenAnswer((_) async => const Success(options));
         return FindMechanicCubit(getSearchOptions: getSearchOptions);
       },
       act: (cubit) => cubit.load(),
@@ -56,15 +57,16 @@ void main() {
     blocTest<FindMechanicCubit, FindMechanicState>(
       'shows the error when the lists cannot load',
       build: () {
-        when(() => getSearchOptions())
-            .thenAnswer((_) async => const Err(NetworkFailure('offline')));
+        when(
+          () => getSearchOptions(),
+        ).thenAnswer((_) async => const Err(NetworkFailure('offline')));
         return FindMechanicCubit(getSearchOptions: getSearchOptions);
       },
       act: (cubit) => cubit.load(),
       expect: () => const [
         FindMechanicState(
           optionsStatus: OptionsStatus.error,
-          errorMessage: 'offline',
+          error: NetworkFailure('offline'),
         ),
       ],
     );
@@ -152,8 +154,9 @@ void main() {
     blocTest<SearchResultsCubit, SearchResultsState>(
       'emits the results for the query',
       build: () {
-        when(() => searchMechanics(any()))
-            .thenAnswer((_) async => Success(results));
+        when(
+          () => searchMechanics(any()),
+        ).thenAnswer((_) async => Success(results));
         return build();
       },
       act: (cubit) => cubit.search(query),
@@ -166,8 +169,9 @@ void main() {
     blocTest<SearchResultsCubit, SearchResultsState>(
       'widens the same search to the suggested radius (F4)',
       build: () {
-        when(() => searchMechanics(any()))
-            .thenAnswer((_) async => Success(results));
+        when(
+          () => searchMechanics(any()),
+        ).thenAnswer((_) async => Success(results));
         return build();
       },
       act: (cubit) => cubit.widenTo(20),
@@ -178,8 +182,9 @@ void main() {
     blocTest<SearchResultsCubit, SearchResultsState>(
       'can include unavailable mechanics',
       build: () {
-        when(() => searchMechanics(any()))
-            .thenAnswer((_) async => Success(results));
+        when(
+          () => searchMechanics(any()),
+        ).thenAnswer((_) async => Success(results));
         return build();
       },
       act: (cubit) => cubit.includeUnavailable(),
@@ -209,8 +214,13 @@ void main() {
         SearchResultsLoading(query),
         SearchResultsError(
           query,
-          'Unknown neighbourhood',
-          code: 'unknown_neighbourhood',
+          ValidationFailure(
+            'Unknown neighbourhood',
+            code: 'unknown_neighbourhood',
+            details: {
+              'suggestions': ['Osu', 'Labone'],
+            },
+          ),
           suggestions: ['Osu', 'Labone'],
         ),
       ],
@@ -223,8 +233,9 @@ void main() {
 
     setUp(() async {
       final getSearchOptions = _MockGetSearchOptions();
-      when(() => getSearchOptions())
-          .thenAnswer((_) async => const Success(options));
+      when(
+        () => getSearchOptions(),
+      ).thenAnswer((_) async => const Success(options));
       getCurrentLocation = _MockGetCurrentLocation();
       cubit = FindMechanicCubit(
         getSearchOptions: getSearchOptions,
@@ -242,8 +253,9 @@ void main() {
     });
 
     test('searches from the position instead of a neighbourhood', () async {
-      when(() => getCurrentLocation())
-          .thenAnswer((_) async => const Success(GeoPoint(5.556, -0.182)));
+      when(
+        () => getCurrentLocation(),
+      ).thenAnswer((_) async => const Success(GeoPoint(5.556, -0.182)));
       cubit
         ..selectService('brake_service')
         ..selectRadius(20);
@@ -276,12 +288,12 @@ void main() {
 
       expect(await cubit.useMyLocation(), isNull);
       expect(
-        cubit.state.locationMessage,
+        cubit.state.locationFailure?.message,
         "Nkenten can't use your location. Type your neighbourhood instead.",
       );
 
       cubit.setNeighbourhood('Osu');
-      expect(cubit.state.locationMessage, isNull, reason: 'typing clears it');
+      expect(cubit.state.locationFailure, isNull, reason: 'typing clears it');
     });
   });
 }
