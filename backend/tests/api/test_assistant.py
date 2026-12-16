@@ -30,10 +30,12 @@ class FakeClaude:
         self.messages = self
         self.text = json.dumps(REPLY)
 
+        self.stop_reason = "end_turn"
+
     def create(self, **kwargs):
         self.calls.append(kwargs)
         return SimpleNamespace(
-            stop_reason="end_turn", content=[SimpleNamespace(type="text", text=self.text)]
+            stop_reason=self.stop_reason, content=[SimpleNamespace(type="text", text=self.text)]
         )
 
 
@@ -89,6 +91,27 @@ def test_cut_off_reply_comes_back_as_plain_text(client, headers, claude):
     res = client.post(URL, headers=headers, data={"text": "Squeal"})
     assert res.json()["reply"] == claude.text
     assert res.json()["urgency"] == "none" and res.json()["suggestions"] == []
+
+
+def test_refusal_gets_the_fixed_reply(client, headers, claude):
+    claude.stop_reason, claude.text = "refusal", ""
+    res = client.post(URL, headers=headers, data={"text": "Squeal"})
+    assert res.status_code == 200, res.text
+    assert res.json() == {
+        "reply": service.REFUSAL,
+        "urgency": "none",
+        "suggestions": [],
+        "find_mechanic": False,
+        "sound": None,
+    }
+
+
+@pytest.mark.parametrize("text", ["", json.dumps({**REPLY, "reply": "  "})])
+def test_empty_reply_is_unavailable(client, headers, claude, text):
+    claude.text = text
+    res = client.post(URL, headers=headers, data={"text": "Squeal"})
+    assert res.status_code == 503
+    assert res.json()["error"]["code"] == "assistant_unavailable"
 
 
 def test_suggestions_trimmed_to_three(client, headers, claude):
