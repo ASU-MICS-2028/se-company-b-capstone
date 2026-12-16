@@ -16,5 +16,12 @@ abstract class AuthRepository {
     required String password,
   });
 
+  /// M0 · Sets a mechanic's password from the code Nkenten texted them
+  /// (D-015) and logs them in.
+  Future<Result<AuthSessionEntity>> acceptInvite({
+    required String code,
+    required String password,
+  });
+
   Future<Result<UserEntity>> getCurrentUser();
 }

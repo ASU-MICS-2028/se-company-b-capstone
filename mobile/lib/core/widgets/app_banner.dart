@@ -72,7 +72,7 @@ class AppBanner extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: c.accent,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                minimumSize: const Size(0, 28),
+                minimumSize: const Size(0, 44),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(actionLabel!, style: AppTypography.label(c.accent)),

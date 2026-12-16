@@ -142,7 +142,37 @@ class _AppButtonState extends State<AppButton>
         shadow = enabled ? AppShadows.card : const [];
     }
 
-    final button = DecoratedBox(
+    // A disabled InkWell drops its button semantics, so a screen reader would
+    // read the label as plain text. Say it's a button, and whether it's on
+    // (NFR-04, #167).
+    final button = Semantics(
+      button: true,
+      enabled: enabled,
+      child: _decorated(c, bg, fg, border, shadow, enabled),
+    );
+
+    return AnimatedBuilder(
+      animation: _shakeController,
+      child: button,
+      builder: (context, child) {
+        final t = _shakeController.value;
+        if (t == 0 || t == 1) return child!;
+        // Damped 3-cycle horizontal shake: peak ±10px decaying smoothly to 0.
+        final dx = math.sin(t * math.pi * 6) * 10 * (1 - t);
+        return Transform.translate(offset: Offset(dx, 0), child: child);
+      },
+    );
+  }
+
+  Widget _decorated(
+    AutoCareColors c,
+    Color bg,
+    Color fg,
+    Border? border,
+    List<BoxShadow> shadow,
+    bool enabled,
+  ) {
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -196,18 +226,6 @@ class _AppButtonState extends State<AppButton>
           ),
         ),
       ),
-    );
-
-    return AnimatedBuilder(
-      animation: _shakeController,
-      child: button,
-      builder: (context, child) {
-        final t = _shakeController.value;
-        if (t == 0 || t == 1) return child!;
-        // Damped 3-cycle horizontal shake: peak ±10px decaying smoothly to 0.
-        final dx = math.sin(t * math.pi * 6) * 10 * (1 - t);
-        return Transform.translate(offset: Offset(dx, 0), child: child);
-      },
     );
   }
 }

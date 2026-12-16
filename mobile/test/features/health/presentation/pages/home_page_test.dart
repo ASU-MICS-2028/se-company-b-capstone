@@ -13,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/localized_material_app.dart';
+import '../../../../helpers/a11y.dart';
 
 class _MockGetHealthStatus extends Mock implements GetHealthStatus {}
 
@@ -46,6 +47,7 @@ void main() {
 
     completer.complete(const Success(sampleHealth));
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     expect(find.text('API: ok · DB: ok · v0.1.0'), findsOneWidget);
   });
@@ -64,6 +66,7 @@ void main() {
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     expect(find.text('API: unreachable'), findsOneWidget);
 

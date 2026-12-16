@@ -22,6 +22,10 @@ import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_r
 import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/vehicle_detail_cubit.dart';
+import 'package:autocare_mobile/features/auth/presentation/pages/invite_code_page.dart';
+import 'package:autocare_mobile/features/auth/domain/entities/auth_session_entity.dart';
+import 'package:autocare_mobile/core/error/failures.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -290,6 +294,120 @@ void main() {
       expect(find.byType(MyListingPage), findsNothing);
       expect(find.byType(AppShell), findsOneWidget);
       verifyNever(() => listingRepository.getListing());
+    });
+
+    group('M0 · sign-in code (D-015)', () {
+      const kojo = UserEntity(
+        id: 7,
+        fullName: 'Kojo Mensah',
+        phone: '+233200000099',
+        role: 'mechanic',
+      );
+
+      Future<void> openInviteFromLogIn(WidgetTester tester) async {
+        await sessionCubit.restore();
+        final router = createRouter(initialLocation: AppRoutes.login);
+        await tester.pumpWidget(
+          AutoCareApp(router: router, sessionCubit: sessionCubit),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('login_invite_link')));
+        await tester.tap(find.byKey(const Key('login_invite_link')));
+        await tester.pumpAndSettle();
+        expect(find.byType(InviteCodePage), findsOneWidget);
+      }
+
+      Future<void> fillAndSubmit(WidgetTester tester) async {
+        await tester.enterText(
+          find.byKey(const Key('invite_code_field')),
+          'k7qm 2xwd 9hnp',
+        );
+        await tester.enterText(
+          find.byKey(const Key('invite_password_field')),
+          'Kojo-pass-2026',
+        );
+        await tester.ensureVisible(find.text('Set password and continue'));
+        await tester.tap(find.text('Set password and continue'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('a valid code sets the password and opens My listing', (
+        tester,
+      ) async {
+        when(
+          () => authRepository.acceptInvite(
+            code: 'k7qm 2xwd 9hnp',
+            password: 'Kojo-pass-2026',
+          ),
+        ).thenAnswer(
+          (_) async => Success(
+            AuthSessionEntity(
+              accessToken: tokenFor('mechanic'),
+              expiresIn: 604800,
+              user: kojo,
+            ),
+          ),
+        );
+
+        await openInviteFromLogIn(tester);
+        await fillAndSubmit(tester);
+
+        expect(find.byType(MyListingPage), findsOneWidget);
+        expect(sessionCubit.state.isMechanic, isTrue);
+      });
+
+      testWidgets('a used or expired code says to ask Nkenten for a new one', (
+        tester,
+      ) async {
+        when(
+          () => authRepository.acceptInvite(
+            code: any(named: 'code'),
+            password: any(named: 'password'),
+          ),
+        ).thenAnswer(
+          (_) async => const Err(
+            ValidationFailure('Invite expired', code: 'invite_expired'),
+          ),
+        );
+
+        await openInviteFromLogIn(tester);
+        await fillAndSubmit(tester);
+
+        expect(find.byType(InviteCodePage), findsOneWidget);
+        expect(
+          find.text(
+            'This code has expired or was already used. '
+            'Ask Nkenten for a new one.',
+          ),
+          findsOneWidget,
+        );
+        expect(sessionCubit.state.isAuthenticated, isFalse);
+      });
+
+      testWidgets('an empty code or short password is not sent', (
+        tester,
+      ) async {
+        await openInviteFromLogIn(tester);
+        await tester.enterText(
+          find.byKey(const Key('invite_password_field')),
+          'short',
+        );
+        await tester.ensureVisible(find.text('Set password and continue'));
+        await tester.tap(find.text('Set password and continue'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Enter the code from the text'), findsOneWidget);
+        expect(
+          find.text('Password must be at least 8 characters'),
+          findsOneWidget,
+        );
+        verifyNever(
+          () => authRepository.acceptInvite(
+            code: any(named: 'code'),
+            password: any(named: 'password'),
+          ),
+        );
+      });
     });
   });
 }

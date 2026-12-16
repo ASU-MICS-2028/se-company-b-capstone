@@ -12,6 +12,7 @@ import '../../features/auth/presentation/cubit/account_cubit.dart';
 import '../../features/auth/presentation/pages/account_created_page.dart';
 import '../../features/auth/presentation/pages/account_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/invite_code_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
 import '../../features/mechanic_app/presentation/cubit/my_listing_cubit.dart';
@@ -53,6 +54,9 @@ class AppRoutes {
   static const String auth = '/auth';
   static const String login = '/login';
   static const String signup = '/signup';
+
+  /// M0 · Type the code Nkenten texted you and set a password (D-015).
+  static const String invite = '/invite';
   static const String accountCreated = '/account-created';
   static const String garage = '/garage';
   static const String addVehicle = '/vehicles/add';
@@ -150,7 +154,8 @@ class AppRouter {
         final isPublicAuthRoute =
             location == AppRoutes.auth ||
             location == AppRoutes.login ||
-            location == AppRoutes.signup;
+            location == AppRoutes.signup ||
+            location == AppRoutes.invite;
 
         if (!session.isAuthenticated) {
           return isPublicAuthRoute ? null : AppRoutes.auth;
@@ -231,6 +236,13 @@ class AppRouter {
           builder: (context, state) => BlocProvider<AuthBloc>(
             create: (_) => createAuthBloc(),
             child: const SignupPage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.invite,
+          builder: (context, state) => BlocProvider<AuthBloc>(
+            create: (_) => createAuthBloc(),
+            child: const InviteCodePage(),
           ),
         ),
         GoRoute(
