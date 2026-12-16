@@ -4,11 +4,12 @@
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import toolkit
 from app.core.clock import Now
 from app.core.db import DbSession
 from app.core.errors import ERRORS, ApiError
@@ -103,14 +104,24 @@ def list_requests(user: CurrentUser, db: DbSession) -> list[JobRequestOut]:
 
 
 @router.post("/requests/{request_id}/accept")
-def accept(request_id: int, user: CurrentUser, db: DbSession, now: Now) -> JobRequestOut:
-    """M5: the driver's details come back only now. Nothing is sent to the driver yet."""
+def accept(
+    request_id: int, user: CurrentUser, db: DbSession, now: Now, background: BackgroundTasks
+) -> JobRequestOut:
+    """M5: the driver's details come back only now. US-25: the driver gets a text naming the
+    mechanic, sent after the response. Demo requests never text anyone (D-007)."""
     m = _listing(db, user)
     r = _pending(db, m, request_id)
     if m.assessment_status == "suspended":
         raise ApiError(409, "listing_paused", "Your listing is paused")
     r.status, r.responded_at = "accepted", now
     db.commit()
+    if not r.is_demo and r.driver_phone:
+        background.add_task(
+            toolkit.send_sms,
+            r.driver_phone,
+            f"AutoCare: {m.name[:60]} accepted your request ({r.title[:40]}) "
+            "and will call you soon.",
+        )
     return _out(db, m, r)
 
 
