@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/localized_material_app.dart';
 import '../../../../helpers/phone_size.dart';
+import '../../../../helpers/a11y.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   String? _token = 'test-token';
@@ -188,6 +189,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // E1: Headline, overdue card with AppStatusChip (!! + Overdue), coming up, folded ok.
       expect(find.text('1 thing needs doing'), findsOneWidget);
@@ -309,6 +311,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // E3 banner + button
       expect(
@@ -360,6 +363,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(find.text('Schedule unknown'), findsOneWidget);
       expect(find.text('No verified schedule for this car.'), findsOneWidget);
@@ -505,6 +509,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     expect(find.text('1 chose à faire'), findsOneWidget);
     expect(find.text('Permutation des pneus'), findsOneWidget);

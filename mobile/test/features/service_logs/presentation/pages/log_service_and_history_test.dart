@@ -29,6 +29,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/phone_size.dart';
+import '../../../../helpers/a11y.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   String? _token = 'test-token';
@@ -158,11 +159,13 @@ void main() {
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // Tap "Log a service" on Car details.
       await tester.ensureVisible(find.text('Log a service'));
       await tester.tap(find.text('Log a service'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D1: What was done?
       expect(find.text('What was done?'), findsOneWidget);
@@ -170,11 +173,13 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D2: When was it done?
       expect(find.text('When was it done?'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D3 -> D3c: Enter lower reading 45 000 km and confirm.
       expect(find.text('What did the odometer say?'), findsOneWidget);
@@ -189,6 +194,7 @@ void main() {
       expect(find.text('Change the reading'), findsOneWidget);
       await tester.tap(find.text('Yes, 45 000 km is right'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D4: One last question (oil grade) + Save service.
       expect(find.text('One last question'), findsOneWidget);
@@ -203,6 +209,7 @@ void main() {
       await tester.ensureVisible(find.text('Save service'));
       await tester.tap(find.text('Save service'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // D6: Service logged completion screen.
       expect(find.text('Service logged'), findsOneWidget);
@@ -227,6 +234,7 @@ void main() {
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.ensureVisible(find.text('Log a service'));
       await tester.tap(find.text('Log a service'));
@@ -246,6 +254,7 @@ void main() {
       await tester.ensureVisible(find.text('Save service'));
       await tester.tap(find.text('Save service'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // G8 snackbar appears immediately on return to Car details.
       expect(
@@ -308,6 +317,7 @@ void main() {
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('History'));
       await tester.pumpAndSettle();
@@ -359,6 +369,7 @@ void main() {
 
     await tester.pumpWidget(buildApp(comfortCubit: frenchComfort));
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     await tester.ensureVisible(find.text('Enregistrer un entretien').first);
     await tester.tap(find.text('Enregistrer un entretien').first);

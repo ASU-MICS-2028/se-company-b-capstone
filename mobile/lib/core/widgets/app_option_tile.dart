@@ -41,7 +41,8 @@ class AppOptionTile extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(AppRadii.field),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              // 12 + 20 + 12 = a 44 dp tap target (NFR-04).
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
                   _RadioRing(selected: selected),

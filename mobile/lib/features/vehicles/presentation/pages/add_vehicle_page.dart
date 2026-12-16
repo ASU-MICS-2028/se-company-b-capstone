@@ -1089,7 +1089,8 @@ class _VehicleAddedResultViewState extends State<_VehicleAddedResultView> {
                           onTap: () => setState(() => _expanded = !_expanded),
                           borderRadius: BorderRadius.circular(AppRadii.sm),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            // 12 + 20 + 12 = a 44 dp tap target (NFR-04).
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Row(
                               children: [
                                 Expanded(
