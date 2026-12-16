@@ -1170,7 +1170,7 @@ Response:
 
 ### POST `/api/v1/assistant/messages` — Assistant chat turn
 
-- **Purpose:** one turn of the AutoCare assistant chat. The driver sends text, a short engine-sound recording and/or a photo; the server answers with Claude's reply. When a recording is sent and the engine-sound model is installed, the reply also carries the model's top guesses. The server is stateless: the app sends the conversation so far in `history` on every turn and keeps it on the device. Message text, photos and audio are not stored or logged, and the user's name and email are not sent to Anthropic.
+- **Purpose:** one turn of the AutoCare assistant chat. The driver sends text, a short engine-sound recording and/or a photo; the server answers with Claude's reply. When a recording is sent and the engine-sound model is installed, the reply also carries the model's top guesses. When the driver asks for a mechanic ("find me a mechanic for my brakes in Osu"), the assistant runs the same search as `GET /mechanics/search` and the reply carries up to 5 results in `mechanics`; for "near me" without a shared location it sets `needs_location` instead of guessing. The server is stateless: the app sends the conversation so far in `history` on every turn and keeps it on the device. Message text, photos and audio are not stored or logged, and the user's name and email are not sent to Anthropic.
 - **Auth:** any signed-in user.
 - **Request:** `multipart/form-data`. At least one of `text`, `audio`, `image`.
 
@@ -1180,6 +1180,7 @@ Response:
   | `text` | string | optional, at most 2000 characters |
   | `audio` | file | optional. WAV, 16 kHz, mono, 16-bit PCM, at most 30 s and 2 MB |
   | `image` | file | optional. JPEG or PNG, at most 5 MB |
+  | `lat`, `lng` | number | optional, both or neither (else `422`). Send only after the driver tapped "Use my location" for this message (US-09). Used for this request's mechanic search only: never stored, logged or sent to Anthropic (Claude is told only that a location was shared). |
 
 - **Success:** `200`.
 
@@ -1189,10 +1190,12 @@ Response:
   | `urgency` | `"none"` \| `"safe"` \| `"soon"` \| `"stop"` | default `"none"`. `none` while the assistant is still asking questions; `safe` safe to drive; `soon` drive gently to a mechanic soon; `stop` stop driving now. |
   | `suggestions` | string[] | default `[]`. Up to 3 short replies the driver can tap, written as the driver. Blank entries are dropped. |
   | `find_mechanic` | boolean | default `false`. `true` when the driver should see a mechanic; the app shows a button to the Mechanics tab. |
+  | `needs_location` | boolean | default `false`. `true` when the driver asked for mechanics near them and sent no `lat`/`lng`: the app offers "Use my location" and then resends the driver's last message with `lat`/`lng`. Always `false` when `lat`/`lng` were sent. |
+  | `mechanics` | object[] | default `[]`. Up to 5 mechanics from the search, in its order (checked first), built by the server from the search result: `{id, name, neighbourhood, distance_km, availability, service, assessed_for_service, is_demo}`. `availability` is the effective status (`available`, `busy`, `unknown`; unavailable mechanics are left out), `service` the label of the service searched, `assessed_for_service` whether the mechanic was checked for it. Open `GET /mechanics/{id}` for the profile. |
   | `sound` | object \| null | `null` when no recording was sent or the sound model is not installed. `confidence` is 0–1; `top` holds up to three guesses, best first. Sound labels are hints, not a diagnosis. |
 
   If Claude declines to answer, `reply` is a short fixed message and the other fields keep their defaults. If the reply was cut off, its text comes back as `reply` with the defaults.
-- **Errors:** `401 unauthorized` · `413 file_too_large` · `422 validation_error` (nothing sent, `text` too long, malformed `history`) · `422 invalid_audio` (not a 16 kHz mono 16-bit WAV, or longer than 30 s) · `422 invalid_image` (not JPEG/PNG) · `503 assistant_unavailable` (no `ANTHROPIC_API_KEY` set, or Claude did not answer)
+- **Errors:** `401 unauthorized` · `413 file_too_large` · `422 validation_error` (nothing sent, `text` too long, malformed `history`, only one of `lat`/`lng`, out of range) · `422 invalid_audio` (not a 16 kHz mono 16-bit WAV, or longer than 30 s) · `422 invalid_image` (not JPEG/PNG) · `503 assistant_unavailable` (no `ANTHROPIC_API_KEY` set, or Claude did not answer)
 
 Request (as form fields):
 
@@ -1210,6 +1213,8 @@ Response:
   "urgency": "soon",
   "suggestions": ["It stops when warm", "It squeals when I turn"],
   "find_mechanic": true,
+  "needs_location": false,
+  "mechanics": [],
   "sound": {
     "label": "belt_squeal",
     "confidence": 0.81,
@@ -1219,6 +1224,19 @@ Response:
       {"label": "knocking", "confidence": 0.04}
     ]
   }
+}
+```
+
+Finding a mechanic (`text = Find me a mechanic for my brakes near Osu`), response excerpt:
+
+```json
+{
+  "reply": "I searched for **brake** mechanics within 10 km of Osu. Checked mechanics are first; tap one to see the profile and request service.",
+  "find_mechanic": true,
+  "needs_location": false,
+  "mechanics": [
+    {"id": "M01", "name": "DEMO - Kojo Auto Works", "neighbourhood": "Osu", "distance_km": 0.0, "availability": "available", "service": "Brake inspection and repair", "assessed_for_service": true, "is_demo": true}
+  ]
 }
 ```
 
