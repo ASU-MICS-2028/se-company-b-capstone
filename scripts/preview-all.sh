@@ -7,9 +7,14 @@
 #   API=0 APP=0 scripts/preview-all.sh     # just merge
 #   STOP=1 scripts/preview-all.sh          # halt at the first conflict, merge left open
 #
-# Admin console: http://localhost:5173 (WEB=0 to skip). The database is fresh
-# each run, so put PREVIEW_ADMIN_EMAIL and PREVIEW_ADMIN_PASSWORD in
-# backend/.env and the admin account is created again every time.
+#   RESET_DB=1 scripts/preview-all.sh      # wipe the database and seed it again
+#   SEED=1 scripts/preview-all.sh          # re-apply seed data to the kept database
+#                                          # (resets demo listings to their seed values)
+#
+# Admin console: http://localhost:5173 (WEB=0 to skip). The database is kept
+# between runs; it is created and seeded only when missing or with RESET_DB=1.
+# Put PREVIEW_ADMIN_EMAIL and PREVIEW_ADMIN_PASSWORD in backend/.env and the
+# admin account is created whenever the database is new.
 #
 # Conflicts: resolve a PR once by hand (instructions printed at the end);
 # git rerere remembers the fix and replays it on every later run. A change
@@ -92,12 +97,20 @@ if [ "${API:-1}" = 1 ]; then
   [ -x .venv/bin/python3.12 ] || { rm -rf .venv; python3.12 -m venv .venv; }   # 3.12 like CI
   .venv/bin/pip install -q -r requirements.txt
   lsof -ti tcp:8000 | xargs kill 2>/dev/null || true
-  rm -f autocare.db   # schema differs per branch; create_all won't migrate
-  .venv/bin/python -m app.seed
-  admin=$(sed -n 's/^PREVIEW_ADMIN_EMAIL=//p' .env 2>/dev/null)
-  if [ -n "$admin" ]; then
-    sed -n 's/^PREVIEW_ADMIN_PASSWORD=//p' .env |
-      .venv/bin/python -W ignore -m app.modules.auth.cli --name "Preview Admin" --email "$admin" --role admin
+  if [ "${RESET_DB:-0}" = 1 ] || [ ! -f autocare.db ]; then
+    rm -f autocare.db
+    .venv/bin/python -m app.seed
+    admin=$(sed -n 's/^PREVIEW_ADMIN_EMAIL=//p' .env 2>/dev/null)
+    if [ -n "$admin" ]; then
+      sed -n 's/^PREVIEW_ADMIN_PASSWORD=//p' .env |
+        .venv/bin/python -W ignore -m app.modules.auth.cli --name "Preview Admin" --email "$admin" --role admin
+    fi
+  else
+    # Kept database: add new tables and nullable columns only. Renamed or
+    # NOT NULL columns from a PR still need RESET_DB=1.
+    .venv/bin/python -c 'import app.models; from app.core.db import create_all; create_all()'
+    if [ "${SEED:-0}" = 1 ]; then .venv/bin/python -m app.seed; fi
+    echo "db: kept (RESET_DB=1 for a fresh one)"
   fi
   nohup .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 > preview-api.log 2>&1 &
   echo "api: $API_URL (log: $WT/backend/preview-api.log)"
