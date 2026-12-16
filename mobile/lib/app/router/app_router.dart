@@ -19,7 +19,9 @@ import '../../features/auth/presentation/pages/invite_code_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/welcome_page.dart';
 import '../../features/mechanic_app/presentation/cubit/my_listing_cubit.dart';
+import '../../features/mechanic_app/presentation/cubit/requests_cubit.dart';
 import '../../features/mechanic_app/presentation/pages/my_listing_page.dart';
+import '../../features/mechanic_app/presentation/pages/requests_page.dart';
 import '../../features/mechanics/domain/entities/geo_point.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
@@ -83,6 +85,9 @@ class AppRoutes {
   /// M1–M3 · My listing: where a mechanic lands after log-in.
   static const String myListing = '/mechanic/listing';
 
+  /// M4–M7 · Job requests.
+  static const String mechanicRequests = '/mechanic/requests';
+
   static String logServicePath(int vehicleId) =>
       '/vehicles/$vehicleId/log-service';
 
@@ -111,6 +116,7 @@ class AppRouter {
     mechanicProfileCubitFactory,
     MyListingCubit Function()? myListingCubitFactory,
     AssistantCubit Function()? assistantCubitFactory,
+    RequestsCubit Function()? requestsCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -142,6 +148,8 @@ class AppRouter {
         myListingCubitFactory ?? () => sl<MyListingCubit>();
     final createAssistantCubit =
         assistantCubitFactory ?? () => sl<AssistantCubit>();
+    final createRequestsCubit =
+        requestsCubitFactory ?? () => sl<RequestsCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -188,17 +196,36 @@ class AppRouter {
       routes: [
         GoRoute(
           path: AppRoutes.mechanicHome,
-          redirect: (context, state) =>
-              state.matchedLocation == AppRoutes.mechanicHome
-              ? AppRoutes.myListing
-              : null,
-          routes: [
-            GoRoute(
-              path: 'listing',
-              builder: (context, state) => BlocProvider<MyListingCubit>(
-                create: (_) => createMyListingCubit()..load(),
-                child: MyListingPage(onLogOut: sessionCubit.signedOut),
-              ),
+          redirect: (context, state) => AppRoutes.myListing,
+        ),
+        // The mechanic's two tabs (Figma sheet M): Requests, My listing.
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, navigationShell) =>
+              MechanicShell(navigationShell: navigationShell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.mechanicRequests,
+                  builder: (context, state) => BlocProvider<RequestsCubit>(
+                    create: (_) => createRequestsCubit()..load(),
+                    child: RequestsPage(
+                      onOpenListing: () => context.go(AppRoutes.myListing),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.myListing,
+                  builder: (context, state) => BlocProvider<MyListingCubit>(
+                    create: (_) => createMyListingCubit()..load(),
+                    child: MyListingPage(onLogOut: sessionCubit.signedOut),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

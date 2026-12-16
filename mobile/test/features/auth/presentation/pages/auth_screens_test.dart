@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../../helpers/a11y.dart';
 import '../../../../helpers/phone_size.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
@@ -112,17 +113,20 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       expect(
         find.text("Your car's record, and a mechanic you can trust"),
         findsOneWidget,
       );
       expect(find.text('Get started'), findsOneWidget);
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Aa'));
       await tester.pumpAndSettle();
 
       expect(find.text('Make the app comfortable'), findsOneWidget);
+      await expectAccessible(tester);
       expect(find.text('Larger text'), findsOneWidget);
       expect(find.text('Dark mode'), findsOneWidget);
       expect(find.text('Read screens aloud'), findsNothing);
@@ -168,6 +172,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
@@ -234,6 +239,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
@@ -292,6 +298,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
@@ -366,6 +373,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.textContaining('Already registered?'));
       await tester.pumpAndSettle();
@@ -413,8 +421,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
-    await tester.tap(find.text('Account'));
+    await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
 
     expect(find.text('AM'), findsOneWidget);
@@ -462,6 +471,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       final scaledAtDefault = MediaQuery.textScalerOf(
         tester.element(find.text('Get started')),
@@ -502,6 +512,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     expect(find.text('Commencer'), findsOneWidget);
     expect(tester.takeException(), isNull);

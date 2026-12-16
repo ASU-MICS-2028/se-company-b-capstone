@@ -1836,4 +1836,157 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get assistantDeleteChat => 'Supprimer la conversation';
+
+  @override
+  String get mrNavRequests => 'Demandes';
+
+  @override
+  String get mrNavListing => 'Ma fiche';
+
+  @override
+  String get mrTitle => 'Demandes';
+
+  @override
+  String get mrSubtitle => 'Des travaux de conducteurs près de chez vous';
+
+  @override
+  String mrNewCount(int count) {
+    return 'NOUVELLES · $count';
+  }
+
+  @override
+  String get mrAcceptedHeader => 'ACCEPTÉES';
+
+  @override
+  String mrAway(String place, String km) {
+    return '$place · à $km km';
+  }
+
+  @override
+  String mrAssigned(String place, String km) {
+    return 'Attribuée par Nkenten · $place · $km km';
+  }
+
+  @override
+  String mrAssignedNoDistance(String place) {
+    return 'Attribuée par Nkenten · $place';
+  }
+
+  @override
+  String get mrAgeNow => 'Maintenant';
+
+  @override
+  String mrAgeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String mrAgeHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String mrAgeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mrDetails => 'Détails';
+
+  @override
+  String get mrHideDetails => 'Masquer les détails';
+
+  @override
+  String mrCar(String car) {
+    return 'Voiture : $car';
+  }
+
+  @override
+  String mrNote(String note) {
+    return 'Note : « $note »';
+  }
+
+  @override
+  String get mrNumberAfterAccept =>
+      'Son numéro vous est communiqué dès que vous acceptez.';
+
+  @override
+  String mrDriver(String name, String phone) {
+    return 'Conducteur : $name · $phone';
+  }
+
+  @override
+  String mrDriverNoPhone(String name) {
+    return 'Conducteur : $name';
+  }
+
+  @override
+  String get mrDecline => 'Refuser';
+
+  @override
+  String get mrAccept => 'Accepter';
+
+  @override
+  String get mrCallDriver => 'Appeler le conducteur';
+
+  @override
+  String mrAcceptedNotice(String name) {
+    return 'Acceptée. Appelez $name pour confirmer.';
+  }
+
+  @override
+  String get mrAcceptedNoticeNoName =>
+      'Acceptée. Appelez le conducteur pour confirmer.';
+
+  @override
+  String get mrDeclinedNotice => 'Demande refusée.';
+
+  @override
+  String get mrClosedNotice =>
+      'Cette demande a déjà reçu une réponse. La liste est maintenant à jour.';
+
+  @override
+  String get mrPausedNotice =>
+      'Votre fiche est suspendue : vous ne pouvez pas accepter de demandes pour le moment.';
+
+  @override
+  String get mrDeclineTitle => 'Refuser cette demande ?';
+
+  @override
+  String get mrDeclineHint =>
+      'Facultatif : dites-nous pourquoi. Le conducteur n\'en est pas informé.';
+
+  @override
+  String get mrReasonTooFar => 'Trop loin';
+
+  @override
+  String get mrReasonBusy => 'Occupé en ce moment';
+
+  @override
+  String get mrReasonNotMyJob => 'Je ne fais pas ce type de travail';
+
+  @override
+  String get mrDeclineJob => 'Refuser la demande';
+
+  @override
+  String get mrEmptyTitle => 'Aucune demande pour le moment';
+
+  @override
+  String get mrEmptyBody =>
+      'Tenez votre disponibilité à jour pour que les conducteurs vous trouvent.';
+
+  @override
+  String get mrDemoCall =>
+      'Demande de démonstration, inventée pour les tests. Dans l\'application réelle, vous appelleriez le conducteur d\'ici. Aucun appel n\'est passé.';
+
+  @override
+  String mrCallFailed(String phone) {
+    return 'Impossible d\'ouvrir l\'application Téléphone. Le numéro est le $phone.';
+  }
 }

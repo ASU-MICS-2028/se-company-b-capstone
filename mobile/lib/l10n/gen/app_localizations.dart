@@ -3115,6 +3115,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete chat'**
   String get assistantDeleteChat;
+
+  /// Mechanic tab bar: the Requests tab (M4).
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get mrNavRequests;
+
+  /// Mechanic tab bar: the My listing tab (M1).
+  ///
+  /// In en, this message translates to:
+  /// **'My listing'**
+  String get mrNavListing;
+
+  /// Requests (M4): page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get mrTitle;
+
+  /// Requests (M4): under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs from drivers near you'**
+  String get mrSubtitle;
+
+  /// Requests (M4): section header for pending requests.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW · {count}'**
+  String mrNewCount(int count);
+
+  /// Requests (M5): section header for accepted requests.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCEPTED'**
+  String get mrAcceptedHeader;
+
+  /// Request card: area and distance, for a driver's request.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · {km} km away'**
+  String mrAway(String place, String km);
+
+  /// Request card: area and distance, for a job Nkenten assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned by Nkenten · {place} · {km} km'**
+  String mrAssigned(String place, String km);
+
+  /// Request card: a Nkenten job without a known distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned by Nkenten · {place}'**
+  String mrAssignedNoDistance(String place);
+
+  /// Request card: received less than a minute ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get mrAgeNow;
+
+  /// Request card: received this many minutes ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String mrAgeMinutes(int minutes);
+
+  /// Request card: received this many hours ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String mrAgeHours(int hours);
+
+  /// Request card: received this many days ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String mrAgeDays(int days);
+
+  /// Request card: opens the details (M4e).
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get mrDetails;
+
+  /// Request card: closes the details.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get mrHideDetails;
+
+  /// Request details: the driver's car.
+  ///
+  /// In en, this message translates to:
+  /// **'Car: {car}'**
+  String mrCar(String car);
+
+  /// Request details: the driver's note, quoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: \"{note}\"'**
+  String mrNote(String note);
+
+  /// Request details (M4e): before accepting.
+  ///
+  /// In en, this message translates to:
+  /// **'Their number is shared once you accept.'**
+  String get mrNumberAfterAccept;
+
+  /// Accepted request (M5): the driver's name and number.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver: {name} · {phone}'**
+  String mrDriver(String name, String phone);
+
+  /// Accepted request: the driver's name when there is no number (demo).
+  ///
+  /// In en, this message translates to:
+  /// **'Driver: {name}'**
+  String mrDriverNoPhone(String name);
+
+  /// Request card: decline button (opens M6).
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get mrDecline;
+
+  /// Request card: accept button (M5).
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get mrAccept;
+
+  /// Accepted request (M5): opens the phone app.
+  ///
+  /// In en, this message translates to:
+  /// **'Call driver'**
+  String get mrCallDriver;
+
+  /// Snackbar after accepting (M5).
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. Call {name} to confirm.'**
+  String mrAcceptedNotice(String name);
+
+  /// Snackbar after accepting, when the driver's name is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. Call the driver to confirm.'**
+  String get mrAcceptedNoticeNoName;
+
+  /// Snackbar after declining (M6).
+  ///
+  /// In en, this message translates to:
+  /// **'Job declined.'**
+  String get mrDeclinedNotice;
+
+  /// Snackbar: 409 request_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already answered. The list is now up to date.'**
+  String get mrClosedNotice;
+
+  /// Snackbar: 409 listing_paused (M3).
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing is paused, so you can\'t take requests for now.'**
+  String get mrPausedNotice;
+
+  /// Decline sheet (M6): title.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this job?'**
+  String get mrDeclineTitle;
+
+  /// Decline sheet (M6): under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: tell us why. The driver isn\'t told.'**
+  String get mrDeclineHint;
+
+  /// Decline reason: too_far.
+  ///
+  /// In en, this message translates to:
+  /// **'Too far'**
+  String get mrReasonTooFar;
+
+  /// Decline reason: busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy right now'**
+  String get mrReasonBusy;
+
+  /// Decline reason: not_my_job.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a job I do'**
+  String get mrReasonNotMyJob;
+
+  /// Decline sheet (M6): confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline job'**
+  String get mrDeclineJob;
+
+  /// No requests (M7): title.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests right now'**
+  String get mrEmptyTitle;
+
+  /// No requests (M7): body.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your availability up to date so drivers can find you.'**
+  String get mrEmptyBody;
+
+  /// Call driver on a demo request (D-007).
+  ///
+  /// In en, this message translates to:
+  /// **'Demo request, made up for testing. In the live app this would call the driver. No call is made.'**
+  String get mrDemoCall;
+
+  /// Call driver: the dialer could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the phone app. The number is {phone}.'**
+  String mrCallFailed(String phone);
 }
 
 class _AppLocalizationsDelegate
