@@ -423,7 +423,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectAccessible(tester);
 
-    await tester.tap(find.text('Account'));
+    await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
 
     expect(find.text('AM'), findsOneWidget);
