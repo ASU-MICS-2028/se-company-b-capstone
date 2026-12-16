@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/push/push_focus.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../../l10n/failure_messages.dart';
 import '../../../../l10n/formatters.dart';
@@ -42,21 +43,42 @@ class MyRequestsPage extends StatefulWidget {
 }
 
 class _MyRequestsPageState extends State<MyRequestsPage> {
-  // There is no push yet, so check for answers when the app comes back.
+  // Also check for answers when the app comes back.
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
     onResume: () => context.read<MyRequestsCubit>().load(),
   );
+
+  final _keys = <int, GlobalKey>{};
+
+  /// The request a tapped push is about: outlined and scrolled to.
+  int? _focusId;
 
   @override
   void initState() {
     super.initState();
     _lifecycle; // start listening
+    pushFocusRequest.addListener(_focusFromPush);
+    _focusFromPush();
   }
 
   @override
   void dispose() {
+    pushFocusRequest.removeListener(_focusFromPush);
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  Future<void> _focusFromPush() async {
+    final id = pushFocusRequest.value;
+    if (id == null) return;
+    pushFocusRequest.value = null;
+    setState(() => _focusId = id);
+    await context.read<MyRequestsCubit>().load();
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _keys[id]?.currentContext;
+      if (target != null) Scrollable.ensureVisible(target, alignment: 0.1);
+    });
   }
 
   Future<void> _cancel(MyRequest r) async {
@@ -184,6 +206,8 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                     MyRequestsStatus.loaded => [
                       for (final r in state.requests) ...[
                         _RequestCard(
+                          key: _keys.putIfAbsent(r.id, GlobalKey.new),
+                          focused: r.id == _focusId,
                           request: r,
                           busy: state.busyId == r.id,
                           onCancel: () => _cancel(r),
@@ -206,6 +230,8 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
 
 class _RequestCard extends StatelessWidget {
   const _RequestCard({
+    super.key,
+    this.focused = false,
     required this.request,
     required this.busy,
     required this.onCancel,
@@ -214,6 +240,7 @@ class _RequestCard extends StatelessWidget {
   });
 
   final MyRequest request;
+  final bool focused;
   final bool busy;
   final VoidCallback onCancel;
   final VoidCallback onCall;
@@ -254,6 +281,7 @@ class _RequestCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(AppRadii.banner),
+        border: focused ? Border.all(color: c.accent, width: 2) : null,
         boxShadow: AppShadows.card,
       ),
       child: Column(
