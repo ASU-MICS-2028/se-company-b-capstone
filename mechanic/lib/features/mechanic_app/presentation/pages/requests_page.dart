@@ -45,22 +45,7 @@ class RequestsPage extends StatefulWidget {
 }
 
 class _RequestsPageState extends State<RequestsPage> {
-  // There is no push yet, so check for new requests when the app comes back.
-  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
-    onResume: () => context.read<RequestsCubit>().refresh(),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _lifecycle; // start listening
-  }
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
-  }
+  // MechanicShell checks for new requests while the app is open.
 
   void _showNotice(BuildContext context, RequestsNotice notice) {
     final l10n = context.l10n;

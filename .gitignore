@@ -20,6 +20,9 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# Flutter / Gradle build output
+**/android/build/
+
 # OS / editors
 .DS_Store
 .idea/

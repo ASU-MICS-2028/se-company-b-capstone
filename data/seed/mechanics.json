@@ -118,6 +118,22 @@
       "lat": 5.534,
       "lng": -0.417
     }
+,
+    {
+      "name": "Berekuso",
+      "lat": 5.755,
+      "lng": -0.226
+    },
+    {
+      "name": "Kwabenya",
+      "lat": 5.683,
+      "lng": -0.244
+    },
+    {
+      "name": "Oyarifa",
+      "lat": 5.759,
+      "lng": -0.171
+    }
   ],
   "mechanics": [
     {

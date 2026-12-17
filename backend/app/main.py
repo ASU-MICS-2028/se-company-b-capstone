@@ -14,25 +14,32 @@ from app.core.db import DbSession
 from app.modules.assistant.router import router as assistant_router
 from app.modules.auth.deletion import purge_expired_accounts_periodically
 from app.modules.auth.router import router as auth_router
+from app.modules.invites.router import admin as invites_admin_router
+from app.modules.invites.router import public as invites_router
 from app.modules.job_requests.router import router as job_requests_router
 from app.modules.mechanics.router import admin as admin_router
 from app.modules.mechanics.router import router as mechanics_router
 from app.modules.reminders.router import prompts as minder_prompts_router
 from app.modules.reminders.router import router as reminders_router
 from app.modules.service_logs.router import router as service_logs_router
+from app.modules.ussd.retention import purge_periodically as purge_ussd_periodically
 from app.modules.ussd.router import router as ussd_router
 from app.modules.vehicles.router import router as vehicles_router
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    purge_task = asyncio.create_task(purge_expired_accounts_periodically())
+    tasks = [
+        asyncio.create_task(purge_expired_accounts_periodically()),
+        asyncio.create_task(purge_ussd_periodically()),  # NFR-06 retention
+    ]
     try:
         yield
     finally:
-        purge_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await purge_task
+        for task in tasks:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
 
 app = FastAPI(
@@ -52,6 +59,8 @@ for r in (
     minder_prompts_router,
     mechanics_router,
     job_requests_router,
+    invites_router,
+    invites_admin_router,
     admin_router,
     ussd_router,
     assistant_router,

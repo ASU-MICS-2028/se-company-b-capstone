@@ -287,6 +287,9 @@ def _admin_out(
         **_profile_out(m, labels, now).model_dump(),
         published=m.published,
         suspension_reason=m.suspension_reason,
+        owner_name=m.owner_name,
+        owner_phone=m.owner_phone,
+        references=m.owner_references,
         history=[MechanicChangeOut.model_validate(c, from_attributes=True) for c in history],
     )
 
@@ -346,15 +349,18 @@ def update_assessment(
     def keep(field: str):
         return getattr(body, field) if field in sent else getattr(m, field)
 
+    # Lifting a suspension republishes a seed listing, but an admin-added one (it has an owner
+    # phone) only once a service is assessed (H6, review of #209).
+    lifted = m.assessment_status == "suspended" and (
+        not m.owner_phone or any(s.verification == "assessed" for s in m.services)
+    )
     changes = {
         "assessment_status": body.assessment_status,
         "assessed_on": keep("assessed_on"),
         "assessor": keep("assessor"),
         "assessment_basis": keep("assessment_basis"),
         "suspension_reason": body.suspension_reason if suspended else None,
-        "published": False
-        if suspended
-        else (True if m.assessment_status == "suspended" else m.published),
+        "published": False if suspended else (True if lifted else m.published),
     }
 
     def apply(target, prefix: str, values: dict, new_row: bool = False) -> None:
@@ -381,5 +387,15 @@ def update_assessment(
             },
             new_row,
         )
+    # H6 (#162): a listing an admin added reaches drivers when a service is first assessed.
+    # Seed listings have no owner phone, so their `published` flag is left alone.
+    if (
+        m.owner_phone
+        and not m.published
+        and m.assessment_status != "suspended"
+        and any(s.verification == "assessed" for s in m.services)
+    ):
+        repository.log_change(db, m.id, "published", False, True, admin.id, now)
+        m.published = True
     db.commit()
     return admin_get(db, m.id, now=now)

@@ -1863,6 +1863,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mrNavListing => 'My listing';
 
   @override
+  String mrNavRequestsBadge(int count) {
+    return 'Requests, $count new';
+  }
+
+  @override
+  String mrNewRequestBanner(String title, String area) {
+    return 'New request: $title near $area';
+  }
+
+  @override
+  String get mrNewRequestView => 'View';
+
+  @override
   String get mrTitle => 'Requests';
 
   @override
