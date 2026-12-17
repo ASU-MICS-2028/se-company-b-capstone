@@ -10,9 +10,12 @@ import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:autocare_mobile/features/auth/presentation/cubit/account_cubit.dart';
 import 'package:autocare_mobile/features/auth/presentation/pages/wrong_app_page.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_mechanic_profile.dart';
+import 'package:autocare_mobile/features/mechanics/domain/entities/service_request.dart';
 import 'package:autocare_mobile/features/mechanics/domain/usecases/get_search_options.dart';
+import 'package:autocare_mobile/features/mechanics/domain/usecases/request_service.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
 import 'package:autocare_mobile/features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
+import 'package:autocare_mobile/features/mechanics/presentation/cubit/request_service_cubit.dart';
 import 'package:autocare_mobile/features/vehicles/domain/repositories/vehicles_repository.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:autocare_mobile/features/vehicles/presentation/cubit/garage_cubit.dart';
@@ -44,6 +47,8 @@ class _MockVehiclesRepository extends Mock implements VehiclesRepository {}
 class _MockGetSearchOptions extends Mock implements GetSearchOptions {}
 
 class _MockGetMechanicProfile extends Mock implements GetMechanicProfile {}
+
+class _MockRequestService extends Mock implements RequestService {}
 
 void main() {
   late _InMemoryTokenStorage storage;
@@ -198,6 +203,53 @@ void main() {
 
     expect(find.text('Kojo Auto Works'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Find a mechanic'), findsOneWidget);
+  });
+
+  testWidgets('F7 with a search → F11 → F12 → Back to Mechanics (#216)', (
+    tester,
+  ) async {
+    final getProfile = _MockGetMechanicProfile();
+    final requestService = _MockRequestService();
+    when(() => getProfile('M01')).thenAnswer((_) async => Success(profile()));
+    const sent = ServiceRequest(
+      mechanicId: 'M01',
+      serviceId: 'brake_service',
+      neighbourhood: 'Osu',
+    );
+    when(
+      () => requestService(sent),
+    ).thenAnswer((_) async => const Success(null));
+    await sessionCubit.signedIn('valid-token');
+    final router = AppRouter.create(
+      sessionCubit: sessionCubit,
+      initialLocation:
+          '${AppRoutes.mechanicProfile('M01')}'
+          '?service=brake_service&label=Brake%20service&neighbourhood=Osu',
+      findMechanicCubitFactory: () =>
+          FindMechanicCubit(getSearchOptions: getSearchOptions),
+      mechanicProfileCubitFactory: (id) =>
+          MechanicProfileCubit(getMechanicProfile: getProfile, mechanicId: id),
+      requestServiceCubitFactory: () =>
+          RequestServiceCubit(requestService: requestService),
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      AutoCareApp(router: router, sessionCubit: sessionCubit),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Request service'));
+    await tester.pumpAndSettle();
+    expect(find.text('Request brake service?'), findsOneWidget);
+    await tester.tap(find.text('Send request'));
+    await tester.pumpAndSettle();
+
+    verify(() => requestService(sent)).called(1);
+    expect(find.text('Request sent'), findsOneWidget);
+    await tester.tap(find.text('Back to Mechanics'));
     await tester.pumpAndSettle();
     expect(find.text('Find a mechanic'), findsOneWidget);
   });

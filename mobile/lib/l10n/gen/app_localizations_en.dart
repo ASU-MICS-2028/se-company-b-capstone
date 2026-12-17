@@ -1557,9 +1557,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mechChecked => 'Checked';
 
   @override
-  String get mechContactGarage => 'Contact this garage';
-
-  @override
   String get mechNotCheckedYet => 'Not checked by Nkenten yet';
 
   @override
@@ -1598,13 +1595,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mechNotCheckedByNkenten => 'Not checked by Nkenten';
 
   @override
-  String mechContactName(String name) {
-    return 'Contact $name';
+  String get mechDemoContact =>
+      'Demo garage, made up for testing. In the live app this opens your phone to call. A call is for questions only. It does not book a service.';
+
+  @override
+  String get mechRequestService => 'Request service';
+
+  @override
+  String get mechCallGarage => 'Call the garage';
+
+  @override
+  String mechCallName(String name) {
+    return 'Call $name';
   }
 
   @override
-  String get mechDemoContact =>
-      'Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.';
+  String mechRequestTitle(String service) {
+    return 'Request $service?';
+  }
+
+  @override
+  String mechRequestBody(String name) {
+    return '$name gets your request and accepts or declines it. You can follow it in Mechanics.';
+  }
+
+  @override
+  String get mechSendRequest => 'Send request';
+
+  @override
+  String get mechRequestSent => 'Request sent';
+
+  @override
+  String mechRequestSentBody(String name) {
+    return '$name will accept or decline. You will see the answer in Mechanics.';
+  }
+
+  @override
+  String get mechBackToMechanics => 'Back to Mechanics';
+
+  @override
+  String get mechRequestPending =>
+      'You already sent this garage a request. You will see its answer in Mechanics.';
+
+  @override
+  String get mechRequestPaused =>
+      'This garage isn\'t taking requests right now. Pick another mechanic.';
+
+  @override
+  String get mechRequestDailyLimit =>
+      'You\'ve sent 3 requests today. Please try again tomorrow.';
 
   @override
   String get mechNoContactDetails =>

@@ -76,6 +76,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
 | `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
 | `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
+| `POST` | `/api/v1/mechanics/{mechanic_id}/requests` | Request service | driver | US-24 · F11, F12 |
+| `GET` | `/api/v1/me/requests` | My sent requests | driver | US-24 |
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
@@ -1108,7 +1110,7 @@ Response:
 
 Screens M4–M7 (US-24 to US-26, FR-18, #194). Every route needs a signed-in `mechanic` user linked to a listing (`mechanics.user_id`): **401** without a token, **403** `forbidden` for other roles or a mechanic account with no linked listing. A request that belongs to another mechanic returns **404**.
 
-For this release, requests come from Nkenten (admins) and the seed data. A driver-side "request a mechanic" flow is future work, so `source` is `nkenten` for everything created now. `driver` stays in the enum for that flow.
+Requests come from Nkenten (admins), the seed data (`source: nkenten`) and drivers in the app (`source: driver`, see [Driver app: request a mechanic](#driver-app-request-a-mechanic)).
 
 **Contact rule (FR-18):** `driver` is `null` until the mechanic accepts. On a demo request (`is_demo: true`) `driver.phone` is always `null`, and the app shows the demo dialog instead of calling (D-007). The decline `reason` is stored for Nkenten and never returned on any route.
 
@@ -1189,6 +1191,59 @@ Request (the body may be empty or `{}`):
 ```
 
 Response: one request, as in the list, with `"status": "declined"` and `"driver": null`. The reason is not echoed back.
+
+## Driver app: request a mechanic
+
+Screens F3, F7, F10, F11 and F12 (US-24, #216). Every route needs a signed-in `driver`: **401** without a token, **403** `forbidden` for other roles. Sending a request texts the mechanic (see below); the mechanic accepting texts the driver (US-25).
+
+### POST `/api/v1/mechanics/{mechanic_id}/requests` — Request service
+
+- **Purpose:** "Send request" on F11. Creates a `pending` request with `source: driver` for this listing. `title` is the service's label. `neighbourhood` is the driver's search area when they searched by neighbourhood; otherwise (a "near me" search or a profile opened from a link) the listing's own neighbourhood, because search coordinates are never stored (MT-15). `vehicle` is built from one of the driver's own vehicles ("Toyota Corolla 2016"). The driver's name and phone are stored for the mechanic and shown only after they accept (FR-18). On a demo listing (D-007) the request is `is_demo: true` and the phone is never stored.
+- **The mechanic gets a text:** for a non-demo request, if the listing is linked to a mechanic account with a phone number, that number gets an SMS through the shared toolkit (#204) after the response: "AutoCare: new request for {service} near {neighbourhood}. Open AutoCare Mechanic to accept or decline." Names are cut so it stays within 160 characters. A listing without such a phone is not texted. Demo requests never send anything (D-007). The toolkit's 50-a-day limit applies; a skipped text doesn't fail the request.
+- **Limits:** one `pending` request per driver per listing. A second one is **409** `request_pending`, not a copy of the first, so the app can say the garage hasn't answered yet. Once the mechanic answers, the driver can ask again. A driver can send at most 3 real (non-demo) requests in 24 hours, because each one texts a mechanic from the toolkit's shared 50 SMS a day (as USSD). The fourth is **429** `daily_limit`.
+- **Auth:** driver
+- **Supports:** US-24 · F11, F12
+- **Implemented in:** #216
+- **Success:** `201`
+- **Errors:** 401 · 403 · 404 `not_found` (missing or unpublished listing, a demo listing outside demo mode, or a `vehicle_id` that isn't the driver's) · 409 `listing_paused` (listing suspended) · 409 `request_pending` · 429 `daily_limit` (3 real requests in 24 hours) · 400 `service_not_offered` (the listing doesn't list that service) · 400 `unknown_neighbourhood` · 422 validation (`note` over 300 characters)
+
+Request (`service` is required; the rest may be left out):
+
+```json
+{
+  "service": "brake_service",
+  "neighbourhood": "Osu",
+  "vehicle_id": 3,
+  "note": "Squeals when I stop."
+}
+```
+
+Response:
+
+```json
+{
+  "id": 13,
+  "mechanic_id": "M01",
+  "mechanic_name": "DEMO - Kojo Auto Works",
+  "title": "Brake inspection and repair",
+  "neighbourhood": "Osu",
+  "vehicle": "Toyota Corolla 2016",
+  "note": "Squeals when I stop.",
+  "status": "pending",
+  "is_demo": true,
+  "created_at": "2026-12-16T09:48:00Z",
+  "responded_at": null
+}
+```
+
+### GET `/api/v1/me/requests` — My sent requests
+
+- **Purpose:** The signed-in driver's requests, newest first, in every status, each shaped as above. For the list where the driver "sees the answer in Mechanics" (F12). That screen isn't designed yet, so the app doesn't call this route.
+- **Auth:** driver
+- **Supports:** US-24
+- **Implemented in:** #216
+- **Success:** `200`
+- **Errors:** 401 · 403
 
 ## USSD
 

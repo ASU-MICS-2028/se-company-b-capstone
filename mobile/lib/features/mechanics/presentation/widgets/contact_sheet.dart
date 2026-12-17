@@ -4,11 +4,12 @@ import '../../../../core/widgets/design_system.dart';
 import '../../domain/mechanic_display.dart';
 import '../../../../l10n/l10n.dart';
 
-/// F8 · Contact the garage.
+/// F8 · "Call the garage" (F7, F10, F12).
 ///
 /// D-007: a demo garage only gets this explanation, never a phone number,
-/// and nothing is called or sent. Live contact isn't decided yet, so real
-/// listings say so instead of guessing.
+/// and nothing is called. The API has no live phone numbers yet, so real
+/// listings say so instead of guessing. A call never books a service; that
+/// is "Request service" (F11, #216).
 Future<void> showContactSheet(
   BuildContext context, {
   required String name,
@@ -35,7 +36,7 @@ Future<void> showContactSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              context.l10n.mechContactName(displayName(name)),
+              context.l10n.mechCallName(displayName(name)),
               style: AppTypography.h2(c.ink),
             ),
             const SizedBox(height: AppSpacing.md),

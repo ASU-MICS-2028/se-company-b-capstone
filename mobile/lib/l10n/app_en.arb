@@ -955,7 +955,6 @@
   "mechCheckedByNkentenHeading": "CHECKED BY NKENTEN",
   "mechSkillsNotCheckedYet": "Nkenten hasn't checked this mechanic's skills yet.",
   "mechChecked": "Checked",
-  "mechContactGarage": "Contact this garage",
   "mechNotCheckedYet": "Not checked by Nkenten yet",
   "mechListingUnavailable": "This listing isn't available",
   "mechUnderReview": "It may be under review. Pick another mechanic.",
@@ -968,15 +967,23 @@
   "mechFindingLocation": "Finding your location…",
   "mechUseMyLocationInstead": "Use my location instead",
   "mechNotCheckedByNkenten": "Not checked by Nkenten",
-  "mechContactName": "Contact {name}",
-  "@mechContactName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "mechDemoContact": "Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.",
+  "mechDemoContact": "Demo garage, made up for testing. In the live app this opens your phone to call. A call is for questions only. It does not book a service.",
+  "mechRequestService": "Request service",
+  "mechCallGarage": "Call the garage",
+  "mechCallName": "Call {name}",
+  "@mechCallName": {"placeholders": {"name": {"type": "String"}}},
+  "mechRequestTitle": "Request {service}?",
+  "@mechRequestTitle": {"placeholders": {"service": {"type": "String"}}},
+  "mechRequestBody": "{name} gets your request and accepts or declines it. You can follow it in Mechanics.",
+  "@mechRequestBody": {"placeholders": {"name": {"type": "String"}}},
+  "mechSendRequest": "Send request",
+  "mechRequestSent": "Request sent",
+  "mechRequestSentBody": "{name} will accept or decline. You will see the answer in Mechanics.",
+  "@mechRequestSentBody": {"placeholders": {"name": {"type": "String"}}},
+  "mechBackToMechanics": "Back to Mechanics",
+  "mechRequestPending": "You already sent this garage a request. You will see its answer in Mechanics.",
+  "mechRequestPaused": "This garage isn't taking requests right now. Pick another mechanic.",
+  "mechRequestDailyLimit": "You've sent 3 requests today. Please try again tomorrow.",
   "mechNoContactDetails": "Contact details for this garage aren't in the app yet.",
   "mechLocationTitle": "Use your location for this search?",
   "mechLocationBody": "Used once for this search. Never saved or shared.",

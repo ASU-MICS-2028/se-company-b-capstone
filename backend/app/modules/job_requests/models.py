@@ -23,6 +23,8 @@ class JobRequest(Base):
     neighbourhood: Mapped[str] = mapped_column(ForeignKey("neighbourhoods.name"))
     vehicle: Mapped[str | None] = mapped_column(String(80))
     note: Mapped[str | None] = mapped_column(String(300))
+    # The driver's account for requests sent from the app (#216); null for Nkenten jobs.
+    driver_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     driver_name: Mapped[str] = mapped_column(String(120))
     driver_phone: Mapped[str | None] = mapped_column(String(20))  # always None when is_demo
     is_demo: Mapped[bool] = mapped_column(default=False)

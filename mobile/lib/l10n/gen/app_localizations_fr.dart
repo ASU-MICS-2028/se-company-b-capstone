@@ -1590,9 +1590,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mechChecked => 'Vérifié';
 
   @override
-  String get mechContactGarage => 'Contacter ce garage';
-
-  @override
   String get mechNotCheckedYet => 'Pas encore vérifié par Nkenten';
 
   @override
@@ -1631,13 +1628,55 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mechNotCheckedByNkenten => 'Non vérifié par Nkenten';
 
   @override
-  String mechContactName(String name) {
-    return 'Contacter $name';
+  String get mechDemoContact =>
+      'Garage de démonstration, inventé pour les tests. Dans l\'application réelle, ce bouton ouvre votre téléphone pour appeler. Un appel sert seulement à poser des questions. Il ne réserve pas de service.';
+
+  @override
+  String get mechRequestService => 'Demander le service';
+
+  @override
+  String get mechCallGarage => 'Appeler le garage';
+
+  @override
+  String mechCallName(String name) {
+    return 'Appeler $name';
   }
 
   @override
-  String get mechDemoContact =>
-      'Garage de démonstration, inventé pour les tests. Dans l\'application réelle, vous appelleriez ou enverriez un message d\'ici. Aucun appel ni message n\'est envoyé.';
+  String mechRequestTitle(String service) {
+    return 'Demander : $service ?';
+  }
+
+  @override
+  String mechRequestBody(String name) {
+    return '$name reçoit votre demande et l\'accepte ou la refuse. Vous pouvez la suivre dans Mécaniciens.';
+  }
+
+  @override
+  String get mechSendRequest => 'Envoyer la demande';
+
+  @override
+  String get mechRequestSent => 'Demande envoyée';
+
+  @override
+  String mechRequestSentBody(String name) {
+    return '$name va accepter ou refuser. Vous verrez la réponse dans Mécaniciens.';
+  }
+
+  @override
+  String get mechBackToMechanics => 'Retour à Mécaniciens';
+
+  @override
+  String get mechRequestPending =>
+      'Vous avez déjà envoyé une demande à ce garage. Vous verrez sa réponse dans Mécaniciens.';
+
+  @override
+  String get mechRequestPaused =>
+      'Ce garage ne prend pas de demandes pour le moment. Choisissez un autre mécanicien.';
+
+  @override
+  String get mechRequestDailyLimit =>
+      'Vous avez envoyé 3 demandes aujourd\'hui. Réessayez demain.';
 
   @override
   String get mechNoContactDetails =>

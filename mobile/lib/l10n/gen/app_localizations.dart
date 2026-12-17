@@ -2684,12 +2684,6 @@ abstract class AppLocalizations {
   /// **'Checked'**
   String get mechChecked;
 
-  /// No description provided for @mechContactGarage.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact this garage'**
-  String get mechContactGarage;
-
   /// No description provided for @mechNotCheckedYet.
   ///
   /// In en, this message translates to:
@@ -2762,17 +2756,83 @@ abstract class AppLocalizations {
   /// **'Not checked by Nkenten'**
   String get mechNotCheckedByNkenten;
 
-  /// No description provided for @mechContactName.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact {name}'**
-  String mechContactName(String name);
-
   /// No description provided for @mechDemoContact.
   ///
   /// In en, this message translates to:
-  /// **'Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.'**
+  /// **'Demo garage, made up for testing. In the live app this opens your phone to call. A call is for questions only. It does not book a service.'**
   String get mechDemoContact;
+
+  /// No description provided for @mechRequestService.
+  ///
+  /// In en, this message translates to:
+  /// **'Request service'**
+  String get mechRequestService;
+
+  /// No description provided for @mechCallGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the garage'**
+  String get mechCallGarage;
+
+  /// No description provided for @mechCallName.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String mechCallName(String name);
+
+  /// No description provided for @mechRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request {service}?'**
+  String mechRequestTitle(String service);
+
+  /// No description provided for @mechRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} gets your request and accepts or declines it. You can follow it in Mechanics.'**
+  String mechRequestBody(String name);
+
+  /// No description provided for @mechSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get mechSendRequest;
+
+  /// No description provided for @mechRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get mechRequestSent;
+
+  /// No description provided for @mechRequestSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will accept or decline. You will see the answer in Mechanics.'**
+  String mechRequestSentBody(String name);
+
+  /// No description provided for @mechBackToMechanics.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Mechanics'**
+  String get mechBackToMechanics;
+
+  /// No description provided for @mechRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'You already sent this garage a request. You will see its answer in Mechanics.'**
+  String get mechRequestPending;
+
+  /// No description provided for @mechRequestPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'This garage isn\'t taking requests right now. Pick another mechanic.'**
+  String get mechRequestPaused;
+
+  /// No description provided for @mechRequestDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent 3 requests today. Please try again tomorrow.'**
+  String get mechRequestDailyLimit;
 
   /// No description provided for @mechNoContactDetails.
   ///
