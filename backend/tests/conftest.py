@@ -12,7 +12,7 @@ def client(tmp_path):
     """TestClient backed by a throwaway SQLite file."""
     engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
     create_all(engine)
-    TestSession = sessionmaker(bind=engine)
+    TestSession = sessionmaker(bind=engine, autoflush=False)  # as SessionLocal
 
     def override_get_db():
         with TestSession() as session:

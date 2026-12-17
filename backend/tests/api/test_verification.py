@@ -145,6 +145,7 @@ def test_forgot_password_never_reveals_who_has_an_account(client, at):
 def test_reset_password_signs_out_other_devices(client, at):
     body, _ = sign_up(client)
     old_refresh = body["refresh_token"]
+    old_access = {"Authorization": f"Bearer {body['access_token']}"}
     assert client.post(f"{V}/auth/password/forgot", json={"login": "0200000001"}).status_code == 202
     kind, _, purpose, code = at["sent"][-1]
     assert (kind, purpose) == ("sms", "reset")
@@ -156,6 +157,10 @@ def test_reset_password_signs_out_other_devices(client, at):
     assert reset.json()["user"]["verified"] is True  # the code proved the phone
     refused = client.post(f"{V}/auth/refresh", json={"refresh_token": old_refresh})
     assert refused.status_code == 401
+    # an access token from before the reset is refused too, not only the refresh token
+    assert client.get(f"{V}/auth/me", headers=old_access).status_code == 401
+    new_access = {"Authorization": f"Bearer {reset.json()['access_token']}"}
+    assert client.get(f"{V}/auth/me", headers=new_access).status_code == 200
     login = lambda pw: client.post(f"{V}/auth/login", json={"login": "0200000001", "password": pw})  # noqa: E731
     assert login("Demo-pass-2026").status_code == 401
     assert login("New-pass-2026").status_code == 200

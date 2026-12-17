@@ -127,19 +127,22 @@ class MechanicRouter {
           ),
         ),
         // The mechanic's two tabs (Figma sheet M): Requests, My listing.
+        // The requests live above the tabs, so the tab bar can badge them and
+        // a new one is announced on either tab.
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) =>
-              MechanicShell(navigationShell: navigationShell),
+              BlocProvider<RequestsCubit>(
+                create: (_) => createRequestsCubit()..load(),
+                lazy: false,
+                child: MechanicShell(navigationShell: navigationShell),
+              ),
           branches: [
             StatefulShellBranch(
               routes: [
                 GoRoute(
                   path: MechanicRoutes.requests,
-                  builder: (context, state) => BlocProvider<RequestsCubit>(
-                    create: (_) => createRequestsCubit()..load(),
-                    child: RequestsPage(
-                      onOpenListing: () => context.go(MechanicRoutes.listing),
-                    ),
+                  builder: (context, state) => RequestsPage(
+                    onOpenListing: () => context.go(MechanicRoutes.listing),
                   ),
                 ),
               ],
