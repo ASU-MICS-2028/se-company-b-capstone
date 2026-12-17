@@ -198,3 +198,44 @@ def test_each_owner_has_their_own_sign_in(client, db, owner):  # noqa: F811
     client.post(f"{V}/auth/logout", json={"refresh_token": yaw["refresh_token"]})
     still = client.post(f"{V}/auth/refresh", json={"refresh_token": efua["refresh_token"]})
     assert still.status_code == 200
+
+
+# Add a mechanic (#209) and assistant usage (#251) use the staff roles too (review of #227).
+NEW_MECHANIC = {
+    "name": "Kojo Auto Works",
+    "owner_name": "Kojo Mensah",
+    "owner_phone": "020 000 0099",  # fictional (D-007)
+    "neighbourhood": "Osu",
+    "service_radius_km": 8,
+    "services": ["brake_service"],
+}
+
+
+@pytest.fixture
+def no_texts(monkeypatch):
+    """A refused request must never send an SMS."""
+    from app.core import toolkit
+
+    def fail(to, msg):
+        raise AssertionError(f"SMS sent to {to}")
+
+    monkeypatch.setattr(toolkit, "send_sms", fail)
+
+
+def mechanic_and_usage_access(client, auth):
+    add = client.post(f"{V}/admin/mechanics", json=NEW_MECHANIC, headers=auth)
+    invite = client.post(f"{V}/admin/mechanics/M01/invite", headers=auth)
+    usage = client.get(f"{V}/admin/assistant/usage", headers=auth)
+    return add.status_code, invite.status_code, usage.status_code
+
+
+def test_a_viewer_cannot_add_a_mechanic_or_send_codes(client, db, owner, no_texts):  # noqa: F811
+    auth, _ = staff_member(client, owner, "viewer", "viewer-staff@nkenten.example")
+    assert mechanic_and_usage_access(client, auth) == (403, 403, 200)
+
+
+def test_removed_staff_lose_both_at_once(client, db, owner, no_texts):  # noqa: F811
+    auth, uid = staff_member(client, owner, "reviewer", "kofi@nkenten.example")
+    assert client.get(f"{V}/admin/assistant/usage", headers=auth).status_code == 200
+    assert client.delete(f"{V}/admin/staff/{uid}", headers=owner).status_code == 204
+    assert mechanic_and_usage_access(client, auth) == (403, 403, 403)  # same token

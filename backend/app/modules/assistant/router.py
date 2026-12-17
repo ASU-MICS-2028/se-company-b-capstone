@@ -16,7 +16,8 @@ from app.core.errors import ERRORS, ApiError, ErrorResponse
 from app.modules.assistant import service, sound, usage
 from app.modules.assistant.models import AssistantUse
 from app.modules.assistant.schemas import AssistantReply, AssistantUsage, Turn
-from app.modules.auth.deps import CurrentUser, require_role
+from app.modules.auth.deps import CurrentUser
+from app.modules.staff.rbac import READ, require_staff
 
 router = APIRouter(
     prefix="/assistant",
@@ -33,7 +34,7 @@ admin = APIRouter(
     prefix="/admin/assistant",
     tags=["admin"],
     responses=ERRORS,
-    dependencies=[require_role("admin")],
+    dependencies=[require_staff(*READ)],  # any current staff role (D-016, review of #227)
 )
 
 # Each message is a paid model call and sign-up is public (review of #236).
