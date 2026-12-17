@@ -1,5 +1,6 @@
 import type {
   AdminMechanic,
+  AssistantUsage,
   AssessmentInput,
   AssessmentStatus,
   Complaint,
@@ -82,4 +83,11 @@ export function listServiceCategories(): Promise<ServiceCategory[]> {
 
 export function listNeighbourhoods(): Promise<Neighbourhood[]> {
   return apiFetch<Neighbourhood[]>('/neighbourhoods')
+}
+
+// ---- Assistant usage ----
+
+/** GET /admin/assistant/usage: what kind of messages the assistant gets, last `days` days. */
+export function getAssistantUsage(token: string, days: number): Promise<AssistantUsage> {
+  return apiFetch<AssistantUsage>(`/admin/assistant/usage?days=${days}`, { token })
 }

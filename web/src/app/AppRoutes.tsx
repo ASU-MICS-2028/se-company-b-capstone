@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { AssistantUsagePage } from '../features/assistant/AssistantUsagePage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RequireAdmin } from '../features/auth/RequireAdmin'
 import { ComplaintsIndexPage } from '../features/complaints/ComplaintsIndexPage'
@@ -24,6 +25,7 @@ export function AppRoutes() {
         <Route path="mechanics/:id" element={<MechanicDetailPage />} />
         <Route path="mechanics/:id/complaints" element={<ComplaintsPage />} />
         <Route path="complaints" element={<ComplaintsIndexPage />} />
+        <Route path="assistant" element={<AssistantUsagePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
