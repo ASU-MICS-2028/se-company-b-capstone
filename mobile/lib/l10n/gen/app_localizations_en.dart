@@ -1642,6 +1642,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This garage isn\'t taking requests right now. Pick another mechanic.';
 
   @override
+  String get mechRequestDailyLimit =>
+      'You\'ve sent 3 requests today. Please try again tomorrow.';
+
+  @override
   String get mechNoContactDetails =>
       'Contact details for this garage aren\'t in the app yet.';
 
@@ -1749,6 +1753,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mrNavListing => 'My listing';
+
+  @override
+  String mrNavRequestsBadge(int count) {
+    return 'Requests, $count new';
+  }
+
+  @override
+  String mrNewRequestBanner(String title, String area) {
+    return 'New request: $title near $area';
+  }
+
+  @override
+  String get mrNewRequestView => 'View';
 
   @override
   String get mrTitle => 'Requests';

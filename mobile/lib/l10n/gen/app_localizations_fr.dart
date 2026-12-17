@@ -1675,6 +1675,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce garage ne prend pas de demandes pour le moment. Choisissez un autre mécanicien.';
 
   @override
+  String get mechRequestDailyLimit =>
+      'Vous avez envoyé 3 demandes aujourd\'hui. Réessayez demain.';
+
+  @override
   String get mechNoContactDetails =>
       'Les coordonnées de ce garage ne sont pas encore dans l\'application.';
 
@@ -1784,6 +1788,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mrNavListing => 'Ma fiche';
+
+  @override
+  String mrNavRequestsBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouvelles',
+      one: '$count nouvelle',
+    );
+    return 'Demandes, $_temp0';
+  }
+
+  @override
+  String mrNewRequestBanner(String title, String area) {
+    return 'Nouvelle demande : $title près de $area';
+  }
+
+  @override
+  String get mrNewRequestView => 'Voir';
 
   @override
   String get mrTitle => 'Demandes';
