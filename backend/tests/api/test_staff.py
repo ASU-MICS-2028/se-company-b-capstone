@@ -198,3 +198,26 @@ def test_each_owner_has_their_own_sign_in(client, db, owner):  # noqa: F811
     client.post(f"{V}/auth/logout", json={"refresh_token": yaw["refresh_token"]})
     still = client.post(f"{V}/auth/refresh", json={"refresh_token": efua["refresh_token"]})
     assert still.status_code == 200
+
+
+# Routes added outside the staff module must use the staff roles too (#227 review):
+# a Viewer can only look, and removed staff are refused at once, even with a live token.
+ADD_MECHANIC = f"{V}/admin/mechanics"
+NEW_INVITE = f"{V}/admin/mechanics/M01/invite"
+ASSISTANT_USAGE = f"{V}/admin/assistant/usage"
+
+
+def test_viewers_cannot_add_mechanics_or_send_invites(client, db, owner):  # noqa: F811
+    viewer, _ = staff_member(client, owner, "viewer", "ama@nkenten.example")
+    assert client.post(ADD_MECHANIC, json={}, headers=viewer).status_code == 403
+    assert client.post(NEW_INVITE, headers=viewer).status_code == 403
+    assert client.get(ASSISTANT_USAGE, headers=viewer).status_code == 200  # looking is fine
+
+
+def test_removed_staff_lose_the_invite_and_assistant_routes_at_once(client, db, owner):  # noqa: F811
+    auth, uid = staff_member(client, owner, "reviewer", "kofi@nkenten.example")
+    assert client.get(ASSISTANT_USAGE, headers=auth).status_code == 200
+    assert client.delete(f"{V}/admin/staff/{uid}", headers=owner).status_code == 204
+    assert client.post(ADD_MECHANIC, json={}, headers=auth).status_code == 403  # same token
+    assert client.post(NEW_INVITE, headers=auth).status_code == 403
+    assert client.get(ASSISTANT_USAGE, headers=auth).status_code == 403
