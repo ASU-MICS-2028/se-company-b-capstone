@@ -9,6 +9,7 @@ from app.core.db import get_db
 from app.main import app
 from app.modules.auth import deletion
 from app.modules.auth.models import User
+from app.modules.job_requests.models import JobRequest
 from app.modules.mechanics.models import MechanicChange
 from app.modules.reminders.models import ReminderSnooze
 from app.modules.service_logs.models import OdometerReading, ServiceLog
@@ -185,3 +186,33 @@ def test_upgrading_existing_database_preserves_users_and_revokes_legacy_tokens(c
     assert remove(client, auth, "grace_period").status_code == 200
     assert login(client, restore=True).status_code == 200
     assert client.get(f"{AUTH}/me", headers=auth).status_code == 401
+
+
+def test_delete_blanks_the_drivers_copies_on_their_app_requests(client, db):
+    driver = register(client)
+    uid = driver.json()["user"]["id"]
+    mine = JobRequest(
+        mechanic_id="M01",
+        source="driver",
+        title="Brakes",
+        neighbourhood="Osu",
+        driver_id=uid,
+        driver_name="Ama",
+        driver_phone=PHONE,
+        status="pending",
+    )
+    nkenten = JobRequest(
+        mechanic_id="M01",
+        source="nkenten",
+        title="Brakes",
+        neighbourhood="Osu",
+        driver_name="Kofi",
+        driver_phone="+233200000001",
+        status="pending",
+    )
+    db.add_all([mine, nkenten])
+    db.commit()
+    assert remove(client, headers(driver)).status_code == 200
+    db.expire_all()
+    assert (mine.driver_id, mine.driver_name, mine.driver_phone) == (None, "", None)
+    assert (nkenten.driver_name, nkenten.driver_phone) == ("Kofi", "+233200000001")  # D-014
