@@ -160,6 +160,30 @@ void main() {
     expect(dialled, isEmpty);
   });
 
+  testWidgets('Call driver on a real request without a phone says so', (
+    tester,
+  ) async {
+    when(() => repo.getRequests()).thenAnswer(
+      (_) async => Success([
+        jobRequest(
+          id: 11,
+          status: RequestStatus.accepted,
+          isDemo: false,
+          driver: const RequestDriver(name: 'Ama'),
+        ),
+      ]),
+    );
+    await pump(tester);
+    await tester.tap(find.text('Call driver'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining("This driver didn't add a phone number"),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Demo request'), findsNothing);
+    expect(dialled, isEmpty);
+  });
+
   testWidgets('M6 declines with an optional reason', (tester) async {
     when(() => repo.decline(12, DeclineReason.busy)).thenAnswer(
       (_) async => Success(jobRequest(id: 12, status: RequestStatus.declined)),

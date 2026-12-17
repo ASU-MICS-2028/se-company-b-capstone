@@ -76,11 +76,11 @@ class _RequestsPageState extends State<RequestsPage> {
     final l10n = context.l10n;
     final phone = r.driver?.phone;
     if (r.isDemo || phone == null) {
-      // D-007: demo requests never call anyone.
+      // D-007: demo requests never call anyone. A real driver may have no phone.
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          content: Text(l10n.mrDemoCall),
+          content: Text(r.isDemo ? l10n.mrDemoCall : l10n.mrNoDriverPhone),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),

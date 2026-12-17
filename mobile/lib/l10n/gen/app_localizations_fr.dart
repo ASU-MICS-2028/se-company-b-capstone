@@ -435,7 +435,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est gardée dans un espace de stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS quand il accepte. Quand vous vous inscrivez ou réinitialisez votre mot de passe, nous pouvons envoyer un code à usage unique sur votre téléphone par SMS ou à votre e-mail. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée.';
+      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est gardée dans un espace de stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS quand il accepte. Quand vous vous inscrivez ou réinitialisez votre mot de passe, nous pouvons envoyer un code à usage unique sur votre téléphone par SMS ou à votre e-mail. Quand vous envoyez une demande à un garage, nous prévenons le mécanicien par SMS et par e-mail, et quand il accepte ou refuse, nous vous prévenons par SMS, et par e-mail si votre compte en a un ; l\'e-mail passe par notre prestataire d\'e-mail. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée.';
 
   @override
   String get accountDeleteData => 'Demander la suppression de vos données';
@@ -1768,6 +1768,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nkenten vous contactera pour entendre votre version.';
 
   @override
+  String get mlPhoneShared =>
+      'Les conducteurs que vous acceptez verront le numéro de téléphone de ce compte.';
+
+  @override
   String get mlNoListing =>
       'Aucune fiche n\'est encore liée à ce compte. Veuillez contacter Nkenten.';
 
@@ -1945,6 +1949,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mrEmptyBody =>
       'Tenez votre disponibilité à jour pour que les conducteurs vous trouvent.';
+
+  @override
+  String get mrNoDriverPhone =>
+      'Ce conducteur n\'a pas ajouté de numéro de téléphone : il n\'y a pas de numéro à appeler.';
 
   @override
   String get mrDemoCall =>
