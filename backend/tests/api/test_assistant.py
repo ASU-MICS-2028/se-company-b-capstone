@@ -24,6 +24,7 @@ URL = f"{V}/assistant/messages"
 REPLY = {
     "reply": "Likely a **worn belt**.",
     "urgency": "soon",
+    "topic": "engine",
     "suggestions": ["Only when cold"],
     "find_mechanic": True,
     "needs_location": False,
@@ -92,7 +93,8 @@ def test_text_only(client, headers, claude):
         URL, headers=headers, data={"history": json.dumps(history), "text": "On cold starts"}
     )
     assert res.status_code == 200, res.text
-    assert res.json() == {**REPLY, "mechanics": [], "sound": None}
+    expected = {k: v for k, v in REPLY.items() if k != "topic"}  # admin statistics only
+    assert res.json() == {**expected, "mechanics": [], "sound": None}
     sent = claude.calls[0]
     assert [m["role"] for m in sent["messages"]] == ["user", "assistant", "user"]
     assert sent["messages"][-1]["content"][-1]["text"] == "On cold starts"
