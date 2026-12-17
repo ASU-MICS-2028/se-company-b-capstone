@@ -1791,14 +1791,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Illustrations de Storyset (storyset.com)';
 
   @override
-  String get assistantFabLabel => 'Demander à l\'assistant AutoCare';
+  String get assistantFabLabel => 'Demander à Fita';
 
   @override
-  String get assistantTitle => 'Assistant AutoCare';
+  String get assistantTitle => 'Fita';
 
   @override
   String get assistantGreeting =>
-      'Bonjour ! Je suis votre assistant AutoCare. Dites-moi ce qui ne va pas avec votre voiture, enregistrez le bruit du moteur ou prenez en photo un voyant ou une pièce, et je vous aiderai à comprendre.';
+      'Bonjour ! Je suis Fita, votre assistant AutoCare. Dites-moi ce qui ne va pas avec votre voiture, enregistrez le bruit du moteur ou prenez en photo un voyant ou une pièce, et je vous aiderai à comprendre.';
 
   @override
   String get assistantSuggestNoise => 'Bruit moteur étrange';
@@ -1847,7 +1847,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assistantRemoveAttachment => 'Retirer';
 
   @override
-  String get assistantTyping => 'AutoCare réfléchit…';
+  String get assistantTyping => 'Fita réfléchit…';
 
   @override
   String get assistantSoundMatch => 'Son reconnu';
@@ -1862,7 +1862,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get assistantUnavailable =>
-      'L\'assistant n\'est pas disponible pour le moment. Réessayez dans quelques minutes.';
+      'Fita n\'est pas disponible pour le moment. Réessayez dans quelques minutes.';
 
   @override
   String get assistantAttachmentMissing =>
