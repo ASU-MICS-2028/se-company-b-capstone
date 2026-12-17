@@ -2,7 +2,7 @@ name: autocare_mechanic
 description: "Nkenten AutoCare for mechanics: job requests and My listing (#194, Figma sheet M)."
 publish_to: 'none'
 
-version: 0.3.0+3
+version: 0.3.2+4
 
 environment:
   sdk: ^3.8.0
