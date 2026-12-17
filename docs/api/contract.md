@@ -25,12 +25,13 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
   | Status | `code` | When |
   |---|---|---|
-  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id`, `invalid_code`, `no_owner_phone` | well-formed request the domain rejects |
+  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id`, `no_owner_phone`, `invalid_code` | well-formed request the domain rejects |
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden`, `verification_required` | wrong role, or the sign-up code hasn't been entered |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
   | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `request_cancelled`, `request_pending`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
-  | 410 | `code_expired`, `invite_expired` | sign-up, reset or mechanic invite code expired, used up or replaced |
+  | 410 | `invite_expired` | mechanic invite code already used, replaced or past its expiry |
+  | 410 | `code_expired` | sign-up or reset code expired, used up or replaced |
   | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds), `daily_limit` | codes requested too often, 5 wrong passwords in a row, or a driver's 4th real job request in 24 hours |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
