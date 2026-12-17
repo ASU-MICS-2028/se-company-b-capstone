@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0"><img alt="Release v0.3.1" src="https://img.shields.io/badge/release-v0.3.1-1e5f66?style=flat-square"></a>
+  <a href="https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.2"><img alt="Release v0.3.2" src="https://img.shields.io/badge/release-v0.3.2-1e5f66?style=flat-square"></a>
   <img alt="ASERC 18 Dec 2026" src="https://img.shields.io/badge/ASERC-18_Dec_2026-1e5f66?style=flat-square">
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-22313f?style=flat-square">
   <img alt="Flutter" src="https://img.shields.io/badge/apps-Flutter-22313f?style=flat-square">
@@ -42,7 +42,7 @@ Kojo is a mechanic. He trained through a seven-year apprenticeship and has no ce
 
 AutoCare connects the two. Ama gets reminders that say *why* a service is due, and she finds mechanics near her whose skills a Nkenten admin has **assessed in practice**, with the date and the assessor on record. A driver with no data can still reach a mechanic by dialling the class's shared USSD code.
 
-**Status:** v0.3.1 is on production for the Ashesi Software Engineering Research Conference (ASERC) on 18 Dec 2026. The apps haven't changed since [v0.3.0](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0), so their APKs are on that release. The personas, workflows and requirements are in [docs/requirements/ux-and-requirements.md](docs/requirements/ux-and-requirements.md).
+**Status:** [v0.3.2](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.2) is on production for the Ashesi Software Engineering Research Conference (ASERC) on 18 Dec 2026. The personas, workflows and requirements are in [docs/requirements/ux-and-requirements.md](docs/requirements/ux-and-requirements.md).
 
 ## How it works
 
@@ -51,7 +51,7 @@ AutoCare connects the two. Ama gets reminders that say *why* a service is due, a
 3. **See explained reminders.** Each service shows **Up to date**, **Approaching**, **Overdue** or **Unknown**, with the time and distance threshold and the source of the rule ([rule spec](docs/rules/01-reminder-rule-spec.md)).
 4. **Find a mechanic.** Search by service, and by neighbourhood or current location. Assessed mechanics come first, with the date and assessor of each skill ([matching spec](docs/rules/02-mechanic-matching-spec.md)).
 5. **Request the service.** The mechanic gets the request by SMS, email and push notification, and accepts or declines in the mechanic app. The driver is told the same way. Neither side sees the other's phone number until the mechanic accepts.
-6. **Ask the assistant.** Describe a problem, send a photo or a short engine recording, and get general advice and an urgency level. It is not a diagnosis: every answer says "This isn't a mechanic's inspection."
+6. **Ask Fita, the assistant.** Describe a problem, send a photo or a short engine recording, and get general advice and an urgency level. It is not a diagnosis: every answer says "This isn't a mechanic's inspection."
 
 Without data, a driver dials **`*920*260#`**, chooses **0. AutoCare**, picks a service and an area, and chooses a mechanic, who gets the request by SMS.
 
@@ -72,7 +72,7 @@ Without data, a driver dials **`*920*260#`**, chooses **0. AutoCare**, picks a s
 
 | What | Where |
 |---|---|
-| Driver and mechanic apps (Android, unchanged since v0.3.0) | [v0.3.0 release](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0): `autocare-driver-v0.3.0.apk` and `autocare-mechanic-v0.3.0.apk` |
+| Driver and mechanic apps (Android) | [v0.3.2 release](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.2): `autocare-driver-v0.3.2.apk` and `autocare-mechanic-v0.3.2.apk` |
 | Admin console | <https://autocare-prod.mesorablocks.online>. Admin accounts are created by the team on request |
 | USSD | Dial `*920*260#` and choose `0` |
 | Staging (the `staging` branch) | <https://autocare.mesorablocks.online> |
