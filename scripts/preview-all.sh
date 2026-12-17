@@ -7,9 +7,6 @@
 #   API=0 APP=0 scripts/preview-all.sh     # just merge
 #   STOP=1 scripts/preview-all.sh          # halt at the first conflict, merge left open
 #
-#   PUBLISH=1 scripts/preview-all.sh       # also push the merged result to origin/preview/all
-#   SHARED=1 scripts/preview-all.sh        # run origin/preview/all as published: no merging,
-#                                          # no conflicts to fix on your machine
 #   RESET_DB=1 scripts/preview-all.sh      # wipe the database and seed it again
 #   SEED=1 scripts/preview-all.sh          # re-apply seed data to the kept database
 #                                          # (resets demo listings to their seed values)
@@ -38,11 +35,10 @@ OWN=${OWN-234:web}   # 234 restyles the admin web (227 + 209 screens); its web/ 
 API_URL=${API_URL:-http://localhost:8000}
 
 git -C "$REPO" fetch --prune -q origin
-git -C "$REPO" config rerere.enabled true
-git -C "$REPO" config rerere.autoupdate true
-
-# SHARED=1 runs the merged preview someone else published (PUBLISH=1) instead of merging here.
-BASE=origin/dev; [ "${SHARED:-0}" = 1 ] && BASE=origin/preview/all
+# rerere replays this script's conflict fixes, but only in its own merges below: on for
+# the whole repo, its preview-only fixes would be applied to real PR branches too.
+RR=(-c rerere.enabled=true -c rerere.autoupdate=true)
+BASE=origin/dev
 if [ -d "$WT" ]; then
   git -C "$WT" merge --abort 2>/dev/null || true
   git -C "$WT" reset -q --hard
@@ -52,7 +48,6 @@ else
 fi
 cd "$WT"
 
-if [ "${SHARED:-0}" != 1 ]; then
 # Fix-ups that rerere can't replay (edits outside a conflict): .git/preview-fixups/<PR>.patch
 FIXUPS=$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/preview-fixups
 
@@ -66,7 +61,7 @@ merged=() failed=()
 while read -r num ref; do
   [[ "$SKIP" == *" $num "* ]] && continue
   own=; for p in $OWN; do [ "${p%%:*}" = "$num" ] && own=${p#*:}; done
-  if git merge -q --no-ff --no-edit -m "preview: #$num $ref" "origin/$ref" >/dev/null 2>&1; then
+  if git "${RR[@]}" merge -q --no-ff --no-edit -m "preview: #$num $ref" "origin/$ref" >/dev/null 2>&1; then
     merged+=("#$num"); after_merge; continue
   fi
   for f in $(git diff --name-only --diff-filter=U); do
@@ -84,7 +79,7 @@ while read -r num ref; do
     git add -- "$f"
   done
   if [ -z "$(git diff --name-only --diff-filter=U)" ]; then
-    git commit -q --no-edit && merged+=("#$num") && after_merge
+    git "${RR[@]}" commit -q --no-edit && merged+=("#$num") && after_merge
   elif [ "${STOP:-0}" = 1 ]; then
     echo "STOP at #$num $ref; unresolved:"; git diff --name-only --diff-filter=U; exit 1
   else
@@ -101,12 +96,6 @@ echo "merged: ${merged[*]:-none}"
 for f in ${failed[@]+"${failed[@]}"}; do
   echo "CONFLICT ${f%% *}: cd $WT && git merge origin/${f#* } ; fix, git commit, re-run"
 done
-if [ "${PUBLISH:-0}" = 1 ]; then
-  git push -q -f origin local/preview:preview/all && echo "published: origin/preview/all (others run SHARED=1)"
-fi
-else
-  echo "shared: running origin/preview/all ($(git log -1 --format='%h, %cr'))"
-fi
 
 if [ "${API:-1}" = 1 ]; then
   cd "$WT/backend"
