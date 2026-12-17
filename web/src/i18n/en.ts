@@ -372,6 +372,21 @@ export const en = {
   typeAgain: 'Type it again',
   passwordsDiffer: "The two passwords don't match.",
   setPasswordAndSignIn: 'Set password and sign in',
+
+  // Search, pages and the usage period
+  showingRange: (from: number, to: number, total: number) => (total === 0 ? 'Nothing to show' : `Showing ${from}–${to} of ${total}`),
+  searchListings: 'Search listings',
+  searchListingsPlaceholder: 'Search by garage, ID or area',
+  noSearchMatch: (q: string) => `No listing matches "${q}".`,
+  clearSearch: 'Clear the search',
+  periodLabel: 'Period',
+  lastWeeks: (n: number) => `Last ${n} weeks`,
+  weeksShort: (n: number) => `${n} wks`,
+  fromDate: 'From',
+  periodSummary: (start: string) => `From the week of ${start} to today`,
+  periodSignUps: 'New drivers in this period',
+  periodServices: 'Services logged in this period',
+  staffSummary: (active: number, invited: number) => `${active} active · ${invited} invited`,
   // Assistant usage
   assistantUsageTitle: 'Assistant usage',
   assistantUsageIntro:
@@ -387,6 +402,17 @@ export const en = {
   usageNeedsLocation: 'Asked for a location',
   usageLatency: 'Average time to answer',
   usageSeconds: (s: string) => `${s} s`,
+  daysShort: (n: number) => `${n} days`,
+  assistantSince: (date: string) => `Since ${date}`,
+  assistantEmpty: 'No questions for the assistant yet',
+  assistantEmptyBody: 'Counts appear here once drivers start using it.',
+  assistantAnsweredShare: 'Questions answered',
+  assistantProblems: (errors: number, limited: number) =>
+    errors + limited === 0 ? 'No failures and no one over the limit' : `${errors} failed · ${limited} over the daily limit`,
+  assistantStopNote: (n: number) =>
+    n === 1 ? 'The assistant told 1 driver to stop driving now.' : `The assistant told ${n} drivers to stop driving now.`,
+  assistantPerDay: 'Answers per day',
+  assistantDayTable: 'Day by day, with failures',
   usageByDay: 'By day',
   usageByInput: 'What drivers sent',
   usageByTopic: 'Topic',

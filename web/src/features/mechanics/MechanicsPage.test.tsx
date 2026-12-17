@@ -97,7 +97,7 @@ describe('mechanic listings', () => {
     await screen.findByText('Kojo Auto Works')
 
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/admin/mechanics?page=1&page_size=20',
+      '/api/v1/admin/mechanics?page=1&page_size=10',
       expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer admin-token' }) }),
     )
   })
@@ -105,18 +105,18 @@ describe('mechanic listings', () => {
   it('filters by assessment status and goes back to page 1', async () => {
     const fetchMock = stubApi(() => json(200, page([mechanic()], 45)))
     renderSignedIn()
-    await screen.findByText('Page 1 of 3')
+    await screen.findByText('Page 1 of 5')
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByText('Page 2 of 3')
+    await screen.findByText('Page 2 of 5')
 
     fireEvent.click(screen.getByRole('button', { name: /^Pending/ }))
     expect(screen.getByRole('button', { name: /^Pending/ })).toHaveAttribute('aria-pressed', 'true')
-    await screen.findByText('Page 1 of 3')
+    await screen.findByText('Page 1 of 5')
 
     expect(listingCalls(fetchMock)).toEqual([
-      '/api/v1/admin/mechanics?page=1&page_size=20',
-      '/api/v1/admin/mechanics?page=2&page_size=20',
-      '/api/v1/admin/mechanics?page=1&page_size=20&status=pending',
+      '/api/v1/admin/mechanics?page=1&page_size=10',
+      '/api/v1/admin/mechanics?page=2&page_size=10',
+      '/api/v1/admin/mechanics?page=1&page_size=10&status=pending',
     ])
   })
 

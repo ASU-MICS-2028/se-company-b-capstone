@@ -14,6 +14,7 @@ import { MoreMenu } from '../mechanics/MoreMenu'
 import { ToolIcon } from '../common/ToolIcon'
 import { useT } from '../../i18n/i18nContext'
 import { errorText } from '../../i18n/errors'
+import { Avatar } from '../common/Avatar'
 
 const ROLES: StaffRole[] = ['owner', 'reviewer', 'viewer']
 
@@ -75,6 +76,14 @@ export function StaffPage() {
         <div>
           <h1>{t.staffTitle}</h1>
           <p className="muted">{t.staffIntro}</p>
+          {state.kind === 'ready' && (
+            <p className="small staff-summary">
+              {t.staffSummary(
+                state.data.filter((s) => s.status === 'active').length,
+                state.data.filter((s) => s.status === 'invited').length,
+              )}
+            </p>
+          )}
         </div>
         {!adding && (
           <button
@@ -155,9 +164,14 @@ export function StaffPage() {
                 return (
                   <tr key={s.id}>
                     <th scope="row">
-                      {s.full_name}
+                      <div className="garage-cell">
+                      <Avatar name={s.full_name} id={s.id} />
+                      <div>
+                      <span className="person-name">{s.full_name}</span>
                       {isMe && <span className="muted small"> {t.you}</span>}
                       <span className="muted small block">{s.email}</span>
+                      </div>
+                      </div>
                     </th>
                     <td data-label={t.colRole}>
                       {s.role ? (

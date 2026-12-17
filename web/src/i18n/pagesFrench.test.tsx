@@ -111,7 +111,7 @@ describe('admin console in French', () => {
 
   it('shows the new Overview, Usage and Staff pages in French (#226)', async () => {
     signIn()
-    stubApi((url) => (url === '/api/v1/admin/usage' ? json(200, usage()) : url === '/api/v1/admin/staff' ? json(200, []) : json(200, page([]))))
+    stubApi((url) => (url.startsWith('/api/v1/admin/usage') ? json(200, usage()) : url === '/api/v1/admin/staff' ? json(200, []) : json(200, page([]))))
     renderApp('/')
     expect(await screen.findByRole('region', { name: 'Fiches évaluées' })).toHaveTextContent('sur 10')
     expect(screen.getByRole('heading', { name: /^(Bonjour|Bon après-midi|Bonsoir), Kofi$/ })).toBeInTheDocument()
