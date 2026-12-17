@@ -16,6 +16,10 @@ REAL = {
     ("delete", "/auth/me"),
     ("post", "/auth/refresh"),  # test_refresh.py
     ("post", "/auth/logout"),
+    ("post", "/auth/verify/send"),  # test_verification.py
+    ("post", "/auth/verify"),
+    ("post", "/auth/password/forgot"),
+    ("post", "/auth/password/reset"),
     ("get", "/vehicle-models"),
     ("get", "/vehicles"),
     ("post", "/vehicles"),

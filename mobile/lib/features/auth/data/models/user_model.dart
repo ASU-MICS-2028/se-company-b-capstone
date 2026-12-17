@@ -7,6 +7,7 @@ class UserModel extends UserEntity {
     super.email,
     super.phone,
     required super.role,
+    super.verified,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -16,6 +17,7 @@ class UserModel extends UserEntity {
       email: json['email'] as String?,
       phone: json['phone'] as String?,
       role: (json['role'] as String?) ?? 'driver',
+      verified: (json['verified'] as bool?) ?? true,
     );
   }
 }
