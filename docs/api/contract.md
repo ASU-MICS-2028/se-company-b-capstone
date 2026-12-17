@@ -86,8 +86,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
 | `POST` | `/api/v1/auth/invites/check` | Check invite code | none | US-23 · M0 |
 | `POST` | `/api/v1/auth/invites/accept` | Set password from invite | none | US-23 · M0 |
-| `POST` | `/api/v1/admin/mechanics` | Add a mechanic | admin | US-28 · H6, H6s |
-| `POST` | `/api/v1/admin/mechanics/{mechanic_id}/invite` | New invite code | admin | US-23 · H6s |
+| `POST` | `/api/v1/admin/mechanics` | Add a mechanic | owner or reviewer | US-28 · H6, H6s |
+| `POST` | `/api/v1/admin/mechanics/{mechanic_id}/invite` | New invite code | owner or reviewer | US-23 · H6s |
 | `GET` | `/api/v1/admin/mechanics` | List listings | admin | Admin: review |
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}` | Listing detail | admin | MT-14 |
 | `PUT` | `/api/v1/admin/mechanics/{mechanic_id}/assessment` | Update assessment | admin | US-12, US-14 · Admin: review |
@@ -1343,7 +1343,7 @@ An admin adds a listing (H6). The owner gets a one-time code by SMS through the 
 ### POST `/api/v1/admin/mechanics` — Add a mechanic
 
 - **Purpose:** Creates the listing from the H6 form with the next ID (`M13`, …) at the neighbourhood's centre. Overall status `pending`, every service `self_reported`, `contact_mode: phone`, not published. Texts the owner their code and also returns it once (H6s), so the admin can pass it on if the SMS doesn't arrive. The creation is written to the change history.
-- **Auth:** admin
+- **Auth:** owner or reviewer (D-016; a viewer gets 403)
 - **Supports:** US-28 · H6, H6s
 - **Implemented in:** #162
 - **Success:** `201`
@@ -1529,7 +1529,7 @@ Response (`?days=7`, shortened):
 
 ### GET `/api/v1/admin/mechanics` — List listings
 
-- **Purpose:** All listings, including suspended, unpublished and demo records (in any mode), ordered by ID. `?status=` filters by assessment status. Paginated. Each item carries its change `history`, newest first.
+- **Purpose:** All listings, including suspended, unpublished and demo records (in any mode), ordered by ID. `?status=` filters by assessment status, and `?q=` searches the garage name, ID and area (case doesn't matter, at most 80 characters). Paginated. Each item carries its change `history`, newest first.
 - **Auth:** admin (every `/admin` route, complaint stubs included)
 - **Supports:** Admin: review
 - **Implemented in:** #108
@@ -1923,7 +1923,7 @@ Request: `{"code": "K7QM-2XWD-9HNP", "password": "Staff-pass-2026"}`
 
 ### GET `/api/v1/admin/usage` — Usage counts
 
-- **Purpose:** Totals and 8-week trends for the Usage and Overview pages, worked out from stored data when the page loads. Nothing new is recorded, and there are no third-party analytics. **Counts about drivers from 1 to 4 are `null`**, shown as "fewer than 5", so no one can be singled out. 0 stays 0. Counts about listings, job requests and complaints are about businesses, so they're shown in full. `weekly` runs oldest first, and each `week_start` is a Monday.
+- **Purpose:** Totals and weekly trends for the Usage and Overview pages, worked out from stored data when the page loads. `?weeks=` sets the trend length (1 to 52, default 8); `?since=YYYY-MM-DD` starts it on that date's week instead (400 `future_date` after today, at most 52 weeks). `period_start`, `period_sign_ups` and `period_services_logged` cover the chosen period. Nothing new is recorded, and there are no third-party analytics. **Counts about drivers from 1 to 4 are `null`**, shown as "fewer than 5", so no one can be singled out. 0 stays 0. Counts about listings, job requests and complaints are about businesses, so they're shown in full. `weekly` runs oldest first, and each `week_start` is a Monday.
 - **Auth:** any staff role
 - **Success:** `200`
 

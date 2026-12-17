@@ -295,11 +295,11 @@ def _admin_out(
 
 
 def admin_list(
-    db: Session, status: str | None, page: PageParams, *, now: datetime
+    db: Session, status: str | None, page: PageParams, *, now: datetime, q: str | None = None
 ) -> Page[AdminMechanicOut]:
     """Every listing, including suspended, unpublished and demo records in any mode."""
     rows, total = repository.list_admin(
-        db, status, (page.page - 1) * page.page_size, page.page_size
+        db, status, (page.page - 1) * page.page_size, page.page_size, q
     )
     labels, logs = _labels(db), repository.history(db, [m.id for m in rows])
     items = [_admin_out(m, labels, logs[m.id], now) for m in rows]

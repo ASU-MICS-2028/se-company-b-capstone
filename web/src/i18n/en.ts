@@ -372,6 +372,21 @@ export const en = {
   typeAgain: 'Type it again',
   passwordsDiffer: "The two passwords don't match.",
   setPasswordAndSignIn: 'Set password and sign in',
+
+  // Search, pages and the usage period
+  showingRange: (from: number, to: number, total: number) => (total === 0 ? 'Nothing to show' : `Showing ${from}–${to} of ${total}`),
+  searchListings: 'Search listings',
+  searchListingsPlaceholder: 'Search by garage, ID or area',
+  noSearchMatch: (q: string) => `No listing matches "${q}".`,
+  clearSearch: 'Clear the search',
+  periodLabel: 'Period',
+  lastWeeks: (n: number) => `Last ${n} weeks`,
+  weeksShort: (n: number) => `${n} wks`,
+  fromDate: 'From',
+  periodSummary: (start: string) => `From the week of ${start} to today`,
+  periodSignUps: 'New drivers in this period',
+  periodServices: 'Services logged in this period',
+  staffSummary: (active: number, invited: number) => `${active} active · ${invited} invited`,
   // Assistant usage
   assistantUsageTitle: 'Assistant usage',
   assistantUsageIntro:
