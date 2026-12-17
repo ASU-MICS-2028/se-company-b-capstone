@@ -22,6 +22,7 @@ String failureMessage(AppLocalizations l10n, Failure failure) {
     'listing_paused' => l10n.errorListingPaused,
     'not_a_minder_vehicle' => l10n.errorNotAMinderVehicle,
     'not_found' => l10n.errorNotFound,
+    'request_closed' => l10n.errorRequestClosed,
     'snooze_too_long' => l10n.errorSnoozeTooLong,
     'unauthorized' => l10n.errorUnauthorized,
     'unknown_catalogue_id' => l10n.errorUnknownCatalogueId,

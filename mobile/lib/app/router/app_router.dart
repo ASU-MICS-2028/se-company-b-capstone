@@ -24,10 +24,13 @@ import '../../features/mechanics/domain/entities/geo_point.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
 import '../../features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
+import '../../features/mechanics/presentation/cubit/my_requests_cubit.dart';
 import '../../features/mechanics/presentation/cubit/request_service_cubit.dart';
 import '../../features/mechanics/presentation/cubit/search_results_cubit.dart';
 import '../../features/mechanics/presentation/pages/find_mechanic_page.dart';
 import '../../features/mechanics/presentation/pages/mechanic_profile_page.dart';
+import '../../features/mechanics/presentation/pages/my_requests_page.dart';
+import '../../features/mechanics/presentation/widgets/active_request_card.dart';
 import '../../features/mechanics/presentation/pages/request_sent_page.dart';
 import '../../features/mechanics/presentation/pages/search_results_page.dart';
 import '../../features/reminders/presentation/cubit/reminders_cubit.dart';
@@ -83,6 +86,9 @@ class AppRoutes {
     queryParameters: {'name': name, if (isDemo) 'demo': '1'},
   ).toString();
   static const String account = '/account';
+
+  /// The driver's service requests and their answers.
+  static const String myRequests = '/requests';
   static const String reminders = '/reminders';
 
   /// A mechanic signed in here: the mechanic screens are in their own app
@@ -117,6 +123,7 @@ class AppRouter {
     MechanicProfileCubit Function(String mechanicId)?
     mechanicProfileCubitFactory,
     RequestServiceCubit Function()? requestServiceCubitFactory,
+    MyRequestsCubit Function()? myRequestsCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -149,6 +156,11 @@ class AppRouter {
     // Lazy: only built when the driver taps "Request service" (F11).
     final createRequestServiceCubit =
         requestServiceCubitFactory ?? () => sl<RequestServiceCubit>();
+    final createMyRequestsCubit =
+        myRequestsCubitFactory ?? () => sl<MyRequestsCubit>();
+    // Tests that build the Garage without the requests feature leave it out.
+    final myRequestsAvailable =
+        myRequestsCubitFactory != null || sl.isRegistered<MyRequestsCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -286,6 +298,18 @@ class AppRouter {
           },
         ),
         GoRoute(
+          path: AppRoutes.myRequests,
+          builder: (context, state) => BlocProvider<MyRequestsCubit>(
+            create: (_) => createMyRequestsCubit()..load(),
+            child: MyRequestsPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.account),
+              onFindMechanic: () => context.go(AppRoutes.mechanics),
+            ),
+          ),
+        ),
+        GoRoute(
           path: AppRoutes.vehicleDetail,
           builder: (context, state) {
             final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
@@ -316,7 +340,17 @@ class AppRouter {
                   path: AppRoutes.garage,
                   builder: (context, state) => BlocProvider<GarageCubit>(
                     create: (_) => createGarageCubit()..loadGarage(),
-                    child: const GaragePage(),
+                    child: GaragePage(
+                      activeRequest: myRequestsAvailable
+                          ? BlocProvider<MyRequestsCubit>(
+                              create: (_) => createMyRequestsCubit()..load(),
+                              child: ActiveRequestCard(
+                                onOpen: () =>
+                                    context.push(AppRoutes.myRequests),
+                              ),
+                            )
+                          : null,
+                    ),
                   ),
                 ),
               ],
@@ -451,6 +485,8 @@ class AppRouter {
                                 : context.go(AppRoutes.mechanics),
                             onBackToMechanics: () =>
                                 context.go(AppRoutes.mechanics),
+                            onViewRequests: () =>
+                                context.push(AppRoutes.myRequests),
                           ),
                         ),
                       ],
@@ -465,7 +501,9 @@ class AppRouter {
                   path: AppRoutes.account,
                   builder: (context, state) => BlocProvider<AccountCubit>(
                     create: (_) => createAccountCubit()..loadProfile(),
-                    child: const AccountPage(),
+                    child: AccountPage(
+                      onMyRequests: () => context.push(AppRoutes.myRequests),
+                    ),
                   ),
                 ),
               ],

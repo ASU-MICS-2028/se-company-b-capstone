@@ -2,11 +2,11 @@
 
 from datetime import timedelta
 
-from app.core import toolkit
+from app.core import mailer, toolkit
 from app.core.config import get_settings
 from app.modules.auth.models import User
 from app.modules.job_requests.models import JobRequest
-from app.modules.job_requests.router import new_request_text
+from app.modules.job_requests.notify import decision_text, new_request_text
 from app.modules.mechanics.models import Mechanic
 from app.modules.vehicles.models import Vehicle
 from tests.api.test_job_requests import V, db, requests, user  # noqa: F401  (db is a fixture)
@@ -160,3 +160,132 @@ def test_rejections(client, db, monkeypatch):  # noqa: F811
     monkeypatch.setattr(get_settings(), "demo_mode", False)
     assert send(client, auth).status_code == 404  # demo listings exist only in demo mode
     assert db.query(JobRequest).filter_by(source="driver").count() == 0
+
+
+def emails(monkeypatch):
+    sent = []
+    monkeypatch.setattr(mailer, "send", lambda to, subject, body: sent.append((to, body)))
+    return sent
+
+
+def real_garage(client, db, phone="+233200000003"):  # noqa: F811
+    """M02 as a real listing whose linked account has a phone and an email."""
+    db.get(Mechanic, "M02").is_demo = False
+    mechanic = user(client, db, "labone@example.com", listing="M02")
+    db.get(User, db.get(Mechanic, "M02").user_id).phone = phone
+    db.commit()
+    return mechanic
+
+
+def test_new_request_texts_and_emails_the_mechanic(client, db, monkeypatch):  # noqa: F811
+    sent, mail = texts(monkeypatch), emails(monkeypatch)
+    real_garage(client, db)
+    auth, _ = driver(client)
+    assert send(client, auth, mechanic="M02").status_code == 201
+    assert [to for to, _ in sent] == ["+233200000003"]
+    assert [to for to, _ in mail] == ["labone@example.com"]
+    assert mail[0][1] == sent[0][1]
+
+
+def test_driver_hears_about_accept_and_decline(client, db, monkeypatch):  # noqa: F811
+    sent, mail = texts(monkeypatch), emails(monkeypatch)
+    mechanic = real_garage(client, db)
+    auth, uid = driver(client)
+    db.get(User, uid).email = "efua@example.com"
+    db.commit()
+    rid = send(client, auth, mechanic="M02").json()["id"]
+    assert client.get(f"{V}/me/requests", headers=auth).json()[0]["mechanic_phone"] is None
+    sent.clear(), mail.clear()
+
+    assert client.post(f"{V}/mechanic/requests/{rid}/accept", headers=mechanic).status_code == 200
+    assert [to for to, _ in sent] == ["+233200000009"] and "accepted your request" in sent[0][1]
+    assert [to for to, _ in mail] == ["efua@example.com"]
+    mine = client.get(f"{V}/me/requests", headers=auth).json()[0]
+    assert (mine["status"], mine["mechanic_phone"]) == ("accepted", "+233200000003")  # FR-18
+
+    sent.clear(), mail.clear()
+    rid = send(client, auth, mechanic="M02", service="tyre_service").json()["id"]
+    sent.clear(), mail.clear()
+    res = client.post(f"{V}/mechanic/requests/{rid}/decline", headers=mechanic, json={})
+    assert res.status_code == 200
+    assert [to for to, _ in sent] == ["+233200000009"] and "can't take" in sent[0][1]
+    assert [to for to, _ in mail] == ["efua@example.com"]
+    mine = client.get(f"{V}/me/requests", headers=auth).json()[0]
+    assert (mine["status"], mine["mechanic_phone"]) == ("declined", None)
+
+
+def test_demo_and_nkenten_declines_notify_no_one(client, db, monkeypatch):  # noqa: F811
+    sent, mail = texts(monkeypatch), emails(monkeypatch)
+    mechanic = user(client, db, "kojo@example.com", listing="M01")
+    db.get(User, db.get(Mechanic, "M01").user_id).phone = "+233200000002"
+    db.commit()
+    auth, uid = driver(client)
+    db.get(User, uid).email = "efua@example.com"
+    db.commit()
+    rid = send(client, auth).json()["id"]  # M01 is a demo listing (D-007)
+    client.post(f"{V}/mechanic/requests/{rid}/decline", headers=mechanic)
+    nkenten = next(r for r in requests(client, mechanic) if r["source"] == "nkenten")
+    db.get(Mechanic, "M01").is_demo = False
+    row = db.get(JobRequest, nkenten["id"])
+    row.is_demo, row.driver_phone = False, "+233200000001"
+    db.commit()
+    client.post(f"{V}/mechanic/requests/{row.id}/decline", headers=mechanic)
+    assert sent == [] and mail == []
+
+
+def test_failed_sends_never_fail_the_call(client, db, monkeypatch):  # noqa: F811
+    settings = get_settings()
+    for key, value in [
+        ("toolkit_app_id", "x"),
+        ("toolkit_app_secret", "x"),
+        ("smtp_host", "smtp.invalid"),
+        ("smtp_from", "x@example.com"),
+    ]:
+        monkeypatch.setattr(settings, key, value)
+
+    def no_toolkit(*_, **__):
+        raise toolkit.urllib.error.URLError("down")
+
+    def no_smtp(*_, **__):
+        raise OSError("down")
+
+    monkeypatch.setattr(toolkit.urllib.request, "urlopen", no_toolkit)
+    monkeypatch.setattr(mailer.smtplib, "SMTP", no_smtp)
+    real_garage(client, db)
+    auth, _ = driver(client)
+    assert send(client, auth, mechanic="M02").status_code == 201
+
+
+def test_decision_texts_fit_one_sms():
+    m = Mechanic(name="x" * 120)
+    for status in ("accepted", "declined"):
+        r = JobRequest(title="y" * 80, status=status)
+        assert len(decision_text(m, r)) <= 160
+
+
+def test_driver_cancels_a_pending_request(client, db, monkeypatch):  # noqa: F811
+    sent = texts(monkeypatch)
+    mechanic = real_garage(client, db)
+    auth, _ = driver(client)
+    rid = send(client, auth, mechanic="M02").json()["id"]
+    other, _ = driver(client, phone="+233200000010")
+    assert client.post(f"{V}/me/requests/{rid}/cancel", headers=other).status_code == 404
+    assert client.post(f"{V}/me/requests/{rid}/cancel", headers=mechanic).status_code == 403
+
+    res = client.post(f"{V}/me/requests/{rid}/cancel", headers=auth)
+    assert res.status_code == 200, res.text
+    assert res.json()["status"] == "cancelled" and res.json()["responded_at"] is None
+    assert client.get(f"{V}/me/requests", headers=auth).json()[0]["status"] == "cancelled"
+    again = client.post(f"{V}/me/requests/{rid}/cancel", headers=auth)
+    assert again.status_code == 409 and again.json()["error"]["code"] == "request_closed"
+
+    assert all(r["id"] != rid for r in requests(client, mechanic))  # gone from M4
+    late = client.post(f"{V}/mechanic/requests/{rid}/accept", headers=mechanic)
+    assert late.status_code == 409 and late.json()["error"]["code"] == "request_cancelled"
+    sent.clear()
+    assert send(client, auth, mechanic="M02").status_code == 201  # can ask again
+
+    rid = client.get(f"{V}/me/requests", headers=auth).json()[0]["id"]
+    client.post(f"{V}/mechanic/requests/{rid}/accept", headers=mechanic)
+    answered = client.post(f"{V}/me/requests/{rid}/cancel", headers=auth)
+    assert answered.status_code == 409 and answered.json()["error"]["code"] == "request_closed"

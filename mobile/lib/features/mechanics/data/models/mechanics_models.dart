@@ -1,5 +1,6 @@
 import '../../domain/entities/availability.dart';
 import '../../domain/entities/mechanic_profile.dart';
+import '../../domain/entities/my_request.dart';
 import '../../domain/entities/search_results.dart';
 import '../../domain/entities/service_category.dart';
 
@@ -92,3 +93,20 @@ MechanicProfile mechanicProfileFromJson(Map<String, dynamic> json) {
     isDemo: json['is_demo'] as bool? ?? false,
   );
 }
+
+MyRequest myRequestFromJson(Map<String, dynamic> json) => MyRequest(
+  id: json['id'] as int,
+  mechanicId: json['mechanic_id'] as String,
+  mechanicName: json['mechanic_name'] as String? ?? '',
+  title: json['title'] as String? ?? '',
+  status: switch (json['status']) {
+    'accepted' => MyRequestStatus.accepted,
+    'declined' => MyRequestStatus.declined,
+    'cancelled' => MyRequestStatus.cancelled,
+    _ => MyRequestStatus.pending,
+  },
+  isDemo: json['is_demo'] == true,
+  createdAt: DateTime.parse(json['created_at'] as String),
+  respondedAt: DateTime.tryParse(json['responded_at'] as String? ?? ''),
+  mechanicPhone: json['mechanic_phone'] as String?,
+);

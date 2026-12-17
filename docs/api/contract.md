@@ -29,10 +29,10 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden`, `verification_required` | wrong role, or the sign-up code hasn't been entered |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `request_cancelled`, `request_pending`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
   | 410 | `invite_expired` | mechanic invite code already used, replaced or past its expiry |
   | 410 | `code_expired` | sign-up or reset code expired, used up or replaced |
-  | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds) | codes requested too often, or 5 wrong passwords in a row |
+  | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds), `daily_limit` | codes requested too often, 5 wrong passwords in a row, or a driver's 4th real job request in 24 hours |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -77,7 +77,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
 | `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
 | `POST` | `/api/v1/mechanics/{mechanic_id}/requests` | Request service | driver | US-24 · F11, F12 |
-| `GET` | `/api/v1/me/requests` | My sent requests | driver | US-24 |
+| `GET` | `/api/v1/me/requests` | My sent requests | driver | US-24 · My requests |
+| `POST` | `/api/v1/me/requests/{request_id}/cancel` | Cancel my request | driver (own) | US-24 · My requests |
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
@@ -1164,23 +1165,23 @@ Response:
 
 ### POST `/api/v1/mechanic/requests/{request_id}/accept` — Accept
 
-- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). US-25: for a non-demo request with a phone number, the driver then gets an SMS naming the mechanic, sent through the shared toolkit (#204) after the response. Demo requests never send anything (D-007).
+- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). US-25: for a non-demo request the driver is then told, after the response: an SMS (shared toolkit, #204) if the request has a phone, and an email if it came from a driver account with an email. See [Notifications](#notifications).
 - **Auth:** mechanic (own)
 - **Supports:** US-25 · M5
 - **Implemented in:** #194
 - **Success:** `200`
-- **Errors:** 401 · 403 · 404 · 409 `request_closed` (already accepted or declined) · 409 `listing_paused` (listing suspended, M3)
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` (already accepted or declined) · 409 `request_cancelled` (the driver cancelled it) · 409 `listing_paused` (listing suspended, M3)
 
 No request body. Response: one request, as in the list, with `"status": "accepted"` and `driver` set.
 
 ### POST `/api/v1/mechanic/requests/{request_id}/decline` — Decline
 
-- **Purpose:** Sets `status` to `declined` and `responded_at` to now, with an optional reason (M6). The request drops out of the list.
+- **Purpose:** Sets `status` to `declined` and `responded_at` to now, with an optional reason (M6). The request drops out of the list. A request sent from the driver app (`source: driver`) tells the driver by SMS and email, never with the reason; Nkenten jobs aren't told (Nkenten finds another mechanic). See [Notifications](#notifications).
 - **Auth:** mechanic (own)
 - **Supports:** US-26 · M6
 - **Implemented in:** #194
 - **Success:** `200`
-- **Errors:** 401 · 403 · 404 · 409 `request_closed` · 422 unknown `reason`
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` · 409 `request_cancelled` · 422 unknown `reason`
 
 Request (the body may be empty or `{}`):
 
@@ -1194,13 +1195,13 @@ Response: one request, as in the list, with `"status": "declined"` and `"driver"
 
 ## Driver app: request a mechanic
 
-Screens F3, F7, F10, F11 and F12 (US-24, #216). Every route needs a signed-in `driver`: **401** without a token, **403** `forbidden` for other roles. Sending a request texts the mechanic (see below); the mechanic accepting texts the driver (US-25).
+Screens F3, F7, F10, F11 and F12 (US-24, #216). Every route needs a signed-in `driver`: **401** without a token, **403** `forbidden` for other roles. Sending a request tells the mechanic; the mechanic accepting or declining tells the driver (US-25). See [Notifications](#notifications).
 
 ### POST `/api/v1/mechanics/{mechanic_id}/requests` — Request service
 
 - **Purpose:** "Send request" on F11. Creates a `pending` request with `source: driver` for this listing. `title` is the service's label. `neighbourhood` is the driver's search area when they searched by neighbourhood; otherwise (a "near me" search or a profile opened from a link) the listing's own neighbourhood, because search coordinates are never stored (MT-15). `vehicle` is built from one of the driver's own vehicles ("Toyota Corolla 2016"). The driver's name and phone are stored for the mechanic and shown only after they accept (FR-18). On a demo listing (D-007) the request is `is_demo: true` and the phone is never stored.
-- **The mechanic gets a text:** for a non-demo request, if the listing is linked to a mechanic account with a phone number, that number gets an SMS through the shared toolkit (#204) after the response: "AutoCare: new request for {service} near {neighbourhood}. Open AutoCare Mechanic to accept or decline." Names are cut so it stays within 160 characters. A listing without such a phone is not texted. Demo requests never send anything (D-007). The toolkit's 50-a-day limit applies; a skipped text doesn't fail the request.
-- **Limits:** one `pending` request per driver per listing. A second one is **409** `request_pending`, not a copy of the first, so the app can say the garage hasn't answered yet. Once the mechanic answers, the driver can ask again. A driver can send at most 3 real (non-demo) requests in 24 hours, because each one texts a mechanic from the toolkit's shared 50 SMS a day (as USSD). The fourth is **429** `daily_limit`.
+- **The mechanic is told:** for a non-demo request, the mechanic account linked to the listing gets an SMS if it has a phone and an email if it has an email, after the response: "AutoCare: new request for {service} near {neighbourhood}. Open AutoCare Mechanic to accept or decline." See [Notifications](#notifications).
+- **Limits:** one `pending` request per driver per listing. A second one is **409** `request_pending`, not a copy of the first, so the app can say the garage hasn't answered yet. Once the mechanic answers or the driver cancels, the driver can ask again. A driver can send at most 3 real (non-demo) requests in 24 hours, cancelled ones included, because each one texts a mechanic from the toolkit's shared 50 SMS a day (as USSD). The fourth is **429** `daily_limit`.
 - **Auth:** driver
 - **Supports:** US-24 · F11, F12
 - **Implemented in:** #216
@@ -1232,18 +1233,43 @@ Response:
   "status": "pending",
   "is_demo": true,
   "created_at": "2026-12-16T09:48:00Z",
-  "responded_at": null
+  "responded_at": null,
+  "mechanic_phone": null
 }
 ```
 
+`status` is `pending` (waiting for a reply), `accepted`, `declined` or `cancelled` (the driver withdrew it). `mechanic_phone` is the phone on the listing's linked mechanic account, sent only once the request is `accepted` (FR-18), never for a demo listing (D-007), and `null` when that account has no phone.
+
 ### GET `/api/v1/me/requests` — My sent requests
 
-- **Purpose:** The signed-in driver's requests, newest first, in every status, each shaped as above. For the list where the driver "sees the answer in Mechanics" (F12). That screen isn't designed yet, so the app doesn't call this route.
+- **Purpose:** The signed-in driver's requests, newest first, in every status, each shaped as above. The app's "My requests" screen (from F12 and Account).
 - **Auth:** driver
 - **Supports:** US-24
 - **Implemented in:** #216
 - **Success:** `200`
 - **Errors:** 401 · 403
+
+### POST `/api/v1/me/requests/{request_id}/cancel` — Cancel my request
+
+- **Purpose:** The driver withdraws a request that is still `pending`. It drops out of the mechanic's list, and accepting or declining it is then **409** `request_cancelled`. The mechanic isn't told. Returns the request with `"status": "cancelled"`.
+- **Auth:** driver (own)
+- **Supports:** US-24 · My requests
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404 (missing or another driver's) · 409 `request_closed` (already answered or cancelled)
+
+No request body.
+
+### Notifications
+
+Job request updates go out by SMS (shared toolkit, #204) and email (any SMTP provider, `SMTP_*` settings; Resend in hosted environments), from `app/modules/job_requests/notify.py`:
+
+| When | Who | SMS | Email |
+| --- | --- | --- | --- |
+| A driver sends a request | the listing's linked mechanic account | if it has a phone | if it has an email |
+| The mechanic accepts | the driver | if the request has a phone | if it came from a driver account with an email |
+| The mechanic declines a `source: driver` request | the driver | as above | as above |
+
+Each message is one SMS (160 characters or fewer; names are cut to fit) and the email body is the same text. They're sent after the response and are best effort: a failed or skipped send never fails the API call. Demo requests (D-007) never text or email anyone. Phone numbers and emails are never logged. The toolkit's 50-a-day SMS limit applies. With the toolkit or SMTP unset (dev, CI), sends are skipped.
 
 ## USSD
 

@@ -435,7 +435,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est gardée dans un espace de stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS quand il accepte. Quand vous vous inscrivez ou réinitialisez votre mot de passe, nous pouvons envoyer un code à usage unique sur votre téléphone par SMS ou à votre e-mail. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée.';
+      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est gardée dans un espace de stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS quand il accepte. Quand vous vous inscrivez ou réinitialisez votre mot de passe, nous pouvons envoyer un code à usage unique sur votre téléphone par SMS ou à votre e-mail. Quand vous envoyez une demande à un garage, nous prévenons le mécanicien par SMS et par e-mail, et quand il accepte ou refuse, nous vous prévenons par SMS, et par e-mail si votre compte en a un ; l\'e-mail passe par notre prestataire d\'e-mail. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée.';
 
   @override
   String get accountDeleteData => 'Demander la suppression de vos données';
@@ -1649,7 +1649,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mechRequestBody(String name) {
-    return '$name reçoit votre demande et l\'accepte ou la refuse. Vous pouvez la suivre dans Mécaniciens.';
+    return '$name reçoit votre demande et l\'accepte ou la refuse. Vous pouvez la suivre dans Mes demandes.';
   }
 
   @override
@@ -1660,7 +1660,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mechRequestSentBody(String name) {
-    return '$name va accepter ou refuser. Vous verrez la réponse dans Mécaniciens.';
+    return '$name va accepter ou refuser. Vous verrez la réponse dans Mes demandes.';
   }
 
   @override
@@ -1668,7 +1668,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mechRequestPending =>
-      'Vous avez déjà envoyé une demande à ce garage. Vous verrez sa réponse dans Mécaniciens.';
+      'Vous avez déjà envoyé une demande à ce garage. Vous verrez sa réponse dans Mes demandes.';
 
   @override
   String get mechRequestPaused =>
@@ -1766,6 +1766,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mlPausedFooter =>
       'Nkenten vous contactera pour entendre votre version.';
+
+  @override
+  String get mlPhoneShared =>
+      'Les conducteurs que vous acceptez verront le numéro de téléphone de ce compte.';
 
   @override
   String get mlNoListing =>
@@ -1947,6 +1951,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tenez votre disponibilité à jour pour que les conducteurs vous trouvent.';
 
   @override
+  String get mrNoDriverPhone =>
+      'Ce conducteur n\'a pas ajouté de numéro de téléphone : il n\'y a pas de numéro à appeler.';
+
+  @override
   String get mrDemoCall =>
       'Demande de démonstration, inventée pour les tests. Dans l\'application réelle, vous appelleriez le conducteur d\'ici. Aucun appel n\'est passé.';
 
@@ -1973,6 +1981,94 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get wrongAppDriverBody =>
       'Vous êtes connecté en tant que conducteur. Vos voitures et vos rappels sont dans l\'application AutoCare.';
+
+  @override
+  String get myRequestsTitle => 'Mes demandes';
+
+  @override
+  String get myRequestsView => 'Voir mes demandes';
+
+  @override
+  String get myRequestsAccountSubtitle => 'Voir quels garages ont répondu';
+
+  @override
+  String get myRequestsEmptyTitle => 'Aucune demande pour l\'instant';
+
+  @override
+  String get myRequestsEmptyBody =>
+      'Trouvez un mécanicien et touchez Demander le service. Sa réponse s\'affiche ici.';
+
+  @override
+  String get myRequestsFind => 'Trouver un mécanicien';
+
+  @override
+  String myRequestsSent(String service, String date) {
+    return '$service · envoyée le $date';
+  }
+
+  @override
+  String myRequestsPendingBody(String name) {
+    return 'En attente de la réponse de $name.';
+  }
+
+  @override
+  String myRequestsAcceptedBody(String name) {
+    return '$name a accepté et va vous appeler.';
+  }
+
+  @override
+  String get myRequestsDeclinedBody =>
+      'Ce garage ne peut pas la prendre. Essayez un autre mécanicien.';
+
+  @override
+  String get myRequestsCancel => 'Annuler la demande';
+
+  @override
+  String get myRequestsCancelTitle => 'Annuler cette demande ?';
+
+  @override
+  String myRequestsCancelBody(String name) {
+    return '$name ne la verra plus. Vous pourrez redemander plus tard.';
+  }
+
+  @override
+  String get myRequestsKeep => 'La garder';
+
+  @override
+  String get myRequestsCancelled => 'Demande annulée';
+
+  @override
+  String get requestStatusPending => 'En attente de réponse';
+
+  @override
+  String get requestStatusAccepted => 'Acceptée';
+
+  @override
+  String get requestStatusDeclined => 'Refusée';
+
+  @override
+  String get requestStatusCancelled => 'Annulée';
+
+  @override
+  String get errorRequestClosed => 'Cette demande a déjà une réponse.';
+
+  @override
+  String get mrCancelledNotice =>
+      'Le conducteur a annulé cette demande. La liste est maintenant à jour.';
+
+  @override
+  String garageRequestsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count autres en attente',
+      one: '+1 autre en attente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get garageRequestSection => 'VOTRE DEMANDE DE SERVICE';
 
   @override
   String get authCodeLabel => 'Code';

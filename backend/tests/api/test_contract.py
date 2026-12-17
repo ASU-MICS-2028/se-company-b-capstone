@@ -51,6 +51,7 @@ REAL = {
     ("post", "/mechanic/requests/1/decline"),
     ("post", "/mechanics/M01/requests"),  # test_driver_requests.py (#216)
     ("get", "/me/requests"),
+    ("post", "/me/requests/1/cancel"),
     ("post", "/admin/mechanics"),  # test_invites.py (#162)
     ("post", "/admin/mechanics/M01/invite"),
     ("post", "/auth/invites/check"),

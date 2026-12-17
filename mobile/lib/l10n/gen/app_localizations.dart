@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. Your location is only used while you search for nearby mechanics and is never stored.'**
+  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. When you send a garage a request, we tell the mechanic by text message and email, and when they accept or decline, we tell you by text message and by email if your account has one; the email goes through our email provider. Your location is only used while you search for nearby mechanics and is never stored.'**
   String get accountWhatWeStoreBody;
 
   /// No description provided for @accountDeleteData.
@@ -2789,7 +2789,7 @@ abstract class AppLocalizations {
   /// No description provided for @mechRequestBody.
   ///
   /// In en, this message translates to:
-  /// **'{name} gets your request and accepts or declines it. You can follow it in Mechanics.'**
+  /// **'{name} gets your request and accepts or declines it. You can follow it in My requests.'**
   String mechRequestBody(String name);
 
   /// No description provided for @mechSendRequest.
@@ -2807,7 +2807,7 @@ abstract class AppLocalizations {
   /// No description provided for @mechRequestSentBody.
   ///
   /// In en, this message translates to:
-  /// **'{name} will accept or decline. You will see the answer in Mechanics.'**
+  /// **'{name} will accept or decline. You will see the answer in My requests.'**
   String mechRequestSentBody(String name);
 
   /// No description provided for @mechBackToMechanics.
@@ -2819,7 +2819,7 @@ abstract class AppLocalizations {
   /// No description provided for @mechRequestPending.
   ///
   /// In en, this message translates to:
-  /// **'You already sent this garage a request. You will see its answer in Mechanics.'**
+  /// **'You already sent this garage a request. You will see its answer in My requests.'**
   String get mechRequestPending;
 
   /// No description provided for @mechRequestPaused.
@@ -2983,6 +2983,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nkenten will contact you to hear your side.'**
   String get mlPausedFooter;
+
+  /// No description provided for @mlPhoneShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers you accept will see this account\'s phone number.'**
+  String get mlPhoneShared;
 
   /// No description provided for @mlNoListing.
   ///
@@ -3242,6 +3248,12 @@ abstract class AppLocalizations {
   /// **'Keep your availability up to date so drivers can find you.'**
   String get mrEmptyBody;
 
+  /// No description provided for @mrNoDriverPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This driver didn\'t add a phone number, so there is no number to call.'**
+  String get mrNoDriverPhone;
+
   /// Call driver on a demo request (D-007).
   ///
   /// In en, this message translates to:
@@ -3283,6 +3295,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.'**
   String get wrongAppDriverBody;
+
+  /// Screen listing the driver's service requests and their answers.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get myRequestsTitle;
+
+  /// No description provided for @myRequestsView.
+  ///
+  /// In en, this message translates to:
+  /// **'View my requests'**
+  String get myRequestsView;
+
+  /// Account row that opens My requests.
+  ///
+  /// In en, this message translates to:
+  /// **'See which garages have answered'**
+  String get myRequestsAccountSubtitle;
+
+  /// No description provided for @myRequestsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get myRequestsEmptyTitle;
+
+  /// No description provided for @myRequestsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic and tap Request service. Their answer shows here.'**
+  String get myRequestsEmptyBody;
+
+  /// No description provided for @myRequestsFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic'**
+  String get myRequestsFind;
+
+  /// No description provided for @myRequestsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} · sent {date}'**
+  String myRequestsSent(String service, String date);
+
+  /// No description provided for @myRequestsPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to accept or decline.'**
+  String myRequestsPendingBody(String name);
+
+  /// No description provided for @myRequestsAcceptedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted and will call you.'**
+  String myRequestsAcceptedBody(String name);
+
+  /// No description provided for @myRequestsDeclinedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This garage can\'t take it. Try another mechanic.'**
+  String get myRequestsDeclinedBody;
+
+  /// No description provided for @myRequestsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get myRequestsCancel;
+
+  /// No description provided for @myRequestsCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get myRequestsCancelTitle;
+
+  /// No description provided for @myRequestsCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t see it any more. You can ask again later.'**
+  String myRequestsCancelBody(String name);
+
+  /// Cancel dialog: don't cancel the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get myRequestsKeep;
+
+  /// Snackbar after cancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get myRequestsCancelled;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for reply'**
+  String get requestStatusPending;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get requestStatusAccepted;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get requestStatusDeclined;
+
+  /// Request status tag: the driver cancelled it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get requestStatusCancelled;
+
+  /// 409 request_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request already has an answer.'**
+  String get errorRequestClosed;
+
+  /// Snackbar: 409 request_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The driver cancelled this request. The list is now up to date.'**
+  String get mrCancelledNotice;
+
+  /// Garage request card: other requests still waiting for an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more waiting} other{+{count} more waiting}}'**
+  String garageRequestsMore(int count);
+
+  /// Garage: label over the open service request card.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SERVICE REQUEST'**
+  String get garageRequestSection;
 
   /// A8/A9: label of the 6-digit code field.
   ///

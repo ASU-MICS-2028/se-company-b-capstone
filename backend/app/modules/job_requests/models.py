@@ -34,3 +34,8 @@ class JobRequest(Base):
     )
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, server_default=func.now())
     responded_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # The driver withdrew it while pending. Stored as status "declined" (with no reason) so
+    # the mechanic's list drops it and it can't be answered; the driver sees "cancelled".
+    # ponytail: the status CHECK can't change on the hosted SQLite without a migration
+    # (ADR-003); make "cancelled" a real status once migrations land.
+    cancelled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

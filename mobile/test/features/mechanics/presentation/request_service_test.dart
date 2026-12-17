@@ -82,7 +82,7 @@ void main() {
       expect(
         find.text(
           'Kojo Auto Works will accept or decline. '
-          'You will see the answer in Mechanics.',
+          'You will see the answer in My requests.',
         ),
         findsOneWidget,
       );
@@ -103,6 +103,30 @@ void main() {
       await expectAccessible(tester);
       expect(find.text('Call Kojo Auto Works'), findsOneWidget);
       expect(find.textContaining('A call is for questions only'), findsOne);
+    });
+
+    testWidgets('View my requests comes first when offered', (tester) async {
+      var viewed = 0;
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          theme: AppTheme.light(),
+          home: RequestSentPage(
+            name: 'Garage',
+            isDemo: false,
+            onBackToMechanics: () {},
+            onViewRequests: () => viewed++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      final back = find.widgetWithText(AppButton, 'Back to Mechanics');
+      expect(
+        tester.widget<AppButton>(back).variant,
+        AppButtonVariant.secondary,
+      );
+      await tester.tap(find.widgetWithText(AppButton, 'View my requests'));
+      expect(viewed, 1);
     });
   });
 }
