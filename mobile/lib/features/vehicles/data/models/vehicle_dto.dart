@@ -20,6 +20,7 @@ class VehicleDto extends VehicleEntity {
     required super.reminderSupport,
     super.latestOdometerKm,
     super.latestOdometerAt,
+    super.photoUpdatedAt,
   });
 
   factory VehicleDto.fromJson(Map<String, dynamic> json) {
@@ -46,6 +47,9 @@ class VehicleDto extends VehicleEntity {
       latestOdometerKm: parseKmValue(json['latest_odometer_km']),
       latestOdometerAt: json['latest_odometer_at'] is String
           ? DateTime.tryParse(json['latest_odometer_at'] as String)
+          : null,
+      photoUpdatedAt: json['photo_updated_at'] is String
+          ? DateTime.tryParse(json['photo_updated_at'] as String)
           : null,
     );
   }

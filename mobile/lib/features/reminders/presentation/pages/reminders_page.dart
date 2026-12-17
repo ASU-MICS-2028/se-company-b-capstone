@@ -721,7 +721,8 @@ class _LeadOverdueFocusCard extends StatelessWidget {
                       onTap: onWhyDue,
                       borderRadius: BorderRadius.circular(AppRadii.sm),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        // 12 + 20 + 12 = a 44 dp tap target (NFR-04).
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -796,42 +797,46 @@ class _UpToDateFoldedCard extends StatelessWidget {
           InkWell(
             onTap: onToggle,
             borderRadius: BorderRadius.circular(AppRadii.sm),
-            child: Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: c.okTint,
-                    shape: BoxShape.circle,
+            // At least a 44 dp tap target (NFR-04).
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: c.okTint,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(Icons.check_rounded, size: 16, color: c.ok),
                   ),
-                  alignment: Alignment.center,
-                  child: Icon(Icons.check_rounded, size: 16, color: c.ok),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(heading, style: AppTypography.label(c.ink)),
-                      const SizedBox(height: 2),
-                      Text(
-                        names,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.small(c.muted),
-                      ),
-                    ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(heading, style: AppTypography.label(c.ink)),
+                        const SizedBox(height: 2),
+                        Text(
+                          names,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.small(c.muted),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Icon(
-                  expanded
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                  size: 20,
-                  color: c.muted,
-                ),
-              ],
+                  Icon(
+                    expanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    size: 20,
+                    color: c.muted,
+                  ),
+                ],
+              ),
             ),
           ),
           if (expanded) ...[

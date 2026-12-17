@@ -75,5 +75,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record your engine sound so the AutoCare assistant can help work out what is wrong.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of your car to tell your cars apart, or of a warning light or a part for the AutoCare assistant. Only you (and the assistant, for chat photos) see it.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of your car to tell your cars apart, or of a warning light or a part for the AutoCare assistant. Only you (and the assistant, for chat photos) see it.</string>
 </dict>
 </plist>

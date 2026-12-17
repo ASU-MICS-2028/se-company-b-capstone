@@ -39,9 +39,21 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Result<AuthSessionEntity>> acceptInvite({
+    required String code,
+    required String password,
+  }) {
+    return _guard(() => _remote.acceptInvite(code: code, password: password));
+  }
+
+  @override
   Future<Result<UserEntity>> getCurrentUser() {
     return _guard(_remote.getCurrentUser);
   }
+
+  @override
+  Future<Result<void>> deleteAccount({required String password}) =>
+      _guard(() => _remote.deleteAccount(password: password));
 
   Future<Result<T>> _guard<T>(Future<T> Function() action) async {
     try {
@@ -57,7 +69,11 @@ class AuthRepositoryImpl implements AuthRepository {
     if (e.statusCode == 401) {
       return AuthFailure(e.message, code: e.code);
     }
-    if (e.statusCode == 400 || e.statusCode == 409 || e.statusCode == 422) {
+    if (e.statusCode == 400 ||
+        e.statusCode == 404 ||
+        e.statusCode == 409 ||
+        e.statusCode == 410 ||
+        e.statusCode == 422) {
       return ValidationFailure(e.message, code: e.code, details: e.details);
     }
     return ServerFailure(e.message, code: e.code, statusCode: e.statusCode);

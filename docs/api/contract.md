@@ -25,11 +25,14 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 
   | Status | `code` | When |
   |---|---|---|
-  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id` | well-formed request the domain rejects |
+  | 400 | domain code, e.g. `unsupported_service`, `unknown_neighbourhood`, `future_date`, `unknown_catalogue_id`, `no_owner_phone`, `invalid_code` | well-formed request the domain rejects |
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
-  | 403 | `forbidden` | wrong role |
+  | 403 | `forbidden`, `verification_required` | wrong role, or the sign-up code hasn't been entered |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `request_cancelled`, `request_pending`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
+  | 410 | `invite_expired` | mechanic invite code already used, replaced or past its expiry |
+  | 410 | `code_expired` | sign-up or reset code expired, used up or replaced |
+  | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds), `daily_limit` | codes requested too often, 5 wrong passwords in a row, or a driver's 4th real job request in 24 hours |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -40,13 +43,23 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 |---|---|---|---|---|
 | `POST` | `/api/v1/auth/register` | Register | none | US-01 · Sign up |
 | `POST` | `/api/v1/auth/login` | Log in | none | US-01 |
+| `POST` | `/api/v1/auth/verify/send` | Send a new sign-up code | signed in | A8 · Confirm |
+| `POST` | `/api/v1/auth/verify` | Confirm the account | signed in | A8 · Confirm |
+| `POST` | `/api/v1/auth/password/forgot` | Send a reset code | none | A9 · Reset password |
+| `POST` | `/api/v1/auth/password/reset` | Set a new password | none | A9 · Reset password |
+| `POST` | `/api/v1/auth/refresh` | Stay signed in | none (refresh token) | all screens |
+| `POST` | `/api/v1/auth/logout` | Sign this device out | none (refresh token) | Account |
 | `GET` | `/api/v1/auth/me` | Current user | any | all screens |
+| `DELETE` | `/api/v1/auth/me` | Delete or schedule deletion of own account | driver | G4, G4d, G4x · AC-06 |
 | `GET` | `/api/v1/vehicle-models` | List catalogue | none | US-02 · Register vehicle |
 | `GET` | `/api/v1/vehicles` | List my vehicles | driver | US-01 (empty garage), US-02 |
 | `POST` | `/api/v1/vehicles` | Register vehicle | driver | US-02, US-03 · Register vehicle |
 | `GET` | `/api/v1/vehicles/{vehicle_id}` | Get vehicle | owner | US-02 |
 | `PATCH` | `/api/v1/vehicles/{vehicle_id}` | Update vehicle | owner | US-02 |
 | `DELETE` | `/api/v1/vehicles/{vehicle_id}` | Delete vehicle | owner | AC-06 |
+| `PUT` | `/api/v1/vehicles/{vehicle_id}/photo` | Upload car photo | owner | US-02, US-19 · C5 |
+| `GET` | `/api/v1/vehicles/{vehicle_id}/photo` | Car photo | owner | US-19 · B4 |
+| `DELETE` | `/api/v1/vehicles/{vehicle_id}/photo` | Remove car photo | owner | US-19 |
 | `GET` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Service history | owner | US-04 · Log service |
 | `POST` | `/api/v1/vehicles/{vehicle_id}/service-logs` | Log service | owner | US-04 · Log service |
 | `GET` | `/api/v1/vehicles/{vehicle_id}/odometer-readings` | Odometer history | owner | US-02 |
@@ -63,9 +76,18 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/mechanics/{mechanic_id}` | Mechanic profile | none | US-11 · Mechanic profile |
 | `PUT` | `/api/v1/mechanics/{mechanic_id}/availability` | Report availability | mechanic (own) or admin | US-13, US-27 · M2, M3 |
 | `GET` | `/api/v1/mechanic/listing` | My listing | mechanic | US-13, US-27 · M1–M3 |
+| `POST` | `/api/v1/mechanics/{mechanic_id}/requests` | Request service | driver | US-24 · F11, F12 |
+| `GET` | `/api/v1/me/requests` | My sent requests | driver | US-24 · My requests |
+| `POST` | `/api/v1/me/requests/{request_id}/cancel` | Cancel my request | driver (own) | US-24 · My requests |
+| `POST` | `/api/v1/me/devices` | Register for push | any signed-in user | US-24, US-25, US-26 |
+| `DELETE` | `/api/v1/me/devices/{token}` | Stop push | any signed-in user | US-24, US-25, US-26 |
 | `GET` | `/api/v1/mechanic/requests` | My requests | mechanic (own) | US-24 · M4, M4e, M7 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/accept` | Accept request | mechanic (own) | US-25 · M5 |
 | `POST` | `/api/v1/mechanic/requests/{request_id}/decline` | Decline request | mechanic (own) | US-26 · M6 |
+| `POST` | `/api/v1/auth/invites/check` | Check invite code | none | US-23 · M0 |
+| `POST` | `/api/v1/auth/invites/accept` | Set password from invite | none | US-23 · M0 |
+| `POST` | `/api/v1/admin/mechanics` | Add a mechanic | admin | US-28 · H6, H6s |
+| `POST` | `/api/v1/admin/mechanics/{mechanic_id}/invite` | New invite code | admin | US-23 · H6s |
 | `GET` | `/api/v1/admin/mechanics` | List listings | admin | Admin: review |
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}` | Listing detail | admin | MT-14 |
 | `PUT` | `/api/v1/admin/mechanics/{mechanic_id}/assessment` | Update assessment | admin | US-12, US-14 · Admin: review |
@@ -73,6 +95,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `POST` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | Record complaint | admin | US-14 |
 | `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
 | `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
+| `POST` | `/api/v1/assistant/messages` | Assistant chat turn | any | AutoCare assistant |
+| `GET` | `/api/v1/admin/assistant/usage` | Assistant usage | admin | Admin: assistant usage |
 
 ## Seed fields → API (#35)
 
@@ -135,6 +159,7 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
+  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -152,7 +177,7 @@ Response:
 - **Supports:** US-01
 - **Implemented in:** #49 (done)
 - **Success:** `200`
-- **Errors:** 401 `invalid_credentials` (same message for unknown login and wrong password)
+- **Errors:** 401 `invalid_credentials` (same response for an unknown account, an expired deletion window or an incorrect password). When correct credentials match a driver inside their 30-day window, return 409 `account_pending_deletion`. To explicitly restore the account, send the same credentials with `"restore_account": true` before the deadline. A successful restoration returns a fresh token and preserves the existing records.
 
 Request:
 
@@ -170,6 +195,7 @@ Response:
   "access_token": "eyJzdWIiOjEsInJvbGUiOiJkcml2ZXIi...signature",
   "token_type": "bearer",
   "expires_in": 43200,
+  "refresh_token": "u3Jx…",
   "user": {
     "id": 1,
     "full_name": "Ama Mensah",
@@ -179,6 +205,56 @@ Response:
   }
 }
 ```
+
+### Sign-up codes and password reset (OTP)
+
+With `REQUIRE_VERIFICATION=true` (off by default; switched on per environment once a test code has arrived), new accounts confirm they own their phone or email with a **6-digit code**: by SMS through the shared toolkit (#204) when they gave a phone, otherwise by email (SMTP). Until then `user.verified` is `false`, `GET /auth/me` and the routes below work, and every other route answers **403 `verification_required`**. Accounts made before this, by the admin CLI, or by a mechanic invite count as confirmed.
+
+- Codes last **10 minutes** and allow **5 wrong tries**. A new code replaces the old one.
+- **60 s** between codes and at most **5 an hour** per account: 429 `too_many_codes` with `details.retry_after` (seconds).
+- SMS codes for all users together stop at `CODE_SMS_DAILY_LIMIT` (20) a day, so the toolkit's 50 texts still cover job requests. Past it, sending a code is 429 `too_many_codes`.
+- Only an HMAC of each code is stored.
+- **Sign-up:** `POST /auth/register` sends the first code. Sign-up is never refused for lack of a code: if that channel can't send on this server (no toolkit keys, no `SMTP_*` for an email-only account, or today's SMS codes are used up) the account is created already confirmed. On a laptop (`APP_ENV=dev`) codes are logged instead.
+- **Emails** (accounts with an email address): codes come in a branded HTML email with a plain-text copy. Confirming the account also sends a welcome email, and `POST /auth/password/reset` always sends a "your password was changed" notice. Images are attached inline from the toolkit's storage, so there are no external image links.
+- **Log-in throttling:** 5 wrong passwords in a row lock that account's log-in for 5 minutes: 429 `too_many_attempts` with `details.retry_after`.
+
+#### POST `/api/v1/auth/verify/send` — Send a new sign-up code
+
+- **Auth:** signed in (unconfirmed is fine) · **Success:** `202` `{"channel": "sms", "sent_to": "+233 •••• 4567", "resend_after": 60}`
+- **Errors:** 409 `already_verified` · 429 `too_many_codes` · 503 `sms_unavailable` / `email_unavailable`
+
+#### POST `/api/v1/auth/verify` — Confirm the account
+
+- **Auth:** signed in · **Request:** `{"code": "123456"}` · **Success:** `200`, the user with `"verified": true`
+- **Errors:** 400 `invalid_code` (`details.tries_left`) · 410 `code_expired` (expired, out of tries, or replaced) · 409 `already_verified`
+
+#### POST `/api/v1/auth/password/forgot` — Send a reset code
+
+- **Auth:** none · **Request:** `{"login": "024 123 4567"}` (email or phone)
+- **Success:** always `202` with no body, whether or not the account exists, so it can't be used to find out who has an account. Rate limits apply silently.
+
+#### POST `/api/v1/auth/password/reset` — Set a new password
+
+- **Auth:** none · **Request:** `{"login": "024 123 4567", "code": "123456", "password": "New-pass-2026"}`
+- **Success:** `200`, the same shape as log-in. Every other device is signed out (all refresh tokens revoked), log-in is unlocked, and the account counts as confirmed.
+- **Errors:** 400 `invalid_code` (also for an unknown login) · 410 `code_expired` · 422 (password under 8)
+
+### POST `/api/v1/auth/refresh` — Stay signed in
+
+- **Purpose:** The access token lasts 12 hours (`expires_in`). Log-in, sign-up and this route also return a `refresh_token` that lasts 30 days (`REFRESH_TTL_DAYS`). When an authenticated call gets `401`, the app sends the refresh token here once, stores the new pair, and retries the call. Each refresh token works **once**: using it revokes it and returns the next one, so a device stays signed in for as long as it's used at least every 30 days. Reusing an already-used token revokes that device's whole chain (only a stolen copy would do that). Only a SHA-256 hash is stored.
+- **Auth:** none; the refresh token is the credential.
+- **Success:** `200`, the same shape as log-in.
+- **Errors:** `401 invalid_refresh_token` (unknown, expired, revoked or reused): the app clears its tokens and shows sign-in.
+
+Request: `{"refresh_token": "u3Jx…"}`
+
+### POST `/api/v1/auth/logout` — Sign this device out
+
+- **Purpose:** Revokes this device's refresh token chain. Other devices stay signed in. Access tokens are stateless, so one already issued keeps working until it expires (up to `TOKEN_TTL_MINUTES`, 12 hours by default) even after logout. The app deletes it from the phone at logout.
+- **Auth:** none; the refresh token is the credential.
+- **Success:** `204`, also for an unknown token.
+
+Request: `{"refresh_token": "u3Jx…"}`
 
 ### GET `/api/v1/auth/me` — Current user
 
@@ -201,6 +277,18 @@ Response:
 }
 ```
 
+
+### DELETE `/api/v1/auth/me` — Delete driver account
+
+- **Auth:** Driver bearer token. The token identifies the account to delete.
+- **Supports:** NFR-06, AC-06, D-014 (#168)
+- **Request:** `{"password":"current-password","mode":"immediate"}` or the same body with `"mode":"grace_period"`.
+- **Success:** `200 OK`. Immediate deletion returns `{"status":"deleted","deletion_due_at":null}`. The grace period returns `{"status":"scheduled","deletion_due_at":"2027-01-14T10:00:00Z"}` with the account's actual UTC deadline.
+- **Errors:** 400 `incorrect_password`, 401 `unauthorized`, 403 `forbidden` for non-drivers, 409 `account_changed` if another request already changed the account, or 422 for an invalid body.
+
+Flutter sends `mode: "immediate"`. The grace period is available through the API. Both modes revoke all existing access and refresh tokens. During the grace period the driver can restore only through the explicit login flow above. The API checks for expired accounts at startup and once per minute while running. Restoration closes at the deadline even if the next purge has yet to run. Registration also processes expired accounts so the driver can reuse their email or phone after deletion.
+
+Permanent deletion cascades to the driver's vehicles, odometer readings, service logs, reminder snoozes and Minder prompts. It also requests deletion of the vehicles’ photos from toolkit storage after the database commit. Anonymised mechanic audit events retain the listing, field and timestamp. They return `actor_id: null`, `actor_deleted: true` and null change values.
 
 ## Vehicle catalogue
 
@@ -263,6 +351,7 @@ Response:
       "last_oil_meets_spec": true,
       "handbook_confirmed": true,
       "nickname": null,
+      "photo_updated_at": null,
       "reminder_support": "supported",
       "latest_odometer_km": 48000.0,
       "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -317,6 +406,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": null,
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -349,6 +439,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": null,
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -389,6 +480,7 @@ Response:
   "last_oil_meets_spec": true,
   "handbook_confirmed": true,
   "nickname": "Blue",
+  "photo_updated_at": null,
   "reminder_support": "supported",
   "latest_odometer_km": 48000.0,
   "latest_odometer_at": "2026-11-29T12:06:09.336938Z"
@@ -404,6 +496,40 @@ Response:
 - **Success:** `204`
 - **Errors:** 401 · 404
 
+
+**Toolkit limits (#204):** the shared toolkit allows each app **50 SMS a day** and **100 MB of storage**. Past the SMS limit, texts are skipped: the action they belong to still succeeds, and nothing is retried. Past the storage limit, an upload gets `503 storage_unavailable` ("Photo upload isn't available right now") and the car keeps its current photo or illustration.
+
+### PUT `/api/v1/vehicles/{vehicle_id}/photo` — Upload car photo
+
+- **Purpose:** Stores or replaces the car's photo in the shared toolkit's storage (#204). The **request body is the image itself**, not JSON or a form. The server checks the file's own bytes, so a wrong `Content-Type` doesn't matter. The photo is private: it's never given a public link, and only the owner can fetch it.
+- **Auth:** owner
+- **Supports:** US-02, US-19 · C5
+- **Implemented in:** #204
+- **Success:** `200` with the vehicle, where `photo_updated_at` is now set
+- **Errors:** 400 `invalid_content_length` (a `Content-Length` that isn't a number) · 401 · 404 not yours · 413 `photo_too_large` (over 5 MB) · 415 `unsupported_photo` (not JPEG, PNG or WebP) · 503 `storage_unavailable` (storage not configured in this environment, or down)
+
+```http
+PUT /api/v1/vehicles/1/photo
+Authorization: Bearer <token>
+Content-Type: image/jpeg
+
+<jpeg bytes>
+```
+
+### GET `/api/v1/vehicles/{vehicle_id}/photo` — Car photo
+
+- **Purpose:** The image bytes, with its own `Content-Type` and `Cache-Control: private, max-age=86400`. Load it with the bearer token, for example `Image.network(url, headers: {...})`. Add `?v=<photo_updated_at>` so a new photo isn't served from the cache.
+- **Auth:** owner
+- **Supports:** US-19 · B4
+- **Success:** `200` image
+- **Errors:** 401 · 404 not yours or no photo (show the illustration) · 503 `storage_unavailable`
+
+### DELETE `/api/v1/vehicles/{vehicle_id}/photo` — Remove car photo
+
+- **Purpose:** Removes the photo, and the garage goes back to the illustration (US-19). Deleting the car also deletes its photo.
+- **Auth:** owner
+- **Success:** `200` with the vehicle, where `photo_updated_at` is `null`
+- **Errors:** 401 · 404
 
 ## Service logs and odometer
 
@@ -989,7 +1115,7 @@ Response:
 
 Screens M4–M7 (US-24 to US-26, FR-18, #194). Every route needs a signed-in `mechanic` user linked to a listing (`mechanics.user_id`): **401** without a token, **403** `forbidden` for other roles or a mechanic account with no linked listing. A request that belongs to another mechanic returns **404**.
 
-For this release, requests come from Nkenten (admins) and the seed data. A driver-side "request a mechanic" flow is future work, so `source` is `nkenten` for everything created now. `driver` stays in the enum for that flow.
+Requests come from Nkenten (admins), the seed data (`source: nkenten`) and drivers in the app (`source: driver`, see [Driver app: request a mechanic](#driver-app-request-a-mechanic)).
 
 **Contact rule (FR-18):** `driver` is `null` until the mechanic accepts. On a demo request (`is_demo: true`) `driver.phone` is always `null`, and the app shows the demo dialog instead of calling (D-007). The decline `reason` is stored for Nkenten and never returned on any route.
 
@@ -1043,23 +1169,23 @@ Response:
 
 ### POST `/api/v1/mechanic/requests/{request_id}/accept` — Accept
 
-- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). Telling the driver is future work (no SMS provider), so nothing is sent.
+- **Purpose:** Sets `status` to `accepted` and `responded_at` to now, and returns the request with `driver` filled in (M5). US-25: for a non-demo request the driver is then told, after the response: an SMS (shared toolkit, #204) if the request has a phone, and an email if it came from a driver account with an email. See [Notifications](#notifications).
 - **Auth:** mechanic (own)
 - **Supports:** US-25 · M5
 - **Implemented in:** #194
 - **Success:** `200`
-- **Errors:** 401 · 403 · 404 · 409 `request_closed` (already accepted or declined) · 409 `listing_paused` (listing suspended, M3)
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` (already accepted or declined) · 409 `request_cancelled` (the driver cancelled it) · 409 `listing_paused` (listing suspended, M3)
 
 No request body. Response: one request, as in the list, with `"status": "accepted"` and `driver` set.
 
 ### POST `/api/v1/mechanic/requests/{request_id}/decline` — Decline
 
-- **Purpose:** Sets `status` to `declined` and `responded_at` to now, with an optional reason (M6). The request drops out of the list.
+- **Purpose:** Sets `status` to `declined` and `responded_at` to now, with an optional reason (M6). The request drops out of the list. A request sent from the driver app (`source: driver`) tells the driver by SMS and email, never with the reason; Nkenten jobs aren't told (Nkenten finds another mechanic). See [Notifications](#notifications).
 - **Auth:** mechanic (own)
 - **Supports:** US-26 · M6
 - **Implemented in:** #194
 - **Success:** `200`
-- **Errors:** 401 · 403 · 404 · 409 `request_closed` · 422 unknown `reason`
+- **Errors:** 401 · 403 · 404 · 409 `request_closed` · 409 `request_cancelled` · 422 unknown `reason`
 
 Request (the body may be empty or `{}`):
 
@@ -1071,13 +1197,109 @@ Request (the body may be empty or `{}`):
 
 Response: one request, as in the list, with `"status": "declined"` and `"driver": null`. The reason is not echoed back.
 
+## Driver app: request a mechanic
+
+Screens F3, F7, F10, F11 and F12 (US-24, #216). Every route needs a signed-in `driver`: **401** without a token, **403** `forbidden` for other roles. Sending a request tells the mechanic; the mechanic accepting or declining tells the driver (US-25). See [Notifications](#notifications).
+
+### POST `/api/v1/mechanics/{mechanic_id}/requests` — Request service
+
+- **Purpose:** "Send request" on F11. Creates a `pending` request with `source: driver` for this listing. `title` is the service's label. `neighbourhood` is the driver's search area when they searched by neighbourhood; otherwise (a "near me" search or a profile opened from a link) the listing's own neighbourhood, because search coordinates are never stored (MT-15). `vehicle` is built from one of the driver's own vehicles ("Toyota Corolla 2016"). The driver's name and phone are stored for the mechanic and shown only after they accept (FR-18). On a demo listing (D-007) the request is `is_demo: true` and the phone is never stored.
+- **The mechanic is told:** for a non-demo request, the mechanic account linked to the listing gets an SMS if it has a phone and an email if it has an email, after the response: "AutoCare: new request for {service} near {neighbourhood}. Open AutoCare Mechanic to accept or decline." See [Notifications](#notifications).
+- **Limits:** one `pending` request per driver per listing. A second one is **409** `request_pending`, not a copy of the first, so the app can say the garage hasn't answered yet. Once the mechanic answers or the driver cancels, the driver can ask again. A driver can send at most 3 real (non-demo) requests in 24 hours, cancelled ones included, because each one texts a mechanic from the toolkit's shared 50 SMS a day (as USSD). The fourth is **429** `daily_limit`.
+- **Auth:** driver
+- **Supports:** US-24 · F11, F12
+- **Implemented in:** #216
+- **Success:** `201`
+- **Errors:** 401 · 403 · 404 `not_found` (missing or unpublished listing, a demo listing outside demo mode, or a `vehicle_id` that isn't the driver's) · 409 `listing_paused` (listing suspended) · 409 `request_pending` · 429 `daily_limit` (3 real requests in 24 hours) · 400 `service_not_offered` (the listing doesn't list that service) · 400 `unknown_neighbourhood` · 422 validation (`note` over 300 characters)
+
+Request (`service` is required; the rest may be left out):
+
+```json
+{
+  "service": "brake_service",
+  "neighbourhood": "Osu",
+  "vehicle_id": 3,
+  "note": "Squeals when I stop."
+}
+```
+
+Response:
+
+```json
+{
+  "id": 13,
+  "mechanic_id": "M01",
+  "mechanic_name": "DEMO - Kojo Auto Works",
+  "title": "Brake inspection and repair",
+  "neighbourhood": "Osu",
+  "vehicle": "Toyota Corolla 2016",
+  "note": "Squeals when I stop.",
+  "status": "pending",
+  "is_demo": true,
+  "created_at": "2026-12-16T09:48:00Z",
+  "responded_at": null,
+  "mechanic_phone": null
+}
+```
+
+`status` is `pending` (waiting for a reply), `accepted`, `declined` or `cancelled` (the driver withdrew it). `mechanic_phone` is the phone on the listing's linked mechanic account, sent only once the request is `accepted` (FR-18), never for a demo listing (D-007), and `null` when that account has no phone.
+
+### GET `/api/v1/me/requests` — My sent requests
+
+- **Purpose:** The signed-in driver's requests, newest first, in every status, each shaped as above. The app's "My requests" screen (from F12 and Account).
+- **Auth:** driver
+- **Supports:** US-24
+- **Implemented in:** #216
+- **Success:** `200`
+- **Errors:** 401 · 403
+
+### POST `/api/v1/me/requests/{request_id}/cancel` — Cancel my request
+
+- **Purpose:** The driver withdraws a request that is still `pending`. It drops out of the mechanic's list, and accepting or declining it is then **409** `request_cancelled`. The mechanic isn't told. Returns the request with `"status": "cancelled"`.
+- **Auth:** driver (own)
+- **Supports:** US-24 · My requests
+- **Success:** `200`
+- **Errors:** 401 · 403 · 404 (missing or another driver's) · 409 `request_closed` (already answered or cancelled)
+
+No request body.
+
+### Notifications
+
+Job request updates go out by SMS (shared toolkit, #204) and email (any SMTP provider, `SMTP_*` settings; Resend in hosted environments), from `app/modules/job_requests/notify.py`:
+
+| When | Who | SMS | Email |
+| --- | --- | --- | --- |
+| A driver sends a request | the listing's linked mechanic account | if it has a phone | if it has an email |
+| The mechanic accepts | the driver | if the request has a phone | if it came from a driver account with an email |
+| The mechanic declines a `source: driver` request | the driver | as above | as above |
+
+Each message is one SMS (160 characters or fewer; names are cut to fit) and the email body is the same text. They're sent after the response and are best effort: a failed or skipped send never fails the API call. Demo requests (D-007) never text or email anyone. Phone numbers and emails are never logged. The toolkit's 50-a-day SMS limit applies. With the toolkit or SMTP unset (dev, CI), sends are skipped.
+
+## Push notifications
+
+The apps get Firebase Cloud Messaging pushes (Android only; iOS will not get push): the mechanic on a new driver request, the driver when it is accepted or declined. Demo requests never push (D-007). The server sends only when `FIREBASE_SERVICE_ACCOUNT_JSON` or `FIREBASE_SERVICE_ACCOUNT_FILE` is set; it removes tokens FCM reports as unregistered. Each push carries `data.type` (`new_request`, `request_accepted`, `request_declined`) and `data.request_id`, so a tap opens the right screen.
+
+### POST `/api/v1/me/devices` — Register for push
+
+- **Purpose:** Save this phone's FCM token after sign-in and whenever it changes. Body: `{"token": "...", "platform": "android" | "ios", "app": "driver" | "mechanic"}`. A token already saved (even for another account on the same phone) moves to the caller.
+- **Auth:** any signed-in user
+- **Success:** `204`
+- **Errors:** 401 · 422
+
+### DELETE `/api/v1/me/devices/{token}` — Stop push
+
+- **Purpose:** Called on sign-out. Removes the token if it is the caller's. The token is redacted from the access log.
+- **Auth:** any signed-in user
+- **Success:** `204` (also when there was nothing to remove)
+- **Errors:** 401
+
 ## USSD
 
 ### POST `/api/v1/ussd` — USSD screens
 
-- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). Demo garages keep their DEMO label, and their last screen says no call or SMS is sent (D-007). No SMS is sent in this version.
+- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). On the details screen, `1. Send my request` opens a confirm screen that says the caller will be texted and the mechanic gets their number once they accept (`1. Send`, `2. Cancel`; Cancel sends nothing). `1. Send` creates a job request (`source: driver`, `note: "Sent by USSD"`) that the mechanic sees in `GET /mechanic/requests`. For a real mechanic the caller's number is stored on that request, the mechanic gets an SMS if their listing has an account with a phone, and the caller gets an SMS naming the mechanic; when the mechanic accepts, the caller gets the accept SMS too (#204). The request goes to the mechanic whose details the caller opened in that session, even if the search has reordered since. Each session sends at most once: retries of the same `session_id` send nothing new, and different sessions are never merged. Pressing 1 in a session that never opened a mechanic sends nothing. Demo garages keep their DEMO label, get the request, and never text anyone (D-007). Simulator sessions (`simulated: true`) only reach demo garages. A caller number can send at most 3 requests to real mechanics in 24 hours; the next ends with "You've sent 3 requests today. Please try again tomorrow." The caller's number is blanked 30 days after the request is accepted or declined (NFR-06).
 - **Auth:** gateway signature. `X-USSD-Signature` is the hex HMAC-SHA256 of `X-USSD-Timestamp + "." + raw body`, keyed with `USSD_GATEWAY_SECRET`. Timestamps more than 300 s old are rejected.
-- **Supports:** US-22 (demo scope) · USSD U1–U9
+- **Supports:** US-22 · USSD U1–U9
 - **Success:** `200`. Every `message` is 160 characters or fewer.
 - **Errors:** `401 invalid_signature` · `503 ussd_disabled` (no secret set)
 
@@ -1100,6 +1322,197 @@ Response:
 {
   "message": "Checked, 10 km of Osu:\n1. DEMO Kojo Auto Works 0km\n2. DEMO Labone Brake & Tyre… 1.6km (busy)",
   "end": false
+}
+```
+
+## Mechanic invites (#162)
+
+An admin adds a listing (H6). The owner gets a one-time code by SMS through the shared toolkit (#204) and types it into the app (M0) to set a password. Codes look like `K7QM-2XWD-9HNP`; case, spaces and dashes are ignored. They are single use, expire after 7 days, and only a SHA-256 hash is stored. A newer code for the same listing cancels older ones. Codes only travel in request bodies, never in a URL, so they never reach the access logs (review of #197). There is no invite link: nothing serves one yet, and a typed code works without deep-link setup.
+
+**When drivers see the listing (H6):** it's created unpublished. Setting the password links the account but keeps it unpublished. It's published when an admin first marks a service `assessed` (`PUT /admin/mechanics/{id}/assessment`), and that change is written to the history. Owner details and `references` are returned on admin routes only.
+
+### POST `/api/v1/admin/mechanics` — Add a mechanic
+
+- **Purpose:** Creates the listing from the H6 form with the next ID (`M13`, …) at the neighbourhood's centre. Overall status `pending`, every service `self_reported`, `contact_mode: phone`, not published. Texts the owner their code and also returns it once (H6s), so the admin can pass it on if the SMS doesn't arrive. The creation is written to the change history.
+- **Auth:** admin
+- **Supports:** US-28 · H6, H6s
+- **Implemented in:** #162
+- **Success:** `201`
+- **Errors:** 401 · 403 · 400 `unknown_neighbourhood` · 400 `unknown_category` · 409 `account_exists` (the owner's phone already has an account) · 422 `validation_error` (blank name or owner name, not a Ghana mobile, radius outside 1–50 km, no services)
+
+Request:
+
+```json
+{
+  "name": "Kojo Auto Works",
+  "owner_name": "Kojo Mensah",
+  "owner_phone": "020 000 0099",
+  "neighbourhood": "Osu",
+  "service_radius_km": 8,
+  "services": ["brake_service", "tyre_service"],
+  "references": "Known to the Osu taxi rank"
+}
+```
+
+Response: the listing (Listing detail shape, plus `owner_name`, `owner_phone` and `references`) and the invite. `sms_sent` is `false` when the toolkit isn't configured or the SMS failed; the code still works.
+
+```json
+{
+  "mechanic": {
+    "id": "M13",
+    "name": "Kojo Auto Works",
+    "assessment_status": "pending",
+    "published": false,
+    "owner_name": "Kojo Mensah",
+    "owner_phone": "+233200000099",
+    "references": "Known to the Osu taxi rank",
+    "...": "the other Listing detail fields"
+  },
+  "invite": {
+    "code": "K7QM-2XWD-9HNP",
+    "expires_at": "2026-11-30T08:00:00Z",
+    "sms_sent": true
+  }
+}
+```
+
+SMS (at most 160 characters): `AutoCare: Kojo Mensah, Kojo Auto Works is listed. Enter code K7QM-2XWD-9HNP in the AutoCare Mechanic app to set a password. 7 days.`
+
+### POST `/api/v1/admin/mechanics/{mechanic_id}/invite` — New invite code
+
+- **Purpose:** For a lost or expired code. Cancels older codes, texts a new one, and returns it (same `invite` shape as above).
+- **Auth:** admin
+- **Supports:** US-23 · H6s
+- **Implemented in:** #162
+- **Success:** `201`
+- **Errors:** 401 · 403 · 404 · 400 `no_owner_phone` (a listing that wasn't added with an owner, e.g. the seed) · 409 `account_exists` (the owner already set a password, so they should log in)
+
+### POST `/api/v1/auth/invites/check` — Check invite code
+
+- **Purpose:** M0 greets the owner by name before they choose a password.
+- **Auth:** none
+- **Supports:** US-23 · M0
+- **Implemented in:** #162
+- **Success:** `200`
+- **Errors:** 404 `not_found` (wrong code) · 410 `invite_expired` (used, replaced by a newer code, or past `expires_at`)
+
+Request: `{"code": "K7QM-2XWD-9HNP"}`
+
+Response:
+
+```json
+{
+  "mechanic_name": "Kojo Auto Works",
+  "owner_name": "Kojo Mensah",
+  "phone": "+233200000099",
+  "expires_at": "2026-11-30T08:00:00Z"
+}
+```
+
+### POST `/api/v1/auth/invites/accept` — Set password from invite
+
+- **Purpose:** Creates the owner's `mechanic` account with the owner's name and phone, links it to the listing (`mechanics.user_id`), uses up the code and logs them in. The listing stays unpublished until a service is assessed (see above). Afterwards they sign in with `POST /auth/login` and their phone.
+- **Auth:** none
+- **Supports:** US-23 · M0
+- **Implemented in:** #162
+- **Success:** `201`, the same shape as log-in.
+- **Errors:** 404 `not_found` · 410 `invite_expired` · 409 `account_exists` (the phone now belongs to another account) · 422 `validation_error` (password under 8 characters)
+
+Request: `{"code": "K7QM-2XWD-9HNP", "password": "Kojo-pass-2026"}`
+
+## Assistant
+
+### POST `/api/v1/assistant/messages` — Assistant chat turn
+
+- **Purpose:** one turn of the AutoCare assistant chat. The driver sends text, a short engine-sound recording and/or a photo; the server answers with Claude's reply. When a recording is sent and the engine-sound model is installed, the reply also carries the model's top guesses. When the driver asks for a mechanic ("find me a mechanic for my brakes in Osu"), the assistant runs the same search as `GET /mechanics/search` and the reply carries up to 5 results in `mechanics`; for "near me" without a shared location it sets `needs_location` instead of guessing. The server is stateless: the app sends the conversation so far in `history` on every turn and keeps it on the device. Message text, photos and audio are not stored or logged, and the user's name and email are not sent to Anthropic. Each user gets **30 answered messages per 24 hours** (D-018); a failed call doesn't count. Only the user and the time are kept for this (`assistant_uses`), for 24 hours.
+- **Auth:** any signed-in user.
+- **Request:** `multipart/form-data`. At least one of `text`, `audio`, `image`.
+
+  | Field | Type | Rules |
+  |---|---|---|
+  | `history` | string (JSON) | optional, default `[]`. Array of `{"role": "user"\|"assistant", "text": string}`, oldest first. Only the last 20 turns are used. |
+  | `text` | string | optional, at most 2000 characters |
+  | `audio` | file | optional. WAV, 16 kHz, mono, 16-bit PCM, at most 30 s and 2 MB |
+  | `image` | file | optional. JPEG or PNG, at most 5 MB |
+  | `lat`, `lng` | number | optional, both or neither (else `422`). Send only after the driver tapped "Use my location" for this message (US-09). Used for this request's mechanic search only: never stored, logged or sent to Anthropic (Claude is told only that a location was shared). |
+
+- **Success:** `200`.
+
+  | Field | Type | Meaning |
+  |---|---|---|
+  | `reply` | string | The answer, never empty. Plain text: only `**bold**` and lines starting `- ` are used. It does not state the urgency; the app shows that from `urgency`. |
+  | `urgency` | `"none"` \| `"soon"` \| `"stop"` | default `"none"`. `none` while the assistant is still asking questions or saw no urgent signs; `soon` drive gently to a mechanic soon; `stop` stop driving now. There is no "safe to drive" verdict (R-12, D-018). The app shows "This isn't a mechanic's inspection." under every reply with an urgency. |
+  | `suggestions` | string[] | default `[]`. Up to 3 short replies the driver can tap, written as the driver. Blank entries are dropped. |
+  | `find_mechanic` | boolean | default `false`. `true` when the driver should see a mechanic; the app shows a button to the Mechanics tab. |
+  | `needs_location` | boolean | default `false`. `true` when the driver asked for mechanics near them and sent no `lat`/`lng`: the app offers "Use my location" and then resends the driver's last message with `lat`/`lng`. Always `false` when `lat`/`lng` were sent. |
+  | `mechanics` | object[] | default `[]`. Up to 5 mechanics from the search, in its order (checked first), built by the server from the search result: `{id, name, neighbourhood, distance_km, availability, service, assessed_for_service, is_demo}`. `availability` is the effective status (`available`, `busy`, `unknown`; unavailable mechanics are left out), `service` the label of the service searched, `assessed_for_service` whether the mechanic was checked for it. Open `GET /mechanics/{id}` for the profile. |
+  | `sound` | object \| null | `null` when no recording was sent or the sound model is not installed. `confidence` is 0–1; `top` holds up to three guesses, best first. Sound labels are hints, not a diagnosis. |
+
+  If Claude declines to answer, `reply` is a short fixed message and the other fields keep their defaults. If the reply was cut off, its text comes back as `reply` with the defaults.
+- **Errors:** `401 unauthorized` · `413 file_too_large` · `422 validation_error` (nothing sent, `text` too long, malformed `history`, only one of `lat`/`lng`, out of range) · `422 invalid_audio` (not a 16 kHz mono 16-bit WAV, or longer than 30 s) · `422 invalid_image` (not JPEG/PNG) · `429 daily_limit` (30 answered messages in the last 24 hours; the message says to try again tomorrow) · `503 assistant_unavailable` (no `ANTHROPIC_API_KEY` set, or Claude did not answer)
+
+Request (as form fields):
+
+```text
+history = [{"role": "user", "text": "My car makes a noise"}, {"role": "assistant", "text": "When do you hear it?"}]
+text    = On cold mornings, a high squeal for a minute
+audio   = squeal.wav
+```
+
+Response:
+
+```json
+{
+  "reply": "That sounds most like a **slipping drive belt**, which often squeals on cold mornings.\n- Have it checked this week\n- Don't drive far if the squeal turns into a grinding noise",
+  "urgency": "soon",
+  "suggestions": ["It stops when warm", "It squeals when I turn"],
+  "find_mechanic": true,
+  "needs_location": false,
+  "mechanics": [],
+  "sound": {
+    "label": "belt_squeal",
+    "confidence": 0.81,
+    "top": [
+      {"label": "belt_squeal", "confidence": 0.81},
+      {"label": "normal_idle", "confidence": 0.12},
+      {"label": "knocking", "confidence": 0.04}
+    ]
+  }
+}
+```
+
+Finding a mechanic (`text = Find me a mechanic for my brakes near Osu`), response excerpt:
+
+```json
+{
+  "reply": "I searched for **brake** mechanics within 10 km of Osu. Checked mechanics are first; tap one to see the profile and request service.",
+  "find_mechanic": true,
+  "needs_location": false,
+  "mechanics": [
+    {"id": "M01", "name": "DEMO - Kojo Auto Works", "neighbourhood": "Osu", "distance_km": 0.0, "availability": "available", "service": "Brake inspection and repair", "assessed_for_service": true, "is_demo": true}
+  ]
+}
+```
+
+### GET `/api/v1/admin/assistant/usage` — Assistant usage
+
+- **Purpose:** What kind of messages the assistant gets, for the admin web page. Every assistant message writes one row to `assistant_events` with only the day (no time), the outcome (`ok`, `error` when Claude didn't answer, `limited` by the daily cap), which inputs came with it (text, photo, sound), whether `find_mechanics` ran, `needs_location`, `urgency`, a coarse `topic` the model picks (`brakes`, `engine`, `electrical`, `tyres`, `cooling`, `other`; never sent to the app) and the time to answer in ms. **No user, message text, photo, audio or location is stored in it** (NFR-06), so a row can't be traced back to a driver.
+- **Auth:** admin
+- **Query:** `days`, 1–30, default `7` (the page offers 7 and 30). Today (UTC) is the last day.
+- **Success:** `200`. `totals.messages`, `by_input`, `by_topic`, `by_urgency`, `searched_mechanics`, `needs_location` and `avg_latency_ms` count answered messages only; `errors` and `limited` count the others. A message with a photo and text counts once in each input. `by_day` lists every day in the range, oldest first, zeros included.
+- **Errors:** 401 · 403 · 422 `validation_error` (`days` outside 1–30)
+
+Response (`?days=7`, shortened):
+
+```json
+{
+  "days": 7,
+  "since": "2026-12-11",
+  "totals": {"messages": 42, "errors": 1, "limited": 3, "searched_mechanics": 9, "needs_location": 4, "avg_latency_ms": 3810},
+  "by_day": [{"date": "2026-12-11", "messages": 5, "errors": 0, "limited": 0}],
+  "by_input": {"text": 40, "photo": 6, "sound": 3},
+  "by_topic": {"brakes": 11, "engine": 14, "electrical": 6, "tyres": 3, "cooling": 5, "other": 3},
+  "by_urgency": {"none": 25, "soon": 14, "stop": 3}
 }
 ```
 

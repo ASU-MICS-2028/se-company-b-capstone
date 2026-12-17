@@ -9,6 +9,8 @@ export function AdminLayout() {
   const { session, signOut } = useAuth()
   const { pathname } = useLocation()
   const onComplaints = pathname.startsWith('/complaints') || pathname.endsWith('/complaints')
+  const onAssistant = pathname.startsWith('/assistant')
+  const onListings = !onComplaints && !onAssistant
   const t = useT()
   return (
     <div className="shell">
@@ -29,7 +31,7 @@ export function AdminLayout() {
         <p className="brand-sub">{t.brandSub}</p>
 
         <nav aria-label={t.navLabel}>
-          <Link to="/" className={`nav-item${onComplaints ? '' : ' active'}`} aria-current={onComplaints ? undefined : 'page'}>
+          <Link to="/" className={`nav-item${onListings ? ' active' : ''}`} aria-current={onListings ? 'page' : undefined}>
             <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
             </svg> {t.navListings}
@@ -39,6 +41,12 @@ export function AdminLayout() {
               <path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5" />
             </svg>{' '}
             {t.navComplaints}
+          </Link>
+          <Link to="/assistant" className={`nav-item${onAssistant ? ' active' : ''}`} aria-current={onAssistant ? 'page' : undefined}>
+            <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5h16v11H9l-5 4V5zM8 10h8M8 13h5" />
+            </svg>{' '}
+            {t.navAssistant}
           </Link>
         </nav>
 

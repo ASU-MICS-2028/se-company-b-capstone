@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -423,14 +422,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'We store your account details, cars, mileage, and service records so we can tell you what is due and why. Your location is only used while you search for nearby mechanics.';
+      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. When you send a garage a request, we tell the mechanic by text message and email, and when they accept or decline, we tell you by text message and by email if your account has one; the email goes through our email provider. Your location is only used while you search for nearby mechanics and is never stored. Messages, photos and engine recordings you send to the AutoCare assistant go to an AI service (Anthropic) to get an answer; we don\'t store them, and your name and email are not sent.';
 
   @override
   String get accountDeleteData => 'Ask us to delete your data';
 
   @override
   String get accountDeleteDataBody =>
-      'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.';
+      'We\'ll remove your account, cars, photos and service history. This can\'t be undone.\n\nEnter your current password to confirm.';
 
   @override
   String get accountLogOut => 'Log out';
@@ -440,7 +439,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreSummary =>
-      'Your car records. Location only while searching.';
+      'Your car records and photos. Location only while searching.';
+
+  @override
+  String get accountDeletionTitle => 'Delete your account?';
+
+  @override
+  String get accountDeletedBody =>
+      'We’ve deleted your account, cars and records. You’re now logged out.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get accountDeletionSubmitting => 'Submitting…';
+
+  @override
+  String get accountDeletionImmediate => 'Delete my data';
+
+  @override
+  String get accountDeletionWrongPassword => 'Incorrect password';
 
   @override
   String get accountDeleteDataSummary =>
@@ -491,7 +509,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginMechanicNote =>
-      'Mechanic? Nkenten sets up your account. Use the link we texted you.';
+      'Mechanic? Use the AutoCare Mechanic app. Nkenten sets up your account.';
+
+  @override
+  String get loginInviteLead => 'First time here? ';
+
+  @override
+  String get loginMechanicCodeLink => 'Use the code Nkenten texted you.';
+
+  @override
+  String get inviteTitle => 'Set up your account';
+
+  @override
+  String get inviteBody =>
+      'Nkenten has set up your listing. Enter the sign-in code they texted you, then choose a password so you can update your availability.';
+
+  @override
+  String get inviteCodeLabel => 'Sign-in code';
+
+  @override
+  String get inviteCodeHelper => 'From the text Nkenten sent you';
+
+  @override
+  String get inviteCodeRequired => 'Enter the code from the text';
+
+  @override
+  String get inviteNewPassword => 'New password';
+
+  @override
+  String get inviteSubmit => 'Set password and continue';
+
+  @override
+  String get inviteWrongCode =>
+      'That code isn\'t right. Check the text from Nkenten and try again.';
+
+  @override
+  String get inviteExpired =>
+      'This code has expired or was already used. Ask Nkenten for a new one.';
+
+  @override
+  String get inviteAccountExists =>
+      'This phone number already has an account. Log in instead.';
 
   @override
   String get commonBack => 'Back';
@@ -692,11 +750,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhotoBody =>
-      'Optional. Until you add one, we show an illustration of a similar car.';
+      'Optional. Only you can see it. Try to keep number plates and people out of the picture. Until you add one, we show an illustration of a similar car.';
 
   @override
-  String get addPhotoComingSoon =>
-      'Photo upload is coming soon — saving with an illustration for now.';
+  String get photoSheetBody =>
+      'Only you can see it. It helps you tell your cars apart.';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose from your photos';
+
+  @override
+  String get photoUploadFailed =>
+      'Your car is saved, but the photo didn\'t upload. We show an illustration for now.';
+
+  @override
+  String vehiclePhotoOf(String vehicle) {
+    return 'Photo of $vehicle';
+  }
 
   @override
   String get addTakePhoto => 'Take or choose a photo';
@@ -1408,6 +1481,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNotNow => 'Not now';
 
   @override
+  String get pushOpen => 'Open';
+
+  @override
   String get mechYou => 'you';
 
   @override
@@ -1484,9 +1560,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mechChecked => 'Checked';
 
   @override
-  String get mechContactGarage => 'Contact this garage';
-
-  @override
   String get mechNotCheckedYet => 'Not checked by Nkenten yet';
 
   @override
@@ -1525,13 +1598,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mechNotCheckedByNkenten => 'Not checked by Nkenten';
 
   @override
-  String mechContactName(String name) {
-    return 'Contact $name';
+  String get mechDemoContact =>
+      'Demo garage, made up for testing. In the live app this opens your phone to call. A call is for questions only. It does not book a service.';
+
+  @override
+  String get mechRequestService => 'Request service';
+
+  @override
+  String get mechCallGarage => 'Call the garage';
+
+  @override
+  String mechCallName(String name) {
+    return 'Call $name';
   }
 
   @override
-  String get mechDemoContact =>
-      'Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.';
+  String mechRequestTitle(String service) {
+    return 'Request $service?';
+  }
+
+  @override
+  String mechRequestBody(String name) {
+    return '$name gets your request and accepts or declines it. You can follow it in My requests.';
+  }
+
+  @override
+  String get mechSendRequest => 'Send request';
+
+  @override
+  String get mechRequestSent => 'Request sent';
+
+  @override
+  String mechRequestSentBody(String name) {
+    return '$name will accept or decline. You will see the answer in My requests.';
+  }
+
+  @override
+  String get mechBackToMechanics => 'Back to Mechanics';
+
+  @override
+  String get mechRequestPending =>
+      'You already sent this garage a request. You will see its answer in My requests.';
+
+  @override
+  String get mechRequestPaused =>
+      'This garage isn\'t taking requests right now. Pick another mechanic.';
+
+  @override
+  String get mechRequestDailyLimit =>
+      'You\'ve sent 3 requests today. Please try again tomorrow.';
 
   @override
   String get mechNoContactDetails =>
@@ -1621,6 +1736,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mlPausedFooter => 'Nkenten will contact you to hear your side.';
 
   @override
+  String get mlPhoneShared =>
+      'Drivers you accept will see this account\'s phone number.';
+
+  @override
   String get mlNoListing =>
       'No listing is linked to this account yet. Please contact Nkenten.';
 
@@ -1635,4 +1754,518 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountIllustrationCredit =>
       'Illustrations by Storyset (storyset.com)';
+
+  @override
+  String get assistantFabLabel => 'Ask AutoCare assistant';
+
+  @override
+  String get assistantTitle => 'AutoCare assistant';
+
+  @override
+  String get assistantGreeting =>
+      'Hi! I\'m your AutoCare assistant. Tell me what\'s wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I\'ll help you figure it out.';
+
+  @override
+  String get assistantSuggestNoise => 'Strange engine noise';
+
+  @override
+  String get assistantSuggestWarningLight => 'Warning light on';
+
+  @override
+  String get assistantSuggestNoStart => 'Car won\'t start';
+
+  @override
+  String get assistantInputHint => 'Describe the problem';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantRecord => 'Record engine sound';
+
+  @override
+  String get assistantStopRecording => 'Stop recording';
+
+  @override
+  String assistantRecording(String elapsed, String max) {
+    return 'Recording $elapsed / $max';
+  }
+
+  @override
+  String get assistantAddPhoto => 'Add a photo';
+
+  @override
+  String get assistantTakePhoto => 'Take photo';
+
+  @override
+  String get assistantChoosePhoto => 'Choose from gallery';
+
+  @override
+  String assistantEngineSound(String duration) {
+    return 'Engine sound · $duration';
+  }
+
+  @override
+  String get assistantPhoto => 'Photo';
+
+  @override
+  String get assistantRemoveAttachment => 'Remove';
+
+  @override
+  String get assistantTyping => 'AutoCare is thinking…';
+
+  @override
+  String get assistantSoundMatch => 'Sound match';
+
+  @override
+  String get assistantOffline =>
+      'You\'re offline. Check your connection, then tap Retry.';
+
+  @override
+  String get assistantTooLarge =>
+      'That file is too big to send. Try a shorter recording or another photo.';
+
+  @override
+  String get assistantUnavailable =>
+      'The assistant isn\'t available right now. Please try again in a few minutes.';
+
+  @override
+  String get assistantAttachmentMissing =>
+      'The recording or photo is no longer on the phone. Please add it again.';
+
+  @override
+  String get assistantMicDenied =>
+      'Allow microphone access for AutoCare in Settings to record the engine sound.';
+
+  @override
+  String get assistantPhotoFailed =>
+      'Couldn\'t open the camera or photos. Check AutoCare\'s permissions in Settings.';
+
+  @override
+  String get assistantSubtitle => 'Car trouble help, any time';
+
+  @override
+  String get assistantWelcomeTitle => 'What\'s going on with your car?';
+
+  @override
+  String get assistantUrgencyStop => 'Stop driving now';
+
+  @override
+  String get assistantUrgencySoon => 'See a mechanic soon';
+
+  @override
+  String get assistantNotInspection => 'This isn\'t a mechanic\'s inspection.';
+
+  @override
+  String get assistantDailyLimit =>
+      'You\'ve reached today\'s limit of 30 assistant messages. Please try again tomorrow.';
+
+  @override
+  String get assistantMediaNoticeTitle =>
+      'Photos and recordings go to an AI service';
+
+  @override
+  String get assistantMediaNoticeBody =>
+      'To answer, AutoCare sends your photo or engine recording, with your message, to an AI service (Anthropic). We don\'t keep them on our servers, and your name and email are not sent.';
+
+  @override
+  String get assistantFindMechanic => 'Find a mechanic';
+
+  @override
+  String get assistantRecordingHint => 'Hold the phone near the engine';
+
+  @override
+  String get assistantQuickReplies => 'Quick replies';
+
+  @override
+  String get assistantHistory => 'Past chats';
+
+  @override
+  String get assistantHistoryEmpty =>
+      'Your chats are kept here, on this phone only.';
+
+  @override
+  String get assistantEndChat => 'End chat';
+
+  @override
+  String get assistantChatEnded => 'Chat ended. Find it in Past chats.';
+
+  @override
+  String get assistantOpenNow => 'Open now';
+
+  @override
+  String get assistantDeleteChat => 'Delete chat';
+
+  @override
+  String get assistantUseMyLocation => 'Use my location';
+
+  @override
+  String get assistantTypeNeighbourhood =>
+      'Or type your neighbourhood, like Osu.';
+
+  @override
+  String get assistantLocationShared => 'Location shared for this message';
+
+  @override
+  String get assistantMechanicsFound => 'Mechanics found';
+
+  @override
+  String assistantCheckedFor(String service) {
+    return 'Checked for $service';
+  }
+
+  @override
+  String get mrNavRequests => 'Requests';
+
+  @override
+  String get mrNavListing => 'My listing';
+
+  @override
+  String mrNavRequestsBadge(int count) {
+    return 'Requests, $count new';
+  }
+
+  @override
+  String mrNewRequestBanner(String title, String area) {
+    return 'New request: $title near $area';
+  }
+
+  @override
+  String get mrNewRequestView => 'View';
+
+  @override
+  String get mrTitle => 'Requests';
+
+  @override
+  String get mrSubtitle => 'Jobs from drivers near you';
+
+  @override
+  String mrNewCount(int count) {
+    return 'NEW · $count';
+  }
+
+  @override
+  String get mrAcceptedHeader => 'ACCEPTED';
+
+  @override
+  String mrAway(String place, String km) {
+    return '$place · $km km away';
+  }
+
+  @override
+  String mrAssigned(String place, String km) {
+    return 'Assigned by Nkenten · $place · $km km';
+  }
+
+  @override
+  String mrAssignedNoDistance(String place) {
+    return 'Assigned by Nkenten · $place';
+  }
+
+  @override
+  String get mrAgeNow => 'Now';
+
+  @override
+  String mrAgeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String mrAgeHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String mrAgeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mrDetails => 'Details';
+
+  @override
+  String get mrHideDetails => 'Hide details';
+
+  @override
+  String mrCar(String car) {
+    return 'Car: $car';
+  }
+
+  @override
+  String mrNote(String note) {
+    return 'Note: \"$note\"';
+  }
+
+  @override
+  String get mrNumberAfterAccept => 'Their number is shared once you accept.';
+
+  @override
+  String mrDriver(String name, String phone) {
+    return 'Driver: $name · $phone';
+  }
+
+  @override
+  String mrDriverNoPhone(String name) {
+    return 'Driver: $name';
+  }
+
+  @override
+  String get mrDecline => 'Decline';
+
+  @override
+  String get mrAccept => 'Accept';
+
+  @override
+  String get mrCallDriver => 'Call driver';
+
+  @override
+  String mrAcceptedNotice(String name) {
+    return 'Accepted. Call $name to confirm.';
+  }
+
+  @override
+  String get mrAcceptedNoticeNoName => 'Accepted. Call the driver to confirm.';
+
+  @override
+  String get mrDeclinedNotice => 'Job declined.';
+
+  @override
+  String get mrClosedNotice =>
+      'This request was already answered. The list is now up to date.';
+
+  @override
+  String get mrPausedNotice =>
+      'Your listing is paused, so you can\'t take requests for now.';
+
+  @override
+  String get mrDeclineTitle => 'Decline this job?';
+
+  @override
+  String get mrDeclineHint => 'Optional: tell us why. The driver isn\'t told.';
+
+  @override
+  String get mrReasonTooFar => 'Too far';
+
+  @override
+  String get mrReasonBusy => 'Busy right now';
+
+  @override
+  String get mrReasonNotMyJob => 'Not a job I do';
+
+  @override
+  String get mrDeclineJob => 'Decline job';
+
+  @override
+  String get mrEmptyTitle => 'No requests right now';
+
+  @override
+  String get mrEmptyBody =>
+      'Keep your availability up to date so drivers can find you.';
+
+  @override
+  String get mrNoDriverPhone =>
+      'This driver didn\'t add a phone number, so there is no number to call.';
+
+  @override
+  String get mrDemoCall =>
+      'Demo request, made up for testing. In the live app this would call the driver. No call is made.';
+
+  @override
+  String mrCallFailed(String phone) {
+    return 'Couldn\'t open the phone app. The number is $phone.';
+  }
+
+  @override
+  String get appTitleMechanic => 'Nkenten AutoCare Mechanic';
+
+  @override
+  String get wrongAppMechanicTitle => 'This app is for drivers';
+
+  @override
+  String get wrongAppMechanicBody =>
+      'You\'re signed in as a mechanic. Your requests and listing are in the AutoCare Mechanic app.';
+
+  @override
+  String get wrongAppDriverTitle => 'This app is for mechanics';
+
+  @override
+  String get wrongAppDriverBody =>
+      'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.';
+
+  @override
+  String get myRequestsTitle => 'My requests';
+
+  @override
+  String get myRequestsView => 'View my requests';
+
+  @override
+  String get myRequestsAccountSubtitle => 'See which garages have answered';
+
+  @override
+  String get myRequestsEmptyTitle => 'No requests yet';
+
+  @override
+  String get myRequestsEmptyBody =>
+      'Find a mechanic and tap Request service. Their answer shows here.';
+
+  @override
+  String get myRequestsFind => 'Find a mechanic';
+
+  @override
+  String myRequestsSent(String service, String date) {
+    return '$service · sent $date';
+  }
+
+  @override
+  String myRequestsPendingBody(String name) {
+    return 'Waiting for $name to accept or decline.';
+  }
+
+  @override
+  String myRequestsAcceptedBody(String name) {
+    return '$name accepted and will call you.';
+  }
+
+  @override
+  String get myRequestsDeclinedBody =>
+      'This garage can\'t take it. Try another mechanic.';
+
+  @override
+  String get myRequestsCancel => 'Cancel request';
+
+  @override
+  String get myRequestsCancelTitle => 'Cancel this request?';
+
+  @override
+  String myRequestsCancelBody(String name) {
+    return '$name won\'t see it any more. You can ask again later.';
+  }
+
+  @override
+  String get myRequestsKeep => 'Keep it';
+
+  @override
+  String get myRequestsCancelled => 'Request cancelled';
+
+  @override
+  String get requestStatusPending => 'Waiting for reply';
+
+  @override
+  String get requestStatusAccepted => 'Accepted';
+
+  @override
+  String get requestStatusDeclined => 'Declined';
+
+  @override
+  String get requestStatusCancelled => 'Cancelled';
+
+  @override
+  String get errorRequestClosed => 'This request already has an answer.';
+
+  @override
+  String get mrCancelledNotice =>
+      'The driver cancelled this request. The list is now up to date.';
+
+  @override
+  String garageRequestsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more waiting',
+      one: '+1 more waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get garageRequestSection => 'YOUR SERVICE REQUEST';
+
+  @override
+  String get authCodeLabel => 'Code';
+
+  @override
+  String get authCodeEnterSix => 'Enter the 6-digit code.';
+
+  @override
+  String get authCodeWrong => 'That code isn\'t right.';
+
+  @override
+  String authCodeWrongTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'That code isn\'t right. $count tries left.',
+      one: 'That code isn\'t right. 1 try left.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authCodeExpired =>
+      'This code has expired. Tap \"Send a new code\".';
+
+  @override
+  String get authResendCode => 'Send a new code';
+
+  @override
+  String authResendCodeIn(int seconds) {
+    return 'Send a new code in ${seconds}s';
+  }
+
+  @override
+  String get verifyTitle => 'Confirm it’s you';
+
+  @override
+  String verifySentTo(String where) {
+    return 'We sent a 6-digit code to $where. It expires in 10 minutes.';
+  }
+
+  @override
+  String get verifySentToFallback =>
+      'the phone number or email you signed up with';
+
+  @override
+  String verifyNewCodeSent(String where) {
+    return 'New code sent to $where.';
+  }
+
+  @override
+  String get verifyConfirm => 'Confirm';
+
+  @override
+  String get verifyOtherAccount => 'Use a different account';
+
+  @override
+  String get forgotTitle => 'Reset your password';
+
+  @override
+  String get forgotIntro =>
+      'Enter the email or phone number you signed up with. We’ll send you a code.';
+
+  @override
+  String forgotSent(String login) {
+    return 'If an account uses $login, we sent it a 6-digit code. It expires in 10 minutes.';
+  }
+
+  @override
+  String get forgotEnterLogin => 'Enter your email or phone number.';
+
+  @override
+  String get forgotPasswordTooShort =>
+      'Use at least 8 characters for the new password.';
+
+  @override
+  String get forgotSendCode => 'Send code';
+
+  @override
+  String get forgotNewPassword => 'New password';
+
+  @override
+  String get forgotSetPassword => 'Set new password';
 }

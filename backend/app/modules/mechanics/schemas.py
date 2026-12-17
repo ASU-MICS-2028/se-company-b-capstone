@@ -183,12 +183,16 @@ class MechanicChangeOut(BaseModel):
     old_value: str | None
     new_value: str | None
     actor_id: int | None
+    actor_deleted: bool | None = None
     changed_at: datetime
 
 
 class AdminMechanicOut(MechanicProfile):
     published: bool
     suspension_reason: str | None
+    owner_name: str | None = None  # set on listings added by an admin (#162)
+    owner_phone: str | None = None
+    references: str | None = None
     history: list[MechanicChangeOut]
 
 

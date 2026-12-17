@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/app_router.dart';
 
 import '../../../../core/comfort/comfort_settings_sheet.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/user_entity.dart';
 import '../cubit/account_cubit.dart';
 import '../cubit/account_state.dart';
+import '../widgets/account_deletion_dialog.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/failure_messages.dart';
 
 /// G4 · Account screen (Figma `54:568`).
 class AccountPage extends StatelessWidget {
-  const AccountPage({super.key});
+  const AccountPage({super.key, this.onMyRequests});
+
+  /// Opens My requests (the driver's service requests).
+  final VoidCallback? onMyRequests;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +45,23 @@ class AccountPage extends StatelessWidget {
                   state: state,
                   onRetry: () => context.read<AccountCubit>().loadProfile(),
                 ),
+                if (onMyRequests != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(AppRadii.banner),
+                      boxShadow: AppShadows.card,
+                    ),
+                    child: _DataActionRow(
+                      icon: Icons.build_outlined,
+                      title: context.l10n.myRequestsTitle,
+                      subtitle: context.l10n.myRequestsAccountSubtitle,
+                      onTap: onMyRequests!,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
                 _SectionHeading(context.l10n.accountComfortHeading),
                 const SizedBox(height: AppSpacing.sm),
@@ -51,11 +75,7 @@ class AccountPage extends StatelessWidget {
                     title: context.l10n.accountWhatWeStore,
                     body: context.l10n.accountWhatWeStoreBody,
                   ),
-                  onDeleteRequest: () => _showInfoDialog(
-                    context,
-                    title: context.l10n.accountDeleteData,
-                    body: context.l10n.accountDeleteDataBody,
-                  ),
+                  onDeleteRequest: () => _requestDeletion(context),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 Center(
@@ -87,6 +107,23 @@ class AccountPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _requestDeletion(BuildContext context) async {
+    final account = context.read<AccountCubit>();
+    final router = GoRouter.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AccountDeletionDialog(onDelete: account.deleteAccount),
+    );
+    if (confirmed == true) {
+      try {
+        await account.finishDeletion();
+      } finally {
+        router.go(AppRoutes.login);
+      }
+    }
   }
 
   void _showInfoDialog(

@@ -274,10 +274,24 @@ class AddVehicleBloc extends Bloc<AddVehicleEvent, AddVehicleState> {
     final result = await _repository.createVehicle(input);
     switch (result) {
       case Success(:final value):
+        var vehicle = value;
+        var photoFailed = false;
+        final photo = event.photo;
+        if (photo != null) {
+          // The car is saved either way; a failed photo falls back to the
+          // illustration rather than losing the car.
+          switch (await _repository.uploadPhoto(value.id, photo)) {
+            case Success(value: final withPhoto):
+              vehicle = withPhoto;
+            case Err():
+              photoFailed = true;
+          }
+        }
         emit(
           state.copyWith(
             isSubmitting: false,
-            createdVehicle: value,
+            createdVehicle: vehicle,
+            photoFailed: photoFailed,
             clearSubmitError: true,
           ),
         );

@@ -21,7 +21,7 @@ class ProfileService extends Equatable {
   List<Object?> get props => [category, label, verification, assessedOn];
 }
 
-/// How "Contact this garage" works. D-007: demo records always use the
+/// How "Call the garage" works. D-007: demo records always use the
 /// demo dialog and never show a phone number.
 enum ContactMode { demoDialog, phone }
 

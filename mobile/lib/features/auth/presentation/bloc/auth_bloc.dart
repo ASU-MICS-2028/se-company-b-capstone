@@ -16,6 +16,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
        super(const AuthInitial()) {
     on<AuthLoginSubmitted>(_onLoginSubmitted);
     on<AuthRegisterSubmitted>(_onRegisterSubmitted);
+    on<AuthInviteAccepted>(_onInviteAccepted);
     on<AuthErrorCleared>((_, emit) => emit(const AuthInitial()));
   }
 
@@ -35,6 +36,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       case Success(:final value):
         await _sessionCubit.signedIn(
           value.accessToken,
+          refreshToken: value.refreshToken,
+          verified: value.user.verified,
           firstName: value.user.firstName,
         );
         emit(AuthSuccess(user: value.user, isNewAccount: false));
@@ -59,7 +62,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       case Success(:final value):
         await _sessionCubit.signedIn(
           value.accessToken,
+          refreshToken: value.refreshToken,
+          verified: value.user.verified,
           justRegistered: true,
+          firstName: value.user.firstName,
+        );
+        emit(AuthSuccess(user: value.user, isNewAccount: true));
+      case Err(:final failure):
+        emit(_toFailureState(failure));
+    }
+  }
+
+  Future<void> _onInviteAccepted(
+    AuthInviteAccepted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthSubmitting());
+    final result = await _authRepository.acceptInvite(
+      code: event.code,
+      password: event.password,
+    );
+    switch (result) {
+      case Success(:final value):
+        // The token says `mechanic`, so the router sends them to My listing.
+        await _sessionCubit.signedIn(
+          value.accessToken,
           firstName: value.user.firstName,
         );
         emit(AuthSuccess(user: value.user, isNewAccount: true));
