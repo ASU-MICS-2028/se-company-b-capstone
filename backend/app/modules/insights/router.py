@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import Now
 from app.core.db import DbSession
-from app.core.errors import ERRORS
+from app.core.errors import ERRORS, ApiError
 from app.core.pagination import Page, Paging
 from app.modules.auth.models import User
 from app.modules.auth.schemas import normalise_phone
@@ -40,7 +40,8 @@ from app.modules.vehicles.models import Vehicle, VehicleModel
 router = APIRouter(prefix="/admin", tags=["admin: insights"], responses=ERRORS)
 
 MIN_COUNT = 5  # driver counts below this (but above 0) are withheld
-WEEKS = 8
+WEEKS = 8  # default trend length
+MAX_WEEKS = 52
 
 
 # ---- Users (Owner only) ----------------------------------------------------------------
@@ -160,6 +161,9 @@ class UsageOut(BaseModel):
     services_logged: int | None
     services_logged_7d: int | None
     weekly: list[Week]
+    period_start: date = Field(description="Monday the trend starts on")
+    period_sign_ups: int | None = Field(description="New drivers in the period")
+    period_services_logged: int | None = Field(description="Services logged in the period")
     listings: int
     listings_by_status: list[Count]
     published: int
@@ -183,15 +187,26 @@ def _by(db: Session, column, values: tuple[str, ...]) -> list[Count]:
 
 
 @router.get("/usage", dependencies=[require_staff(*READ)])
-def usage(db: DbSession, now: Now) -> UsageOut:
-    """Every staff role. Totals and 8-week trends from stored data only; no tracking."""
+def usage(
+    db: DbSession,
+    now: Now,
+    weeks: Annotated[int, Query(ge=1, le=MAX_WEEKS, description="Weeks in the trend")] = WEEKS,
+    since: Annotated[date | None, Query(description="Start the trend on this date's week")] = None,
+) -> UsageOut:
+    """Every staff role. Totals and weekly trends from stored data only; no tracking.
+    `?weeks=` sets the trend length (1-52, default 8); `?since=` starts it on that date's week
+    instead (400 `future_date` after today; at most 52 weeks)."""
+    if since is not None:
+        if since > now.date():
+            raise ApiError(400, "future_date", "The start date can't be in the future")
+        weeks = min(MAX_WEEKS, (_monday(now.date()) - _monday(since)).days // 7 + 1)
     week_ago = now - timedelta(days=7)
     drivers = select(User).where(User.role == "driver").subquery()
     driver_rows = db.execute(select(drivers.c.created_at)).scalars().all()
     log_rows = db.execute(select(ServiceLog.created_at)).scalars().all()
 
-    first = _monday(now.date()) - timedelta(weeks=WEEKS - 1)
-    weeks = [first + timedelta(weeks=i) for i in range(WEEKS)]
+    first = _monday(now.date()) - timedelta(weeks=weeks - 1)
+    weeks = [first + timedelta(weeks=i) for i in range(weeks)]
 
     def per_week(times: list[datetime]) -> list[int]:
         counts = dict.fromkeys(weeks, 0)
@@ -235,6 +250,9 @@ def usage(db: DbSession, now: Now) -> UsageOut:
             Week(week_start=w, sign_ups=k(s), services_logged=k(n))
             for w, s, n in zip(weeks, sign_ups, logged, strict=True)
         ],
+        period_start=first,
+        period_sign_ups=k(sum(sign_ups)),
+        period_services_logged=k(sum(logged)),
         listings=len(mechanics),
         listings_by_status=_by(db, Mechanic.assessment_status, ASSESSMENT_STATUSES),
         published=sum(1 for m in mechanics if m.published),

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { canChange, isOwner, showCount, staffRole } from '../../domain/roles'
 import { json, mechanic, page, usage } from '../../test/fixtures'
@@ -36,14 +36,14 @@ describe('the sidebar shows what each role can use', () => {
     ['reviewer', ['Overview', 'Listings', 'Complaints', 'Usage', 'Assistant usage']],
     ['viewer', ['Overview', 'Listings', 'Complaints', 'Usage', 'Assistant usage']],
   ] as const)('%s', async (role, items) => {
-    stubApi(({ url }) => (url === '/api/v1/admin/usage' ? json(200, usage()) : undefined))
+    stubApi(({ url }) => (url.startsWith('/api/v1/admin/usage') ? json(200, usage()) : undefined))
     renderAs(role, '/')
     const nav = await screen.findByRole('navigation', { name: 'Admin' })
     expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(items)
   })
 
   it('sends a Reviewer who opens /users back to the Overview', async () => {
-    stubApi(({ url }) => (url === '/api/v1/admin/usage' ? json(200, usage()) : undefined))
+    stubApi(({ url }) => (url.startsWith('/api/v1/admin/usage') ? json(200, usage()) : undefined))
     renderAs('reviewer', '/users')
     expect(await screen.findByRole('heading', { name: /Efua$/ })).toBeInTheDocument()
   })
@@ -82,7 +82,36 @@ describe('listings filter in the address', () => {
     renderAs('owner', '/listings?status=assessed')
     expect(await screen.findByRole('button', { name: /^Assessed/ })).toHaveAttribute('aria-pressed', 'true')
     await screen.findByText('Kojo Auto Works')
-    expect(calls.some((c) => c.url === '/api/v1/admin/mechanics?page=1&page_size=20&status=assessed')).toBe(true)
+    expect(calls.some((c) => c.url === '/api/v1/admin/mechanics?page=1&page_size=10&status=assessed')).toBe(true)
     expect(screen.getByText(/services?, \d+ assessed/)).toBeInTheDocument() // short summary under the name
+  })
+})
+
+describe('search and pages (#226 follow-up)', () => {
+  it('searches listings as you type and shows where you are', async () => {
+    const calls = stubApi(({ url }) => (url.startsWith('/api/v1/admin/mechanics') ? json(200, page([mechanic()], 23)) : undefined))
+    renderAs('owner', '/listings')
+    expect(await screen.findByText('Showing 1–10 of 23')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Search listings'), { target: { value: 'kojo' } })
+    await waitFor(() => expect(calls.some((c) => c.url.includes('q=kojo'))).toBe(true))
+    expect(calls.find((c) => c.url.includes('q=kojo'))?.url).toContain('page=1')
+  })
+
+  it('searches the complaints page too', async () => {
+    const calls = stubApi(({ url }) => (url.startsWith('/api/v1/admin/mechanics') ? json(200, page([mechanic()])) : undefined))
+    renderAs('reviewer', '/complaints')
+    fireEvent.change(await screen.findByLabelText('Search listings'), { target: { value: 'osu' } })
+    await waitFor(() => expect(calls.some((c) => c.url.includes('q=osu'))).toBe(true))
+  })
+
+  it('Usage loads the chosen period', async () => {
+    const calls = stubApi(({ url }) => (url.startsWith('/api/v1/admin/usage') ? json(200, usage()) : undefined))
+    renderAs('viewer', '/usage')
+    await screen.findByText(/From the week of/)
+    expect(calls.some((c) => c.url === '/api/v1/admin/usage?weeks=8')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Last 12 weeks' }))
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/v1/admin/usage?weeks=12')).toBe(true))
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-11-01' } })
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/v1/admin/usage?since=2026-11-01')).toBe(true))
   })
 })

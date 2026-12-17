@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 it('shows totals and charts, with withheld counts in words (#226)', async () => {
-  stubApi(({ url }) => (url === '/api/v1/admin/usage' ? json(200, usage()) : undefined))
+  stubApi(({ url }) => (url.startsWith('/api/v1/admin/usage') ? json(200, usage()) : undefined))
   renderAs('viewer', '/usage')
   expect(await screen.findByText(/no one can be\s+picked out/)).toBeInTheDocument()
   expect(screen.getByText('Drivers').nextSibling).toHaveTextContent('12')
@@ -24,7 +24,7 @@ it('shows totals and charts, with withheld counts in words (#226)', async () => 
 
 it('offers Try again when usage fails to load', async () => {
   stubApi(({ url }) =>
-    url === '/api/v1/admin/usage' ? json(500, { error: { code: 'server_error', message: 'Server error' } }) : undefined,
+    url.startsWith('/api/v1/admin/usage') ? json(500, { error: { code: 'server_error', message: 'Server error' } }) : undefined,
   )
   renderAs('owner', '/usage')
   expect(await screen.findByRole('alert')).toHaveTextContent('Server error')
@@ -32,7 +32,7 @@ it('offers Try again when usage fails to load', async () => {
 })
 
 it('cards lead to the lists behind them; driver names only for Owners', async () => {
-  stubApi(({ url }) => (url === '/api/v1/admin/usage' ? json(200, usage()) : undefined))
+  stubApi(({ url }) => (url.startsWith('/api/v1/admin/usage') ? json(200, usage()) : undefined))
   renderAs('owner', '/usage')
   expect(await screen.findByRole('link', { name: /See drivers/ })).toHaveAttribute('href', '/users?role=driver')
   expect(screen.getByRole('link', { name: /See listings/ })).toHaveAttribute('href', '/listings')
@@ -45,7 +45,7 @@ it('cards lead to the lists behind them; driver names only for Owners', async ()
 })
 
 it('a Reviewer sees driver totals but no link to names', async () => {
-  stubApi(({ url }) => (url === '/api/v1/admin/usage' ? json(200, usage()) : undefined))
+  stubApi(({ url }) => (url.startsWith('/api/v1/admin/usage') ? json(200, usage()) : undefined))
   renderAs('reviewer', '/usage')
   await screen.findByRole('link', { name: /See listings/ })
   expect(screen.queryByRole('link', { name: /See drivers/ })).not.toBeInTheDocument()
