@@ -46,12 +46,14 @@ export type ListMechanicsQuery = {
   page: number
   pageSize: number
   status?: AssessmentStatus // undefined = all
+  q?: string // garage name, ID or area
 }
 
 /** GET /admin/mechanics: every listing, including suspended, unpublished and demo. */
-export function listMechanics(token: string, { page, pageSize, status }: ListMechanicsQuery): Promise<Page<AdminMechanic>> {
+export function listMechanics(token: string, { page, pageSize, status, q }: ListMechanicsQuery): Promise<Page<AdminMechanic>> {
   const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
   if (status) params.set('status', status)
+  if (q?.trim()) params.set('q', q.trim())
   return apiFetch<Page<AdminMechanic>>(`/admin/mechanics?${params}`, { token })
 }
 
@@ -124,8 +126,13 @@ export function listUsers(
   return apiFetch<Page<UserRow>>(`/admin/users?${params}`, { token })
 }
 
-export function getUsage(token: string): Promise<Usage> {
-  return apiFetch<Usage>('/admin/usage', { token })
+/** GET /admin/usage: `weeks` (1-52) or `since` (YYYY-MM-DD) sets the trend period. */
+export function getUsage(token: string, period: { weeks?: number; since?: string } = {}): Promise<Usage> {
+  const params = new URLSearchParams()
+  if (period.since) params.set('since', period.since)
+  else if (period.weeks) params.set('weeks', String(period.weeks))
+  const query = params.toString()
+  return apiFetch<Usage>(`/admin/usage${query ? `?${query}` : ''}`, { token })
 }
 
 // ---- Assistant usage ----

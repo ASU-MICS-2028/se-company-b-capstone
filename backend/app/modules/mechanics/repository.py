@@ -3,7 +3,7 @@ queries (ADR-005, Repository)."""
 
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.modules.mechanics.models import (
@@ -58,10 +58,20 @@ def set_availability(
 
 
 def list_admin(
-    db: Session, status: str | None, offset: int, limit: int
+    db: Session, status: str | None, offset: int, limit: int, q: str | None = None
 ) -> tuple[list[Mechanic], int]:
-    """Every listing, including suspended, unpublished and demo, optionally by status."""
+    """Every listing, including suspended, unpublished and demo, optionally by status and by
+    a search on the garage name, ID or area (case doesn't matter)."""
     where = [Mechanic.assessment_status == status] if status else []
+    if q and q.strip():
+        like = f"%{q.strip().lower()}%"
+        where.append(
+            or_(
+                func.lower(Mechanic.name).like(like),
+                func.lower(Mechanic.id).like(like),
+                func.lower(Mechanic.neighbourhood).like(like),
+            )
+        )
     total = db.scalar(select(func.count()).select_from(Mechanic).where(*where))
     rows = db.scalars(
         select(Mechanic)

@@ -120,10 +120,12 @@ def admin_list_mechanics(
     now: Now,
     page: Paging,
     status_filter: Annotated[AssessmentStatus | None, Query(alias="status")] = None,
+    q: Annotated[str | None, Query(max_length=80, description="Garage name, ID or area")] = None,
 ) -> Page[AdminMechanicOut]:
     """All listings, including suspended, unpublished and demo records, by ID. Each item has
-    its change history, newest first. `?status=` filters by assessment status."""
-    return service.admin_list(db, status_filter, page, now=now)
+    its change history, newest first. `?status=` filters by assessment status, and `?q=`
+    searches the garage name, ID and area (case doesn't matter)."""
+    return service.admin_list(db, status_filter, page, now=now, q=q)
 
 
 @admin.get("/mechanics/{mechanic_id}")

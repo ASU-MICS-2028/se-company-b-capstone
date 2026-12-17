@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import { getAssistantUsage } from '../../api/admin'
+import { formatDate } from '../../domain/mechanics'
 import type { AssistantUsage } from '../../domain/types'
 import { errorText } from '../../i18n/errors'
 import { useT } from '../../i18n/i18nContext'
 import { useAuth } from '../auth/authContext'
+import { BarChart } from '../common/BarChart'
+import { Gauge } from '../common/Gauge'
+import { ICON } from '../common/icons'
+import { Illustration } from '../common/Illustration'
+import { EmptyState, Loading } from '../common/Loading'
+import { StatTile } from '../common/StatTile'
 
 const RANGES = [7, 30]
 
@@ -32,27 +39,35 @@ export function AssistantUsagePage() {
   }, [token, days, key])
 
   const state: State = result?.key === key ? result.state : { kind: 'loading' }
-  const date = (iso: string) =>
-    new Date(`${iso}T00:00:00Z`).toLocaleDateString(t.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
   return (
     <>
-      <div className="page-head">
+      <div className="hero">
         <div>
           <h1>{t.assistantUsageTitle}</h1>
-          <p className="muted">{t.assistantUsageIntro}</p>
+          <p className="muted page-intro">{t.assistantUsageIntro}</p>
+        </div>
+        <Illustration name="analytics" className="hero-art" />
+      </div>
+
+      <div className="period-bar" role="group" aria-label={t.usageRangeAria}>
+        <span className="muted small">{t.periodLabel}</span>
+        <div className="segmented">
+          {RANGES.map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-label={t.usageLastDays(n)}
+              aria-pressed={days === n}
+              onClick={() => setDays(n)}
+            >
+              {t.daysShort(n)}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="filter-chips" role="group" aria-label={t.usageRangeAria}>
-        {RANGES.map((n) => (
-          <button key={n} type="button" className="filter-chip" aria-pressed={days === n} onClick={() => setDays(n)}>
-            {t.usageLastDays(n)}
-          </button>
-        ))}
-      </div>
-
-      {state.kind === 'loading' && <p role="status">{t.usageLoading}</p>}
+      {state.kind === 'loading' && <Loading label={t.usageLoading} />}
       {state.kind === 'error' && (
         <div role="alert" className="error">
           {errorText(t, state.error, t.usageLoadError)}{' '}
@@ -61,96 +76,104 @@ export function AssistantUsagePage() {
           </button>
         </div>
       )}
-      {state.kind === 'ready' && <Usage usage={state.usage} date={date} />}
+      {state.kind === 'ready' && <UsageView usage={state.usage} />}
     </>
   )
 }
 
-function Usage({ usage, date }: { usage: AssistantUsage; date: (iso: string) => string }) {
+function UsageView({ usage }: { usage: AssistantUsage }) {
   const t = useT()
   const { totals } = usage
-  const latency = totals.avg_latency_ms === null ? t.none : t.usageSeconds((totals.avg_latency_ms / 1000).toFixed(1))
-  return (
-    <>
-      <CountTable
-        caption={t.assistantUsageTitle}
-        head={t.usageKind}
-        rows={[
-          [t.usageAnswered, totals.messages],
-          [t.usageErrors, totals.errors],
-          [t.usageLimited, totals.limited],
-          [t.usageSearched, totals.searched_mechanics],
-          [t.usageNeedsLocation, totals.needs_location],
-          [t.usageLatency, latency],
-        ]}
-      />
-      <CountTable
-        caption={t.usageByInput}
-        head={t.usageKind}
-        rows={Object.entries(usage.by_input).map(([k, n]) => [t.usageInputs[k] ?? k, n])}
-      />
-      <CountTable
-        caption={t.usageByTopic}
-        head={t.usageByTopic}
-        rows={Object.entries(usage.by_topic).map(([k, n]) => [t.usageTopics[k] ?? k, n])}
-      />
-      <CountTable
-        caption={t.usageByUrgency}
-        head={t.usageByUrgency}
-        rows={Object.entries(usage.by_urgency).map(([k, n]) => [t.usageUrgencies[k] ?? k, n])}
-      />
-      <h2>{t.usageByDay}</h2>
-      <div className="table-wrap">
-        <table>
-          <caption className="visually-hidden">{t.usageByDay}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t.usageDay}</th>
-              <th scope="col">{t.usageAnswered}</th>
-              <th scope="col">{t.usageErrors}</th>
-              <th scope="col">{t.usageLimited}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...usage.by_day].reverse().map((d) => (
-              <tr key={d.date}>
-                <th scope="row">{date(d.date)}</th>
-                <td>{d.messages}</td>
-                <td>{d.errors}</td>
-                <td>{d.limited}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  )
-}
+  const asked = totals.messages + totals.errors + totals.limited
+  const shortDate = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString(t.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const bars = (counts: Record<string, number>, labels: Record<string, string>) =>
+    Object.entries(counts).map(([k, n]) => ({ label: labels[k] ?? k, value: n }))
 
-function CountTable({ caption, head, rows }: { caption: string; head: string; rows: [string, number | string][] }) {
-  const t = useT()
+  if (asked === 0) {
+    return (
+      <>
+        <p className="period-summary small">{t.assistantSince(formatDate(usage.since, t))}</p>
+        <EmptyState title={t.assistantEmpty}>{t.assistantEmptyBody}</EmptyState>
+      </>
+    )
+  }
+
+  const latency =
+    totals.avg_latency_ms === null ? t.none : t.usageSeconds((totals.avg_latency_ms / 1000).toFixed(1))
+  const stop = usage.by_urgency.stop ?? 0
+
   return (
     <>
-      <h2>{caption}</h2>
-      <div className="table-wrap">
-        <table>
-          <caption className="visually-hidden">{caption}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{head}</th>
-              <th scope="col">{t.usageCount}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([label, n]) => (
-              <tr key={label}>
-                <th scope="row">{label}</th>
-                <td>{n}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <p className="period-summary small">{t.assistantSince(formatDate(usage.since, t))}</p>
+
+      <div className="assistant-top">
+        <Gauge
+          label={t.assistantAnsweredShare}
+          value={totals.messages}
+          total={asked}
+          caption={t.assistantProblems(totals.errors, totals.limited)}
+          tone={totals.errors + totals.limited === 0 ? 'ok' : 'warn'}
+        />
+        <dl className="stat-tiles">
+          <StatTile tone="teal" icon={ICON.chat} label={t.usageAnswered} value={totals.messages} />
+          <StatTile tone="green" icon={ICON.garage} label={t.usageSearched} value={totals.searched_mechanics} />
+          <StatTile tone="amber" icon={ICON.pin} label={t.usageNeedsLocation} value={totals.needs_location} />
+          <div className="stat-tile tone-rust">
+            <span className="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d={ICON.clock} />
+              </svg>
+            </span>
+            <dt>{t.usageLatency}</dt>
+            <dd>{latency}</dd>
+          </div>
+        </dl>
       </div>
+
+      {stop > 0 && (
+        <p className="quick-warn assistant-stop" role="note">
+          {t.assistantStopNote(stop)}
+        </p>
+      )}
+
+      <div className="chart-grid">
+        <BarChart
+          title={t.assistantPerDay}
+          icon={ICON.chat}
+          bars={usage.by_day.map((d) => ({ label: shortDate(d.date), value: d.messages }))}
+        />
+        <BarChart title={t.usageByTopic} icon={ICON.wrench} bars={bars(usage.by_topic, t.usageTopics)} />
+        <BarChart title={t.usageByUrgency} icon={ICON.alert} bars={bars(usage.by_urgency, t.usageUrgencies)} />
+        <BarChart title={t.usageByInput} icon={ICON.car} bars={bars(usage.by_input, t.usageInputs)} />
+      </div>
+
+      <details className="as-table assistant-days">
+        <summary>{t.assistantDayTable}</summary>
+        <div className="table-wrap">
+          <table>
+            <caption className="visually-hidden">{t.usageByDay}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t.usageDay}</th>
+                <th scope="col">{t.usageAnswered}</th>
+                <th scope="col">{t.usageErrors}</th>
+                <th scope="col">{t.usageLimited}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...usage.by_day].reverse().map((d) => (
+                <tr key={d.date}>
+                  <th scope="row">{shortDate(d.date)}</th>
+                  <td data-label={t.usageAnswered}>{d.messages}</td>
+                  <td data-label={t.usageErrors}>{d.errors}</td>
+                  <td data-label={t.usageLimited}>{d.limited}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </>
   )
 }

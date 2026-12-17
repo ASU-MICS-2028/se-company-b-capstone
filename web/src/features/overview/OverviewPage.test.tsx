@@ -11,7 +11,7 @@ afterEach(() => {
 
 it('shows the gauges and what needs attention (#226)', async () => {
   const calls = stubApi(({ url }) => {
-    if (url === '/api/v1/admin/usage') return json(200, usage())
+    if (url.startsWith('/api/v1/admin/usage')) return json(200, usage())
     if (url.startsWith('/api/v1/admin/mechanics?')) {
       return json(200, page([mechanic({ id: 'M05', name: 'DEMO - Labone Fitters', assessment_status: 'pending' })]))
     }
@@ -30,7 +30,7 @@ it('shows the gauges and what needs attention (#226)', async () => {
 })
 
 it('says so when nothing is waiting', async () => {
-  stubApi(({ url }) => (url === '/api/v1/admin/usage' ? json(200, usage()) : undefined))
+  stubApi(({ url }) => (url.startsWith('/api/v1/admin/usage') ? json(200, usage()) : undefined))
   renderAs('viewer', '/')
   expect(await screen.findByText('Nothing waiting')).toBeInTheDocument()
 })

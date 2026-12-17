@@ -412,3 +412,19 @@ def test_duplicate_service_category_is_422(client, db, admin):
 def test_assessment_for_unknown_mechanic_is_404(client, db, admin):
     res = client.put(ASSESS.format("M99"), json={"assessment_status": "pending"}, headers=admin[1])
     assert res.status_code == 404
+
+
+def test_search_finds_listings_by_name_id_or_area(client, db, admin):
+    def ids(q):
+        res = client.get(f"{V}/admin/mechanics", params={"q": q}, headers=admin[1])
+        assert res.status_code == 200, res.text
+        return [m["id"] for m in res.json()["items"]]
+
+    assert ids("kojo") == ["M01"]  # name, any case
+    assert ids("m01") == ["M01"]  # ID
+    assert "M01" in ids("OSU")  # area
+    assert ids("no such garage") == []
+    both = client.get(
+        f"{V}/admin/mechanics", params={"q": "osu", "status": "suspended"}, headers=admin[1]
+    ).json()
+    assert all(m["assessment_status"] == "suspended" for m in both["items"])

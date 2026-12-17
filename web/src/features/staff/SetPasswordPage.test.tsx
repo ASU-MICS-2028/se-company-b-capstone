@@ -25,7 +25,7 @@ it('checks the code, then sets a password and signs in (#226)', async () => {
         user: { id: 9, full_name: 'Kofi Asante', email: 'kofi@nkenten.example', phone: null, role: 'admin', staff_role: 'reviewer' },
       })
     }
-    if (url === '/api/v1/admin/usage') return json(200, usage())
+    if (url.startsWith('/api/v1/admin/usage')) return json(200, usage())
   })
   render(
     <AuthProvider>

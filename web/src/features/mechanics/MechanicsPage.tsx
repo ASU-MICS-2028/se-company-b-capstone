@@ -10,12 +10,15 @@ import { canChange } from '../../domain/roles'
 import { useAuth } from '../auth/authContext'
 import { EmptyState, SkeletonRows } from '../common/Loading'
 import { useToast } from '../common/useToast'
+import { Pager } from '../common/Pager'
+import { SearchBox } from '../common/SearchBox'
 import { QuickView } from './QuickView'
 import { useMechanics } from './useMechanics'
 import { useStatusCounts } from './useStatusCounts'
 import { ToolIcon } from '../common/ToolIcon'
+import { Avatar } from '../common/Avatar'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 10
 // Short chip words from Figma H1 (t.filterLabels); the table chips keep the full labels.
 const FILTERS: (AssessmentStatus | undefined)[] = [undefined, 'assessed', 'pending', 'self_reported', 'suspended']
 
@@ -24,23 +27,32 @@ export function MechanicsPage() {
   const t = useT()
   const [params, setParams] = useSearchParams()
   const status = FILTERS.find((f) => f !== undefined && f === params.get('status'))
-  const setStatus = (s: AssessmentStatus | undefined) => setParams(s ? { status: s } : {}, { replace: true })
-  // The page number belongs to one filter: a new filter starts again at page 1.
-  const [paging, setPaging] = useState<{ status: AssessmentStatus | undefined; page: number }>({ status, page: 1 })
-  const page = paging.status === status ? paging.page : 1
-  const setPage = (p: number) => setPaging({ status, page: p })
+  const q = params.get('q') ?? ''
+  // Filter and search live in the address, so a link can open them (e.g. from Usage).
+  const setQuery = (next: { status?: AssessmentStatus; q?: string }) => {
+    const out: Record<string, string> = {}
+    if (next.status) out.status = next.status
+    if (next.q) out.q = next.q
+    setParams(out, { replace: true })
+  }
+  const setStatus = (s: AssessmentStatus | undefined) => setQuery({ status: s, q })
+  const onSearch = (text: string) => setQuery({ status, q: text })
+  // The page number belongs to one filter and search: a new one starts again at page 1.
+  const key = `${status ?? ''}|${q}`
+  const [paging, setPaging] = useState<{ key: string; page: number }>({ key, page: 1 })
+  const page = paging.key === key ? paging.page : 1
+  const setPage = (p: number) => setPaging({ key, page: p })
   const [attempt, setAttempt] = useState(0)
-  const { state, retry } = useMechanics(page, PAGE_SIZE, status)
+  const { state, retry } = useMechanics(page, PAGE_SIZE, status, q)
   const counts = useStatusCounts(attempt)
   const location = useLocation()
   const { session } = useAuth()
   const [preview, setPreview] = useState<AdminMechanic | null>(null)
-  const closePreview = useCallback(() => setPreview(null), [])
+  const closePreview = useCallback(() => setPreview(null), [setPreview])
   // A toast handed over by another page, e.g. "Listing created…" after Add a mechanic (H6s).
   const { toast } = useToast((location.state as { toast?: string } | null)?.toast ?? null)
 
   const total = state.kind === 'ready' ? state.page.total : 0
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
     <>
@@ -62,6 +74,14 @@ export function MechanicsPage() {
           </Link>
         )}
       </div>
+
+      <SearchBox
+        id="listing-search"
+        label={t.searchListings}
+        placeholder={t.searchListingsPlaceholder}
+        value={q}
+        onSearch={onSearch}
+      />
 
       <div className="filter-chips" role="group" aria-label={t.filterAria}>
         {FILTERS.map((f) => (
@@ -104,7 +124,7 @@ export function MechanicsPage() {
       )}
 
       {state.kind === 'ready' && state.page.items.length === 0 && (
-        <EmptyState title={t.noMatch}>{t.tryAnotherFilter}</EmptyState>
+        <EmptyState title={q ? t.noSearchMatch(q) : t.noMatch}>{t.tryAnotherFilter}</EmptyState>
       )}
 
       {state.kind === 'ready' && state.page.items.length > 0 && (
@@ -128,9 +148,7 @@ export function MechanicsPage() {
                 <tr key={m.id}>
                   <th scope="row">
                     <div className="garage-cell">
-                      <span className={`avatar tone-${avatarTone(m.id)}`} aria-hidden="true">
-                        {initials(displayName(m))}
-                      </span>
+                      <Avatar name={displayName(m)} id={m.id} />
                       <div className="garage-text">
                         <button
                           type="button"
@@ -168,40 +186,13 @@ export function MechanicsPage() {
         </div>
       )}
 
-      {state.kind === 'ready' && pageCount > 1 && (
-        <nav className="pager" aria-label={t.pagerAria}>
-          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            <ToolIcon name="left" />
-            {t.previous}
-          </button>
-          <span>{t.pageOf(page, pageCount)}</span>
-          <button type="button" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>
-            {t.next}
-            <ToolIcon name="right" />
-          </button>
-        </nav>
+      {state.kind === 'ready' && total > 0 && (
+        <Pager page={page} pageSize={PAGE_SIZE} total={total} onPage={setPage} />
       )}
       {preview && <QuickView m={preview} onClose={closePreview} />}
       {toast}
     </>
   )
-}
-
-/** "KA" from "Kojo Auto Works". */
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter((w) => /^[A-Za-z]/.test(w))
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('')
-}
-
-/** The same colour for the same listing every time. */
-function avatarTone(id: string): string {
-  const tones = ['teal', 'amber', 'green', 'rust']
-  const n = [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0)
-  return tones[n % tones.length]
 }
 
 /** "4 services, 2 assessed": the details are in the quick view. */
