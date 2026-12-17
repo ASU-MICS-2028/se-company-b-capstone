@@ -4,12 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/search_query.dart';
 import '../../domain/entities/search_results.dart';
+import '../../domain/entities/service_request.dart';
 import '../cubit/search_results_cubit.dart';
 import '../cubit/search_results_state.dart';
-import '../widgets/contact_sheet.dart';
 import '../widgets/mechanic_result_card.dart';
 import '../widgets/no_results_card.dart';
 import '../widgets/not_checked_section.dart';
+import '../widgets/request_service_sheet.dart';
 import '../../../../l10n/failure_messages.dart';
 import '../../../../l10n/l10n.dart';
 
@@ -20,9 +21,13 @@ class SearchResultsPage extends StatelessWidget {
     required this.serviceLabel,
     this.onBack,
     this.onOpenMechanic,
+    this.onRequestSent,
   });
 
   final String serviceLabel;
+
+  /// F12: called with the garage's id, name and whether it is a demo.
+  final void Function(String id, String name, bool isDemo)? onRequestSent;
 
   /// Opens a mechanic's profile (F7) by id.
   final ValueChanged<String>? onOpenMechanic;
@@ -78,7 +83,7 @@ class SearchResultsPage extends StatelessWidget {
                   SearchResultsLoaded(:final results) =>
                     results.assessed.isEmpty
                         ? _empty(context, state, results, back)
-                        : _found(context, results),
+                        : _found(context, state.query, results),
                 },
               ],
             );
@@ -91,7 +96,11 @@ class SearchResultsPage extends StatelessWidget {
   VoidCallback? _open(MechanicMatch m) =>
       onOpenMechanic == null ? null : () => onOpenMechanic!(m.id);
 
-  List<Widget> _found(BuildContext context, SearchResults results) {
+  List<Widget> _found(
+    BuildContext context,
+    SearchQuery query,
+    SearchResults results,
+  ) {
     final best = results.assessed.first;
     return [
       _Overline(context.l10n.mechBestMatch),
@@ -99,11 +108,8 @@ class SearchResultsPage extends StatelessWidget {
       MechanicResultCard(
         match: best,
         onTap: _open(best),
-        // F8: demo garages get the demo dialog (D-007); others open the
-        // profile until live contact is decided.
-        onContact: best.isDemo
-            ? () => showContactSheet(context, name: best.name, isDemo: true)
-            : _open(best),
+        // F11 for the service searched for (#216).
+        onRequest: () => _request(context, query, best),
       ),
       if (results.assessed.length > 1) ...[
         const SizedBox(height: AppSpacing.md),
@@ -122,6 +128,25 @@ class SearchResultsPage extends StatelessWidget {
         ),
       ],
     ];
+  }
+
+  Future<void> _request(
+    BuildContext context,
+    SearchQuery query,
+    MechanicMatch m,
+  ) async {
+    final sent = await showRequestServiceSheet(
+      context,
+      request: ServiceRequest(
+        mechanicId: m.id,
+        serviceId: query.serviceId,
+        // A "near me" search sends no area: coordinates stay on the phone.
+        neighbourhood: query.location == null ? query.neighbourhood : null,
+      ),
+      serviceLabel: serviceLabel,
+      name: m.name,
+    );
+    if (sent && context.mounted) onRequestSent?.call(m.id, m.name, m.isDemo);
   }
 
   /// F4 (can widen), F5 (40 km, nothing checked) or "all unavailable".

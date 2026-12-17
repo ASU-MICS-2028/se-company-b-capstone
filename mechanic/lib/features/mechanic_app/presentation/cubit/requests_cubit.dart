@@ -74,6 +74,10 @@ class RequestsCubit extends Cubit<RequestsState> {
     }
   }
 
+  /// A tapped push: open this request's details (M4e).
+  void showDetails(int id) =>
+      emit(state.copyWith(expanded: {...state.expanded, id}));
+
   void toggleDetails(int id) {
     final next = {...state.expanded};
     if (!next.remove(id)) next.add(id);
@@ -120,11 +124,17 @@ class RequestsCubit extends Cubit<RequestsState> {
     switch (result) {
       case Success(:final value):
         emit(onDone(value));
-      case Err(:final failure) when failure.code == 'request_closed':
+      case Err(:final failure)
+          when failure.code == 'request_closed' ||
+              failure.code == 'request_cancelled':
         emit(
           state.copyWith(
             clearBusy: true,
-            notice: _notice(RequestsNoticeKind.closed),
+            notice: _notice(
+              failure.code == 'request_cancelled'
+                  ? RequestsNoticeKind.cancelled
+                  : RequestsNoticeKind.closed,
+            ),
           ),
         );
         await refresh();

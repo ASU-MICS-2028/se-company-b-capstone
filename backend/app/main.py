@@ -17,6 +17,8 @@ from app.modules.auth.deletion import purge_expired_accounts_periodically
 from app.modules.auth.router import router as auth_router
 from app.modules.invites.router import admin as invites_admin_router
 from app.modules.invites.router import public as invites_router
+from app.modules.devices.router import router as devices_router
+from app.modules.job_requests.router import driver as driver_requests_router
 from app.modules.job_requests.router import router as job_requests_router
 from app.modules.mechanics.router import admin as admin_router
 from app.modules.mechanics.router import router as mechanics_router
@@ -54,12 +56,14 @@ errors.install(app)
 log_redaction.install()  # MT-15: lat/lng never reach the access log
 for r in (
     auth_router,
+    devices_router,
     vehicles_router,
     service_logs_router,
     reminders_router,
     minder_prompts_router,
     mechanics_router,
     job_requests_router,
+    driver_requests_router,
     invites_router,
     invites_admin_router,
     admin_router,

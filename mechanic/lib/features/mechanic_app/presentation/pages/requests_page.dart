@@ -1,3 +1,4 @@
+import 'package:autocare_mobile/core/push/push_focus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -46,6 +47,35 @@ class RequestsPage extends StatefulWidget {
 
 class _RequestsPageState extends State<RequestsPage> {
   // MechanicShell checks for new requests while the app is open.
+  final _keys = <int, GlobalKey>{};
+
+  @override
+  void initState() {
+    super.initState();
+    pushFocusRequest.addListener(_focusFromPush);
+    _focusFromPush();
+  }
+
+  @override
+  void dispose() {
+    pushFocusRequest.removeListener(_focusFromPush);
+    super.dispose();
+  }
+
+  /// A tapped push: reload, open that request's details and scroll to it.
+  Future<void> _focusFromPush() async {
+    final id = pushFocusRequest.value;
+    if (id == null) return;
+    pushFocusRequest.value = null;
+    final cubit = context.read<RequestsCubit>();
+    await cubit.refresh();
+    if (!mounted) return;
+    cubit.showDetails(id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _keys[id]?.currentContext;
+      if (target != null) Scrollable.ensureVisible(target, alignment: 0.1);
+    });
+  }
 
   void _showNotice(BuildContext context, RequestsNotice notice) {
     final l10n = context.l10n;
@@ -56,6 +86,7 @@ class _RequestsPageState extends State<RequestsPage> {
             : l10n.mrAcceptedNotice(notice.driverName!),
       RequestsNoticeKind.declined => l10n.mrDeclinedNotice,
       RequestsNoticeKind.closed => l10n.mrClosedNotice,
+      RequestsNoticeKind.cancelled => l10n.mrCancelledNotice,
       RequestsNoticeKind.paused => l10n.mrPausedNotice,
       RequestsNoticeKind.error =>
         notice.failure == null
@@ -75,11 +106,11 @@ class _RequestsPageState extends State<RequestsPage> {
     final l10n = context.l10n;
     final phone = r.driver?.phone;
     if (r.isDemo || phone == null) {
-      // D-007: demo requests never call anyone.
+      // D-007: demo requests never call anyone. A real driver may have no phone.
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          content: Text(l10n.mrDemoCall),
+          content: Text(r.isDemo ? l10n.mrDemoCall : l10n.mrNoDriverPhone),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
@@ -118,6 +149,7 @@ class _RequestsPageState extends State<RequestsPage> {
             onOpenListing: widget.onOpenListing,
             onDecline: (r) => _decline(context, r),
             onCall: (r) => _call(context, r),
+            keyFor: (id) => _keys.putIfAbsent(id, GlobalKey.new),
           ),
         },
       ),
@@ -132,8 +164,10 @@ class _Loaded extends StatelessWidget {
     required this.onOpenListing,
     required this.onDecline,
     required this.onCall,
+    required this.keyFor,
   });
 
+  final GlobalKey Function(int id) keyFor;
   final RequestsState state;
   final DateTime now;
   final VoidCallback onOpenListing;
@@ -150,6 +184,7 @@ class _Loaded extends StatelessWidget {
     const gap = AppSpacing.md + AppSpacing.xxs;
 
     Widget card(JobRequest r) => Padding(
+      key: keyFor(r.id),
       padding: const EdgeInsets.only(bottom: gap),
       child: RequestCard(
         request: r,

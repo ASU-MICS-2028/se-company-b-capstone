@@ -16,6 +16,10 @@ REAL = {
     ("delete", "/auth/me"),
     ("post", "/auth/refresh"),  # test_refresh.py
     ("post", "/auth/logout"),
+    ("post", "/auth/verify/send"),  # test_verification.py
+    ("post", "/auth/verify"),
+    ("post", "/auth/password/forgot"),
+    ("post", "/auth/password/reset"),
     ("get", "/vehicle-models"),
     ("get", "/vehicles"),
     ("post", "/vehicles"),
@@ -46,6 +50,9 @@ REAL = {
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
     ("post", "/assistant/messages"),  # test_assistant.py
+    ("post", "/mechanics/M01/requests"),  # test_driver_requests.py (#216)
+    ("get", "/me/requests"),
+    ("post", "/me/requests/1/cancel"),
     ("get", "/admin/assistant/usage"),  # test_assistant_usage.py
     ("post", "/admin/mechanics"),  # test_invites.py (#162)
     ("post", "/admin/mechanics/M01/invite"),
@@ -54,6 +61,8 @@ REAL = {
     ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
     ("get", "/vehicles/1/photo"),
     ("delete", "/vehicles/1/photo"),
+    ("post", "/me/devices"),  # test_devices.py (push notifications)
+    ("delete", "/me/devices/t1"),
 }
 
 ROUTES = [

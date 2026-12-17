@@ -13,7 +13,7 @@ class MechanicResultCard extends StatelessWidget {
     super.key,
     required this.match,
     this.onTap,
-    this.onContact,
+    this.onRequest,
     this.now,
   });
 
@@ -22,8 +22,8 @@ class MechanicResultCard extends StatelessWidget {
   /// Opens the profile (F7).
   final VoidCallback? onTap;
 
-  /// Shows context.l10n.mechContactGarage on the best match (F8).
-  final VoidCallback? onContact;
+  /// Shows "Request service" (F11, #216).
+  final VoidCallback? onRequest;
 
   /// For tests; defaults to the current time.
   final DateTime? now;
@@ -130,11 +130,11 @@ class MechanicResultCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (onContact != null) ...[
+              if (onRequest != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(
-                  label: context.l10n.mechContactGarage,
-                  onPressed: onContact,
+                  label: context.l10n.mechRequestService,
+                  onPressed: onRequest,
                 ),
               ],
             ],
