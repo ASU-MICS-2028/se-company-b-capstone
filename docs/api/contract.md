@@ -85,6 +85,7 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
 | `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
 | `POST` | `/api/v1/assistant/messages` | Assistant chat turn | any | AutoCare assistant |
+| `GET` | `/api/v1/admin/assistant/usage` | Assistant usage | admin | Admin: assistant usage |
 
 ## Seed fields → API (#35)
 
@@ -1350,6 +1351,28 @@ Finding a mechanic (`text = Find me a mechanic for my brakes near Osu`), respons
   "mechanics": [
     {"id": "M01", "name": "DEMO - Kojo Auto Works", "neighbourhood": "Osu", "distance_km": 0.0, "availability": "available", "service": "Brake inspection and repair", "assessed_for_service": true, "is_demo": true}
   ]
+}
+```
+
+### GET `/api/v1/admin/assistant/usage` — Assistant usage
+
+- **Purpose:** What kind of messages the assistant gets, for the admin web page. Every assistant message writes one row to `assistant_events` with only the day (no time), the outcome (`ok`, `error` when Claude didn't answer, `limited` by the daily cap), which inputs came with it (text, photo, sound), whether `find_mechanics` ran, `needs_location`, `urgency`, a coarse `topic` the model picks (`brakes`, `engine`, `electrical`, `tyres`, `cooling`, `other`; never sent to the app) and the time to answer in ms. **No user, message text, photo, audio or location is stored in it** (NFR-06), so a row can't be traced back to a driver.
+- **Auth:** admin
+- **Query:** `days`, 1–30, default `7` (the page offers 7 and 30). Today (UTC) is the last day.
+- **Success:** `200`. `totals.messages`, `by_input`, `by_topic`, `by_urgency`, `searched_mechanics`, `needs_location` and `avg_latency_ms` count answered messages only; `errors` and `limited` count the others. A message with a photo and text counts once in each input. `by_day` lists every day in the range, oldest first, zeros included.
+- **Errors:** 401 · 403 · 422 `validation_error` (`days` outside 1–30)
+
+Response (`?days=7`, shortened):
+
+```json
+{
+  "days": 7,
+  "since": "2026-12-11",
+  "totals": {"messages": 42, "errors": 1, "limited": 3, "searched_mechanics": 9, "needs_location": 4, "avg_latency_ms": 3810},
+  "by_day": [{"date": "2026-12-11", "messages": 5, "errors": 0, "limited": 0}],
+  "by_input": {"text": 40, "photo": 6, "sound": 3},
+  "by_topic": {"brakes": 11, "engine": 14, "electrical": 6, "tyres": 3, "cooling": 5, "other": 3},
+  "by_urgency": {"none": 25, "soon": 14, "stop": 3}
 }
 ```
 

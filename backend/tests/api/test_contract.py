@@ -46,6 +46,7 @@ REAL = {
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
     ("post", "/assistant/messages"),  # test_assistant.py
+    ("get", "/admin/assistant/usage"),  # test_assistant_usage.py
     ("post", "/admin/mechanics"),  # test_invites.py (#162)
     ("post", "/admin/mechanics/M01/invite"),
     ("post", "/auth/invites/check"),

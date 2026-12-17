@@ -2,20 +2,21 @@
 driver's location when they chose to share it for this message (US-09, NFR-06)."""
 
 import json
+import time
 from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, Query, UploadFile
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import delete, func, select
 
 from app.core.clock import Now
 from app.core.db import DbSession
 from app.core.errors import ERRORS, ApiError, ErrorResponse
-from app.modules.assistant import service, sound
+from app.modules.assistant import service, sound, usage
 from app.modules.assistant.models import AssistantUse
-from app.modules.assistant.schemas import AssistantReply, Turn
-from app.modules.auth.deps import CurrentUser
+from app.modules.assistant.schemas import AssistantReply, AssistantUsage, Turn
+from app.modules.auth.deps import CurrentUser, require_role
 
 router = APIRouter(
     prefix="/assistant",
@@ -26,6 +27,13 @@ router = APIRouter(
         429: {"model": ErrorResponse},
         503: {"model": ErrorResponse},
     },
+)
+
+admin = APIRouter(
+    prefix="/admin/assistant",
+    tags=["admin"],
+    responses=ERRORS,
+    dependencies=[require_role("admin")],
 )
 
 # Each message is a paid model call and sign-up is public (review of #236).
@@ -83,6 +91,7 @@ def send_message(
         select(func.count()).where(AssistantUse.user_id == user.id, AssistantUse.created_at > since)
     )
     if used >= DAILY_LIMIT:
+        usage.record(db, now, "limited")
         raise ApiError(
             429,
             "daily_limit",
@@ -103,9 +112,37 @@ def send_message(
         notes.append(service.LOCATION_NOTE)
     note = "\n".join(n for n in notes if n) or None
     messages = service.build_messages(turns, text, picture, note)
-    out = service.ask(messages, service.MechanicSearch(db, now, location))
+    search = service.MechanicSearch(db, now, location)
+    kinds = {"has_text": text is not None, "has_photo": image is not None}
+    kinds["has_sound"] = audio is not None
+    started = time.monotonic()
+    try:
+        out = service.ask(messages, search)
+    except ApiError as exc:
+        if exc.status == 503:
+            usage.record(db, now, "error", **kinds)
+        raise
     out.sound = sound_result
     # Counted once answered, so a failed call doesn't use up the driver's day.
     db.add(AssistantUse(user_id=user.id, created_at=now))
-    db.commit()
+    usage.record(
+        db,
+        now,
+        "ok",
+        **kinds,
+        searched=search.ran,
+        needs_location=out.needs_location,
+        urgency=out.urgency,
+        topic=out.topic,
+        latency_ms=round((time.monotonic() - started) * 1000),
+    )
     return out
+
+
+@admin.get("/usage")
+def assistant_usage(
+    db: DbSession, now: Now, days: Annotated[int, Query(ge=1, le=30)] = 7
+) -> AssistantUsage:
+    """What kind of messages the assistant gets over the last `days` days (the page uses 7
+    or 30): counts only, no message content."""
+    return usage.summary(db, now, days)

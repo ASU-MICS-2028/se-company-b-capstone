@@ -203,6 +203,7 @@ erDiagram
 | `mechanic_changes` | mechanics | Audit log of every assessment, availability and suspension edit: who, which field, old and new value, when (US-12, US-13, MT-14). |
 | `complaints` | mechanics | Complaint about a mechanic plus the mechanic's response and outcome (US-14). An upheld complaint usually goes with `mechanics.assessment_status = suspended`, which removes the listing from search at once. |
 | `assistant_uses` | assistant | One row per answered assistant message: only `user_id` and `created_at`, no text, photo, audio or location. Used for the 30-a-day cap per driver (D-017). Rows older than 24 hours are deleted on the next message, and with the account. |
+| `assistant_events` | assistant | One row per assistant message for the admin usage page: day (no time), outcome, input kinds, whether the mechanic search ran, `needs_location`, urgency, topic and latency. No user, text, photo, audio or location (NFR-06). |
 
 ## Seed field mapping (#35)
 
