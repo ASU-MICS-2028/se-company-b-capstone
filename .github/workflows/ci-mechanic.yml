@@ -1,0 +1,30 @@
+name: Mechanic app CI
+
+# The mechanic app (mechanic/) imports the driver app (mobile/) by path, so a
+# change to either one checks both.
+on:
+  push:
+    branches: [dev, staging, main]
+    paths: ["mechanic/**", "mobile/**", ".github/workflows/ci-mechanic.yml"]
+  pull_request:
+    branches: [dev, staging, main]
+    paths: ["mechanic/**", "mobile/**", ".github/workflows/ci-mechanic.yml"]
+
+jobs:
+  mechanic:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mechanic
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.6"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

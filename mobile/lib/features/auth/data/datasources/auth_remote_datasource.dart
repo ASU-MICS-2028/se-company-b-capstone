@@ -17,7 +17,14 @@ abstract class AuthRemoteDataSource {
     required String password,
   });
 
+  Future<AuthSessionModel> acceptInvite({
+    required String code,
+    required String password,
+  });
+
   Future<UserModel> getCurrentUser();
+
+  Future<void> deleteAccount({required String password});
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -59,6 +66,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     return _parseSession(decoded);
   }
 
+  /// The server ignores case, spaces and dashes in [code], so it is sent as
+  /// typed, trimmed.
+  @override
+  Future<AuthSessionModel> acceptInvite({
+    required String code,
+    required String password,
+  }) async {
+    final decoded = await _apiClient.postJson(
+      '/api/v1/auth/invites/accept',
+      body: {'code': code.trim(), 'password': password},
+    );
+    return _parseSession(decoded);
+  }
+
   @override
   Future<UserModel> getCurrentUser() async {
     final json = await _apiClient.getJson(
@@ -67,6 +88,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
     return UserModel.fromJson(json);
   }
+
+  @override
+  Future<void> deleteAccount({required String password}) => _apiClient.delete(
+    '/api/v1/auth/me',
+    authenticated: true,
+    body: {'password': password, 'mode': 'immediate'},
+  );
 
   AuthSessionModel _parseSession(dynamic decoded) {
     if (decoded is Map<String, dynamic>) {

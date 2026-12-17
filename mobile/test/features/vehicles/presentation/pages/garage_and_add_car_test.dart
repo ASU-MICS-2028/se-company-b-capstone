@@ -26,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/phone_size.dart';
+import '../../../../helpers/a11y.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? token;
@@ -215,6 +216,7 @@ void main() {
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // B1 Empty garage
       expect(find.text('Hi Ama'), findsOneWidget);
@@ -222,18 +224,21 @@ void main() {
 
       await tester.tap(find.text('Add a car'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C1 Which car (pre-selected Toyota Corolla 2025)
       expect(find.text('Which car is it?'), findsOneWidget);
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C2 Where it was sold
       expect(find.text('Where was it first sold?'), findsOneWidget);
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C3 Odometer validation checks (AT-US02-3a, 3b, 3c)
       expect(find.text('How far has it driven?'), findsOneWidget);
@@ -276,12 +281,14 @@ void main() {
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C5 Photo (optional) -> Skip for now
       expect(find.text('Add a photo of your car'), findsOneWidget);
       await tester.ensureVisible(find.text('Skip for now'));
       await tester.tap(find.text('Skip for now'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C6 Reminders supported
       expect(find.text('Corolla 2025 added'), findsOneWidget);
@@ -317,6 +324,7 @@ void main() {
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       await tester.tap(find.text('Add a car'));
       await tester.pumpAndSettle();
@@ -396,6 +404,7 @@ void main() {
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // B4 Multi-car view
       expect(find.text('Your garage'), findsOneWidget);
@@ -407,6 +416,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Toyota Corolla 2014'), 200);
       await tester.tap(find.text('Toyota Corolla 2014'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // B6 Car details, no schedule
       expect(find.text('Car details'), findsOneWidget);
@@ -442,6 +452,7 @@ void main() {
         AutoCareApp(router: router, sessionCubit: sessionCubit),
       );
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // Add a catalogue car without ticking the handbook confirmation checkbox
       await tester.scrollUntilVisible(find.text('Add another car'), 200);
@@ -467,6 +478,7 @@ void main() {
       await tester.ensureVisible(find.text('Skip for now'));
       await tester.tap(find.text('Skip for now'));
       await tester.pumpAndSettle();
+      await expectAccessible(tester);
 
       // C7 explains that confirming the owner's manual turns reminders on
       expect(find.text('Reminders limited'), findsOneWidget);
@@ -534,6 +546,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     expect(find.text('Bonjour Ama'), findsOneWidget);
     expect(find.text('48 000 km'), findsOneWidget);
@@ -560,6 +573,7 @@ void main() {
       AutoCareApp(router: router, sessionCubit: sessionCubit),
     );
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
 
     expect(find.text('Hi Ama'), findsOneWidget);
     expect(find.byType(VehicleHeroCard), findsNothing);

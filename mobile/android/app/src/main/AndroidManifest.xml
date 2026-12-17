@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- US-09: approximate location, asked only after "Use my location". -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- AutoCare assistant: record the engine sound, only after the mic is tapped. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="AutoCare"
         android:name="${applicationName}"
@@ -44,6 +46,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- "Call driver" on an accepted job request (M5) opens the dialer. -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
         </intent>
     </queries>
 </manifest>

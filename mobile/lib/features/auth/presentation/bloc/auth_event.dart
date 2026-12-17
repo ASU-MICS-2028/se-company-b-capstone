@@ -36,6 +36,17 @@ class AuthRegisterSubmitted extends AuthEvent {
   List<Object?> get props => [fullName, email, phone, phoneCountry, password];
 }
 
+/// M0 · The mechanic typed the code Nkenten texted them and a new password.
+class AuthInviteAccepted extends AuthEvent {
+  const AuthInviteAccepted({required this.code, required this.password});
+
+  final String code;
+  final String password;
+
+  @override
+  List<Object?> get props => [code, password];
+}
+
 class AuthErrorCleared extends AuthEvent {
   const AuthErrorCleared();
 }

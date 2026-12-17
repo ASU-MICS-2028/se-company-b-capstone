@@ -8,7 +8,9 @@ import '../../../../l10n/l10n.dart';
 class AuthTopBar extends StatelessWidget {
   const AuthTopBar({super.key, required this.onBack});
 
-  final VoidCallback onBack;
+  /// Null hides the back button, e.g. on the mechanic app's log-in, which is
+  /// its first screen.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -16,28 +18,35 @@ class AuthTopBar extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Semantics(
-          button: true,
-          label: context.l10n.commonBack,
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: c.surface,
-              shape: BoxShape.circle,
-              boxShadow: AppShadows.card,
-            ),
-            child: Material(
-              color: Colors.transparent,
-              shape: const CircleBorder(),
-              child: InkWell(
-                onTap: onBack,
-                customBorder: const CircleBorder(),
-                child: Icon(Icons.chevron_left_rounded, size: 24, color: c.ink),
+        if (onBack == null)
+          const SizedBox(width: 44, height: 44)
+        else
+          Semantics(
+            button: true,
+            label: context.l10n.commonBack,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: c.surface,
+                shape: BoxShape.circle,
+                boxShadow: AppShadows.card,
+              ),
+              child: Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  onTap: onBack,
+                  customBorder: const CircleBorder(),
+                  child: Icon(
+                    Icons.chevron_left_rounded,
+                    size: 24,
+                    color: c.ink,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
         ComfortChipButton(
           onDarkOverlay: false,
           onPressed: () => showComfortSettingsSheet(context),

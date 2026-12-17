@@ -1,0 +1,52 @@
+name: autocare_mechanic
+description: "Nkenten AutoCare for mechanics: job requests and My listing (#194, Figma sheet M)."
+publish_to: 'none'
+
+version: 0.3.0+3
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # The driver app. The mechanic app reuses its theme, widgets, English and
+  # French strings, API client and sign-in, so nothing is copied.
+  autocare_mobile:
+    path: ../mobile
+  intl: any
+  flutter_bloc: ^9.1.2
+  equatable: ^3.0.0
+  get_it: ^9.3.0
+  go_router: ^18.1.5
+  url_launcher: ^6.3.3
+  flutter_svg: ^2.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.1
+  mocktail: ^1.0.5
+  # The data-source tests fake the API with http's MockClient.
+  http: ^1.6.0
+
+flutter:
+  uses-material-design: true
+
+  # Shared widgets in autocare_mobile load these by the same paths and font
+  # names, so they are copied here from mobile/assets (only the ones the
+  # mechanic screens use).
+  assets:
+    - assets/images/
+    - assets/images/illustrations/
+
+  fonts:
+    - family: Marcellus
+      fonts:
+        - asset: assets/fonts/Marcellus-Regular.ttf
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans-Variable.ttf

@@ -1,117 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_tokens.dart';
-import '../../core/theme/app_typography.dart';
+import '../../core/widgets/floating_tabs.dart';
+import '../../features/assistant/presentation/widgets/autocare_mascot_fab.dart';
 import '../../l10n/l10n.dart';
+import 'app_router.dart';
 
-/// Persistent floating pill bottom navigation matching Figma `7:948` (`Bottom tabs`, `8:1089`):
-/// Garage (cars, reminders, history), Mechanics (search), Account.
+/// The driver's tabs, matching the v2 driver screens' "Floating tabs" (e.g.
+/// `48:105`): Garage (cars, reminders, history), Mechanics (search), Account.
+/// The active tab is an accent pill with its icon and label; the others show
+/// only their icon (with the label as a tooltip and for screen readers).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
-  void _onTap(int index) {
-    HapticFeedback.selectionClick();
-    navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final l10n = context.l10n;
-    final items = [
-      (icon: Icons.directions_car_outlined, label: l10n.navGarage),
-      (icon: Icons.build_outlined, label: l10n.navMechanics),
-      (icon: Icons.person_outline, label: l10n.navAccount),
-    ];
-
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: Container(
-          height: 64,
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(AppRadii.navPill),
-            boxShadow: AppShadows.float,
-          ),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: _BottomTabItem(
-                    icon: items[i].icon,
-                    label: items[i].label,
-                    active: navigationShell.currentIndex == i,
-                    onTap: () => _onTap(i),
-                  ),
-                ),
-            ],
-          ),
-        ),
+    return FloatingTabsScaffold(
+      navigationShell: navigationShell,
+      iconSize: 22,
+      labelsWhenInactive: false,
+      floatingActionButton: AutoCareMascotFab(
+        tooltip: l10n.assistantFabLabel,
+        onPressed: () => context.push(AppRoutes.assistant),
       ),
-    );
-  }
-}
-
-class _BottomTabItem extends StatelessWidget {
-  const _BottomTabItem({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final color = active ? c.accent : c.muted;
-
-    return Semantics(
-      button: true,
-      selected: active,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.navPill),
-        // The bar has a fixed height: with Larger text the icon and label
-        // scale down to fit instead of overflowing it.
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: active ? c.card : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                ),
-                child: Icon(icon, size: 22, color: color),
-              ),
-              const SizedBox(height: 2),
-              Text(label, style: AppTypography.caption(color)),
-            ],
-          ),
-        ),
-      ),
+      items: [
+        (icon: Icons.directions_car_outlined, label: l10n.navGarage),
+        (icon: Icons.build_outlined, label: l10n.navMechanics),
+        (icon: Icons.person_outline, label: l10n.navAccount),
+      ],
     );
   }
 }

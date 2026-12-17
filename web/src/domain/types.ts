@@ -47,6 +47,7 @@ export type MechanicChange = {
   old_value: string | null
   new_value: string | null
   actor_id: number | null
+  actor_deleted?: boolean | null
   changed_at: string
 }
 
@@ -136,3 +137,21 @@ export type NewMechanicResult = { mechanic: AdminMechanic; invite: MechanicInvit
 
 export type ServiceCategory = { id: string; label: string; searchable: boolean }
 export type Neighbourhood = { name: string }
+
+/** GET /admin/assistant/usage: anonymous counts, no message content (NFR-06). */
+export type AssistantUsage = {
+  days: number
+  since: string // YYYY-MM-DD, first day counted
+  totals: {
+    messages: number
+    errors: number
+    limited: number
+    searched_mechanics: number
+    needs_location: number
+    avg_latency_ms: number | null
+  }
+  by_day: { date: string; messages: number; errors: number; limited: number }[]
+  by_input: Record<string, number> // text, photo, sound
+  by_topic: Record<string, number> // brakes, engine, electrical, tyres, cooling, other
+  by_urgency: Record<string, number> // none, soon, stop
+}

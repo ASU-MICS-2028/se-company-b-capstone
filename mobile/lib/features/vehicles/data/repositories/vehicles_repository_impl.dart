@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
@@ -54,6 +56,14 @@ class VehiclesRepositoryImpl implements VehiclesRepository {
       await _remote.listVehicleReminders(vehicleId),
     ),
   );
+
+  @override
+  Future<Result<VehicleEntity>> uploadPhoto(int id, Uint8List bytes) =>
+      _guard(() => _remote.uploadPhoto(id, bytes));
+
+  @override
+  Future<Result<Uint8List>> getPhoto(int id) =>
+      _guard(() => _remote.getPhoto(id));
 
   Future<Result<T>> _guard<T>(Future<T> Function() action) async {
     try {

@@ -1,0 +1,6 @@
+# All preinstalled in Google Colab.
+numpy
+soundfile
+librosa
+requests
+pandas

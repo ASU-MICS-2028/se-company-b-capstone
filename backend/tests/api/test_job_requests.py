@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy import select
 
-from app.core import clock
+from app.core import clock, toolkit
 from app.core.db import get_db
 from app.main import app
 from app.modules.auth.models import User
@@ -61,7 +61,9 @@ def test_seeded_demo_requests_hide_the_driver_until_accepted(client, db):
         assert isinstance(r["distance_km"], float)
 
 
-def test_accept_shares_the_driver_but_never_a_demo_number(client, db):
+def test_accept_shares_the_driver_but_never_a_demo_number(client, db, monkeypatch):
+    texts = []
+    monkeypatch.setattr(toolkit, "send_sms", lambda to, msg: texts.append(to))
     auth = user(client, db, "kojo@example.com", listing="M01")
     rid = requests(client, auth)[0]["id"]
     res = client.post(f"{V}/mechanic/requests/{rid}/accept", headers=auth)
@@ -69,13 +71,16 @@ def test_accept_shares_the_driver_but_never_a_demo_number(client, db):
     assert res.json()["status"] == "accepted"
     assert res.json()["responded_at"] == "2026-12-15T10:00:00Z"
     assert res.json()["driver"] == {"name": "Ama", "phone": None}  # D-007
+    assert texts == []  # demo requests never send an SMS
 
     again = client.post(f"{V}/mechanic/requests/{rid}/accept", headers=auth)
     assert again.status_code == 409 and again.json()["error"]["code"] == "request_closed"
     assert [r["status"] for r in requests(client, auth)] == ["accepted", "pending"]
 
 
-def test_real_request_shows_the_phone_only_after_accepting(client, db):
+def test_real_request_shows_the_phone_only_after_accepting(client, db, monkeypatch):
+    texts = []
+    monkeypatch.setattr(toolkit, "send_sms", lambda to, msg: texts.append((to, msg)))
     auth = user(client, db, "kojo@example.com", listing="M01")
     r = JobRequest(
         mechanic_id="M01",
@@ -91,6 +96,14 @@ def test_real_request_shows_the_phone_only_after_accepting(client, db):
     assert requests(client, auth)[0]["driver"] is None
     res = client.post(f"{V}/mechanic/requests/{r.id}/accept", headers=auth)
     assert res.json()["driver"] == {"name": "Efua", "phone": "+233200000001"}
+    # US-25: the driver is told who's coming. 160 characters fits one SMS.
+    assert texts == [
+        (
+            "+233200000001",
+            "AutoCare: DEMO - Kojo Auto Works accepted your request (Brakes squeal) "
+            "and will call you soon.",
+        )
+    ]
 
 
 def test_decline_keeps_the_reason_private_and_drops_the_request(client, db):

@@ -20,7 +20,15 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# Flutter / Gradle build output
+**/android/build/
+
 # OS / editors
 .DS_Store
 .idea/
 .vscode/
+
+# Engine sound model (ml/engine_sound): trained on non-redistributable data, never commit.
+backend/models/
+# python -m app.emails preview
+backend/email-previews/
