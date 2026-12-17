@@ -29,8 +29,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
   | 401 | `unauthorized`, `invalid_credentials` | missing/invalid token, bad login |
   | 403 | `forbidden`, `verification_required` | wrong role, or the sign-up code hasn't been entered |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
-  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `request_cancelled`, `request_pending`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
-  | 410 | `invite_expired` | mechanic invite code already used, replaced or past its expiry |
+  | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `request_cancelled`, `request_pending`, `listing_paused`, `last_owner`, `cannot_remove_self`, `account_active`, `staff_removed` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action, or a staff change that isn't allowed |
+  | 410 | `invite_expired` | mechanic or staff invite code already used, replaced or past its expiry |
   | 410 | `code_expired` | sign-up or reset code expired, used up or replaced |
   | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds), `daily_limit` | codes requested too often, 5 wrong passwords in a row, or a driver's 4th real job request in 24 hours |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
@@ -94,6 +94,15 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
 | `GET` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | List complaints | admin | US-14 · Admin: complaints |
 | `POST` | `/api/v1/admin/mechanics/{mechanic_id}/complaints` | Record complaint | admin | US-14 |
 | `PATCH` | `/api/v1/admin/complaints/{complaint_id}` | Respond / resolve | admin | US-14 |
+| `GET` | `/api/v1/admin/staff` | List staff | owner | #226 · Staff |
+| `POST` | `/api/v1/admin/staff` | Issue a staff account | owner | #226 · Staff |
+| `PATCH` | `/api/v1/admin/staff/{user_id}` | Change staff role | owner | #226 · Staff |
+| `DELETE` | `/api/v1/admin/staff/{user_id}` | Remove access | owner | #226 · Staff |
+| `POST` | `/api/v1/admin/staff/{user_id}/invite` | New one-time code | owner | #226 · Staff |
+| `POST` | `/api/v1/auth/staff-invites/check` | Check a staff code | none | #226 · Set your password |
+| `POST` | `/api/v1/auth/staff-invites/accept` | Set password from a staff code | none | #226 · Set your password |
+| `GET` | `/api/v1/admin/users` | Users (masked) | owner | #226 · Users |
+| `GET` | `/api/v1/admin/usage` | Usage counts | any staff role | #226 · Usage, Overview |
 | `POST` | `/api/v1/ussd` | USSD screens | gateway signature | US-22 · USSD (U1–U9) |
 | `POST` | `/api/v1/assistant/messages` | Assistant chat turn | any | AutoCare assistant |
 | `GET` | `/api/v1/admin/assistant/usage` | Assistant usage | admin | Admin: assistant usage |
@@ -1799,3 +1808,141 @@ Response:
 }
 ```
 
+
+## Staff roles and insights (#226)
+
+**Staff roles (RBAC).** A user with `role: "admin"` is Nkenten staff, and their console role is `staff_role`, returned by `/auth/login` and `/auth/me` (null for drivers and mechanics):
+
+| `staff_role` | Can |
+|---|---|
+| `owner` | Everything, including staff accounts and the Users page |
+| `reviewer` | Read, and change listings, availability and complaints |
+| `viewer` | Read only: listings, complaints, Overview and Usage |
+
+Every `/admin` route needs a staff role (401 without a token, 403 otherwise). Changes (assessment, complaints, an admin setting availability) need `owner` or `reviewer`. `/admin/staff` and `/admin/users` need `owner`. Admins created before #226 count as Owners. Role changes and removals apply to the very next request, even with an existing token. A removed person can't log in.
+
+**Last sign-in.** `/auth/login`, `/auth/register` and accepting a staff code store the time of the latest sign-in on the user. There's no history, IP address or device. Only Owners see it, on the Users and Staff pages.
+
+### GET `/api/v1/admin/staff` — List staff
+
+- **Purpose:** Everyone with console access, including people who were invited but haven't set a password (`invited`) and people whose access was removed (`removed`, with `role: null`).
+- **Auth:** owner
+- **Success:** `200`
+
+```json
+[
+  {"id": 1, "full_name": "Efua Admin", "email": "efua@nkenten.example", "role": "owner", "status": "active", "last_sign_in_at": "2026-12-15T09:58:00Z"},
+  {"id": 9, "full_name": "Kofi Asante", "email": "kofi@nkenten.example", "role": "reviewer", "status": "invited", "last_sign_in_at": null}
+]
+```
+
+### POST `/api/v1/admin/staff` — Issue a staff account
+
+- **Purpose:** Creates the account and returns a **one-time code** (7 days, single use, only a hash is stored). The Owner passes it on, and the new person enters it on "Set your password". Nobody shares a password.
+- **Auth:** owner
+- **Success:** `201`
+- **Errors:** 409 `account_exists` (the email already has an account) · 422 (blank name, bad email, unknown role)
+
+Request:
+
+```json
+{"full_name": "Kofi Asante", "email": "kofi@nkenten.example", "role": "reviewer"}
+```
+
+Response:
+
+```json
+{
+  "staff": {"id": 9, "full_name": "Kofi Asante", "email": "kofi@nkenten.example", "role": "reviewer", "status": "invited", "last_sign_in_at": null},
+  "invite": {"code": "K7QM-2XWD-9HNP", "expires_at": "2026-12-22T10:00:00Z"}
+}
+```
+
+### PATCH `/api/v1/admin/staff/{user_id}` — Change staff role
+
+- **Auth:** owner · **Success:** `200`, the updated staff row
+- **Errors:** 404 · 409 `last_owner` (there must always be an active Owner) · 409 `staff_removed`
+
+Request: `{"role": "viewer"}`
+
+### DELETE `/api/v1/admin/staff/{user_id}` — Remove access
+
+- **Purpose:** Access ends at once, and unused codes are cancelled. The account is kept, so the change history still shows who did what.
+- **Auth:** owner · **Success:** `204`
+- **Errors:** 404 · 409 `cannot_remove_self` · 409 `last_owner`
+
+### POST `/api/v1/admin/staff/{user_id}/invite` — New one-time code
+
+- **Purpose:** For a lost or expired code. Cancels older ones.
+- **Auth:** owner · **Success:** `201`, `{"code": "...", "expires_at": "..."}`
+- **Errors:** 404 · 409 `account_active` (they've already set a password) · 409 `staff_removed`
+
+### POST `/api/v1/auth/staff-invites/check` — Check a staff code
+
+- **Purpose:** "Set your password" greets the person. The code goes in the body, never in a URL path, so it never reaches access logs. Case, spaces and dashes are ignored.
+- **Auth:** none · **Success:** `200`
+- **Errors:** 404 `not_found` (wrong code) · 410 `invite_expired`
+
+Request: `{"code": "K7QM-2XWD-9HNP"}` · Response: `{"full_name": "Kofi Asante", "email": "kofi@nkenten.example", "role": "reviewer"}`
+
+### POST `/api/v1/auth/staff-invites/accept` — Set password from a staff code
+
+- **Purpose:** Sets the password, uses up the code (single use, even with two requests at once) and signs them in.
+- **Auth:** none · **Success:** `200`, the same shape as log-in, with `user.staff_role`
+- **Errors:** 404 · 410 `invite_expired` · 422 (password under 8 characters)
+
+Request: `{"code": "K7QM-2XWD-9HNP", "password": "Staff-pass-2026"}`
+
+### GET `/api/v1/admin/users` — Users (masked)
+
+- **Purpose:** Everyone with an account, newest first, with as little personal data as possible (Ghana Data Protection Act, NFR-06, NFR-07). Contact details are **masked**. There are no vehicle details, service history or locations. `?role=` filters by role. `?q=` finds an **exact** email or phone number (a local `024…` works), with no partial matching, so the list can't be used to trawl for people. Paginated.
+- **Auth:** owner
+- **Success:** `200`
+
+```json
+{
+  "items": [
+    {
+      "id": 4,
+      "full_name": "Ama Mensah",
+      "role": "driver",
+      "staff_role": null,
+      "email": "a***@example.com",
+      "phone": "+233 24 *** 4567",
+      "joined_at": "2026-12-01T08:00:00Z",
+      "last_sign_in_at": "2026-12-15T09:00:00Z",
+      "vehicles": 1,
+      "services_logged": 3
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 1
+}
+```
+
+### GET `/api/v1/admin/usage` — Usage counts
+
+- **Purpose:** Totals and 8-week trends for the Usage and Overview pages, worked out from stored data when the page loads. Nothing new is recorded, and there are no third-party analytics. **Counts about drivers from 1 to 4 are `null`**, shown as "fewer than 5", so no one can be singled out. 0 stays 0. Counts about listings, job requests and complaints are about businesses, so they're shown in full. `weekly` runs oldest first, and each `week_start` is a Monday.
+- **Auth:** any staff role
+- **Success:** `200`
+
+```json
+{
+  "generated_at": "2026-12-15T10:00:00Z",
+  "min_count": 5,
+  "drivers": 11,
+  "new_drivers_7d": 5,
+  "vehicles": null,
+  "vehicles_by_model": [{"label": "Toyota Corolla", "count": null}],
+  "services_logged": 0,
+  "services_logged_7d": 0,
+  "weekly": [{"week_start": "2026-12-14", "sign_ups": 5, "services_logged": 0}],
+  "listings": 10,
+  "listings_by_status": [{"label": "assessed", "count": 4}, {"label": "pending", "count": 3}, {"label": "self_reported", "count": 2}, {"label": "suspended", "count": 1}],
+  "published": 9,
+  "available_now": 3,
+  "job_requests_by_status": [{"label": "pending", "count": 20}, {"label": "accepted", "count": 0}, {"label": "declined", "count": 0}],
+  "complaints_by_status": [{"label": "open", "count": 0}, {"label": "dismissed", "count": 0}, {"label": "upheld", "count": 0}]
+}
+```

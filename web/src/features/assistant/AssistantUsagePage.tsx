@@ -39,8 +39,8 @@ export function AssistantUsagePage() {
     <>
       <div className="page-head">
         <div>
-          <h1>{t.usageTitle}</h1>
-          <p className="muted">{t.usageIntro}</p>
+          <h1>{t.assistantUsageTitle}</h1>
+          <p className="muted">{t.assistantUsageIntro}</p>
         </div>
       </div>
 
@@ -73,7 +73,7 @@ function Usage({ usage, date }: { usage: AssistantUsage; date: (iso: string) => 
   return (
     <>
       <CountTable
-        caption={t.usageTitle}
+        caption={t.assistantUsageTitle}
         head={t.usageKind}
         rows={[
           [t.usageAnswered, totals.messages],
