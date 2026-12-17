@@ -16,6 +16,7 @@ from app.core.errors import ApiError
 from app.modules.auth.models import RefreshToken, User
 from app.modules.auth.schemas import DeleteAccountOut, DeleteAccountRequest
 from app.modules.auth.security import verify_password
+from app.modules.job_requests.models import JobRequest
 from app.modules.mechanics.models import Complaint, Mechanic, MechanicChange
 from app.modules.vehicles.models import Vehicle
 
@@ -76,6 +77,12 @@ def _purge(db: Session, condition) -> None:
     )
     db.execute(update(Complaint).where(Complaint.recorded_by.in_(ids)).values(recorded_by=None))
     db.execute(update(Mechanic).where(Mechanic.user_id.in_(ids)).values(user_id=None))
+    # driver_name is NOT NULL, so it is blanked to "" (the mechanic app shows no name).
+    db.execute(
+        update(JobRequest)
+        .where(JobRequest.driver_id.in_(ids))
+        .values(driver_name="", driver_phone=None)
+    )
     photo_keys = db.scalars(
         select(Vehicle.photo_key).where(Vehicle.owner_id.in_(ids), Vehicle.photo_key.is_not(None))
     ).all()

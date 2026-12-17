@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. Your location is only used while you search for nearby mechanics and is never stored.'**
+  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. When you send a garage a request, we tell the mechanic by text message and email, and when they accept or decline, we tell you by text message and by email if your account has one; the email goes through our email provider. Your location is only used while you search for nearby mechanics and is never stored.'**
   String get accountWhatWeStoreBody;
 
   /// No description provided for @accountDeleteData.
@@ -2834,6 +2834,12 @@ abstract class AppLocalizations {
   /// **'This garage isn\'t taking requests right now. Pick another mechanic.'**
   String get mechRequestPaused;
 
+  /// No description provided for @mechRequestDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent 3 requests today. Please try again tomorrow.'**
+  String get mechRequestDailyLimit;
+
   /// No description provided for @mechNoContactDetails.
   ///
   /// In en, this message translates to:
@@ -2983,6 +2989,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nkenten will contact you to hear your side.'**
   String get mlPausedFooter;
+
+  /// No description provided for @mlPhoneShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers you accept will see this account\'s phone number.'**
+  String get mlPhoneShared;
 
   /// No description provided for @mlNoListing.
   ///
@@ -3505,6 +3517,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep your availability up to date so drivers can find you.'**
   String get mrEmptyBody;
+
+  /// No description provided for @mrNoDriverPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This driver didn\'t add a phone number, so there is no number to call.'**
+  String get mrNoDriverPhone;
 
   /// Call driver on a demo request (D-007).
   ///

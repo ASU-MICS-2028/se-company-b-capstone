@@ -1,5 +1,7 @@
 """Drivers request a mechanic from the app (#216, Figma F11/F12): `source: driver`, FR-18."""
 
+from datetime import timedelta
+
 from app.core import mailer, toolkit
 from app.core.config import get_settings
 from app.modules.auth.models import User
@@ -102,6 +104,31 @@ def test_real_request_texts_the_mechanic(client, db, monkeypatch):  # noqa: F811
             "Open AutoCare Mechanic to accept or decline.",
         )
     ]
+
+
+def test_three_real_requests_a_day(client, db, monkeypatch):  # noqa: F811
+    texts(monkeypatch)
+    db.get(Mechanic, "M02").is_demo = False
+    db.commit()
+    auth, _ = driver(client)
+
+    def close_all():  # one pending request per garage: answer each before the next
+        db.query(JobRequest).update({"status": "declined"})
+        db.commit()
+
+    for _ in range(3):
+        assert send(client, auth, mechanic="M02").status_code == 201
+        close_all()
+    res = send(client, auth, mechanic="M02")
+    assert res.status_code == 429
+    assert res.json()["error"]["code"] == "daily_limit"
+    assert "3 requests today" in res.json()["error"]["message"]
+    assert send(client, auth).status_code == 201  # demo requests text no one (D-007)
+
+    for r in db.query(JobRequest):
+        r.created_at = r.created_at - timedelta(hours=25)
+    db.commit()
+    assert send(client, auth, mechanic="M02").status_code == 201
 
 
 def test_new_request_text_fits_one_sms():

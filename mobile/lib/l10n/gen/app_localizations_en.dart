@@ -422,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. Your location is only used while you search for nearby mechanics and is never stored.';
+      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. When you send a garage a request, we tell the mechanic by text message and email, and when they accept or decline, we tell you by text message and by email if your account has one; the email goes through our email provider. Your location is only used while you search for nearby mechanics and is never stored.';
 
   @override
   String get accountDeleteData => 'Ask us to delete your data';
@@ -1645,6 +1645,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This garage isn\'t taking requests right now. Pick another mechanic.';
 
   @override
+  String get mechRequestDailyLimit =>
+      'You\'ve sent 3 requests today. Please try again tomorrow.';
+
+  @override
   String get mechNoContactDetails =>
       'Contact details for this garage aren\'t in the app yet.';
 
@@ -1730,6 +1734,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mlPausedFooter => 'Nkenten will contact you to hear your side.';
+
+  @override
+  String get mlPhoneShared =>
+      'Drivers you accept will see this account\'s phone number.';
 
   @override
   String get mlNoListing =>
@@ -2047,6 +2055,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mrEmptyBody =>
       'Keep your availability up to date so drivers can find you.';
+
+  @override
+  String get mrNoDriverPhone =>
+      'This driver didn\'t add a phone number, so there is no number to call.';
 
   @override
   String get mrDemoCall =>

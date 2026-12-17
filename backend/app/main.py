@@ -24,19 +24,24 @@ from app.modules.mechanics.router import router as mechanics_router
 from app.modules.reminders.router import prompts as minder_prompts_router
 from app.modules.reminders.router import router as reminders_router
 from app.modules.service_logs.router import router as service_logs_router
+from app.modules.ussd.retention import purge_periodically as purge_ussd_periodically
 from app.modules.ussd.router import router as ussd_router
 from app.modules.vehicles.router import router as vehicles_router
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    purge_task = asyncio.create_task(purge_expired_accounts_periodically())
+    tasks = [
+        asyncio.create_task(purge_expired_accounts_periodically()),
+        asyncio.create_task(purge_ussd_periodically()),  # NFR-06 retention
+    ]
     try:
         yield
     finally:
-        purge_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await purge_task
+        for task in tasks:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
 
 app = FastAPI(

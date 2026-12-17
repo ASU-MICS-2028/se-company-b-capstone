@@ -30,9 +30,8 @@ Apart from auth and vehicles, every route below exists in the backend as a **stu
   | 403 | `forbidden`, `verification_required` | wrong role, or the sign-up code hasn't been entered |
   | 404 | `not_found` | missing, not yours, suspended or hidden |
   | 409 | `account_exists`, `odometer_lower_than_latest`, `odometer_jump_unusual`, `odometer_higher_than_later`, `request_closed`, `request_cancelled`, `request_pending`, `listing_paused` | duplicate account, mileage requires confirmation, or the job request or listing no longer allows the action |
-  | 410 | `code_expired` | sign-up or reset code expired, used up or replaced |
-  | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds) | codes requested too often, or 5 wrong passwords in a row |
-  | 410 | `invite_expired` | mechanic invite code already used, replaced or past its expiry |
+  | 410 | `code_expired`, `invite_expired` | sign-up, reset or mechanic invite code expired, used up or replaced |
+  | 429 | `too_many_codes`, `too_many_attempts` (`details.retry_after` seconds), `daily_limit` | codes requested too often, 5 wrong passwords in a row, or a driver's 4th real job request in 24 hours |
   | 422 | `validation_error` (`details` = list of `{loc, msg}`) | malformed input |
 
 - **Enums** (from G&I's seed): powertrain `petrol|diesel|hybrid|plug_in_hybrid|electric`; body style `sedan|hatchback|suv|other|unknown`; source market `US|CA|GH|OTHER|UNKNOWN`; driving condition `normal|primarily_dirt_or_dusty|other_special_use|unknown`; reminder state `ok|approaching|overdue|unknown`; availability `available|busy|unavailable|unknown`; verification `assessed|self_reported|pending`.
@@ -1204,12 +1203,12 @@ Screens F3, F7, F10, F11 and F12 (US-24, #216). Every route needs a signed-in `d
 
 - **Purpose:** "Send request" on F11. Creates a `pending` request with `source: driver` for this listing. `title` is the service's label. `neighbourhood` is the driver's search area when they searched by neighbourhood; otherwise (a "near me" search or a profile opened from a link) the listing's own neighbourhood, because search coordinates are never stored (MT-15). `vehicle` is built from one of the driver's own vehicles ("Toyota Corolla 2016"). The driver's name and phone are stored for the mechanic and shown only after they accept (FR-18). On a demo listing (D-007) the request is `is_demo: true` and the phone is never stored.
 - **The mechanic is told:** for a non-demo request, the mechanic account linked to the listing gets an SMS if it has a phone and an email if it has an email, after the response: "AutoCare: new request for {service} near {neighbourhood}. Open AutoCare Mechanic to accept or decline." See [Notifications](#notifications).
-- **Limits:** one `pending` request per driver per listing. A second one is **409** `request_pending`, not a copy of the first, so the app can say the garage hasn't answered yet. Once the mechanic answers or the driver cancels, the driver can ask again. There is no other rate limit yet.
+- **Limits:** one `pending` request per driver per listing. A second one is **409** `request_pending`, not a copy of the first, so the app can say the garage hasn't answered yet. Once the mechanic answers or the driver cancels, the driver can ask again. A driver can send at most 3 real (non-demo) requests in 24 hours, cancelled ones included, because each one texts a mechanic from the toolkit's shared 50 SMS a day (as USSD). The fourth is **429** `daily_limit`.
 - **Auth:** driver
 - **Supports:** US-24 · F11, F12
 - **Implemented in:** #216
 - **Success:** `201`
-- **Errors:** 401 · 403 · 404 `not_found` (missing or unpublished listing, a demo listing outside demo mode, or a `vehicle_id` that isn't the driver's) · 409 `listing_paused` (listing suspended) · 409 `request_pending` · 400 `service_not_offered` (the listing doesn't list that service) · 400 `unknown_neighbourhood` · 422 validation (`note` over 300 characters)
+- **Errors:** 401 · 403 · 404 `not_found` (missing or unpublished listing, a demo listing outside demo mode, or a `vehicle_id` that isn't the driver's) · 409 `listing_paused` (listing suspended) · 409 `request_pending` · 429 `daily_limit` (3 real requests in 24 hours) · 400 `service_not_offered` (the listing doesn't list that service) · 400 `unknown_neighbourhood` · 422 validation (`note` over 300 characters)
 
 Request (`service` is required; the rest may be left out):
 
@@ -1296,9 +1295,9 @@ The apps get Firebase Cloud Messaging pushes (Android only; iOS will not get pus
 
 ### POST `/api/v1/ussd` — USSD screens
 
-- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). Demo garages keep their DEMO label, and their last screen says no call or SMS is sent (D-007). No SMS is sent in this version.
+- **Purpose:** AutoCare's app on the shared USSD gateway (`*920*260#`, https://ussd.mesorablocks.online). The caller picks a problem, then an area, then sees up to three checked mechanics nearby and one mechanic's details. The search widens from 10 to 20 to 40 km when nothing is found (US-10). On the details screen, `1. Send my request` opens a confirm screen that says the caller will be texted and the mechanic gets their number once they accept (`1. Send`, `2. Cancel`; Cancel sends nothing). `1. Send` creates a job request (`source: driver`, `note: "Sent by USSD"`) that the mechanic sees in `GET /mechanic/requests`. For a real mechanic the caller's number is stored on that request, the mechanic gets an SMS if their listing has an account with a phone, and the caller gets an SMS naming the mechanic; when the mechanic accepts, the caller gets the accept SMS too (#204). The request goes to the mechanic whose details the caller opened in that session, even if the search has reordered since. Each session sends at most once: retries of the same `session_id` send nothing new, and different sessions are never merged. Pressing 1 in a session that never opened a mechanic sends nothing. Demo garages keep their DEMO label, get the request, and never text anyone (D-007). Simulator sessions (`simulated: true`) only reach demo garages. A caller number can send at most 3 requests to real mechanics in 24 hours; the next ends with "You've sent 3 requests today. Please try again tomorrow." The caller's number is blanked 30 days after the request is accepted or declined (NFR-06).
 - **Auth:** gateway signature. `X-USSD-Signature` is the hex HMAC-SHA256 of `X-USSD-Timestamp + "." + raw body`, keyed with `USSD_GATEWAY_SECRET`. Timestamps more than 300 s old are rejected.
-- **Supports:** US-22 (demo scope) · USSD U1–U9
+- **Supports:** US-22 · USSD U1–U9
 - **Success:** `200`. Every `message` is 160 characters or fewer.
 - **Errors:** `401 invalid_signature` · `503 ussd_disabled` (no secret set)
 
