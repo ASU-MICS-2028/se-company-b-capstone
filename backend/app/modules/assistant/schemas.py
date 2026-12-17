@@ -21,7 +21,8 @@ class SoundResult(SoundGuess):
     top: list[SoundGuess]  # up to 3, best first
 
 
-Urgency = Literal["none", "safe", "soon", "stop"]
+# No "safe": a chat can't know a car is safe to drive (R-12, review of #236).
+Urgency = Literal["none", "soon", "stop"]
 
 
 class MechanicCard(BaseModel):
@@ -41,7 +42,7 @@ class AssistantReply(BaseModel):
     reply: str = Field(description="Plain text; `**bold**` and lines starting `- ` only")
     urgency: Urgency = Field(
         "none",
-        description="none (no verdict yet), safe (safe to drive), soon (drive gently to a "
+        description="none (still asking, or no urgent signs), soon (drive gently to a "
         "mechanic soon) or stop (stop driving now)",
     )
     suggestions: list[str] = Field([], description="Up to 3 short replies the driver can tap")

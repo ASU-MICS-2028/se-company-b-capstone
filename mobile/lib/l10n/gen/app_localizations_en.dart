@@ -422,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.';
+      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored. Messages, photos and engine recordings you send to the AutoCare assistant go to an AI service (Anthropic) to get an answer; we don\'t store them, and your name and email are not sent.';
 
   @override
   String get accountDeleteData => 'Ask us to delete your data';
@@ -1808,7 +1808,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantUrgencySoon => 'See a mechanic soon';
 
   @override
-  String get assistantUrgencySafe => 'Safe to drive';
+  String get assistantNotInspection => 'This isn\'t a mechanic\'s inspection.';
+
+  @override
+  String get assistantDailyLimit =>
+      'You\'ve reached today\'s limit of 30 assistant messages. Please try again tomorrow.';
+
+  @override
+  String get assistantMediaNoticeTitle =>
+      'Photos and recordings go to an AI service';
+
+  @override
+  String get assistantMediaNoticeBody =>
+      'To answer, AutoCare sends your photo or engine recording, with your message, to an AI service (Anthropic). We don\'t keep them on our servers, and your name and email are not sent.';
 
   @override
   String get assistantFindMechanic => 'Find a mechanic';

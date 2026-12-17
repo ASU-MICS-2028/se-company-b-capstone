@@ -32,6 +32,12 @@ class AssistantCubit extends Cubit<AssistantState> {
     _show(active);
   }
 
+  /// Without a history (tests), the notice shows every time.
+  Future<bool> mediaNoticeAccepted() async =>
+      await _history?.mediaNoticeAccepted() ?? false;
+
+  Future<void> acceptMediaNotice() async => _history?.acceptMediaNotice();
+
   /// Whether [sessionId] is the chat on screen.
   bool isOpen(String sessionId) => sessionId == _sessionId;
 

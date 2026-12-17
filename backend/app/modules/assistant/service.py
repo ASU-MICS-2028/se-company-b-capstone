@@ -36,7 +36,7 @@ REPLY_FORMAT = {
         "type": "object",
         "properties": {
             "reply": {"type": "string"},
-            "urgency": {"type": "string", "enum": ["none", "safe", "soon", "stop"]},
+            "urgency": {"type": "string", "enum": ["none", "soon", "stop"]},
             "suggestions": {"type": "array", "items": {"type": "string"}},
             "find_mechanic": {"type": "boolean"},
             "needs_location": {"type": "boolean"},
@@ -66,7 +66,9 @@ How to answer:
 The other fields:
 - urgency: "stop" for signs such as brake failure, overheating with steam, a red oil-pressure
   light, smoke or fuel smell, or loud knocking; "soon" when it needs a mechanic but can be
-  driven gently; "safe" when it is safe to drive; "none" while you are still asking questions.
+  driven gently; "none" while you are still asking questions or when nothing described
+  is urgent. Never say the car is safe to drive: you can't know that from a chat. If
+  nothing sounds urgent, say something like "No urgent signs in what you described".
   The app shows the urgency as a coloured label, so don't repeat it as a heading in the reply.
 - suggestions: up to 3 short answers the driver might tap next, written as the driver
   (for example "Only when cold", "The light is red"). Empty when nothing fits.

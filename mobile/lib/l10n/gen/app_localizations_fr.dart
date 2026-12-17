@@ -435,7 +435,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est conservée dans un stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS lorsqu\'il accepte. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée.';
+      'Nous conservons les informations de votre compte, vos voitures, votre kilométrage et vos entretiens pour vous dire ce qui est à faire et pourquoi. Si vous ajoutez une photo de votre voiture, elle est conservée dans un stockage privé géré pour nous par notre hébergeur, et vous seul pouvez la voir. Si Nkenten vous trouve un mécanicien, nous vous envoyons un SMS lorsqu\'il accepte. Votre position n\'est utilisée que pendant la recherche de mécaniciens à proximité et n\'est jamais conservée. Les messages, photos et enregistrements du moteur envoyés à l\'assistant AutoCare passent par un service d\'IA (Anthropic) pour obtenir une réponse ; nous ne les conservons pas, et votre nom et votre e-mail ne sont pas envoyés.';
 
   @override
   String get accountDeleteData => 'Demander la suppression de vos données';
@@ -1844,7 +1844,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assistantUrgencySoon => 'Voyez un mécanicien bientôt';
 
   @override
-  String get assistantUrgencySafe => 'Vous pouvez rouler';
+  String get assistantNotInspection =>
+      'Ceci ne remplace pas l\'inspection d\'un mécanicien.';
+
+  @override
+  String get assistantDailyLimit =>
+      'Vous avez atteint la limite de 30 messages par jour avec l\'assistant. Réessayez demain.';
+
+  @override
+  String get assistantMediaNoticeTitle =>
+      'Les photos et enregistrements sont envoyés à un service d\'IA';
+
+  @override
+  String get assistantMediaNoticeBody =>
+      'Pour répondre, AutoCare envoie votre photo ou l\'enregistrement du moteur, avec votre message, à un service d\'IA (Anthropic). Nous ne les conservons pas sur nos serveurs, et votre nom et votre e-mail ne sont pas envoyés.';
 
   @override
   String get assistantFindMechanic => 'Trouver un mécanicien';

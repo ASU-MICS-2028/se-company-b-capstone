@@ -47,10 +47,11 @@ class SoundMatch extends Equatable {
 }
 
 /// How soon the driver should act, as the assistant judged it. [none] while
-/// it is still asking questions.
+/// it is still asking questions or saw no urgent signs. There is no "safe"
+/// verdict on purpose (R-12): a chat can't know a car is safe to drive. Old
+/// saved chats with "safe" read back as [none].
 enum Urgency {
   none,
-  safe,
   soon,
   stop;
 

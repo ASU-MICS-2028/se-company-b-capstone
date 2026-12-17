@@ -251,6 +251,14 @@ class _AssistantBubble extends StatelessWidget {
                     ],
                   ),
                 ),
+                // In the app, not only in the prompt (R-12, review of #236).
+                if (message.urgency != Urgency.none) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.assistantNotInspection,
+                    style: AppTypography.caption(c.muted),
+                  ),
+                ],
                 if (message.sound case final sound?) ...[
                   const SizedBox(height: AppSpacing.sm),
                   SoundMatchCard(sound: sound),
@@ -395,17 +403,11 @@ class UrgencyBanner extends StatelessWidget {
         Icons.dangerous_rounded,
         l10n.assistantUrgencyStop,
       ),
-      Urgency.soon => (
+      _ => (
         c.warn,
         c.warnTint,
         Icons.warning_amber_rounded,
         l10n.assistantUrgencySoon,
-      ),
-      _ => (
-        c.ok,
-        c.okTint,
-        Icons.check_circle_rounded,
-        l10n.assistantUrgencySafe,
       ),
     };
     return Container(
@@ -603,6 +605,7 @@ class _FailedRow extends StatelessWidget {
       NetworkFailure() => l10n.assistantOffline,
       ServerFailure(statusCode: 413) => l10n.assistantTooLarge,
       ServerFailure(statusCode: 503) => l10n.assistantUnavailable,
+      ServerFailure(statusCode: 429) => l10n.assistantDailyLimit,
       ValidationFailure(code: 'attachment_missing') =>
         l10n.assistantAttachmentMissing,
       _ => failureMessage(l10n, failure),

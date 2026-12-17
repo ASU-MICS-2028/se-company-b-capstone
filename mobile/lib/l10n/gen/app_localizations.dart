@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.'**
+  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored. Messages, photos and engine recordings you send to the AutoCare assistant go to an AI service (Anthropic) to get an answer; we don\'t store them, and your name and email are not sent.'**
   String get accountWhatWeStoreBody;
 
   /// No description provided for @accountDeleteData.
@@ -3122,11 +3122,29 @@ abstract class AppLocalizations {
   /// **'See a mechanic soon'**
   String get assistantUrgencySoon;
 
-  /// No description provided for @assistantUrgencySafe.
+  /// No description provided for @assistantNotInspection.
   ///
   /// In en, this message translates to:
-  /// **'Safe to drive'**
-  String get assistantUrgencySafe;
+  /// **'This isn\'t a mechanic\'s inspection.'**
+  String get assistantNotInspection;
+
+  /// No description provided for @assistantDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached today\'s limit of 30 assistant messages. Please try again tomorrow.'**
+  String get assistantDailyLimit;
+
+  /// No description provided for @assistantMediaNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and recordings go to an AI service'**
+  String get assistantMediaNoticeTitle;
+
+  /// No description provided for @assistantMediaNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To answer, AutoCare sends your photo or engine recording, with your message, to an AI service (Anthropic). We don\'t keep them on our servers, and your name and email are not sent.'**
+  String get assistantMediaNoticeBody;
 
   /// No description provided for @assistantFindMechanic.
   ///

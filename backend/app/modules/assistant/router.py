@@ -2,23 +2,35 @@
 driver's location when they chose to share it for this message (US-09, NFR-06)."""
 
 import json
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import TypeAdapter, ValidationError
+from sqlalchemy import delete, func, select
 
 from app.core.clock import Now
 from app.core.db import DbSession
 from app.core.errors import ERRORS, ApiError, ErrorResponse
 from app.modules.assistant import service, sound
+from app.modules.assistant.models import AssistantUse
 from app.modules.assistant.schemas import AssistantReply, Turn
 from app.modules.auth.deps import CurrentUser
 
 router = APIRouter(
     prefix="/assistant",
     tags=["assistant"],
-    responses={**ERRORS, 413: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    responses={
+        **ERRORS,
+        413: {"model": ErrorResponse},
+        429: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
 )
+
+# Each message is a paid model call and sign-up is public (review of #236).
+DAILY_LIMIT = 30
+DAY = timedelta(hours=24)
 
 MAX_AUDIO = 2 * 1024 * 1024
 MAX_IMAGE = 5 * 1024 * 1024
@@ -42,7 +54,7 @@ def _media_type(data: bytes) -> str:
 
 @router.post("/messages")
 def send_message(
-    _: CurrentUser,
+    user: CurrentUser,
     db: DbSession,
     now: Now,
     history: Annotated[str, Form()] = "[]",
@@ -65,6 +77,19 @@ def send_message(
     # Used for this request's mechanic search only: not stored, logged or sent to Anthropic.
     location = (lat, lng) if lat is not None and lng is not None else None
 
+    since = now - DAY
+    db.execute(delete(AssistantUse).where(AssistantUse.created_at <= since))
+    used = db.scalar(
+        select(func.count()).where(AssistantUse.user_id == user.id, AssistantUse.created_at > since)
+    )
+    if used >= DAILY_LIMIT:
+        raise ApiError(
+            429,
+            "daily_limit",
+            f"You've reached today's limit of {DAILY_LIMIT} assistant messages. "
+            "Please try again tomorrow.",
+        )
+
     picture = None
     if image:
         data = _read(image, MAX_IMAGE, "Photo")
@@ -80,4 +105,7 @@ def send_message(
     messages = service.build_messages(turns, text, picture, note)
     out = service.ask(messages, service.MechanicSearch(db, now, location))
     out.sound = sound_result
+    # Counted once answered, so a failed call doesn't use up the driver's day.
+    db.add(AssistantUse(user_id=user.id, created_at=now))
+    db.commit()
     return out
