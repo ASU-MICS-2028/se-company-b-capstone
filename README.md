@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0"><img alt="Release v0.3.0" src="https://img.shields.io/badge/release-v0.3.0-1e5f66?style=flat-square"></a>
+  <a href="https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0"><img alt="Release v0.3.1" src="https://img.shields.io/badge/release-v0.3.1-1e5f66?style=flat-square"></a>
   <img alt="ASERC 18 Dec 2026" src="https://img.shields.io/badge/ASERC-18_Dec_2026-1e5f66?style=flat-square">
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-22313f?style=flat-square">
   <img alt="Flutter" src="https://img.shields.io/badge/apps-Flutter-22313f?style=flat-square">
@@ -42,7 +42,7 @@ Kojo is a mechanic. He trained through a seven-year apprenticeship and has no ce
 
 AutoCare connects the two. Ama gets reminders that say *why* a service is due, and she finds mechanics near her whose skills a Nkenten admin has **assessed in practice**, with the date and the assessor on record. A driver with no data can still reach a mechanic by dialling the class's shared USSD code.
 
-**Status:** final release [v0.3.0](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0) for the Ashesi Software Engineering Research Conference (ASERC) on 18 Dec 2026. The personas, workflows and requirements are in [docs/requirements/ux-and-requirements.md](docs/requirements/ux-and-requirements.md).
+**Status:** v0.3.1 is on production for the Ashesi Software Engineering Research Conference (ASERC) on 18 Dec 2026. The apps haven't changed since [v0.3.0](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0), so their APKs are on that release. The personas, workflows and requirements are in [docs/requirements/ux-and-requirements.md](docs/requirements/ux-and-requirements.md).
 
 ## How it works
 
@@ -65,14 +65,14 @@ Without data, a driver dials **`*920*260#`**, chooses **0. AutoCare**, picks a s
 | **Rules** | Sourced reminder rules for the Toyota Corolla, Toyota Camry and Honda CR-V; mechanic filters, ranking and fallbacks |
 | **Availability (NFR-09)** | Over 72 hours on staging, 10 to 13 Dec: health 99.93%, reminders 99.72%, search 99.54%, against a target of 99.0%. No outage lasted longer than one minute ([results](docs/test/09-availability-results.md)) |
 | **Response time (NFR-01)** | 99.8% of 922 server-side responses under 500 ms (target 95%); reminders and search p95 110 ms ([results](docs/test/10-performance-results.md)) |
-| **Tests at v0.3.0** | Backend 437, driver app 292, mechanic app 64, admin console 116, all run in CI on every pull request |
+| **Tests at v0.3.1** | Backend 455, driver app 292, mechanic app 64, admin console 141, from green CI runs on `dev`; every pull request runs them |
 | **Languages** | English and French in the apps and the admin console ([ADR-008](docs/adr/008-english-and-french.md)) |
 
 ## Try it
 
 | What | Where |
 |---|---|
-| Driver and mechanic apps (Android) | [v0.3.0 release](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0): `autocare-driver-v0.3.0.apk` and `autocare-mechanic-v0.3.0.apk` |
+| Driver and mechanic apps (Android, unchanged since v0.3.0) | [v0.3.0 release](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.0): `autocare-driver-v0.3.0.apk` and `autocare-mechanic-v0.3.0.apk` |
 | Admin console | <https://autocare-prod.mesorablocks.online>. Admin accounts are created by the team on request |
 | USSD | Dial `*920*260#` and choose `0` |
 | Staging (the `staging` branch) | <https://autocare.mesorablocks.online> |
@@ -82,8 +82,10 @@ Drivers sign up in the app with a phone number or email and confirm it with a on
 ## How the pieces fit together
 
 <p align="center">
-  <img src="docs/architecture/system-architecture.svg" width="860" alt="Nkenten AutoCare system architecture: the driver app and the admin console call one FastAPI API, which stores data in SQLite. Coolify builds and runs the stack on a VPS.">
+  <img src="docs/architecture/system-architecture.svg" width="860" alt="Nkenten AutoCare system architecture from Sprint 2: the driver app and the admin console call one FastAPI API, which stores data in SQLite. Coolify builds and runs the stack on a VPS.">
 </p>
+
+<p align="center"><sub>Drawn in Sprint 2, before the mechanic app and the outside services. The diagram below is current.</sub></p>
 
 ```mermaid
 flowchart LR
@@ -193,7 +195,7 @@ The work ran in Scrum sprints from 9 Nov to 17 Dec 2026. Each sprint's review an
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/isanamoa"><img src="https://github.com/isanamoa.png?size=120" width="96" alt="Isaac"><br><b>Isaac</b></a><br><sub>Matching and quality</sub></td>
-    <td>Wrote the Sprint 1 specs, test plan and risk register with Germain, built the matching engine and the search and admin listing APIs, ran the 72-hour availability run and the response-time run, added accessibility checks, and set up the mechanic-ranking evaluation.</td>
+    <td>Wrote the Sprint 1 specs, test plan and risk register with Germain, built the matching engine and the search and admin listing APIs, ran the 72-hour availability run and the response-time run, added accessibility checks, and built the weighted mechanic ranking in #186.</td>
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/henryolletey"><img src="https://github.com/henryolletey.png?size=120" width="96" alt="Henry"><br><b>Henry</b></a><br><sub>Scrum Master</sub></td>
@@ -232,6 +234,7 @@ Every failure was a single minute, and the next minute was up. No check returned
 | Anyone we text or email | SMS goes through the class toolkit and Nalo, email through Resend; AutoCare never logs the numbers or addresses. A USSD caller's number is blanked 30 days after their request closes. |
 | Drivers who leave | A driver can delete their account from the app. Their cars, photos and history go with it, and their name and phone are blanked on the requests they sent. |
 | Drivers who trust the assistant too much | It never says a car is safe to drive, and every answer says it isn't a mechanic's inspection. Messages, photos and recordings go to Anthropic to get an answer and are not stored; the driver's name, email and location are not sent, and the app says so before the first photo or recording. 30 messages a day per driver. |
+| Drivers and mechanics who get push notifications (Android) | Each phone's push token is stored against its account, removed on sign-out, and sent only to Firebase Cloud Messaging. A notification says the service and the area, or the garage's name; never a driver's name or a phone number. |
 | Admins reading assistant usage | The admin page shows counts only (input kinds, topics, urgency, errors, response times), with no text, media or identity. |
 | Anyone on the demo | Made-up "DEMO -" listings never text, email or notify anyone. |
 
@@ -290,8 +293,8 @@ How we work (branches, commits, reviews) is in [docs/CONTRIBUTING.md](docs/CONTR
 
 ## Limits and next steps
 
-- **Mechanic ranking isn't evaluated yet.** The app ranks by distance after the assessment filters. A weighted ranking and an offline evaluation are ready in [#186](https://github.com/ASU-MICS-2028/se-company-b-capstone/pull/186), but they need graded judgements from a mechanic and a driver outside the team.
-- **No usability sessions yet.** The sessions with 5 to 8 drivers (NFR-03, [#147](https://github.com/ASU-MICS-2028/se-company-b-capstone/issues/147)) haven't been run, so the personas are still our assumptions.
+- **The weighted ranking isn't switched on.** It is ready in [#186](https://github.com/ASU-MICS-2028/se-company-b-capstone/pull/186); the app ranks by distance after the assessment filters.
+- **Usability testing is under way.** Usability testing and a questionnaire are running with drivers (NFR-03, [#147](https://github.com/ASU-MICS-2028/se-company-b-capstone/issues/147)); the results will be added to `docs/test/`.
 - **Offline saving is designed, not built** ([ADR-007](docs/adr/007-offline-first-and-ussd.md)): the app needs a connection to save a service log.
 - **Push notifications are Android only.** iOS users get SMS and email.
 - **The engine-sound model isn't deployed**, because its training data can't be redistributed; the assistant works without it.
