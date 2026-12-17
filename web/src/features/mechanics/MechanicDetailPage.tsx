@@ -20,7 +20,9 @@ import { displayName, formatDate } from '../../domain/mechanics'
 import type { AdminMechanic, AssessmentInput } from '../../domain/types'
 import { errorText } from '../../i18n/errors'
 import { useT } from '../../i18n/i18nContext'
+import { canChange } from '../../domain/roles'
 import { useAuth } from '../auth/authContext'
+import { Loading } from '../common/Loading'
 import { useToast } from '../common/useToast'
 import { AvailabilityCard } from './AvailabilityCard'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -29,6 +31,7 @@ import { AssessmentChip, DemoTag } from './StatusChips'
 import { ServiceAssessmentCard } from './ServiceAssessmentCard'
 import { SuspendDialog } from './SuspendDialog'
 import { useMechanic } from './useMechanic'
+import { ToolIcon } from '../common/ToolIcon'
 
 /** Figma H2 / H2s / H4: one listing, its assessment by service, availability and history (US-12). */
 export function MechanicDetailPage() {
@@ -37,13 +40,13 @@ export function MechanicDetailPage() {
   const { state, reload, replace } = useMechanic(id)
   const { toast, showToast } = useToast()
 
-  if (state.kind === 'loading') return <p role="status">{t.loadingListing}</p>
+  if (state.kind === 'loading') return <Loading label={t.loadingListing} />
   if (state.kind === 'error') {
     return (
       <div role="alert" className="error">
         {state.notFound ? t.listingNotFound : errorText(t, state.error, t.loadListingError)}{' '}
         {state.notFound ? (
-          <Link to="/">{t.backToListings}</Link>
+          <Link to="/listings">{t.backToListings}</Link>
         ) : (
           <button type="button" className="link" onClick={reload}>
             {t.tryAgain}
@@ -119,6 +122,7 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
     }
   }
 
+  const editable = canChange(session?.user)
   const labels = historyLabels(m)
   const name = displayName(m)
   const subline = [
@@ -129,7 +133,7 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
 
   return (
     <>
-      <Link to="/" className="back">
+      <Link to="/listings" className="back">
         {t.allListings}
       </Link>
 
@@ -146,7 +150,7 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
         <div className="head-actions">
           <AssessmentChip status={m.assessment_status} />
           <MoreMenu
-            items={suspended ? [] : [{ label: t.suspendListingMenu, danger: true, onSelect: () => setDialog('suspend') }]}
+            items={suspended || !editable ? [] : [{ label: t.suspendListingMenu, danger: true, onSelect: () => setDialog('suspend') }]}
           />
         </div>
       </div>
@@ -156,14 +160,16 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
           <p>
             <strong>{t.suspendedLead}</strong> {m.suspension_reason} {t.suspendedTail}
           </p>
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy !== null}
-            onClick={() => setDialog('reinstate')}
-          >
-            {t.liftSuspension}
-          </button>
+          {editable && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy !== null}
+              onClick={() => setDialog('reinstate')}
+            >
+              {t.liftSuspension}
+            </button>
+          )}
         </div>
       )}
 
@@ -184,13 +190,15 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
               key={d.category}
               draft={d}
               changed={changed.includes(d)}
-              disabled={busy !== null}
+              disabled={busy !== null || !editable}
               onChange={(next) => setDrafts(drafts.map((x, j) => (j === i ? next : x)))}
             />
           ))}
 
+          {editable && (
           <div className="actions">
             <button type="button" disabled={!canSave(original, drafts) || busy !== null} onClick={() => setDialog('save')}>
+              <ToolIcon name="wrench" />
               {t.saveAssessment}
             </button>
             {changed.length > 0 && (
@@ -199,10 +207,16 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
               </button>
             )}
           </div>
+          )}
         </section>
 
         <aside>
-          <AvailabilityCard availability={m.availability} busy={busy === 'availability'} onUpdate={setAvailability} />
+          <AvailabilityCard
+            availability={m.availability}
+            busy={busy === 'availability'}
+            onUpdate={setAvailability}
+            readOnly={!editable}
+          />
 
           <section aria-labelledby="history-title">
             <h2 id="history-title">{t.historyTitle}</h2>

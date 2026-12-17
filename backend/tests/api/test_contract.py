@@ -61,6 +61,15 @@ REAL = {
     ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
     ("get", "/vehicles/1/photo"),
     ("delete", "/vehicles/1/photo"),
+    ("get", "/admin/staff"),  # test_staff.py (#226)
+    ("post", "/admin/staff"),
+    ("patch", "/admin/staff/1"),
+    ("delete", "/admin/staff/1"),
+    ("post", "/admin/staff/1/invite"),
+    ("post", "/auth/staff-invites/check"),
+    ("post", "/auth/staff-invites/accept"),
+    ("get", "/admin/users"),  # test_insights.py (#226)
+    ("get", "/admin/usage"),
     ("post", "/me/devices"),  # test_devices.py (push notifications)
     ("delete", "/me/devices/t1"),
 }

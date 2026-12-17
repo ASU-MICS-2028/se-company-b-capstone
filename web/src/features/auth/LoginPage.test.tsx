@@ -5,6 +5,7 @@ import { AppRoutes } from '../../app/AppRoutes'
 import type { Role } from '../../domain/types'
 import { AuthProvider } from './AuthProvider'
 import { clearSession } from './session'
+import { usage } from '../../test/fixtures'
 
 const json = (status: number, body: unknown) =>
   Promise.resolve({ ok: status < 300, status, json: () => Promise.resolve(body) } as Response)
@@ -14,6 +15,7 @@ function stubApi(login: () => Promise<Response>) {
   const fetchMock = vi.fn((url: string) => {
     if (url === '/api/v1/auth/login') return login()
     if (url === '/api/health') return json(200, { status: 'ok', version: 'test', db: 'ok' })
+    if (url === '/api/v1/admin/usage') return json(200, usage())
     return json(200, { items: [], page: 1, page_size: 20, total: 0 })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -62,7 +64,7 @@ describe('admin log-in', () => {
 
     submit()
 
-    expect(await screen.findByRole('heading', { name: 'Mechanic listings' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /, Kofi$/ })).toBeInTheDocument()
     expect(screen.getByText('Kofi Admin')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/auth/login', expect.objectContaining({ method: 'POST' }))
   })
@@ -110,7 +112,7 @@ describe('admin log-in', () => {
     stubApi(loginAs('admin'))
     renderApp('/login')
     submit()
-    await screen.findByRole('heading', { name: 'Mechanic listings' })
+    await screen.findByRole('heading', { name: /, Kofi$/ })
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 
