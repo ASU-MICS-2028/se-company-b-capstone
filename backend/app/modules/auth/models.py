@@ -31,6 +31,8 @@ class User(Base):
     session_version: Mapped[str | None] = mapped_column(String(32), default=lambda: uuid4().hex)
     deletion_due_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, server_default=func.now())
+    # #226: only the latest sign-in, no history, IP or device. Shown to Owners on the Users page.
+    last_sign_in_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class RefreshToken(Base):
