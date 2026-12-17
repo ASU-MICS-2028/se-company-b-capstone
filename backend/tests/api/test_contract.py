@@ -49,6 +49,7 @@ REAL = {
     ("get", "/mechanic/listing"),  # test_my_listing.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
+    ("post", "/assistant/messages"),  # test_assistant.py
     ("post", "/mechanics/M01/requests"),  # test_driver_requests.py (#216)
     ("get", "/me/requests"),
     ("post", "/me/requests/1/cancel"),

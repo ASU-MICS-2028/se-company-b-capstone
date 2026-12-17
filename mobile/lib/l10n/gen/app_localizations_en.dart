@@ -422,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWhatWeStoreBody =>
-      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. When you send a garage a request, we tell the mechanic by text message and email, and when they accept or decline, we tell you by text message and by email if your account has one; the email goes through our email provider. Your location is only used while you search for nearby mechanics and is never stored.';
+      'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. When you send a garage a request, we tell the mechanic by text message and email, and when they accept or decline, we tell you by text message and by email if your account has one; the email goes through our email provider. Your location is only used while you search for nearby mechanics and is never stored. Messages, photos and engine recordings you send to the AutoCare assistant go to an AI service (Anthropic) to get an answer; we don\'t store them, and your name and email are not sent.';
 
   @override
   String get accountDeleteData => 'Ask us to delete your data';
@@ -1751,6 +1751,165 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountIllustrationCredit =>
       'Illustrations by Storyset (storyset.com)';
+
+  @override
+  String get assistantFabLabel => 'Ask AutoCare assistant';
+
+  @override
+  String get assistantTitle => 'AutoCare assistant';
+
+  @override
+  String get assistantGreeting =>
+      'Hi! I\'m your AutoCare assistant. Tell me what\'s wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I\'ll help you figure it out.';
+
+  @override
+  String get assistantSuggestNoise => 'Strange engine noise';
+
+  @override
+  String get assistantSuggestWarningLight => 'Warning light on';
+
+  @override
+  String get assistantSuggestNoStart => 'Car won\'t start';
+
+  @override
+  String get assistantInputHint => 'Describe the problem';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantRecord => 'Record engine sound';
+
+  @override
+  String get assistantStopRecording => 'Stop recording';
+
+  @override
+  String assistantRecording(String elapsed, String max) {
+    return 'Recording $elapsed / $max';
+  }
+
+  @override
+  String get assistantAddPhoto => 'Add a photo';
+
+  @override
+  String get assistantTakePhoto => 'Take photo';
+
+  @override
+  String get assistantChoosePhoto => 'Choose from gallery';
+
+  @override
+  String assistantEngineSound(String duration) {
+    return 'Engine sound · $duration';
+  }
+
+  @override
+  String get assistantPhoto => 'Photo';
+
+  @override
+  String get assistantRemoveAttachment => 'Remove';
+
+  @override
+  String get assistantTyping => 'AutoCare is thinking…';
+
+  @override
+  String get assistantSoundMatch => 'Sound match';
+
+  @override
+  String get assistantOffline =>
+      'You\'re offline. Check your connection, then tap Retry.';
+
+  @override
+  String get assistantTooLarge =>
+      'That file is too big to send. Try a shorter recording or another photo.';
+
+  @override
+  String get assistantUnavailable =>
+      'The assistant isn\'t available right now. Please try again in a few minutes.';
+
+  @override
+  String get assistantAttachmentMissing =>
+      'The recording or photo is no longer on the phone. Please add it again.';
+
+  @override
+  String get assistantMicDenied =>
+      'Allow microphone access for AutoCare in Settings to record the engine sound.';
+
+  @override
+  String get assistantPhotoFailed =>
+      'Couldn\'t open the camera or photos. Check AutoCare\'s permissions in Settings.';
+
+  @override
+  String get assistantSubtitle => 'Car trouble help, any time';
+
+  @override
+  String get assistantWelcomeTitle => 'What\'s going on with your car?';
+
+  @override
+  String get assistantUrgencyStop => 'Stop driving now';
+
+  @override
+  String get assistantUrgencySoon => 'See a mechanic soon';
+
+  @override
+  String get assistantNotInspection => 'This isn\'t a mechanic\'s inspection.';
+
+  @override
+  String get assistantDailyLimit =>
+      'You\'ve reached today\'s limit of 30 assistant messages. Please try again tomorrow.';
+
+  @override
+  String get assistantMediaNoticeTitle =>
+      'Photos and recordings go to an AI service';
+
+  @override
+  String get assistantMediaNoticeBody =>
+      'To answer, AutoCare sends your photo or engine recording, with your message, to an AI service (Anthropic). We don\'t keep them on our servers, and your name and email are not sent.';
+
+  @override
+  String get assistantFindMechanic => 'Find a mechanic';
+
+  @override
+  String get assistantRecordingHint => 'Hold the phone near the engine';
+
+  @override
+  String get assistantQuickReplies => 'Quick replies';
+
+  @override
+  String get assistantHistory => 'Past chats';
+
+  @override
+  String get assistantHistoryEmpty =>
+      'Your chats are kept here, on this phone only.';
+
+  @override
+  String get assistantEndChat => 'End chat';
+
+  @override
+  String get assistantChatEnded => 'Chat ended. Find it in Past chats.';
+
+  @override
+  String get assistantOpenNow => 'Open now';
+
+  @override
+  String get assistantDeleteChat => 'Delete chat';
+
+  @override
+  String get assistantUseMyLocation => 'Use my location';
+
+  @override
+  String get assistantTypeNeighbourhood =>
+      'Or type your neighbourhood, like Osu.';
+
+  @override
+  String get assistantLocationShared => 'Location shared for this message';
+
+  @override
+  String get assistantMechanicsFound => 'Mechanics found';
+
+  @override
+  String assistantCheckedFor(String service) {
+    return 'Checked for $service';
+  }
 
   @override
   String get mrNavRequests => 'Requests';

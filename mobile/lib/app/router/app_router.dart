@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +8,8 @@ import '../../core/session/session_cubit.dart';
 import '../../core/session/session_state.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_queue_service.dart';
+import '../../features/assistant/presentation/cubit/assistant_cubit.dart';
+import '../../features/assistant/presentation/pages/assistant_page.dart';
 import '../../features/auth/data/verification_api.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/verify_page.dart';
@@ -91,6 +94,9 @@ class AppRoutes {
   static const String myRequests = '/requests';
   static const String reminders = '/reminders';
 
+  /// AutoCare assistant chat, full screen over the tabs.
+  static const String assistant = '/assistant';
+
   /// A mechanic signed in here: the mechanic screens are in their own app
   /// (`mechanic/`), so this says where to go instead.
   static const String mechanicApp = '/use-mechanic-app';
@@ -122,6 +128,7 @@ class AppRouter {
     SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
     MechanicProfileCubit Function(String mechanicId)?
     mechanicProfileCubitFactory,
+    AssistantCubit Function()? assistantCubitFactory,
     RequestServiceCubit Function()? requestServiceCubitFactory,
     MyRequestsCubit Function()? myRequestsCubitFactory,
   }) {
@@ -153,6 +160,8 @@ class AppRouter {
     final createMechanicProfileCubit =
         mechanicProfileCubitFactory ??
         (id) => sl<MechanicProfileCubit>(param1: id);
+    final createAssistantCubit =
+        assistantCubitFactory ?? () => sl<AssistantCubit>();
     // Lazy: only built when the driver taps "Request service" (F11).
     final createRequestServiceCubit =
         requestServiceCubitFactory ?? () => sl<RequestServiceCubit>();
@@ -251,6 +260,25 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.accountCreated,
           builder: (context, state) => const AccountCreatedPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.assistant,
+          pageBuilder: (context, state) => MaterialPage(
+            key: state.pageKey,
+            fullscreenDialog: true,
+            child: BlocProvider<AssistantCubit>(
+              create: (_) => createAssistantCubit()..resume(),
+              child: AssistantPage(
+                onClose: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.garage),
+                onFindMechanic: () => context.go(AppRoutes.mechanics),
+                // The chat is saved and reopens from the assistant button.
+                onOpenMechanic: (id) =>
+                    context.go(AppRoutes.mechanicProfile(id)),
+              ),
+            ),
+          ),
         ),
         GoRoute(
           path: AppRoutes.addVehicle,

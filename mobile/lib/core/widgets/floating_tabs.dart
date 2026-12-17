@@ -22,6 +22,7 @@ class FloatingTabsScaffold extends StatelessWidget {
     required this.items,
     required this.iconSize,
     required this.labelsWhenInactive,
+    this.floatingActionButton,
     this.badges = const {},
   });
 
@@ -33,6 +34,9 @@ class FloatingTabsScaffold extends StatelessWidget {
   /// mechanic's two always show their label.
   final bool labelsWhenInactive;
 
+  /// Shown above the bar (the driver app's assistant button). Scaffold keeps
+  /// it clear of the bottom bar, so it never covers the tabs.
+  final Widget? floatingActionButton;
   /// Badges by tab index. A count of 0 shows no badge.
   final Map<int, FloatingTabBadge> badges;
 
@@ -50,6 +54,7 @@ class FloatingTabsScaffold extends StatelessWidget {
 
     return Scaffold(
       body: navigationShell,
+      floatingActionButton: floatingActionButton,
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, 18),
         child: Center(

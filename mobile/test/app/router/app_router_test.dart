@@ -4,6 +4,7 @@ import 'package:autocare_mobile/app/router/app_shell.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/storage/token_storage.dart';
+import 'package:autocare_mobile/features/assistant/presentation/widgets/autocare_mascot_fab.dart';
 import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
@@ -28,6 +29,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/tokens.dart';
 import '../../features/mechanics/fixtures.dart';
+import '../../helpers/a11y.dart';
 
 class _InMemoryTokenStorage implements TokenStorage {
   String? _token;
@@ -118,6 +120,9 @@ void main() {
 
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.text('Add your first car'), findsOneWidget);
+    // Drivers get the assistant button on their tabs.
+    expect(find.byType(AutoCareMascotFab), findsOneWidget);
+    await expectAccessible(tester);
 
     // Icon-only tabs are read once, by their name (no extra tooltip text).
     final handle = tester.ensureSemantics();

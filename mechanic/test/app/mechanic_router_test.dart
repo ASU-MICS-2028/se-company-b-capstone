@@ -13,6 +13,7 @@ import 'package:autocare_mobile/core/network/api_client.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/storage/token_storage.dart';
+import 'package:autocare_mobile/features/assistant/presentation/widgets/autocare_mascot_fab.dart';
 import 'package:autocare_mobile/features/auth/domain/entities/auth_session_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:autocare_mobile/features/auth/data/verification_api.dart';
@@ -129,6 +130,8 @@ void main() {
 
     expect(find.byType(MechanicShell), findsOneWidget);
     expect(find.byType(MyListingPage), findsOneWidget);
+    // The assistant is the driver app's; the mechanic tabs have no button.
+    expect(find.byType(AutoCareMascotFab), findsNothing);
 
     await tester.tap(find.text('Requests'));
     await tester.pumpAndSettle();
