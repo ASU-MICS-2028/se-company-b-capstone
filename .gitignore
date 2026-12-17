@@ -27,3 +27,6 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# python -m app.emails preview
+backend/email-previews/
