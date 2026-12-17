@@ -402,6 +402,17 @@ export const en = {
   usageNeedsLocation: 'Asked for a location',
   usageLatency: 'Average time to answer',
   usageSeconds: (s: string) => `${s} s`,
+  daysShort: (n: number) => `${n} days`,
+  assistantSince: (date: string) => `Since ${date}`,
+  assistantEmpty: 'No questions for the assistant yet',
+  assistantEmptyBody: 'Counts appear here once drivers start using it.',
+  assistantAnsweredShare: 'Questions answered',
+  assistantProblems: (errors: number, limited: number) =>
+    errors + limited === 0 ? 'No failures and no one over the limit' : `${errors} failed · ${limited} over the daily limit`,
+  assistantStopNote: (n: number) =>
+    n === 1 ? 'The assistant told 1 driver to stop driving now.' : `The assistant told ${n} drivers to stop driving now.`,
+  assistantPerDay: 'Answers per day',
+  assistantDayTable: 'Day by day, with failures',
   usageByDay: 'By day',
   usageByInput: 'What drivers sent',
   usageByTopic: 'Topic',

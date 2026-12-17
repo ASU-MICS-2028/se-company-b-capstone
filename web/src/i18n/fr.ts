@@ -401,6 +401,21 @@ export const fr: Messages = {
   usageNeedsLocation: 'Position demandée',
   usageLatency: 'Temps de réponse moyen',
   usageSeconds: (s: string) => `${s}\u00a0s`,
+  daysShort: (n) => `${n} jours`,
+  assistantSince: (date) => `Depuis le ${date}`,
+  assistantEmpty: "Aucune question pour l'assistant pour le moment",
+  assistantEmptyBody: "Les chiffres apparaîtront ici dès que les conducteurs l'utiliseront.",
+  assistantAnsweredShare: 'Questions traitées',
+  assistantProblems: (errors, limited) =>
+    errors + limited === 0
+      ? 'Aucun échec et personne au-delà de la limite'
+      : `${errors} en échec · ${limited} au-delà de la limite quotidienne`,
+  assistantStopNote: (n) =>
+    n === 1
+      ? "L'assistant a conseillé à 1 conducteur de s'arrêter immédiatement."
+      : `L'assistant a conseillé à ${n} conducteurs de s'arrêter immédiatement.`,
+  assistantPerDay: 'Réponses par jour',
+  assistantDayTable: 'Jour par jour, avec les échecs',
   usageByDay: 'Par jour',
   usageByInput: 'Ce que les conducteurs envoient',
   usageByTopic: 'Sujet',

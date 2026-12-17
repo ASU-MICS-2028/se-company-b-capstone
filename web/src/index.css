@@ -3012,3 +3012,31 @@ button.search-clear {
   padding: 0 10px;
   font-size: 13px;
 }
+
+/* Assistant usage: gauge beside the tiles. */
+.assistant-top {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) 1fr;
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+
+.assistant-top .stat-tiles {
+  margin: 0;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.assistant-stop {
+  margin: 0 0 20px;
+}
+
+.assistant-days {
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .assistant-top {
+    grid-template-columns: 1fr;
+  }
+}
