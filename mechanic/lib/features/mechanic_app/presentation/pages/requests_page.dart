@@ -47,7 +47,6 @@ class RequestsPage extends StatefulWidget {
 
 class _RequestsPageState extends State<RequestsPage> {
   // MechanicShell checks for new requests while the app is open.
-
   final _keys = <int, GlobalKey>{};
 
   @override

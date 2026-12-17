@@ -3,7 +3,7 @@
 import io
 import json
 import wave
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
@@ -13,7 +13,7 @@ from app.core import clock
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.main import app
-from app.modules.assistant import service, sound
+from app.modules.assistant import router, service, sound
 from app.modules.assistant.schemas import SoundGuess, SoundResult
 from app.seed import DEFAULT_DIR, load
 
@@ -23,7 +23,7 @@ URL = f"{V}/assistant/messages"
 
 REPLY = {
     "reply": "Likely a **worn belt**.",
-    "urgency": "safe",
+    "urgency": "soon",
     "suggestions": ["Only when cold"],
     "find_mechanic": True,
     "needs_location": False,
@@ -330,3 +330,46 @@ def test_fit_loops_and_center_crops():
     assert sound.fit(x, 4).tolist() == [1, 2, 3, 4]
     assert sound.fit(x, 8).tolist() == [0, 1, 2, 3, 4, 5, 0, 1]
     assert sound.fit(x, None) is x
+
+
+def test_no_safe_to_drive_verdict():
+    # R-12: the model can't call a car safe to drive (review of #236).
+    assert service.REPLY_FORMAT["schema"]["properties"]["urgency"]["enum"] == [
+        "none",
+        "soon",
+        "stop",
+    ]
+
+
+def test_daily_cap_per_driver(client, headers, claude):
+    start = datetime(2026, 12, 17, 8, 0, tzinfo=UTC)
+    app.dependency_overrides[clock.now] = lambda: start
+    for _ in range(router.DAILY_LIMIT):
+        assert client.post(URL, headers=headers, data={"text": "Squeal"}).status_code == 200
+    calls = len(claude.calls)
+
+    res = client.post(URL, headers=headers, data={"text": "Squeal"})
+    assert res.status_code == 429
+    assert res.json()["error"]["code"] == "daily_limit"
+    assert "tomorrow" in res.json()["error"]["message"]
+    assert len(claude.calls) == calls  # no model call once capped
+
+    # Another driver still has their own 30.
+    other = client.post(
+        f"{V}/auth/register",
+        json={"full_name": "Kofi", "email": "kofi@example.com", "password": "Demo-pass-2026"},
+    ).json()["access_token"]
+    other_headers = {"Authorization": f"Bearer {other}"}
+    assert client.post(URL, headers=other_headers, data={"text": "Hi"}).status_code == 200
+
+    # 24 hours after the first message, the window has moved on.
+    app.dependency_overrides[clock.now] = lambda: start + router.DAY + timedelta(seconds=1)
+    assert client.post(URL, headers=headers, data={"text": "Squeal"}).status_code == 200
+
+
+def test_failed_calls_do_not_count(client, headers, claude):
+    claude.text = ""  # 503 assistant_unavailable
+    for _ in range(router.DAILY_LIMIT + 1):
+        assert client.post(URL, headers=headers, data={"text": "Squeal"}).status_code == 503
+    claude.text = json.dumps(REPLY)
+    assert client.post(URL, headers=headers, data={"text": "Squeal"}).status_code == 200

@@ -20,12 +20,21 @@ import 'datasources/assistant_remote_datasource.dart';
 class AssistantHistory {
   AssistantHistory(String userKey)
     : _sessionsKey = 'assistant_sessions_$userKey',
-      _activeKey = 'assistant_active_$userKey';
+      _activeKey = 'assistant_active_$userKey',
+      _mediaNoticeKey = 'assistant_media_notice_$userKey';
 
   static const maxSessions = 30;
 
   final String _sessionsKey;
   final String _activeKey;
+  final String _mediaNoticeKey;
+
+  /// Whether this user agreed that photos and recordings go to an AI service.
+  Future<bool> mediaNoticeAccepted() async =>
+      (await SharedPreferences.getInstance()).getBool(_mediaNoticeKey) ?? false;
+
+  Future<void> acceptMediaNotice() async =>
+      (await SharedPreferences.getInstance()).setBool(_mediaNoticeKey, true);
 
   /// Newest first.
   Future<List<ChatSession>> all() async {

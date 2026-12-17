@@ -268,7 +268,6 @@ class _HistoryTile extends StatelessWidget {
     final (icon, color) = switch (session.urgency) {
       Urgency.stop => (Icons.dangerous_rounded, c.overdue),
       Urgency.soon => (Icons.warning_amber_rounded, c.warn),
-      Urgency.safe => (Icons.check_circle_rounded, c.ok),
       Urgency.none => (Icons.chat_bubble_outline_rounded, c.muted),
     };
     final open = context.select(
@@ -432,6 +431,35 @@ class _StarterTiles extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Before the first photo or recording is sent: it goes to an AI service
+/// (Anthropic, NFR-06). Asked once per user on this phone.
+Future<bool> confirmMediaNotice(BuildContext context) async {
+  final cubit = context.read<AssistantCubit>();
+  if (await cubit.mediaNoticeAccepted()) return true;
+  if (!context.mounted) return false;
+  final l10n = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.assistantMediaNoticeTitle),
+      content: Text(l10n.assistantMediaNoticeBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.assistantSend),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return false;
+  await cubit.acceptMediaNotice();
+  return true;
 }
 
 /// Under a reply that needs the driver's location: "Use my location" opens
@@ -651,7 +679,12 @@ class _ComposerState extends State<_Composer> {
   bool get _hasContent =>
       _text.text.trim().isNotEmpty || _audio != null || _imagePath != null;
 
-  void _send() {
+  Future<void> _send() async {
+    if ((_audio != null || _imagePath != null) &&
+        !await confirmMediaNotice(context)) {
+      return;
+    }
+    if (!mounted) return;
     context.read<AssistantCubit>().send(
       text: _text.text,
       audio: _audio,

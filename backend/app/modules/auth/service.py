@@ -2,6 +2,7 @@ import hashlib
 import logging
 import secrets
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 from fastapi import BackgroundTasks
 from sqlalchemy import select, update
@@ -241,6 +242,7 @@ def reset_password(
     verification.check(db, user, "reset", body.code, now)
     user.password_hash = hash_password(body.password)
     user.pending_verification = user.failed_logins = user.locked_until = None
+    user.session_version = uuid4().hex  # access tokens already issued stop working too
     db.execute(
         update(RefreshToken)
         .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))

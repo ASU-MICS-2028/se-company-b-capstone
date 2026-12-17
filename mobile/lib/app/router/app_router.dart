@@ -8,12 +8,12 @@ import '../../core/session/session_cubit.dart';
 import '../../core/session/session_state.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_queue_service.dart';
+import '../../features/assistant/presentation/cubit/assistant_cubit.dart';
+import '../../features/assistant/presentation/pages/assistant_page.dart';
 import '../../features/auth/data/verification_api.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/verify_page.dart';
 import '../../core/network/api_client.dart';
-import '../../features/assistant/presentation/cubit/assistant_cubit.dart';
-import '../../features/assistant/presentation/pages/assistant_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/cubit/account_cubit.dart';
 import '../../features/auth/presentation/pages/account_created_page.dart';
@@ -128,9 +128,9 @@ class AppRouter {
     SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
     MechanicProfileCubit Function(String mechanicId)?
     mechanicProfileCubitFactory,
+    AssistantCubit Function()? assistantCubitFactory,
     RequestServiceCubit Function()? requestServiceCubitFactory,
     MyRequestsCubit Function()? myRequestsCubitFactory,
-    AssistantCubit Function()? assistantCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
@@ -160,6 +160,8 @@ class AppRouter {
     final createMechanicProfileCubit =
         mechanicProfileCubitFactory ??
         (id) => sl<MechanicProfileCubit>(param1: id);
+    final createAssistantCubit =
+        assistantCubitFactory ?? () => sl<AssistantCubit>();
     // Lazy: only built when the driver taps "Request service" (F11).
     final createRequestServiceCubit =
         requestServiceCubitFactory ?? () => sl<RequestServiceCubit>();
@@ -168,8 +170,6 @@ class AppRouter {
     // Tests that build the Garage without the requests feature leave it out.
     final myRequestsAvailable =
         myRequestsCubitFactory != null || sl.isRegistered<MyRequestsCubit>();
-    final createAssistantCubit =
-        assistantCubitFactory ?? () => sl<AssistantCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,

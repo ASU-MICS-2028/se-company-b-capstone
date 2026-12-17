@@ -1,4 +1,5 @@
 import 'package:autocare_mobile/app/theme/app_theme.dart';
+import 'package:autocare_mobile/core/error/failures.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/assistant/data/assistant_history.dart';
 import 'package:autocare_mobile/features/assistant/domain/entities/assistant_entities.dart';
@@ -81,6 +82,7 @@ void main() {
 
     expect(find.text("What's going on with your car?"), findsNothing);
     expect(find.text('Stop driving now'), findsOneWidget);
+    expect(find.text("This isn't a mechanic's inspection."), findsOneWidget);
     expect(find.text('Pull over now.'), findsOneWidget);
     expect(find.textContaining('**'), findsNothing);
     expect(find.text('The engine is still hot'), findsOneWidget);
@@ -141,5 +143,73 @@ void main() {
     expect(find.text('Check the pads'), findsNothing);
     expect(find.text("What's going on with your car?"), findsOneWidget);
     expect(await history.active(), isNull);
+  });
+
+  testWidgets('a capped driver sees the daily limit, not a server error', (
+    tester,
+  ) async {
+    final repo = _MockRepo();
+    when(
+      () => repo.send(
+        history: any(named: 'history'),
+        text: any(named: 'text'),
+        audio: any(named: 'audio'),
+        imagePath: any(named: 'imagePath'),
+      ),
+    ).thenAnswer(
+      (_) async => const Err(
+        ServerFailure('limit', code: 'daily_limit', statusCode: 429),
+      ),
+    );
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light(),
+        home: BlocProvider(
+          create: (_) => AssistantCubit(repo),
+          child: const AssistantPage(),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Warning light on'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("today's limit of 30"), findsOneWidget);
+  });
+
+  testWidgets('the AI notice shows once per user before a photo or '
+      'recording is sent', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final results = <bool>[];
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        theme: AppTheme.light(),
+        home: BlocProvider(
+          create: (_) => AssistantCubit(_MockRepo(), AssistantHistory('7')),
+          child: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async =>
+                  results.add(await confirmMediaNotice(context)),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('(Anthropic)'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(results, [false]);
+
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('(Anthropic)'), findsNothing);
+    expect(results, [false, true, true]);
+    expect(await AssistantHistory('8').mediaNoticeAccepted(), isFalse);
   });
 }
