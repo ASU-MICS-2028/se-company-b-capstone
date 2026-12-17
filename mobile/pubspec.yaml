@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.8.0
@@ -41,6 +41,8 @@ dependencies:
   equatable: ^3.0.0
   get_it: ^9.3.0
   http: ^1.6.0
+  # MediaType for multipart uploads (already resolved through http).
+  http_parser: ^4.1.2
   go_router: ^18.1.5
   flutter_secure_storage: ^11.2.0
   connectivity_plus: ^7.3.2
@@ -48,13 +50,20 @@ dependencies:
   shared_preferences: ^2.5.6
   sqflite: ^2.4.2
   path: ^1.9.1
+  # AutoCare assistant: keep chat photos and recordings in the app's folder
+  # (already resolved through shared_preferences).
+  path_provider: ^2.1.6
   # Location for F2 (US-09). The platform parts only: the geolocator wrapper
   # adds Linux support, whose dbus clashes with connectivity_plus.
   geolocator_android: ^5.2.1
   geolocator_apple: ^2.4.4
   geolocator_platform_interface: ^4.4.1
-  url_launcher: ^6.3.3
   image_picker: ^1.2.4
+  # AutoCare assistant: record the engine sound as 16 kHz mono WAV.
+  record: ^7.2.0
+  url_launcher: ^6.3.3
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
 
 dev_dependencies:
   flutter_test:

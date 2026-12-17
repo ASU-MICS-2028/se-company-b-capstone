@@ -172,12 +172,18 @@
   "accountComfortHeading": "COMFORT",
   "accountDataHeading": "YOUR DATA",
   "accountWhatWeStore": "What we store",
-  "accountWhatWeStoreBody": "We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored.",
+  "accountWhatWeStoreBody": "We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. When you send a garage a request, we tell the mechanic by text message and email, and when they accept or decline, we tell you by text message and by email if your account has one; the email goes through our email provider. Your location is only used while you search for nearby mechanics and is never stored. Messages, photos and engine recordings you send to the AutoCare assistant go to an AI service (Anthropic) to get an answer; we don't store them, and your name and email are not sent.",
   "accountDeleteData": "Ask us to delete your data",
-  "accountDeleteDataBody": "Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.",
+  "accountDeleteDataBody": "We'll remove your account, cars, photos and service history. This can't be undone.\n\nEnter your current password to confirm.",
   "accountLogOut": "Log out",
   "commonClose": "Close",
   "accountWhatWeStoreSummary": "Your car records and photos. Location only while searching.",
+  "accountDeletionTitle": "Delete your account?",
+  "accountDeletedBody": "We’ve deleted your account, cars and records. You’re now logged out.",
+  "accountDeleted": "Account deleted",
+  "accountDeletionSubmitting": "Submitting…",
+  "accountDeletionImmediate": "Delete my data",
+  "accountDeletionWrongPassword": "Incorrect password",
   "accountDeleteDataSummary": "Removes your account, photos and records",
   "accountCreatedTitle": "You're in, {name}",
   "@accountCreatedTitle": {
@@ -887,6 +893,8 @@
   "commonShow": "Show",
   "commonOk": "OK",
   "commonNotNow": "Not now",
+  "pushOpen": "Open",
+  "@pushOpen": {"description": "Action on the banner shown when a push notification arrives while the app is open."},
   "mechYou": "you",
   "mechNearWithin": "Near {origin} · within {km} km",
   "@mechNearWithin": {
@@ -949,7 +957,6 @@
   "mechCheckedByNkentenHeading": "CHECKED BY NKENTEN",
   "mechSkillsNotCheckedYet": "Nkenten hasn't checked this mechanic's skills yet.",
   "mechChecked": "Checked",
-  "mechContactGarage": "Contact this garage",
   "mechNotCheckedYet": "Not checked by Nkenten yet",
   "mechListingUnavailable": "This listing isn't available",
   "mechUnderReview": "It may be under review. Pick another mechanic.",
@@ -962,15 +969,23 @@
   "mechFindingLocation": "Finding your location…",
   "mechUseMyLocationInstead": "Use my location instead",
   "mechNotCheckedByNkenten": "Not checked by Nkenten",
-  "mechContactName": "Contact {name}",
-  "@mechContactName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "mechDemoContact": "Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.",
+  "mechDemoContact": "Demo garage, made up for testing. In the live app this opens your phone to call. A call is for questions only. It does not book a service.",
+  "mechRequestService": "Request service",
+  "mechCallGarage": "Call the garage",
+  "mechCallName": "Call {name}",
+  "@mechCallName": {"placeholders": {"name": {"type": "String"}}},
+  "mechRequestTitle": "Request {service}?",
+  "@mechRequestTitle": {"placeholders": {"service": {"type": "String"}}},
+  "mechRequestBody": "{name} gets your request and accepts or declines it. You can follow it in My requests.",
+  "@mechRequestBody": {"placeholders": {"name": {"type": "String"}}},
+  "mechSendRequest": "Send request",
+  "mechRequestSent": "Request sent",
+  "mechRequestSentBody": "{name} will accept or decline. You will see the answer in My requests.",
+  "@mechRequestSentBody": {"placeholders": {"name": {"type": "String"}}},
+  "mechBackToMechanics": "Back to Mechanics",
+  "mechRequestPending": "You already sent this garage a request. You will see its answer in My requests.",
+  "mechRequestPaused": "This garage isn't taking requests right now. Pick another mechanic.",
+  "mechRequestDailyLimit": "You've sent 3 requests today. Please try again tomorrow.",
   "mechNoContactDetails": "Contact details for this garage aren't in the app yet.",
   "mechLocationTitle": "Use your location for this search?",
   "mechLocationBody": "Used once for this search. Never saved or shared.",
@@ -1024,16 +1039,95 @@
     }
   },
   "mlPausedFooter": "Nkenten will contact you to hear your side.",
+  "mlPhoneShared": "Drivers you accept will see this account's phone number.",
   "mlNoListing": "No listing is linked to this account yet. Please contact Nkenten.",
   "errorListingPaused": "Your listing is paused, so you can't change your availability.",
   "mlNotPublished": "Drivers can't find you yet. Your listing appears in search once Nkenten has checked one of your services.",
   "accountIllustrationCredit": "Illustrations by Storyset (storyset.com)",
   "@mlNotPublished": {"description": "My listing (M1): shown while the listing is unpublished, until Nkenten assesses a first service (H6)."},
   "@accountIllustrationCredit": {"description": "Account: credit line required by the Storyset illustrations licence."},
+  "assistantFabLabel": "Ask AutoCare assistant",
+  "assistantTitle": "AutoCare assistant",
+  "assistantGreeting": "Hi! I'm your AutoCare assistant. Tell me what's wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I'll help you figure it out.",
+  "assistantSuggestNoise": "Strange engine noise",
+  "assistantSuggestWarningLight": "Warning light on",
+  "assistantSuggestNoStart": "Car won't start",
+  "assistantInputHint": "Describe the problem",
+  "assistantSend": "Send",
+  "assistantRecord": "Record engine sound",
+  "assistantStopRecording": "Stop recording",
+  "assistantRecording": "Recording {elapsed} / {max}",
+  "@assistantRecording": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantAddPhoto": "Add a photo",
+  "assistantTakePhoto": "Take photo",
+  "assistantChoosePhoto": "Choose from gallery",
+  "assistantEngineSound": "Engine sound · {duration}",
+  "@assistantEngineSound": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantPhoto": "Photo",
+  "assistantRemoveAttachment": "Remove",
+  "assistantTyping": "AutoCare is thinking…",
+  "assistantSoundMatch": "Sound match",
+  "assistantOffline": "You're offline. Check your connection, then tap Retry.",
+  "assistantTooLarge": "That file is too big to send. Try a shorter recording or another photo.",
+  "assistantUnavailable": "The assistant isn't available right now. Please try again in a few minutes.",
+  "assistantAttachmentMissing": "The recording or photo is no longer on the phone. Please add it again.",
+  "assistantMicDenied": "Allow microphone access for AutoCare in Settings to record the engine sound.",
+  "assistantPhotoFailed": "Couldn't open the camera or photos. Check AutoCare's permissions in Settings.",
+  "assistantSubtitle": "Car trouble help, any time",
+  "assistantWelcomeTitle": "What's going on with your car?",
+  "assistantUrgencyStop": "Stop driving now",
+  "assistantUrgencySoon": "See a mechanic soon",
+  "assistantNotInspection": "This isn't a mechanic's inspection.",
+  "assistantDailyLimit": "You've reached today's limit of 30 assistant messages. Please try again tomorrow.",
+  "assistantMediaNoticeTitle": "Photos and recordings go to an AI service",
+  "assistantMediaNoticeBody": "To answer, AutoCare sends your photo or engine recording, with your message, to an AI service (Anthropic). We don't keep them on our servers, and your name and email are not sent.",
+  "assistantFindMechanic": "Find a mechanic",
+  "assistantRecordingHint": "Hold the phone near the engine",
+  "assistantQuickReplies": "Quick replies",
+  "assistantHistory": "Past chats",
+  "assistantHistoryEmpty": "Your chats are kept here, on this phone only.",
+  "assistantEndChat": "End chat",
+  "assistantChatEnded": "Chat ended. Find it in Past chats.",
+  "assistantOpenNow": "Open now",
+  "assistantDeleteChat": "Delete chat",
+  "assistantUseMyLocation": "Use my location",
+  "assistantTypeNeighbourhood": "Or type your neighbourhood, like Osu.",
+  "assistantLocationShared": "Location shared for this message",
+  "assistantMechanicsFound": "Mechanics found",
+  "assistantCheckedFor": "Checked for {service}",
+  "@assistantCheckedFor": {
+    "description": "Under a mechanic the assistant found, when a Nkenten assessor checked them for the service searched. service is lower case, e.g. 'brake inspection and repair'.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
   "mrNavRequests": "Requests",
   "@mrNavRequests": {"description": "Mechanic tab bar: the Requests tab (M4)."},
   "mrNavListing": "My listing",
   "@mrNavListing": {"description": "Mechanic tab bar: the My listing tab (M1)."},
+  "mrNavRequestsBadge": "Requests, {count} new",
+  "@mrNavRequestsBadge": {"description": "Mechanic tab bar: what a screen reader says for the Requests tab when it has a badge with the number of pending requests.", "placeholders": {"count": {"type": "int"}}},
+  "mrNewRequestBanner": "New request: {title} near {area}",
+  "@mrNewRequestBanner": {"description": "Mechanic app: snackbar shown on any tab when a new job request arrives while the app is open.", "placeholders": {"title": {"type": "String"}, "area": {"type": "String"}}},
+  "mrNewRequestView": "View",
+  "@mrNewRequestView": {"description": "Mechanic app: action on the new-request snackbar that opens the Requests tab."},
   "mrTitle": "Requests",
   "@mrTitle": {"description": "Requests (M4): page title."},
   "mrSubtitle": "Jobs from drivers near you",
@@ -1102,6 +1196,7 @@
   "@mrEmptyTitle": {"description": "No requests (M7): title."},
   "mrEmptyBody": "Keep your availability up to date so drivers can find you.",
   "@mrEmptyBody": {"description": "No requests (M7): body."},
+  "mrNoDriverPhone": "This driver didn't add a phone number, so there is no number to call.",
   "mrDemoCall": "Demo request, made up for testing. In the live app this would call the driver. No call is made.",
   "@mrDemoCall": {"description": "Call driver on a demo request (D-007)."},
   "mrCallFailed": "Couldn't open the phone app. The number is {phone}.",
@@ -1113,5 +1208,153 @@
   "wrongAppMechanicBody": "You're signed in as a mechanic. Your requests and listing are in the AutoCare Mechanic app.",
   "wrongAppDriverTitle": "This app is for mechanics",
   "@wrongAppDriverTitle": {"description": "A driver signed in to the mechanic app."},
-  "wrongAppDriverBody": "You're signed in as a driver. Your cars and reminders are in the AutoCare app."
+  "wrongAppDriverBody": "You're signed in as a driver. Your cars and reminders are in the AutoCare app.",
+  "myRequestsTitle": "My requests",
+  "@myRequestsTitle": {"description": "Screen listing the driver's service requests and their answers."},
+  "myRequestsView": "View my requests",
+  "myRequestsAccountSubtitle": "See which garages have answered",
+  "@myRequestsAccountSubtitle": {"description": "Account row that opens My requests."},
+  "myRequestsEmptyTitle": "No requests yet",
+  "myRequestsEmptyBody": "Find a mechanic and tap Request service. Their answer shows here.",
+  "myRequestsFind": "Find a mechanic",
+  "myRequestsSent": "{service} · sent {date}",
+  "@myRequestsSent": {"placeholders": {"service": {"type": "String"}, "date": {"type": "String"}}},
+  "myRequestsPendingBody": "Waiting for {name} to accept or decline.",
+  "@myRequestsPendingBody": {"placeholders": {"name": {"type": "String"}}},
+  "myRequestsAcceptedBody": "{name} accepted and will call you.",
+  "@myRequestsAcceptedBody": {"placeholders": {"name": {"type": "String"}}},
+  "myRequestsDeclinedBody": "This garage can't take it. Try another mechanic.",
+  "myRequestsCancel": "Cancel request",
+  "myRequestsCancelTitle": "Cancel this request?",
+  "myRequestsCancelBody": "{name} won't see it any more. You can ask again later.",
+  "@myRequestsCancelBody": {"placeholders": {"name": {"type": "String"}}},
+  "myRequestsKeep": "Keep it",
+  "@myRequestsKeep": {"description": "Cancel dialog: don't cancel the request."},
+  "myRequestsCancelled": "Request cancelled",
+  "@myRequestsCancelled": {"description": "Snackbar after cancelling."},
+  "requestStatusPending": "Waiting for reply",
+  "@requestStatusPending": {"description": "Request status tag."},
+  "requestStatusAccepted": "Accepted",
+  "@requestStatusAccepted": {"description": "Request status tag."},
+  "requestStatusDeclined": "Declined",
+  "@requestStatusDeclined": {"description": "Request status tag."},
+  "requestStatusCancelled": "Cancelled",
+  "@requestStatusCancelled": {"description": "Request status tag: the driver cancelled it."},
+  "errorRequestClosed": "This request already has an answer.",
+  "@errorRequestClosed": {"description": "409 request_closed."},
+  "mrCancelledNotice": "The driver cancelled this request. The list is now up to date.",
+  "@mrCancelledNotice": {"description": "Snackbar: 409 request_cancelled."},
+  "garageRequestsMore": "{count, plural, =1{+1 more waiting} other{+{count} more waiting}}",
+  "@garageRequestsMore": {"description": "Garage request card: other requests still waiting for an answer.", "placeholders": {"count": {"type": "int"}}},
+  "garageRequestSection": "YOUR SERVICE REQUEST",
+  "@garageRequestSection": {"description": "Garage: label over the open service request card."},
+  "authCodeLabel": "Code",
+  "@authCodeLabel": {
+    "description": "A8/A9: label of the 6-digit code field."
+  },
+  "authCodeEnterSix": "Enter the 6-digit code.",
+  "@authCodeEnterSix": {
+    "description": "A8/A9: the code field is not 6 digits."
+  },
+  "authCodeWrong": "That code isn't right.",
+  "@authCodeWrong": {
+    "description": "A8/A9: wrong code, tries left unknown."
+  },
+  "authCodeWrongTriesLeft": "{count, plural, =1{That code isn't right. 1 try left.} other{That code isn't right. {count} tries left.}}",
+  "@authCodeWrongTriesLeft": {
+    "description": "A8/A9: wrong code, with the tries left.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authCodeExpired": "This code has expired. Tap \"Send a new code\".",
+  "@authCodeExpired": {
+    "description": "A8/A9: the code is older than 10 minutes."
+  },
+  "authResendCode": "Send a new code",
+  "@authResendCode": {
+    "description": "A8/A9: resend button once the wait is over."
+  },
+  "authResendCodeIn": "Send a new code in {seconds}s",
+  "@authResendCodeIn": {
+    "description": "A8/A9: resend button while the 60 s wait counts down.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyTitle": "Confirm it’s you",
+  "@verifyTitle": {
+    "description": "A8 Confirm it's you: title."
+  },
+  "verifySentTo": "We sent a 6-digit code to {where}. It expires in 10 minutes.",
+  "@verifySentTo": {
+    "description": "A8: where the code went, a masked phone or email, or verifySentToFallback.",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "verifySentToFallback": "the phone number or email you signed up with",
+  "@verifySentToFallback": {
+    "description": "A8: used in verifySentTo when the contact can't be loaded."
+  },
+  "verifyNewCodeSent": "New code sent to {where}.",
+  "@verifyNewCodeSent": {
+    "description": "A8: after a resend.",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyConfirm": "Confirm",
+  "@verifyConfirm": {
+    "description": "A8: submit button."
+  },
+  "verifyOtherAccount": "Use a different account",
+  "@verifyOtherAccount": {
+    "description": "A8: signs out to use another account."
+  },
+  "forgotTitle": "Reset your password",
+  "@forgotTitle": {
+    "description": "A9 Reset password: title."
+  },
+  "forgotIntro": "Enter the email or phone number you signed up with. We’ll send you a code.",
+  "@forgotIntro": {
+    "description": "A9 step 1: intro."
+  },
+  "forgotSent": "If an account uses {login}, we sent it a 6-digit code. It expires in 10 minutes.",
+  "@forgotSent": {
+    "description": "A9 step 2: intro; {login} is what the user typed.",
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotEnterLogin": "Enter your email or phone number.",
+  "@forgotEnterLogin": {
+    "description": "A9 step 1: the field is empty."
+  },
+  "forgotPasswordTooShort": "Use at least 8 characters for the new password.",
+  "@forgotPasswordTooShort": {
+    "description": "A9 step 2: password too short."
+  },
+  "forgotSendCode": "Send code",
+  "@forgotSendCode": {
+    "description": "A9 step 1: button."
+  },
+  "forgotNewPassword": "New password",
+  "@forgotNewPassword": {
+    "description": "A9 step 2: password field label."
+  },
+  "forgotSetPassword": "Set new password",
+  "@forgotSetPassword": {
+    "description": "A9 step 2: button."
+  }
 }

@@ -8,6 +8,10 @@ import '../theme/app_typography.dart';
 /// One tab: its icon and label.
 typedef FloatingTabItem = ({IconData icon, String label});
 
+/// A count on a tab's icon, and what a screen reader says for the tab
+/// instead of its label, e.g. "Requests, 2 new".
+typedef FloatingTabBadge = ({int count, String semanticsLabel});
+
 /// The v2 "Floating tabs" used by both apps (driver `48:105`, mechanic
 /// `197:614`). A centred bar that hugs its tabs: 8 padding, 6 between tabs, radius 999,
 /// `shadow/float`, 18 from the bottom.
@@ -18,6 +22,8 @@ class FloatingTabsScaffold extends StatelessWidget {
     required this.items,
     required this.iconSize,
     required this.labelsWhenInactive,
+    this.floatingActionButton,
+    this.badges = const {},
   });
 
   final StatefulNavigationShell navigationShell;
@@ -27,6 +33,12 @@ class FloatingTabsScaffold extends StatelessWidget {
   /// The driver's three tabs show only their icon when inactive; the
   /// mechanic's two always show their label.
   final bool labelsWhenInactive;
+
+  /// Shown above the bar (the driver app's assistant button). Scaffold keeps
+  /// it clear of the bottom bar, so it never covers the tabs.
+  final Widget? floatingActionButton;
+  /// Badges by tab index. A count of 0 shows no badge.
+  final Map<int, FloatingTabBadge> badges;
 
   void _onTap(int index) {
     HapticFeedback.selectionClick();
@@ -42,6 +54,7 @@ class FloatingTabsScaffold extends StatelessWidget {
 
     return Scaffold(
       body: navigationShell,
+      floatingActionButton: floatingActionButton,
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, 18),
         child: Center(
@@ -68,6 +81,7 @@ class FloatingTabsScaffold extends StatelessWidget {
                         icon: items[i].icon,
                         label: items[i].label,
                         iconSize: iconSize,
+                        badge: badges[i],
                         active: navigationShell.currentIndex == i,
                         showLabel:
                             labelsWhenInactive ||
@@ -91,6 +105,7 @@ class _Tab extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.iconSize,
+    required this.badge,
     required this.active,
     required this.showLabel,
     required this.onTap,
@@ -99,6 +114,7 @@ class _Tab extends StatelessWidget {
   final IconData icon;
   final String label;
   final double iconSize;
+  final FloatingTabBadge? badge;
   final bool active;
   final bool showLabel;
   final VoidCallback onTap;
@@ -107,11 +123,12 @@ class _Tab extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final color = active ? c.onAccent : c.muted;
+    final badge = (this.badge?.count ?? 0) > 0 ? this.badge : null;
 
     Widget tab = Semantics(
       button: true,
       selected: active,
-      label: label,
+      label: badge?.semanticsLabel ?? label,
       // excludeSemantics drops the InkWell's own tap, so the tab has to
       // offer it here, or TalkBack can focus the tab but not open it.
       onTap: onTap,
@@ -132,7 +149,13 @@ class _Tab extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: iconSize, color: color),
+                Badge(
+                  isLabelVisible: badge != null,
+                  label: Text('${badge?.count ?? 0}'),
+                  backgroundColor: c.overdue,
+                  textColor: c.surface,
+                  child: Icon(icon, size: iconSize, color: color),
+                ),
                 if (showLabel) ...[
                   const SizedBox(width: AppSpacing.sm),
                   Text(label, style: AppTypography.label(color)),

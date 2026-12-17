@@ -24,4 +24,6 @@ abstract class AuthRepository {
   });
 
   Future<Result<UserEntity>> getCurrentUser();
+
+  Future<Result<void>> deleteAccount({required String password});
 }

@@ -19,56 +19,7 @@ class ServicePickerField extends StatelessWidget {
   final ValueChanged<String> onSelected;
 
   Future<void> _openSheet(BuildContext context) async {
-    final c = context.colors;
-    final id = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: c.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.75,
-          ),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.xl,
-              AppSpacing.xxl,
-            ),
-            children: [
-              Text(
-                context.l10n.mechWhatDoYouNeed,
-                style: AppTypography.h2(c.ink),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              for (final s in services) ...[
-                Opacity(
-                  opacity: s.searchable ? 1 : 0.5,
-                  child: AppOptionTile(
-                    label: s.label,
-                    hint: s.searchable
-                        ? null
-                        : context.l10n.mechNotSearchableYet,
-                    selected: s.id == selected?.id,
-                    // Null disables the tile, so screen readers announce it
-                    // as unavailable (NFR-04).
-                    onTap: s.searchable
-                        ? () => Navigator.of(sheetContext).pop(s.id)
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
+    final id = await showServicePicker(context, services, selected?.id);
     if (id != null) onSelected(id);
   }
 
@@ -118,4 +69,61 @@ class ServicePickerField extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The F1 sheet of services. Returns the chosen id, or null if dismissed.
+/// Also used by F7 to ask which service to request (#216).
+Future<String?> showServicePicker(
+  BuildContext context,
+  List<ServiceCategory> services,
+  String? selectedId,
+) {
+  final c = context.colors;
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: c.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (sheetContext) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.75,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.xxl,
+          ),
+          children: [
+            Text(
+              context.l10n.mechWhatDoYouNeed,
+              style: AppTypography.h2(c.ink),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            for (final s in services) ...[
+              Opacity(
+                opacity: s.searchable ? 1 : 0.5,
+                child: AppOptionTile(
+                  label: s.label,
+                  hint: s.searchable ? null : context.l10n.mechNotSearchableYet,
+                  selected: s.id == selectedId,
+                  // Null disables the tile, so screen readers announce it
+                  // as unavailable (NFR-04).
+                  onTap: s.searchable
+                      ? () => Navigator.of(sheetContext).pop(s.id)
+                      : null,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
 }

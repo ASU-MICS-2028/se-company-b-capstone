@@ -58,7 +58,7 @@ Decided 2026-11-27 ([ADR-004](adr/004-containerised-deployment.md)). The stack i
 | Domain `autocare.mesorablocks.online` | Eugene (wildcard DNS `*.mesorablocks.online` → the VPS, at Hostinger) | Hostinger DNS |
 | Coolify app `autocare-production` (`2gaslxb1pkmftxe8b7cy03jc`) | Eugene | Coolify → Nkenten AutoCare → production |
 | Domain `autocare-prod.mesorablocks.online` | Eugene (same wildcard DNS) | Hostinger DNS |
-| Staging and production env vars (`SECRET_KEY`, `APP_ENV`, `DEMO_MODE`). Each app has its own `SECRET_KEY`. | Eugene | Coolify → app → Environment Variables |
+| Staging and production env vars (`SECRET_KEY`, `APP_ENV`, `DEMO_MODE`, `USSD_GATEWAY_SECRET`, `TOOLKIT_APP_ID`, `TOOLKIT_APP_SECRET`). Each app has its own `SECRET_KEY` and its own toolkit app (R-14). | Eugene | Coolify → app → Environment Variables |
 | GitHub secret `COOLIFY_TOKEN` (deploy-only API token) | Eugene | Repo → Settings → Secrets → Actions |
 | GitHub environment `production`: required reviewers, `v*` tags only, optional `COOLIFY_PROD_TOKEN` | Eugene | Repo → Settings → Environments |
 
@@ -98,6 +98,9 @@ Done on 2026-12-03. Kept here so the setup can be rebuilt.
    - `SECRET_KEY`: a long random string, `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Required: the API refuses to start in staging without it.
    - `APP_ENV`: `staging` (default)
    - `DEMO_MODE`: `true` (default)
+   - `USSD_GATEWAY_SECRET`: the AutoCare app's secret in the shared USSD gateway. Empty = `/api/v1/ussd` answers 503 `ussd_disabled`.
+   - `TOOLKIT_APP_ID`, `TOOLKIT_APP_SECRET`: this environment's app in the shared toolkit (kit.mesorablocks.online), used for SMS and car photos. Production uses its own toolkit app, never staging's (R-14). Empty = SMS skipped, photos off.
+   - `docker-compose.yml` must list every variable the API reads: Coolify only passes the ones named there.
 5. **Deploy.** Coolify's *Auto deploy* needs a webhook or GitHub App, and this app has neither, so `deploy-staging.yml` triggers deploys instead. Create an API token with *deploy* permission (Keys & Tokens) and store it as the `COOLIFY_TOKEN` repo secret.
 
 ### Releasing to staging

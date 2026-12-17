@@ -212,9 +212,9 @@ function Editor({ mechanic: m, onSaved }: EditorProps) {
                 <li key={`${c.changed_at}-${c.field}-${i}`}>
                   <span className="muted small">
                     {formatDate(c.changed_at.slice(0, 10), t)} ·{' '}
-                    {c.actor_id === null ? t.actorSystem : c.actor_id === session?.user.id ? t.actorYou : t.actorAdmin(c.actor_id)}
+                    {c.actor_deleted ? t.actorDeleted : c.actor_id === null ? t.actorSystem : c.actor_id === session?.user.id ? t.actorYou : t.actorAdmin(c.actor_id)}
                   </span>
-                  <span>{describeChange(c, labels, t)}</span>
+                  <span>{c.actor_deleted ? t.changeDetailsRemoved : describeChange(c, labels, t)}</span>
                 </li>
               ))}
             </ol>

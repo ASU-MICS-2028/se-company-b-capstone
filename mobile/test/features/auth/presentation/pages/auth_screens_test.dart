@@ -451,6 +451,77 @@ void main() {
     expect(find.text('Get started'), findsOneWidget);
   });
 
+  testWidgets('AC-06 explains permanent deletion and requires confirmation', (
+    tester,
+  ) async {
+    const password = 'Demo-pass-2026';
+    var accepted = false;
+    when(() => authRepository.deleteAccount(password: password)).thenAnswer(
+      (_) async => accepted
+          ? const Success<void>(null)
+          : const Err<void>(
+              ValidationFailure(
+                'Incorrect password',
+                code: 'incorrect_password',
+              ),
+            ),
+    );
+    await sessionCubit.signedIn('jwt-ama');
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      AutoCareApp(
+        router: router,
+        sessionCubit: sessionCubit,
+        comfortCubit: comfortCubit,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    final action = find.text('Ask us to delete your data');
+    final confirm = find.widgetWithText(FilledButton, 'Delete my data');
+    await tester.scrollUntilVisible(action, 150);
+    await tester.ensureVisible(action);
+    await tester.pumpAndSettle();
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete your account?'), findsOneWidget);
+    expect(
+      find.text(
+        "We'll remove your account, cars, photos and service history. "
+        "This can't be undone.\n\nEnter your current password to confirm.",
+      ),
+      findsOneWidget,
+    );
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    verifyNever(
+      () => authRepository.deleteAccount(password: any(named: 'password')),
+    );
+    expect(sessionCubit.state.isAuthenticated, isTrue);
+
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), password);
+    await tester.pumpAndSettle();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(find.text('Incorrect password'), findsOneWidget);
+    expect(sessionCubit.state.isAuthenticated, isTrue);
+
+    accepted = true;
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(find.text('Account deleted'), findsOneWidget);
+    expect(find.textContaining('You’re now logged out.'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'OK'));
+    await tester.pumpAndSettle();
+    expect(tokenStorage.token, isNull);
+    expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
+  });
+
   testWidgets(
     'Larger text scales 1.0x up to 1.2x and never shrinks a 1.5x system text scale',
     (tester) async {

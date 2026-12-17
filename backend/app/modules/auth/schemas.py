@@ -1,6 +1,8 @@
 import re
+from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, EmailStr, Field, computed_field, field_validator, model_validator
 
 PHONE = re.compile(r"^\+\d{8,15}$")  # E.164
 
@@ -70,6 +72,17 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     login: str = Field(min_length=1, description="Email or phone", examples=["ama@example.com"])
     password: str
+    restore_account: bool = False
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+    mode: Literal["immediate", "grace_period"]
+
+
+class DeleteAccountOut(BaseModel):
+    status: Literal["deleted", "scheduled"]
+    deletion_due_at: datetime | None = None
 
 
 class UserOut(BaseModel):
@@ -81,6 +94,12 @@ class UserOut(BaseModel):
     staff_role: str | None = Field(
         None, description="Console role for admins: owner, reviewer or viewer (#226)"
     )
+    pending_verification: bool | None = Field(None, exclude=True)
+
+    @computed_field(description="False until the sign-up code is entered")
+    @property
+    def verified(self) -> bool:
+        return not self.pending_verification
 
 
 class TokenOut(BaseModel):
@@ -95,3 +114,22 @@ class TokenOut(BaseModel):
 
 class RefreshIn(BaseModel):
     refresh_token: str = Field(min_length=1, max_length=200)
+
+
+class CodeIn(BaseModel):
+    code: str = Field(min_length=4, max_length=10, examples=["123456"])
+
+
+class CodeSentOut(BaseModel):
+    channel: str = Field(examples=["sms"], description="sms or email")
+    sent_to: str = Field(examples=["+233 •••• 4567"], description="Masked phone or email")
+    resend_after: int = Field(60, description="Seconds before another code can be sent")
+
+
+class ForgotIn(BaseModel):
+    login: str = Field(min_length=1, description="Email or phone", examples=["024 123 4567"])
+
+
+class ResetIn(ForgotIn):
+    code: str = Field(min_length=4, max_length=10)
+    password: str = Field(min_length=8, max_length=128)

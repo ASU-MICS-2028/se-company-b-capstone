@@ -17,7 +17,11 @@ import '../../../../l10n/failure_messages.dart';
 
 /// Section B Garage screen: B1 empty, B2 home, B3 timeline open, B4 multi-car.
 class GaragePage extends StatelessWidget {
-  const GaragePage({super.key});
+  const GaragePage({super.key, this.activeRequest});
+
+  /// The driver's open service request, shown under the cars when there is
+  /// one. The router supplies it; null leaves it out.
+  final Widget? activeRequest;
 
   Future<void> _openAddVehicle(BuildContext context) async {
     final added = await context.push<bool>(AppRoutes.addVehicle);
@@ -83,6 +87,7 @@ class GaragePage extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.base),
                     _EmptyGarageCard(onAddCar: () => _openAddVehicle(context)),
+                    ?activeRequest,
                   ] else ...[
                     // One list for one car or many (B2/B4): a row per car,
                     // and the car's page holds its photo and full details.
@@ -109,6 +114,7 @@ class GaragePage extends StatelessWidget {
                       variant: AppButtonVariant.secondary,
                       onPressed: () => _openAddVehicle(context),
                     ),
+                    ?activeRequest,
                   ],
                 ],
               ),
@@ -236,9 +242,7 @@ class _CarRow extends StatelessWidget {
                   child: SizedBox(
                     width: 72,
                     height: 56,
-                    child: VehicleImage(
-                      vehicle: vehicle,
-                    ),
+                    child: VehicleImage(vehicle: vehicle),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
