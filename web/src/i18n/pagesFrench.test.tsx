@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../app/AppRoutes'
 import { AuthProvider } from '../features/auth/AuthProvider'
 import { clearSession, saveSession } from '../features/auth/session'
-import { json, mechanic, page } from '../test/fixtures'
+import { json, mechanic, page, usage } from '../test/fixtures'
 import { I18nProvider } from './I18nProvider'
 import { LANG_KEY } from './lang'
 
@@ -67,13 +67,13 @@ describe('admin console in French', () => {
   it('shows the listings in French', async () => {
     signIn()
     stubApi(() => json(200, page([mechanic(), mechanic({ id: 'M02', is_demo: false, name: 'Osu Garage' })])))
-    renderApp('/')
+    renderApp('/listings')
 
     expect(await screen.findByRole('heading', { name: 'Fiches des mécaniciens' })).toBeInTheDocument()
     expect(screen.getByText('2 fiches')).toBeInTheDocument()
     expect(screen.getAllByText('Évalué par Nkenten').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Visible dans la recherche').length).toBe(2)
-    expect(screen.getAllByText('15 nov. 2026', { exact: false }).length).toBe(2)
+    expect(screen.getAllByText('Disponible').length).toBe(2) // one word per row; details in the quick view
     expect(screen.getByText('DÉMO')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument()
   })
@@ -81,14 +81,14 @@ describe('admin console in French', () => {
   it('counts a single listing in the singular', async () => {
     signIn()
     stubApi(() => json(200, page([mechanic()])))
-    renderApp('/')
+    renderApp('/listings')
     expect(await screen.findByText('1 fiche')).toBeInTheDocument()
   })
 
   it('translates a server error by its code', async () => {
     signIn()
     stubApi(() => json(403, { error: { code: 'forbidden', message: "You don't have access to this" } }))
-    renderApp('/')
+    renderApp('/listings')
     expect(await screen.findByRole('alert')).toHaveTextContent("Vous n'avez pas accès à cette page.")
   })
 
@@ -107,5 +107,23 @@ describe('admin console in French', () => {
     expect(screen.getByRole('heading', { name: `Suspendre Kojo Auto Works${NBSP}?` })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Suspendre la fiche' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Annuler' })).toHaveFocus()
+  })
+
+  it('shows the new Overview, Usage and Staff pages in French (#226)', async () => {
+    signIn()
+    stubApi((url) => (url === '/api/v1/admin/usage' ? json(200, usage()) : url === '/api/v1/admin/staff' ? json(200, []) : json(200, page([]))))
+    renderApp('/')
+    expect(await screen.findByRole('region', { name: 'Fiches évaluées' })).toHaveTextContent('sur 10')
+    expect(screen.getByRole('heading', { name: /^(Bonjour|Bon après-midi|Bonsoir), Kofi$/ })).toBeInTheDocument()
+    expect(screen.getByText('Rien en attente')).toBeInTheDocument()
+    expect(screen.getByText('Nouvelles inscriptions').nextSibling).toHaveTextContent('moins de 5')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Utilisation' }))
+    expect(await screen.findByRole('heading', { name: 'Utilisation' })).toBeInTheDocument()
+    expect(screen.getByRole('figure', { name: 'Véhicules par modèle' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Personnel' }))
+    expect(await screen.findByRole('heading', { name: 'Personnel' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ajouter du personnel' })).toBeInTheDocument()
   })
 })

@@ -20,6 +20,7 @@ from app.modules.auth.schemas import (
     TokenOut,
     UserOut,
 )
+from app.modules.staff import rbac
 
 router = APIRouter(prefix="/auth", tags=["auth"], responses=ERRORS)
 
@@ -97,8 +98,10 @@ def logout(body: RefreshIn, db: DbSession) -> Response:
 
 
 @router.get("/me")
-def me(user: SignedInUser) -> UserOut:
-    return UserOut.model_validate(user, from_attributes=True)
+def me(user: SignedInUser, db: DbSession) -> UserOut:
+    out = UserOut.model_validate(user, from_attributes=True)
+    out.staff_role = rbac.staff_role_of(db, user)
+    return out
 
 
 @router.delete("/me")

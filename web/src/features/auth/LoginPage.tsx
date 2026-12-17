@@ -5,6 +5,7 @@ import { errorText } from '../../i18n/errors'
 import { useT } from '../../i18n/i18nContext'
 import { LanguageToggle } from '../../i18n/LanguageToggle'
 import { NotAdminError, useAuth } from './authContext'
+import { ToolIcon } from '../common/ToolIcon'
 
 /** Figma H0 (staff log in), H0e (wrong details) and H00 (no access). Staff log in with email for now. */
 export function LoginPage() {
@@ -107,6 +108,7 @@ export function LoginPage() {
             />
 
             <button type="submit" disabled={!canSubmit}>
+              <ToolIcon name={submitting ? 'gear' : 'key'} />
               {submitting ? t.loggingIn : t.logIn}
             </button>
           </form>

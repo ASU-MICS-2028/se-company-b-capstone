@@ -129,7 +129,7 @@ it('the listings page has an Add a mechanic button', async () => {
   stubApi(() => created())
   render(
     <AuthProvider>
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={['/listings']}>
         <AppRoutes />
       </MemoryRouter>
     </AuthProvider>,

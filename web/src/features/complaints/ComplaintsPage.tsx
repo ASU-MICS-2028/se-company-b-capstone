@@ -6,7 +6,9 @@ import { isSuspended, reinstateInput, suspendInput } from '../../domain/assessme
 import { complaintRef, sortComplaints } from '../../domain/complaints'
 import { displayName } from '../../domain/mechanics'
 import type { AdminMechanic } from '../../domain/types'
+import { canChange } from '../../domain/roles'
 import { useAuth } from '../auth/authContext'
+import { EmptyState, Loading } from '../common/Loading'
 import { useToast } from '../common/useToast'
 import { ConfirmDialog } from '../mechanics/ConfirmDialog'
 import { MoreMenu } from '../mechanics/MoreMenu'
@@ -15,6 +17,7 @@ import { SuspendDialog } from '../mechanics/SuspendDialog'
 import { useMechanic } from '../mechanics/useMechanic'
 import { ComplaintCard } from './ComplaintCard'
 import { useComplaints } from './useComplaints'
+import { ToolIcon } from '../common/ToolIcon'
 
 const message = (err: unknown) => (err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
 
@@ -27,6 +30,7 @@ type Pending =
 export function ComplaintsPage() {
   const { id = '' } = useParams()
   const { session } = useAuth()
+  const editable = canChange(session?.user)
   const token = session?.token ?? ''
   const listing = useMechanic(id)
   const complaints = useComplaints(id)
@@ -49,7 +53,7 @@ export function ComplaintsPage() {
     }
   }
 
-  if (listing.state.kind === 'loading') return <p role="status">Loading complaints…</p>
+  if (listing.state.kind === 'loading') return <Loading label="Loading complaints…" />
   if (listing.state.kind === 'error') {
     return (
       <div role="alert" className="error">
@@ -95,7 +99,11 @@ export function ComplaintsPage() {
           Complaints · {name} {m.is_demo && <DemoTag />}
         </h1>
         <MoreMenu
-          items={suspended ? [] : [{ label: 'Suspend listing…', danger: true, onSelect: () => setPending({ kind: 'suspend' }) }]}
+          items={
+            suspended || !editable
+              ? []
+              : [{ label: 'Suspend listing…', danger: true, onSelect: () => setPending({ kind: 'suspend' }) }]
+          }
         />
       </div>
 
@@ -106,9 +114,11 @@ export function ComplaintsPage() {
             This listing is suspended{m.suspension_reason ? `: ${m.suspension_reason}` : ''}. Drivers can't see it in
             search, and its profile link shows "This listing isn't available".
           </p>
-          <button type="button" className="secondary" disabled={busy} onClick={() => setPending({ kind: 'reinstate' })}>
-            Lift suspension
-          </button>
+          {editable && (
+            <button type="button" className="secondary" disabled={busy} onClick={() => setPending({ kind: 'reinstate' })}>
+              Lift suspension
+            </button>
+          )}
         </div>
       )}
 
@@ -123,7 +133,7 @@ export function ComplaintsPage() {
         </p>
       )}
 
-      {complaints.state.kind === 'loading' && <p role="status">Loading complaints…</p>}
+      {complaints.state.kind === 'loading' && <Loading label="Loading complaints…" />}
       {complaints.state.kind === 'error' && (
         <div role="alert" className="error">
           {complaints.state.message}{' '}
@@ -133,7 +143,7 @@ export function ComplaintsPage() {
         </div>
       )}
       {complaints.state.kind === 'ready' && complaints.state.items.length === 0 && (
-        <p className="empty">No complaints about this listing.</p>
+        <EmptyState title="No complaints about this listing">Nice and quiet.</EmptyState>
       )}
       {complaints.state.kind === 'ready' &&
         sortComplaints(complaints.state.items).map((c) => (
@@ -143,9 +153,11 @@ export function ComplaintsPage() {
             busy={busy}
             onSaveResponse={(response) => saveResponse(c.id, response)}
             onDecide={(status) => setPending({ kind: 'decide', id: c.id, status })}
+            readOnly={!editable}
           />
         ))}
 
+      {editable && (
       <section className="complaint-card" aria-labelledby="record-title">
         <h2 id="record-title">Record a new complaint</h2>
         <label htmlFor="new-complaint">What happened</label>
@@ -159,10 +171,12 @@ export function ComplaintsPage() {
         />
         <div className="actions">
           <button type="button" disabled={!draft.trim() || busy} onClick={record}>
+            <ToolIcon name="clipboard" />
             Record complaint
           </button>
         </div>
       </section>
+      )}
 
       {pending?.kind === 'decide' && (
         <ConfirmDialog

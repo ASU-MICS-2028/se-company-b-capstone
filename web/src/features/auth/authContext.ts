@@ -8,6 +8,8 @@ export type AuthState = {
   session: Session | null
   signIn: (loginId: string, password: string) => Promise<void>
   signOut: () => void
+  /** Sets a password with a one-time staff code and signs in (#226). */
+  acceptInvite: (code: string, password: string) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthState | null>(null)
