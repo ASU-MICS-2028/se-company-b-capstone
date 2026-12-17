@@ -1675,6 +1675,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce garage ne prend pas de demandes pour le moment. Choisissez un autre mécanicien.';
 
   @override
+  String get mechRequestDailyLimit =>
+      'Vous avez envoyé 3 demandes aujourd\'hui. Réessayez demain.';
+
+  @override
   String get mechNoContactDetails =>
       'Les coordonnées de ce garage ne sont pas encore dans l\'application.';
 

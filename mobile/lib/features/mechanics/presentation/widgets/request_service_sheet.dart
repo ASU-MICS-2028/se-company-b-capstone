@@ -93,11 +93,12 @@ Future<bool> showRequestServiceSheet(
 String _lowerFirst(String s) =>
     s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
 
-/// The two 409s get the driver's own wording in every language; the rest
+/// The two 409s and the daily cap (429) get the driver's own wording in every language; the rest
 /// (offline included) use the app's usual messages.
 String requestFailureMessage(AppLocalizations l10n, Failure failure) =>
     switch (failure.code) {
       'request_pending' => l10n.mechRequestPending,
       'listing_paused' => l10n.mechRequestPaused,
+      'daily_limit' => l10n.mechRequestDailyLimit,
       _ => failureMessage(l10n, failure),
     };

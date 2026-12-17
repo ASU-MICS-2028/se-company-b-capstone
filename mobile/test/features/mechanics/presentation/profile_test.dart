@@ -299,6 +299,10 @@ void main() {
         const ServerFailure('x', code: 'listing_paused', statusCode: 409),
         "This garage isn't taking requests right now. Pick another mechanic.",
       ),
+      (
+        const ServerFailure('x', code: 'daily_limit', statusCode: 429),
+        "You've sent 3 requests today. Please try again tomorrow.",
+      ),
     ]) {
       testWidgets('F11: ${failure.code ?? 'offline'} keeps the sheet open', (
         tester,

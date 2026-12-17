@@ -1,12 +1,12 @@
 """The mechanic app's routes (#194): My listing (US-13, US-27, Figma M1-M3) and job requests
 (FR-18, US-24 to US-26, Figma M4-M7). Drivers send requests from the app (#216, Figma F11)."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core import toolkit
@@ -182,6 +182,9 @@ def _mine(m: Mechanic, r: JobRequest) -> MyRequestOut:
     )
 
 
+DAILY_REQUESTS = 3  # real requests per driver in 24 h, as USSD: the toolkit allows 50 SMS a day
+
+
 def new_request_text(r: JobRequest) -> str:
     """At most 160 characters (one SMS) even at the longest service and area names."""
     return (
@@ -237,7 +240,21 @@ def request_mechanic(
         raise ApiError(
             409, "request_pending", "You already sent this garage a request. Wait for its answer."
         )
-    # ponytail: no rate limit (the API has none yet); one pending request per garage caps it.
+    # Each real request texts a mechanic, so cap them (demo requests text no one, D-007).
+    if not m.is_demo:
+        sent = db.scalar(
+            select(func.count(JobRequest.id)).where(
+                JobRequest.driver_id == user.id,
+                JobRequest.is_demo.is_(False),
+                JobRequest.created_at > now - timedelta(hours=24),
+            )
+        )
+        if sent >= DAILY_REQUESTS:
+            raise ApiError(
+                429,
+                "daily_limit",
+                f"You've sent {DAILY_REQUESTS} requests today. Please try again tomorrow.",
+            )
     r = JobRequest(
         mechanic_id=m.id,
         source="driver",

@@ -455,6 +455,7 @@
   "mechBackToMechanics": "Retour à Mécaniciens",
   "mechRequestPending": "Vous avez déjà envoyé une demande à ce garage. Vous verrez sa réponse dans Mécaniciens.",
   "mechRequestPaused": "Ce garage ne prend pas de demandes pour le moment. Choisissez un autre mécanicien.",
+  "mechRequestDailyLimit": "Vous avez envoyé 3 demandes aujourd'hui. Réessayez demain.",
   "mechNoContactDetails": "Les coordonnées de ce garage ne sont pas encore dans l'application.",
   "mechLocationTitle": "Utiliser votre position pour cette recherche ?",
   "mechLocationBody": "Utilisée une seule fois pour cette recherche. Jamais enregistrée ni partagée.",

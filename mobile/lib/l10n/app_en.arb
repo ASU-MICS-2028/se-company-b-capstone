@@ -983,6 +983,7 @@
   "mechBackToMechanics": "Back to Mechanics",
   "mechRequestPending": "You already sent this garage a request. You will see its answer in Mechanics.",
   "mechRequestPaused": "This garage isn't taking requests right now. Pick another mechanic.",
+  "mechRequestDailyLimit": "You've sent 3 requests today. Please try again tomorrow.",
   "mechNoContactDetails": "Contact details for this garage aren't in the app yet.",
   "mechLocationTitle": "Use your location for this search?",
   "mechLocationBody": "Used once for this search. Never saved or shared.",

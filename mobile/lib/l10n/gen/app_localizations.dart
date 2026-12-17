@@ -2828,6 +2828,12 @@ abstract class AppLocalizations {
   /// **'This garage isn\'t taking requests right now. Pick another mechanic.'**
   String get mechRequestPaused;
 
+  /// No description provided for @mechRequestDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent 3 requests today. Please try again tomorrow.'**
+  String get mechRequestDailyLimit;
+
   /// No description provided for @mechNoContactDetails.
   ///
   /// In en, this message translates to:
