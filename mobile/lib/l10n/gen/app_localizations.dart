@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Deleting your data removes your account, cars, service records, and photos. Contact Nkenten support from your registered email or phone number to complete deletion.'**
+  /// **'We\'ll remove your account, cars, photos and service history. This can\'t be undone.\n\nEnter your current password to confirm.'**
   String get accountDeleteDataBody;
 
   /// No description provided for @accountLogOut.
@@ -871,6 +871,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your car records and photos. Location only while searching.'**
   String get accountWhatWeStoreSummary;
+
+  /// No description provided for @accountDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeletionTitle;
+
+  /// No description provided for @accountDeletedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ve deleted your account, cars and records. You’re now logged out.'**
+  String get accountDeletedBody;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountDeleted;
+
+  /// No description provided for @accountDeletionSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get accountDeletionSubmitting;
+
+  /// No description provided for @accountDeletionImmediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my data'**
+  String get accountDeletionImmediate;
+
+  /// No description provided for @accountDeletionWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password'**
+  String get accountDeletionWrongPassword;
 
   /// No description provided for @accountDeleteDataSummary.
   ///
@@ -2977,6 +3013,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My listing'**
   String get mrNavListing;
+
+  /// Mechanic tab bar: what a screen reader says for the Requests tab when it has a badge with the number of pending requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests, {count} new'**
+  String mrNavRequestsBadge(int count);
+
+  /// Mechanic app: snackbar shown on any tab when a new job request arrives while the app is open.
+  ///
+  /// In en, this message translates to:
+  /// **'New request: {title} near {area}'**
+  String mrNewRequestBanner(String title, String area);
+
+  /// Mechanic app: action on the new-request snackbar that opens the Requests tab.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get mrNewRequestView;
 
   /// Requests (M4): page title.
   ///
