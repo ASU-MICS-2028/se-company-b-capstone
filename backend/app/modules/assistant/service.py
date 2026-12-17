@@ -18,6 +18,7 @@ from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.modules.assistant.schemas import (
     MAX_TURNS,
+    TOPICS,
     AssistantReply,
     MechanicCard,
     SoundResult,
@@ -37,11 +38,19 @@ REPLY_FORMAT = {
         "properties": {
             "reply": {"type": "string"},
             "urgency": {"type": "string", "enum": ["none", "soon", "stop"]},
+            "topic": {"type": "string", "enum": list(TOPICS)},
             "suggestions": {"type": "array", "items": {"type": "string"}},
             "find_mechanic": {"type": "boolean"},
             "needs_location": {"type": "boolean"},
         },
-        "required": ["reply", "urgency", "suggestions", "find_mechanic", "needs_location"],
+        "required": [
+            "reply",
+            "urgency",
+            "topic",
+            "suggestions",
+            "find_mechanic",
+            "needs_location",
+        ],
         "additionalProperties": False,
     },
 }
@@ -70,6 +79,9 @@ The other fields:
   is urgent. Never say the car is safe to drive: you can't know that from a chat. If
   nothing sounds urgent, say something like "No urgent signs in what you described".
   The app shows the urgency as a coloured label, so don't repeat it as a heading in the reply.
+- topic: the part of the car the conversation is about: "brakes", "engine", "electrical"
+  (battery, lights, starting), "tyres", "cooling" (overheating, radiator, coolant) or
+  "other". Only used for anonymous statistics.
 - suggestions: up to 3 short answers the driver might tap next, written as the driver
   (for example "Only when cold", "The light is red"). Empty when nothing fits.
 - find_mechanic: true when the driver should see a mechanic; the app then offers a button
@@ -240,12 +252,14 @@ class MechanicSearch:
         self.categories = {c.id: c.label for c in mechanics.list_categories(db) if c.searchable}
         self.cards: list[MechanicCard] = []
         self.needs_location = False
+        self.ran = False  # for the admin usage page
 
     def tool(self) -> dict:
         return mechanic_tool(self.categories)
 
     def run(self, raw: object) -> tuple[str, bool]:
         """Returns (JSON for the tool_result, is_error)."""
+        self.ran = True
         try:
             args = FindMechanics.model_validate(raw)
         except ValidationError:

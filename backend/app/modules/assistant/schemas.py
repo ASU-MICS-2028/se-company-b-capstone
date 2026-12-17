@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -23,6 +24,9 @@ class SoundResult(SoundGuess):
 
 # No "safe": a chat can't know a car is safe to drive (R-12, review of #236).
 Urgency = Literal["none", "soon", "stop"]
+# Coarse problem area, for the admin usage page only (never shown to the driver).
+TOPICS = ("brakes", "engine", "electrical", "tyres", "cooling", "other")
+Topic = Literal["brakes", "engine", "electrical", "tyres", "cooling", "other"]
 
 
 class MechanicCard(BaseModel):
@@ -56,3 +60,33 @@ class AssistantReply(BaseModel):
         [], description="Up to 5 mechanics from the search, checked ones first"
     )
     sound: SoundResult | None = None
+    topic: Topic = Field("other", exclude=True)
+
+
+# --- Admin usage (GET /admin/assistant/usage) --------------------------------------------
+
+
+class UsageDay(BaseModel):
+    date: date
+    messages: int = Field(description="Answered messages")
+    errors: int = Field(description="Claude did not answer (503)")
+    limited: int = Field(description="Refused by the daily cap (429)")
+
+
+class UsageTotals(BaseModel):
+    messages: int
+    errors: int
+    limited: int
+    searched_mechanics: int = Field(description="Answers where find_mechanics ran")
+    needs_location: int
+    avg_latency_ms: int | None = Field(description="Mean time to answer; null with no answers")
+
+
+class AssistantUsage(BaseModel):
+    days: int
+    since: date = Field(description="First day counted (UTC), today included in the range")
+    totals: UsageTotals
+    by_day: list[UsageDay] = Field(description="Every day in the range, oldest first")
+    by_input: dict[str, int] = Field(description="text, photo, sound; a message can have several")
+    by_topic: dict[str, int]
+    by_urgency: dict[str, int]
