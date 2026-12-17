@@ -57,6 +57,10 @@ void main() {
     expect(find.text('Can take a job today'), findsOneWidget);
     expect(find.textContaining('Last updated 23 Nov,'), findsOneWidget);
     expect(find.textContaining('"Availability unknown"'), findsOneWidget);
+    expect(
+      find.text("Drivers you accept will see this account's phone number."),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a new listing says drivers can\'t find it yet', (tester) async {

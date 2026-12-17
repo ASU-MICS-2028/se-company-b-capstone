@@ -2,9 +2,11 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/mechanic_profile.dart';
+import '../../domain/entities/my_request.dart';
 import '../../domain/entities/search_query.dart';
 import '../../domain/entities/search_results.dart';
 import '../../domain/entities/service_category.dart';
+import '../../domain/entities/service_request.dart';
 import '../../domain/repositories/mechanics_repository.dart';
 import '../datasources/mechanics_remote_datasource.dart';
 
@@ -28,6 +30,18 @@ class MechanicsRepositoryImpl implements MechanicsRepository {
   @override
   Future<Result<MechanicProfile>> getProfile(String mechanicId) =>
       _guard(() => _remote.fetchProfile(mechanicId));
+
+  @override
+  Future<Result<void>> requestService(ServiceRequest request) =>
+      _guard(() => _remote.sendRequest(request));
+
+  @override
+  Future<Result<List<MyRequest>>> getMyRequests() =>
+      _guard(_remote.fetchMyRequests);
+
+  @override
+  Future<Result<MyRequest>> cancelRequest(int requestId) =>
+      _guard(() => _remote.cancelRequest(requestId));
 
   /// Turns transport exceptions into domain failures, like the health slice.
   Future<Result<T>> _guard<T>(Future<T> Function() call) async {

@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountWhatWeStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. Your location is only used while you search for nearby mechanics and is never stored. Messages, photos and engine recordings you send to the AutoCare assistant go to an AI service (Anthropic) to get an answer; we don\'t store them, and your name and email are not sent.'**
+  /// **'We store your account details, cars, mileage and service records so we can tell you what is due and why. If you add a photo of your car, it is kept in private storage run for us by our hosting provider, and only you can see it. If Nkenten arranges a mechanic for you, we send you one text message when they accept. When you sign up or reset your password, we may send a one-time code to your phone by text message or to your email. When you send a garage a request, we tell the mechanic by text message and email, and when they accept or decline, we tell you by text message and by email if your account has one; the email goes through our email provider. Your location is only used while you search for nearby mechanics and is never stored. Messages, photos and engine recordings you send to the AutoCare assistant go to an AI service (Anthropic) to get an answer; we don\'t store them, and your name and email are not sent.'**
   String get accountWhatWeStoreBody;
 
   /// No description provided for @accountDeleteData.
@@ -2684,12 +2684,6 @@ abstract class AppLocalizations {
   /// **'Checked'**
   String get mechChecked;
 
-  /// No description provided for @mechContactGarage.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact this garage'**
-  String get mechContactGarage;
-
   /// No description provided for @mechNotCheckedYet.
   ///
   /// In en, this message translates to:
@@ -2762,17 +2756,83 @@ abstract class AppLocalizations {
   /// **'Not checked by Nkenten'**
   String get mechNotCheckedByNkenten;
 
-  /// No description provided for @mechContactName.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact {name}'**
-  String mechContactName(String name);
-
   /// No description provided for @mechDemoContact.
   ///
   /// In en, this message translates to:
-  /// **'Demo garage, made up for testing. In the live app you would call or message from here. No call or message is sent.'**
+  /// **'Demo garage, made up for testing. In the live app this opens your phone to call. A call is for questions only. It does not book a service.'**
   String get mechDemoContact;
+
+  /// No description provided for @mechRequestService.
+  ///
+  /// In en, this message translates to:
+  /// **'Request service'**
+  String get mechRequestService;
+
+  /// No description provided for @mechCallGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the garage'**
+  String get mechCallGarage;
+
+  /// No description provided for @mechCallName.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String mechCallName(String name);
+
+  /// No description provided for @mechRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request {service}?'**
+  String mechRequestTitle(String service);
+
+  /// No description provided for @mechRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} gets your request and accepts or declines it. You can follow it in My requests.'**
+  String mechRequestBody(String name);
+
+  /// No description provided for @mechSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get mechSendRequest;
+
+  /// No description provided for @mechRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get mechRequestSent;
+
+  /// No description provided for @mechRequestSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will accept or decline. You will see the answer in My requests.'**
+  String mechRequestSentBody(String name);
+
+  /// No description provided for @mechBackToMechanics.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Mechanics'**
+  String get mechBackToMechanics;
+
+  /// No description provided for @mechRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'You already sent this garage a request. You will see its answer in My requests.'**
+  String get mechRequestPending;
+
+  /// No description provided for @mechRequestPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'This garage isn\'t taking requests right now. Pick another mechanic.'**
+  String get mechRequestPaused;
+
+  /// No description provided for @mechRequestDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent 3 requests today. Please try again tomorrow.'**
+  String get mechRequestDailyLimit;
 
   /// No description provided for @mechNoContactDetails.
   ///
@@ -2923,6 +2983,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nkenten will contact you to hear your side.'**
   String get mlPausedFooter;
+
+  /// No description provided for @mlPhoneShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers you accept will see this account\'s phone number.'**
+  String get mlPhoneShared;
 
   /// No description provided for @mlNoListing.
   ///
@@ -3464,6 +3530,12 @@ abstract class AppLocalizations {
   /// **'Keep your availability up to date so drivers can find you.'**
   String get mrEmptyBody;
 
+  /// No description provided for @mrNoDriverPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This driver didn\'t add a phone number, so there is no number to call.'**
+  String get mrNoDriverPhone;
+
   /// Call driver on a demo request (D-007).
   ///
   /// In en, this message translates to:
@@ -3505,6 +3577,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re signed in as a driver. Your cars and reminders are in the AutoCare app.'**
   String get wrongAppDriverBody;
+
+  /// Screen listing the driver's service requests and their answers.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get myRequestsTitle;
+
+  /// No description provided for @myRequestsView.
+  ///
+  /// In en, this message translates to:
+  /// **'View my requests'**
+  String get myRequestsView;
+
+  /// Account row that opens My requests.
+  ///
+  /// In en, this message translates to:
+  /// **'See which garages have answered'**
+  String get myRequestsAccountSubtitle;
+
+  /// No description provided for @myRequestsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get myRequestsEmptyTitle;
+
+  /// No description provided for @myRequestsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic and tap Request service. Their answer shows here.'**
+  String get myRequestsEmptyBody;
+
+  /// No description provided for @myRequestsFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mechanic'**
+  String get myRequestsFind;
+
+  /// No description provided for @myRequestsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} · sent {date}'**
+  String myRequestsSent(String service, String date);
+
+  /// No description provided for @myRequestsPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to accept or decline.'**
+  String myRequestsPendingBody(String name);
+
+  /// No description provided for @myRequestsAcceptedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted and will call you.'**
+  String myRequestsAcceptedBody(String name);
+
+  /// No description provided for @myRequestsDeclinedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This garage can\'t take it. Try another mechanic.'**
+  String get myRequestsDeclinedBody;
+
+  /// No description provided for @myRequestsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get myRequestsCancel;
+
+  /// No description provided for @myRequestsCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get myRequestsCancelTitle;
+
+  /// No description provided for @myRequestsCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t see it any more. You can ask again later.'**
+  String myRequestsCancelBody(String name);
+
+  /// Cancel dialog: don't cancel the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get myRequestsKeep;
+
+  /// Snackbar after cancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get myRequestsCancelled;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for reply'**
+  String get requestStatusPending;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get requestStatusAccepted;
+
+  /// Request status tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get requestStatusDeclined;
+
+  /// Request status tag: the driver cancelled it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get requestStatusCancelled;
+
+  /// 409 request_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request already has an answer.'**
+  String get errorRequestClosed;
+
+  /// Snackbar: 409 request_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The driver cancelled this request. The list is now up to date.'**
+  String get mrCancelledNotice;
+
+  /// Garage request card: other requests still waiting for an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more waiting} other{+{count} more waiting}}'**
+  String garageRequestsMore(int count);
+
+  /// Garage: label over the open service request card.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SERVICE REQUEST'**
+  String get garageRequestSection;
+
+  /// A8/A9: label of the 6-digit code field.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get authCodeLabel;
+
+  /// A8/A9: the code field is not 6 digits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get authCodeEnterSix;
+
+  /// A8/A9: wrong code, tries left unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t right.'**
+  String get authCodeWrong;
+
+  /// A8/A9: wrong code, with the tries left.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{That code isn\'t right. 1 try left.} other{That code isn\'t right. {count} tries left.}}'**
+  String authCodeWrongTriesLeft(int count);
+
+  /// A8/A9: the code is older than 10 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Tap \"Send a new code\".'**
+  String get authCodeExpired;
+
+  /// A8/A9: resend button once the wait is over.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get authResendCode;
+
+  /// A8/A9: resend button while the 60 s wait counts down.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code in {seconds}s'**
+  String authResendCodeIn(int seconds);
+
+  /// A8 Confirm it's you: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it’s you'**
+  String get verifyTitle;
+
+  /// A8: where the code went, a masked phone or email, or verifySentToFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {where}. It expires in 10 minutes.'**
+  String verifySentTo(String where);
+
+  /// A8: used in verifySentTo when the contact can't be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'the phone number or email you signed up with'**
+  String get verifySentToFallback;
+
+  /// A8: after a resend.
+  ///
+  /// In en, this message translates to:
+  /// **'New code sent to {where}.'**
+  String verifyNewCodeSent(String where);
+
+  /// A8: submit button.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get verifyConfirm;
+
+  /// A8: signs out to use another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different account'**
+  String get verifyOtherAccount;
+
+  /// A9 Reset password: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotTitle;
+
+  /// A9 step 1: intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email or phone number you signed up with. We’ll send you a code.'**
+  String get forgotIntro;
+
+  /// A9 step 2: intro; {login} is what the user typed.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account uses {login}, we sent it a 6-digit code. It expires in 10 minutes.'**
+  String forgotSent(String login);
+
+  /// A9 step 1: the field is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email or phone number.'**
+  String get forgotEnterLogin;
+
+  /// A9 step 2: password too short.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters for the new password.'**
+  String get forgotPasswordTooShort;
+
+  /// A9 step 1: button.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get forgotSendCode;
+
+  /// A9 step 2: password field label.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get forgotNewPassword;
+
+  /// A9 step 2: button.
+  ///
+  /// In en, this message translates to:
+  /// **'Set new password'**
+  String get forgotSetPassword;
 }
 
 class _AppLocalizationsDelegate

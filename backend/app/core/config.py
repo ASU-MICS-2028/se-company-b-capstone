@@ -33,6 +33,19 @@ class Settings(BaseSettings):
     assistant_model: str = "claude-haiku-5-5"
     # engine_sound.onnx + labels.txt; missing files = chat without sound classification.
     engine_sound_model_dir: str = "./models/engine_sound"
+    # New accounts confirm their phone (SMS) or email with a one-time code before using the
+    # app. Off by default: switch it on per environment once a test code has arrived. A sign-up
+    # whose channel can't send here (no toolkit, no SMTP) goes through without a code.
+    require_verification: bool = False
+    # SMS codes (sign-up and reset) a day, all users together, so codes can't use up the
+    # toolkit's 50 texts a day that job requests need too.
+    code_sms_daily_limit: int = 20
+    # Email for codes, through any SMTP provider. Unset = email sign-ups skip the code.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
     @model_validator(mode="after")
     def _real_secret_outside_dev(self):

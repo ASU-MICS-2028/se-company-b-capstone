@@ -25,6 +25,7 @@ class ApiClient {
     this.tokenProvider,
     this.onUnauthorized,
     this.onRefresh,
+    this.onVerificationRequired,
     this.timeout = const Duration(seconds: 10),
   }) : _client = client,
        _baseUri = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/');
@@ -34,6 +35,9 @@ class ApiClient {
   final TokenProvider? tokenProvider;
   final UnauthorizedHandler? onUnauthorized;
   final RefreshHandler? onRefresh;
+
+  /// Called when the API says the account still needs its sign-up code (403).
+  final UnauthorizedHandler? onVerificationRequired;
   final Duration timeout;
 
   Future<Map<String, dynamic>> getJson(
@@ -321,6 +325,12 @@ class ApiClient {
         response.statusCode == HttpStatus.unauthorized &&
         onUnauthorized != null) {
       await onUnauthorized!();
+    }
+    if (authenticated &&
+        response.statusCode == HttpStatus.forbidden &&
+        onVerificationRequired != null &&
+        _parseApiError(response).code == 'verification_required') {
+      await onVerificationRequired!();
     }
   }
 

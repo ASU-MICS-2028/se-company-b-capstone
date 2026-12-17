@@ -141,6 +141,8 @@ class _Loaded extends StatelessWidget {
                   _footnote(context, state),
                   style: AppTypography.small(c.muted),
                 ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(l10n.mlPhoneShared, style: AppTypography.small(c.muted)),
               ],
             ),
           ),

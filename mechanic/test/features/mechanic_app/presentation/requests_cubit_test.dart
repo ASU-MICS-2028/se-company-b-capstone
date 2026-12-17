@@ -170,6 +170,19 @@ void main() {
     expect(cubit.state.busyId, isNull);
   });
 
+  test('a request the driver cancelled says so and reloads', () async {
+    await cubit.load();
+    when(() => repo.accept(12)).thenAnswer(
+      (_) async => const Err(
+        ServerFailure('gone', code: 'request_cancelled', statusCode: 409),
+      ),
+    );
+    when(() => repo.getRequests()).thenAnswer((_) async => Success([accepted]));
+    await cubit.accept(12);
+    expect(cubit.state.notice?.kind, RequestsNoticeKind.cancelled);
+    expect(cubit.state.requests.map((r) => r.id), [11]);
+  });
+
   test('a paused listing says so and reloads', () async {
     await cubit.load();
     when(() => repo.accept(12)).thenAnswer(

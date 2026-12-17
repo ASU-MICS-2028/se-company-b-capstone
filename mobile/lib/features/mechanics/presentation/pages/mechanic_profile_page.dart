@@ -4,22 +4,47 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../domain/entities/availability.dart';
 import '../../domain/entities/mechanic_profile.dart';
+import '../../domain/entities/service_category.dart';
+import '../../domain/entities/service_request.dart';
 import '../../domain/mechanic_display.dart';
 import '../utils/mechanic_text.dart';
 import '../cubit/mechanic_profile_cubit.dart';
 import '../cubit/mechanic_profile_state.dart';
 import '../widgets/contact_sheet.dart';
+import '../widgets/request_service_sheet.dart';
+import '../widgets/service_picker_field.dart' show showServicePicker;
 import '../widgets/not_checked_section.dart' show verificationTag;
 import '../../../../l10n/failure_messages.dart';
 import '../../../../l10n/l10n.dart';
 
-/// F7 · Mechanic profile, F8 · Contact (sheet), F9 · Not available,
-/// F10 · Availability unknown (US-11).
+/// F7 · Mechanic profile, F8 · Call (sheet), F9 · Not available,
+/// F10 · Availability unknown (US-11), F11 · Confirm request (#216).
 class MechanicProfilePage extends StatelessWidget {
-  const MechanicProfilePage({super.key, this.onBack, this.now});
+  const MechanicProfilePage({
+    super.key,
+    this.onBack,
+    this.now,
+    this.serviceId,
+    this.serviceLabel,
+    this.neighbourhood,
+    this.onRequestSent,
+  });
 
   /// Back to results (also F9's context.l10n.mechBackToResults).
   final VoidCallback? onBack;
+
+  /// The service the driver searched for (F3). Null when the profile was
+  /// opened without a search, e.g. from a saved link: then the driver picks
+  /// one of this garage's services first.
+  final String? serviceId;
+  final String? serviceLabel;
+
+  /// The search area, if the driver searched by neighbourhood.
+  final String? neighbourhood;
+
+  /// F12: called with the garage's id, name and whether it uses the demo
+  /// sheet.
+  final void Function(String id, String name, bool isDemo)? onRequestSent;
 
   /// For tests; defaults to the current time.
   final DateTime? now;
@@ -72,7 +97,11 @@ class MechanicProfilePage extends StatelessWidget {
       _SummaryCard(
         profile: profile,
         now: now ?? DateTime.now(),
-        onContact: () => showContactSheet(
+        onRequest:
+            profile.assessedServices.isEmpty && profile.otherServices.isEmpty
+            ? null
+            : () => _request(context, profile),
+        onCall: () => showContactSheet(
           context,
           name: profile.name,
           isDemo: profile.usesDemoContact,
@@ -124,18 +153,58 @@ class MechanicProfilePage extends StatelessWidget {
       ],
     ];
   }
+
+  Future<void> _request(BuildContext context, MechanicProfile profile) async {
+    var id = serviceId;
+    var label = serviceLabel ?? '';
+    if (id == null) {
+      final offered = [...profile.assessedServices, ...profile.otherServices];
+      id = offered.length == 1
+          ? offered.single.category
+          : await showServicePicker(context, [
+              for (final s in offered)
+                ServiceCategory(
+                  id: s.category,
+                  label: s.label,
+                  searchable: true,
+                ),
+            ], null);
+      if (id == null) return;
+      label = offered.firstWhere((s) => s.category == id).label;
+    }
+    if (!context.mounted) return;
+    final sent = await showRequestServiceSheet(
+      context,
+      request: ServiceRequest(
+        mechanicId: profile.id,
+        serviceId: id,
+        neighbourhood: neighbourhood,
+      ),
+      serviceLabel: label,
+      name: profile.name,
+    );
+    if (sent && context.mounted) {
+      onRequestSent?.call(profile.id, profile.name, profile.usesDemoContact);
+    }
+  }
 }
 
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.profile,
     required this.now,
-    required this.onContact,
+    required this.onRequest,
+    required this.onCall,
   });
 
   final MechanicProfile profile;
   final DateTime now;
-  final VoidCallback onContact;
+
+  /// F11. Null (disabled) when the listing has no services to ask for.
+  final VoidCallback? onRequest;
+
+  /// F8.
+  final VoidCallback onCall;
 
   @override
   Widget build(BuildContext context) {
@@ -227,8 +296,14 @@ class _SummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           AppButton(
-            label: context.l10n.mechContactGarage,
-            onPressed: onContact,
+            label: context.l10n.mechRequestService,
+            onPressed: onRequest,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: context.l10n.mechCallGarage,
+            variant: AppButtonVariant.secondary,
+            onPressed: onCall,
           ),
         ],
       ),

@@ -16,6 +16,7 @@ from app.modules.auth.deletion import purge_expired_accounts_periodically
 from app.modules.auth.router import router as auth_router
 from app.modules.invites.router import admin as invites_admin_router
 from app.modules.invites.router import public as invites_router
+from app.modules.job_requests.router import driver as driver_requests_router
 from app.modules.job_requests.router import router as job_requests_router
 from app.modules.mechanics.router import admin as admin_router
 from app.modules.mechanics.router import router as mechanics_router
@@ -59,6 +60,7 @@ for r in (
     minder_prompts_router,
     mechanics_router,
     job_requests_router,
+    driver_requests_router,
     invites_router,
     invites_admin_router,
     admin_router,
