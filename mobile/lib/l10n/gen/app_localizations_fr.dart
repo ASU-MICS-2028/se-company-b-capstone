@@ -1513,6 +1513,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonNotNow => 'Pas maintenant';
 
   @override
+  String get pushOpen => 'Ouvrir';
+
+  @override
   String get mechYou => 'vous';
 
   @override

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:autocare_mobile/app/theme/app_theme.dart';
 import 'package:autocare_mobile/core/error/failures.dart';
+import 'package:autocare_mobile/core/push/push_focus.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/features/mechanics/domain/entities/my_request.dart';
 import 'package:autocare_mobile/features/mechanics/domain/repositories/mechanics_repository.dart';
@@ -223,6 +224,25 @@ void main() {
       await tester.pumpAndSettle();
       return dialled;
     }
+
+    testWidgets('a tapped push outlines that request and clears', (
+      tester,
+    ) async {
+      pushFocusRequest.value = 3;
+      await pump(tester, [pending, accepted, declined]);
+      expect(pushFocusRequest.value, isNull);
+      bool outlined(String name) {
+        final box = tester.widget<Container>(
+          find
+              .ancestor(of: find.text(name), matching: find.byType(Container))
+              .last,
+        );
+        return (box.decoration! as BoxDecoration).border != null;
+      }
+
+      expect(outlined('Garage 3'), isTrue);
+      expect(outlined('Garage 2'), isFalse);
+    });
 
     testWidgets('shows each status and what happens next', (tester) async {
       tester.view.physicalSize = const Size(1080, 3000);

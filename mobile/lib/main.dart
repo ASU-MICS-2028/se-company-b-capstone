@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'app/app.dart';
 import 'app/di/injection.dart';
+import 'app/push_notifications.dart';
+import 'app/router/app_router.dart';
 import 'core/comfort/comfort_cubit.dart';
 import 'core/session/session_cubit.dart';
 import 'core/sync/sync_cubit.dart';
@@ -14,5 +16,11 @@ Future<void> main() async {
     sl<ComfortCubit>().load(),
     sl<SyncCubit>().initialize(),
   ]);
-  runApp(const AutoCareApp(showIntro: true));
+  final router = AppRouter.create(sessionCubit: sl<SessionCubit>());
+  await startPushNotifications(
+    app: 'driver',
+    router: router,
+    openRoute: AppRoutes.myRequests,
+  );
+  runApp(AutoCareApp(showIntro: true, router: router));
 }

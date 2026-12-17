@@ -893,6 +893,8 @@
   "commonShow": "Show",
   "commonOk": "OK",
   "commonNotNow": "Not now",
+  "pushOpen": "Open",
+  "@pushOpen": {"description": "Action on the banner shown when a push notification arrives while the app is open."},
   "mechYou": "you",
   "mechNearWithin": "Near {origin} · within {km} km",
   "@mechNearWithin": {

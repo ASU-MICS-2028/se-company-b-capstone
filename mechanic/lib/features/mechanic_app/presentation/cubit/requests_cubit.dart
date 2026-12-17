@@ -74,6 +74,10 @@ class RequestsCubit extends Cubit<RequestsState> {
     }
   }
 
+  /// A tapped push: open this request's details (M4e).
+  void showDetails(int id) =>
+      emit(state.copyWith(expanded: {...state.expanded, id}));
+
   void toggleDetails(int id) {
     final next = {...state.expanded};
     if (!next.remove(id)) next.add(id);
