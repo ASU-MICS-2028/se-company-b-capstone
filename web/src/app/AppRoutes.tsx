@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { isOwner } from '../domain/roles'
 import { useAuth } from '../features/auth/authContext'
+import { AssistantUsagePage } from '../features/assistant/AssistantUsagePage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RequireAdmin } from '../features/auth/RequireAdmin'
 import { ComplaintsIndexPage } from '../features/complaints/ComplaintsIndexPage'
@@ -57,6 +58,7 @@ export function AppRoutes() {
             </OwnerOnly>
           }
         />
+        <Route path="assistant" element={<AssistantUsagePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

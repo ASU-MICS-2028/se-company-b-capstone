@@ -26,6 +26,15 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>AutoCare Mechanic does not use your location. It is never collected.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Allows AutoCare Mechanic to connect to your local development API server.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -66,9 +75,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record your engine sound so the AutoCare assistant can help work out what is wrong.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo of your car so you can tell your cars apart. Only you can see it.</string>
+	<string>Take a photo of your car to tell your cars apart, or of a warning light or a part for the AutoCare assistant. Only you (and the assistant, for chat photos) see it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a photo of your car so you can tell your cars apart. Only you can see it.</string>
+	<string>Choose a photo of your car to tell your cars apart, or of a warning light or a part for the AutoCare assistant. Only you (and the assistant, for chat photos) see it.</string>
 </dict>
 </plist>

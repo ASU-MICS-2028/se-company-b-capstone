@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +8,12 @@ import '../../core/session/session_cubit.dart';
 import '../../core/session/session_state.dart';
 import '../../core/sync/local_sync_database.dart';
 import '../../core/sync/sync_queue_service.dart';
+import '../../features/assistant/presentation/cubit/assistant_cubit.dart';
+import '../../features/assistant/presentation/pages/assistant_page.dart';
+import '../../features/auth/data/verification_api.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/verify_page.dart';
+import '../../core/network/api_client.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/cubit/account_cubit.dart';
 import '../../features/auth/presentation/pages/account_created_page.dart';
@@ -20,9 +27,14 @@ import '../../features/mechanics/domain/entities/geo_point.dart';
 import '../../features/mechanics/domain/entities/search_query.dart';
 import '../../features/mechanics/presentation/cubit/find_mechanic_cubit.dart';
 import '../../features/mechanics/presentation/cubit/mechanic_profile_cubit.dart';
+import '../../features/mechanics/presentation/cubit/my_requests_cubit.dart';
+import '../../features/mechanics/presentation/cubit/request_service_cubit.dart';
 import '../../features/mechanics/presentation/cubit/search_results_cubit.dart';
 import '../../features/mechanics/presentation/pages/find_mechanic_page.dart';
 import '../../features/mechanics/presentation/pages/mechanic_profile_page.dart';
+import '../../features/mechanics/presentation/pages/my_requests_page.dart';
+import '../../features/mechanics/presentation/widgets/active_request_card.dart';
+import '../../features/mechanics/presentation/pages/request_sent_page.dart';
 import '../../features/mechanics/presentation/pages/search_results_page.dart';
 import '../../features/reminders/presentation/cubit/reminders_cubit.dart';
 import '../../features/reminders/presentation/pages/reminders_page.dart';
@@ -53,6 +65,8 @@ class AppRoutes {
   static const String signup = '/signup';
 
   static const String accountCreated = '/account-created';
+  static const String verify = '/verify';
+  static const String forgotPassword = '/forgot-password';
   static const String garage = '/garage';
   static const String addVehicle = '/vehicles/add';
   static const String vehicleDetail = '/vehicles/:id';
@@ -64,8 +78,24 @@ class AppRoutes {
   /// F7 · Mechanic profile, e.g. `/mechanics/M01`.
   static String mechanicProfile(String id) =>
       '$mechanics/${Uri.encodeComponent(id)}';
+
+  /// F12 · Request sent (#216), e.g. `/mechanics/M01/sent?name=…&demo=1`.
+  static String requestSent(
+    String id, {
+    required String name,
+    required bool isDemo,
+  }) => Uri(
+    path: '${mechanicProfile(id)}/sent',
+    queryParameters: {'name': name, if (isDemo) 'demo': '1'},
+  ).toString();
   static const String account = '/account';
+
+  /// The driver's service requests and their answers.
+  static const String myRequests = '/requests';
   static const String reminders = '/reminders';
+
+  /// AutoCare assistant chat, full screen over the tabs.
+  static const String assistant = '/assistant';
 
   /// A mechanic signed in here: the mechanic screens are in their own app
   /// (`mechanic/`), so this says where to go instead.
@@ -86,6 +116,7 @@ class AppRouter {
     bool requireAuth = true,
     String initialLocation = AppRoutes.garage,
     AuthBloc Function()? authBlocFactory,
+    VerificationApi Function()? verificationApiFactory,
     AccountCubit Function()? accountCubitFactory,
     GarageCubit Function()? garageCubitFactory,
     VehicleDetailCubit Function()? vehicleDetailCubitFactory,
@@ -97,9 +128,14 @@ class AppRouter {
     SearchResultsCubit Function(SearchQuery query)? searchResultsCubitFactory,
     MechanicProfileCubit Function(String mechanicId)?
     mechanicProfileCubitFactory,
+    AssistantCubit Function()? assistantCubitFactory,
+    RequestServiceCubit Function()? requestServiceCubitFactory,
+    MyRequestsCubit Function()? myRequestsCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
+    final verificationApi =
+        verificationApiFactory ?? () => VerificationApi(sl<ApiClient>());
     final createAccountCubit = accountCubitFactory ?? () => sl<AccountCubit>();
     final createGarageCubit = garageCubitFactory ?? () => sl<GarageCubit>();
     final createVehicleDetailCubit =
@@ -124,6 +160,16 @@ class AppRouter {
     final createMechanicProfileCubit =
         mechanicProfileCubitFactory ??
         (id) => sl<MechanicProfileCubit>(param1: id);
+    final createAssistantCubit =
+        assistantCubitFactory ?? () => sl<AssistantCubit>();
+    // Lazy: only built when the driver taps "Request service" (F11).
+    final createRequestServiceCubit =
+        requestServiceCubitFactory ?? () => sl<RequestServiceCubit>();
+    final createMyRequestsCubit =
+        myRequestsCubitFactory ?? () => sl<MyRequestsCubit>();
+    // Tests that build the Garage without the requests feature leave it out.
+    final myRequestsAvailable =
+        myRequestsCubitFactory != null || sl.isRegistered<MyRequestsCubit>();
 
     return GoRouter(
       initialLocation: initialLocation,
@@ -137,10 +183,15 @@ class AppRouter {
         final isPublicAuthRoute =
             location == AppRoutes.auth ||
             location == AppRoutes.login ||
-            location == AppRoutes.signup;
+            location == AppRoutes.signup ||
+            location == AppRoutes.forgotPassword;
 
         if (!session.isAuthenticated) {
           return isPublicAuthRoute ? null : AppRoutes.auth;
+        }
+
+        if (session.needsVerification) {
+          return location == AppRoutes.verify ? null : AppRoutes.verify;
         }
 
         // Mechanics have their own app (`mechanic/`). One who signs in here
@@ -158,7 +209,9 @@ class AppRouter {
               : AppRoutes.accountCreated;
         }
 
-        if (isPublicAuthRoute || location == AppRoutes.accountCreated) {
+        if (isPublicAuthRoute ||
+            location == AppRoutes.accountCreated ||
+            location == AppRoutes.verify) {
           return AppRoutes.garage;
         }
 
@@ -181,7 +234,9 @@ class AppRouter {
           path: AppRoutes.login,
           builder: (context, state) => BlocProvider<AuthBloc>(
             create: (_) => createAuthBloc(),
-            child: const LoginPage(),
+            child: LoginPage(
+              onForgotPassword: () => context.go(AppRoutes.forgotPassword),
+            ),
           ),
         ),
         GoRoute(
@@ -192,8 +247,38 @@ class AppRouter {
           ),
         ),
         GoRoute(
+          path: AppRoutes.verify,
+          builder: (context, state) => VerifyPage(api: verificationApi()),
+        ),
+        GoRoute(
+          path: AppRoutes.forgotPassword,
+          builder: (context, state) => ForgotPasswordPage(
+            api: verificationApi(),
+            onBack: () => context.go(AppRoutes.login),
+          ),
+        ),
+        GoRoute(
           path: AppRoutes.accountCreated,
           builder: (context, state) => const AccountCreatedPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.assistant,
+          pageBuilder: (context, state) => MaterialPage(
+            key: state.pageKey,
+            fullscreenDialog: true,
+            child: BlocProvider<AssistantCubit>(
+              create: (_) => createAssistantCubit()..resume(),
+              child: AssistantPage(
+                onClose: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.garage),
+                onFindMechanic: () => context.go(AppRoutes.mechanics),
+                // The chat is saved and reopens from the assistant button.
+                onOpenMechanic: (id) =>
+                    context.go(AppRoutes.mechanicProfile(id)),
+              ),
+            ),
+          ),
         ),
         GoRoute(
           path: AppRoutes.addVehicle,
@@ -241,6 +326,18 @@ class AppRouter {
           },
         ),
         GoRoute(
+          path: AppRoutes.myRequests,
+          builder: (context, state) => BlocProvider<MyRequestsCubit>(
+            create: (_) => createMyRequestsCubit()..load(),
+            child: MyRequestsPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.account),
+              onFindMechanic: () => context.go(AppRoutes.mechanics),
+            ),
+          ),
+        ),
+        GoRoute(
           path: AppRoutes.vehicleDetail,
           builder: (context, state) {
             final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
@@ -271,7 +368,17 @@ class AppRouter {
                   path: AppRoutes.garage,
                   builder: (context, state) => BlocProvider<GarageCubit>(
                     create: (_) => createGarageCubit()..loadGarage(),
-                    child: const GaragePage(),
+                    child: GaragePage(
+                      activeRequest: myRequestsAvailable
+                          ? BlocProvider<MyRequestsCubit>(
+                              create: (_) => createMyRequestsCubit()..load(),
+                              child: ActiveRequestCard(
+                                onOpen: () =>
+                                    context.push(AppRoutes.myRequests),
+                              ),
+                            )
+                          : null,
+                    ),
                   ),
                 ),
               ],
@@ -323,14 +430,41 @@ class AppRouter {
                           radiusKm: int.tryParse(params['radius'] ?? '') ?? 10,
                           location: location,
                         );
-                        return BlocProvider<SearchResultsCubit>(
-                          create: (_) =>
-                              createSearchResultsCubit(query)..search(query),
+                        final label = params['label'] ?? 'Mechanics';
+                        return MultiBlocProvider(
+                          providers: [
+                            BlocProvider<SearchResultsCubit>(
+                              create: (_) =>
+                                  createSearchResultsCubit(query)
+                                    ..search(query),
+                            ),
+                            BlocProvider<RequestServiceCubit>(
+                              create: (_) => createRequestServiceCubit(),
+                            ),
+                          ],
                           child: SearchResultsPage(
-                            serviceLabel: params['label'] ?? 'Mechanics',
+                            serviceLabel: label,
                             onBack: () => context.pop(),
-                            onOpenMechanic: (id) =>
-                                context.push(AppRoutes.mechanicProfile(id)),
+                            // The profile keeps the search's service, so
+                            // F11 can ask for it (#216).
+                            onOpenMechanic: (id) => context.push(
+                              Uri(
+                                path: AppRoutes.mechanicProfile(id),
+                                queryParameters: {
+                                  'service': query.serviceId,
+                                  'label': label,
+                                  if (location == null)
+                                    'neighbourhood': query.neighbourhood,
+                                },
+                              ).toString(),
+                            ),
+                            onRequestSent: (id, name, isDemo) => context.push(
+                              AppRoutes.requestSent(
+                                id,
+                                name: name,
+                                isDemo: isDemo,
+                              ),
+                            ),
                           ),
                         );
                       },
@@ -340,15 +474,50 @@ class AppRouter {
                       path: ':mechanicId',
                       builder: (context, state) {
                         final id = state.pathParameters['mechanicId']!;
-                        return BlocProvider<MechanicProfileCubit>(
-                          create: (_) => createMechanicProfileCubit(id)..load(),
+                        final params = state.uri.queryParameters;
+                        return MultiBlocProvider(
+                          providers: [
+                            BlocProvider<MechanicProfileCubit>(
+                              create: (_) =>
+                                  createMechanicProfileCubit(id)..load(),
+                            ),
+                            BlocProvider<RequestServiceCubit>(
+                              create: (_) => createRequestServiceCubit(),
+                            ),
+                          ],
                           child: MechanicProfilePage(
                             onBack: () => context.canPop()
                                 ? context.pop()
                                 : context.go(AppRoutes.mechanics),
+                            serviceId: params['service'],
+                            serviceLabel: params['label'],
+                            neighbourhood: params['neighbourhood'],
+                            onRequestSent: (id, name, isDemo) => context.push(
+                              AppRoutes.requestSent(
+                                id,
+                                name: name,
+                                isDemo: isDemo,
+                              ),
+                            ),
                           ),
                         );
                       },
+                      routes: [
+                        GoRoute(
+                          path: 'sent',
+                          builder: (context, state) => RequestSentPage(
+                            name: state.uri.queryParameters['name'] ?? '',
+                            isDemo: state.uri.queryParameters['demo'] == '1',
+                            onBack: () => context.canPop()
+                                ? context.pop()
+                                : context.go(AppRoutes.mechanics),
+                            onBackToMechanics: () =>
+                                context.go(AppRoutes.mechanics),
+                            onViewRequests: () =>
+                                context.push(AppRoutes.myRequests),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -360,7 +529,9 @@ class AppRouter {
                   path: AppRoutes.account,
                   builder: (context, state) => BlocProvider<AccountCubit>(
                     create: (_) => createAccountCubit()..loadProfile(),
-                    child: const AccountPage(),
+                    child: AccountPage(
+                      onMyRequests: () => context.push(AppRoutes.myRequests),
+                    ),
                   ),
                 ),
               ],

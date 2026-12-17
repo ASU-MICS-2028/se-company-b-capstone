@@ -7,16 +7,19 @@ import 'dart:convert';
 /// only to choose which screens to show after log-in; the server still checks
 /// the role and the signature on every request, so a tampered token gets
 /// nothing it couldn't already get.
-String? roleFromToken(String token) {
+String? roleFromToken(String token) => _claim(token, 'role');
+
+/// The `sub` claim (the user id) of an AutoCare access token, or null.
+String? subjectFromToken(String token) => _claim(token, 'sub');
+
+String? _claim(String token, String key) {
   final dot = token.indexOf('.');
   final payload = dot < 0 ? token : token.substring(0, dot);
   if (payload.isEmpty) return null;
   try {
     final normalized = base64Url.normalize(payload);
     final decoded = jsonDecode(utf8.decode(base64Url.decode(normalized)));
-    if (decoded is Map && decoded['role'] is String) {
-      return decoded['role'] as String;
-    }
+    if (decoded is Map && decoded[key] != null) return '${decoded[key]}';
   } on FormatException {
     return null;
   }

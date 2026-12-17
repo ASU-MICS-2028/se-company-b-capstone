@@ -9,18 +9,24 @@ import 'package:autocare_mechanic/features/mechanic_app/presentation/pages/my_li
 import 'package:autocare_mechanic/features/mechanic_app/presentation/pages/requests_page.dart';
 import 'package:autocare_mobile/app/app.dart';
 import 'package:autocare_mobile/core/error/failures.dart';
+import 'package:autocare_mobile/core/network/api_client.dart';
 import 'package:autocare_mobile/core/result/result.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/storage/token_storage.dart';
+import 'package:autocare_mobile/features/assistant/presentation/widgets/autocare_mascot_fab.dart';
 import 'package:autocare_mobile/features/auth/domain/entities/auth_session_entity.dart';
 import 'package:autocare_mobile/features/auth/domain/entities/user_entity.dart';
+import 'package:autocare_mobile/features/auth/data/verification_api.dart';
 import 'package:autocare_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:autocare_mobile/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:autocare_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:autocare_mobile/features/auth/presentation/pages/wrong_app_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../features/mechanic_app/fixtures.dart';
@@ -69,6 +75,12 @@ void main() {
   Future<GoRouter> pumpApp(WidgetTester tester) async {
     final router = MechanicRouter.create(
       sessionCubit: sessionCubit,
+      verificationApiFactory: () => VerificationApi(
+        ApiClient(
+          client: MockClient((_) async => http.Response('{}', 200)),
+          baseUrl: 'http://api.test',
+        ),
+      ),
       authBlocFactory: () =>
           AuthBloc(authRepository: authRepository, sessionCubit: sessionCubit),
       myListingCubitFactory: () => MyListingCubit(listingRepository),
@@ -92,6 +104,24 @@ void main() {
     expect(find.bySemanticsLabel('Back'), findsNothing);
   });
 
+  testWidgets('"Forgot password" opens the reset page; back returns', (
+    tester,
+  ) async {
+    await sessionCubit.signedOut();
+    await pumpApp(tester);
+
+    final link = find.byKey(const Key('login_forgot_password_link'));
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(ForgotPasswordPage), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ForgotPasswordPage), findsNothing);
+    expect(find.byType(LoginPage), findsOneWidget);
+  });
+
   testWidgets('a mechanic lands on My listing and switches tabs', (
     tester,
   ) async {
@@ -100,6 +130,8 @@ void main() {
 
     expect(find.byType(MechanicShell), findsOneWidget);
     expect(find.byType(MyListingPage), findsOneWidget);
+    // The assistant is the driver app's; the mechanic tabs have no button.
+    expect(find.byType(AutoCareMascotFab), findsNothing);
 
     await tester.tap(find.text('Requests'));
     await tester.pumpAndSettle();

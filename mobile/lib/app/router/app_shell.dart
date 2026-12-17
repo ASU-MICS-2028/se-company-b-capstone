@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/floating_tabs.dart';
+import '../../features/assistant/presentation/widgets/autocare_mascot_fab.dart';
 import '../../l10n/l10n.dart';
+import 'app_router.dart';
 
 /// The driver's tabs, matching the v2 driver screens' "Floating tabs" (e.g.
 /// `48:105`): Garage (cars, reminders, history), Mechanics (search), Account.
@@ -20,6 +22,10 @@ class AppShell extends StatelessWidget {
       navigationShell: navigationShell,
       iconSize: 22,
       labelsWhenInactive: false,
+      floatingActionButton: AutoCareMascotFab(
+        tooltip: l10n.assistantFabLabel,
+        onPressed: () => context.push(AppRoutes.assistant),
+      ),
       items: [
         (icon: Icons.directions_car_outlined, label: l10n.navGarage),
         (icon: Icons.build_outlined, label: l10n.navMechanics),

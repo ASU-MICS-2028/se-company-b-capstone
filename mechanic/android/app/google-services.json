@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "550232921851",
+    "project_id": "nkenten-autocare",
+    "storage_bucket": "nkenten-autocare.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:550232921851:android:cc1a429adb38f615a7825e",
+        "android_client_info": {
+          "package_name": "com.nkenten.autocare_mechanic"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnD7WdwLY7FUuh2T-G1njPSld8ld8zIe8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:550232921851:android:66e4eae298c03d1ea7825e",
+        "android_client_info": {
+          "package_name": "com.nkenten.autocare_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnD7WdwLY7FUuh2T-G1njPSld8ld8zIe8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

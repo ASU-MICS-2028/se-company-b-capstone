@@ -1,8 +1,11 @@
 import 'package:autocare_mobile/app/di/injection.dart';
+import 'package:autocare_mobile/core/network/api_client.dart';
 import 'package:autocare_mobile/app/router/router_refresh.dart';
 import 'package:autocare_mobile/core/session/session_cubit.dart';
 import 'package:autocare_mobile/core/session/session_state.dart';
+import 'package:autocare_mobile/features/auth/data/verification_api.dart';
 import 'package:autocare_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:autocare_mobile/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:autocare_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:autocare_mobile/features/auth/presentation/pages/wrong_app_page.dart';
 import 'package:autocare_mobile/l10n/l10n.dart';
@@ -25,6 +28,9 @@ class MechanicRoutes {
   /// M0 · Type the code Nkenten texted you and set a password (D-015).
   static const String invite = '/invite';
 
+  /// A9 · Reset password, pushed from log-in.
+  static const String forgotPassword = '/forgot-password';
+
   /// M4–M7 · Job requests.
   static const String requests = '/requests';
 
@@ -43,11 +49,14 @@ class MechanicRouter {
     required SessionCubit sessionCubit,
     String initialLocation = MechanicRoutes.listing,
     AuthBloc Function()? authBlocFactory,
+    VerificationApi Function()? verificationApiFactory,
     MyListingCubit Function()? myListingCubitFactory,
     RequestsCubit Function()? requestsCubitFactory,
   }) {
     final refresh = GoRouterRefreshStream(sessionCubit.stream);
     final createAuthBloc = authBlocFactory ?? () => sl<AuthBloc>();
+    final verificationApi =
+        verificationApiFactory ?? () => VerificationApi(sl<ApiClient>());
     final createMyListingCubit =
         myListingCubitFactory ?? () => sl<MyListingCubit>();
     final createRequestsCubit =
@@ -63,7 +72,8 @@ class MechanicRouter {
 
         if (!session.isAuthenticated) {
           return location == MechanicRoutes.login ||
-                  location == MechanicRoutes.invite
+                  location == MechanicRoutes.invite ||
+                  location == MechanicRoutes.forgotPassword
               ? null
               : MechanicRoutes.login;
         }
@@ -75,6 +85,7 @@ class MechanicRouter {
         }
         if (location == MechanicRoutes.login ||
             location == MechanicRoutes.invite ||
+            location == MechanicRoutes.forgotPassword ||
             location == MechanicRoutes.driverApp) {
           return MechanicRoutes.listing;
         }
@@ -88,6 +99,8 @@ class MechanicRouter {
             child: LoginPage(
               forMechanics: true,
               onOpenInvite: () => context.push(MechanicRoutes.invite),
+              onForgotPassword: () =>
+                  context.push(MechanicRoutes.forgotPassword),
             ),
           ),
         ),
@@ -99,6 +112,13 @@ class MechanicRouter {
           ),
         ),
         GoRoute(
+          path: MechanicRoutes.forgotPassword,
+          builder: (context, state) => ForgotPasswordPage(
+            api: verificationApi(),
+            onBack: () => context.pop(),
+          ),
+        ),
+        GoRoute(
           path: MechanicRoutes.driverApp,
           builder: (context, state) => WrongAppPage(
             title: context.l10n.wrongAppDriverTitle,
@@ -107,19 +127,22 @@ class MechanicRouter {
           ),
         ),
         // The mechanic's two tabs (Figma sheet M): Requests, My listing.
+        // The requests live above the tabs, so the tab bar can badge them and
+        // a new one is announced on either tab.
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) =>
-              MechanicShell(navigationShell: navigationShell),
+              BlocProvider<RequestsCubit>(
+                create: (_) => createRequestsCubit()..load(),
+                lazy: false,
+                child: MechanicShell(navigationShell: navigationShell),
+              ),
           branches: [
             StatefulShellBranch(
               routes: [
                 GoRoute(
                   path: MechanicRoutes.requests,
-                  builder: (context, state) => BlocProvider<RequestsCubit>(
-                    create: (_) => createRequestsCubit()..load(),
-                    child: RequestsPage(
-                      onOpenListing: () => context.go(MechanicRoutes.listing),
-                    ),
+                  builder: (context, state) => RequestsPage(
+                    onOpenListing: () => context.go(MechanicRoutes.listing),
                   ),
                 ),
               ],

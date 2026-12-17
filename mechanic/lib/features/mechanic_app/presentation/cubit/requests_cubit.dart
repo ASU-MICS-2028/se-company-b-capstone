@@ -12,6 +12,7 @@ class RequestsCubit extends Cubit<RequestsState> {
 
   final JobRequestsRepository _repository;
   int _seq = 0;
+  bool _refreshing = false;
 
   /// First load: shows the loading state.
   Future<void> load() async {
@@ -38,21 +39,33 @@ class RequestsCubit extends Cubit<RequestsState> {
     }
   }
 
-  /// Pull to refresh, or the app coming back: keeps the list on screen.
-  Future<void> refresh() async {
+  /// Pull to refresh, or the app checking for new requests: keeps the list
+  /// on screen. A pending request that wasn't there before is an [arrival].
+  /// [quiet] (the background check) shows no error and doesn't stack calls.
+  Future<void> refresh({bool quiet = false}) async {
+    if (quiet && (_refreshing || state.status == RequestsStatus.loading)) {
+      return;
+    }
     if (state.status != RequestsStatus.loaded) return load();
+    _refreshing = true;
     final result = await _repository.getRequests();
+    _refreshing = false;
     if (isClosed) return;
     switch (result) {
       case Success(:final value):
         final ids = {for (final r in value) r.id};
+        final known = {for (final r in state.requests) r.id};
+        final fresh = value.where((r) => r.isPending && !known.contains(r.id));
         emit(
           state.copyWith(
             requests: value,
             expanded: state.expanded.where(ids.contains).toSet(),
+            // Newest first, so the first new one is the newest.
+            arrival: fresh.isEmpty ? null : (request: fresh.first, seq: ++_seq),
           ),
         );
       case Err(:final failure):
+        if (quiet) return;
         emit(
           state.copyWith(
             notice: _notice(RequestsNoticeKind.error, failure: failure),
@@ -60,6 +73,10 @@ class RequestsCubit extends Cubit<RequestsState> {
         );
     }
   }
+
+  /// A tapped push: open this request's details (M4e).
+  void showDetails(int id) =>
+      emit(state.copyWith(expanded: {...state.expanded, id}));
 
   void toggleDetails(int id) {
     final next = {...state.expanded};
@@ -107,11 +124,17 @@ class RequestsCubit extends Cubit<RequestsState> {
     switch (result) {
       case Success(:final value):
         emit(onDone(value));
-      case Err(:final failure) when failure.code == 'request_closed':
+      case Err(:final failure)
+          when failure.code == 'request_closed' ||
+              failure.code == 'request_cancelled':
         emit(
           state.copyWith(
             clearBusy: true,
-            notice: _notice(RequestsNoticeKind.closed),
+            notice: _notice(
+              failure.code == 'request_cancelled'
+                  ? RequestsNoticeKind.cancelled
+                  : RequestsNoticeKind.closed,
+            ),
           ),
         );
         await refresh();

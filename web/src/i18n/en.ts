@@ -40,6 +40,7 @@ export const en = {
   navLabel: 'Admin',
   navListings: 'Listings',
   navComplaints: 'Complaints',
+  navAssistant: 'Assistant usage',
   navComplaintsTitle: 'Complaints come after the demo (#126)',
   soon: 'Soon',
   signOut: 'Sign out',
@@ -141,6 +142,8 @@ export const en = {
   discardChanges: 'Discard changes',
   historyTitle: 'Change history',
   noHistory: 'No changes recorded yet.',
+  actorDeleted: 'Deleted account',
+  changeDetailsRemoved: 'Change details removed',
   actorSystem: 'System',
   actorYou: 'You',
   actorAdmin: (id: number) => `Admin #${id}`,
@@ -369,6 +372,41 @@ export const en = {
   typeAgain: 'Type it again',
   passwordsDiffer: "The two passwords don't match.",
   setPasswordAndSignIn: 'Set password and sign in',
+  // Assistant usage
+  assistantUsageTitle: 'Assistant usage',
+  assistantUsageIntro:
+    'What kind of messages the AutoCare assistant gets. Counts only: no message, photo, recording, location or driver is stored for this.',
+  usageRangeAria: 'Period',
+  usageLastDays: (n: number) => `Last ${n} days`,
+  usageLoading: 'Loading usage…',
+  usageLoadError: 'Could not load assistant usage.',
+  usageAnswered: 'Answered',
+  usageErrors: 'Failed (assistant busy)',
+  usageLimited: 'Over the daily limit',
+  usageSearched: 'Searched for mechanics',
+  usageNeedsLocation: 'Asked for a location',
+  usageLatency: 'Average time to answer',
+  usageSeconds: (s: string) => `${s} s`,
+  usageByDay: 'By day',
+  usageByInput: 'What drivers sent',
+  usageByTopic: 'Topic',
+  usageByUrgency: 'Urgency',
+  usageDay: 'Day',
+  usageCount: 'Messages',
+  usageKind: 'Kind',
+  usageInputs: { text: 'Text', photo: 'Photo', sound: 'Engine sound' } as Record<string, string>,
+  usageTopics: {
+    brakes: 'Brakes',
+    engine: 'Engine',
+    electrical: 'Electrical',
+    tyres: 'Tyres',
+    cooling: 'Cooling',
+    other: 'Other',
+  } as Record<string, string>,
+  usageUrgencies: { none: 'No urgency', soon: 'See a mechanic soon', stop: 'Stop driving now' } as Record<
+    string,
+    string
+  >,
 }
 
 export type Messages = typeof en

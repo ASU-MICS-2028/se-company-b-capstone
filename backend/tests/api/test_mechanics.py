@@ -69,7 +69,7 @@ def test_service_categories_come_from_the_seed(client, db):
 
 def test_neighbourhoods_are_names_only(client, db):
     areas = client.get(f"{V}/neighbourhoods").json()
-    assert len(areas) == 12 and {"name": "Osu"} in areas
+    assert len(areas) == 15 and {"name": "Osu"} in areas
     assert all(set(a) == {"name"} for a in areas)  # centroids stay server-side
 
 

@@ -158,5 +158,38 @@ void main() {
         ),
       );
     });
-});
+
+    test('postMultipart refreshes on 401 and resends the files', () async {
+      var token = 'old';
+      final seen = <String>[];
+      final api = ApiClient(
+        client: MockClient((request) async {
+          seen.add(
+            '${request.headers[HttpHeaders.authorizationHeader]} '
+            '${request.body.contains('engine-bytes')}',
+          );
+          return token == 'old'
+              ? http.Response('{}', 401)
+              : http.Response(jsonEncode({'reply': 'ok'}), 200);
+        }),
+        baseUrl: 'http://localhost:8000',
+        tokenProvider: () async => token,
+        onRefresh: () async {
+          token = 'new';
+          return true;
+        },
+      );
+
+      final result = await api.postMultipart(
+        '/api/v1/assistant/messages',
+        authenticated: true,
+        files: () async => [
+          http.MultipartFile.fromBytes('audio', utf8.encode('engine-bytes')),
+        ],
+      );
+
+      expect(result, {'reply': 'ok'});
+      expect(seen, ['Bearer old true', 'Bearer new true']);
+    });
+  });
 }

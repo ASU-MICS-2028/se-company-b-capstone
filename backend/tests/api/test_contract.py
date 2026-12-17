@@ -13,8 +13,13 @@ REAL = {
     ("post", "/auth/register"),
     ("post", "/auth/login"),
     ("get", "/auth/me"),
+    ("delete", "/auth/me"),
     ("post", "/auth/refresh"),  # test_refresh.py
     ("post", "/auth/logout"),
+    ("post", "/auth/verify/send"),  # test_verification.py
+    ("post", "/auth/verify"),
+    ("post", "/auth/password/forgot"),
+    ("post", "/auth/password/reset"),
     ("get", "/vehicle-models"),
     ("get", "/vehicles"),
     ("post", "/vehicles"),
@@ -44,9 +49,29 @@ REAL = {
     ("get", "/mechanic/listing"),  # test_my_listing.py (#194)
     ("post", "/mechanic/requests/1/accept"),
     ("post", "/mechanic/requests/1/decline"),
+    ("post", "/assistant/messages"),  # test_assistant.py
+    ("post", "/mechanics/M01/requests"),  # test_driver_requests.py (#216)
+    ("get", "/me/requests"),
+    ("post", "/me/requests/1/cancel"),
+    ("get", "/admin/assistant/usage"),  # test_assistant_usage.py
+    ("post", "/admin/mechanics"),  # test_invites.py (#162)
+    ("post", "/admin/mechanics/M01/invite"),
+    ("post", "/auth/invites/check"),
+    ("post", "/auth/invites/accept"),
     ("put", "/vehicles/1/photo"),  # test_vehicle_photos.py (#204)
     ("get", "/vehicles/1/photo"),
     ("delete", "/vehicles/1/photo"),
+    ("get", "/admin/staff"),  # test_staff.py (#226)
+    ("post", "/admin/staff"),
+    ("patch", "/admin/staff/1"),
+    ("delete", "/admin/staff/1"),
+    ("post", "/admin/staff/1/invite"),
+    ("post", "/auth/staff-invites/check"),
+    ("post", "/auth/staff-invites/accept"),
+    ("get", "/admin/users"),  # test_insights.py (#226)
+    ("get", "/admin/usage"),
+    ("post", "/me/devices"),  # test_devices.py (push notifications)
+    ("delete", "/me/devices/t1"),
 }
 
 ROUTES = [

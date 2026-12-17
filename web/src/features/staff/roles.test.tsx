@@ -32,9 +32,9 @@ describe('role rules (#226)', () => {
 
 describe('the sidebar shows what each role can use', () => {
   it.each([
-    ['owner', ['Overview', 'Listings', 'Complaints', 'Usage', 'Users', 'Staff']],
-    ['reviewer', ['Overview', 'Listings', 'Complaints', 'Usage']],
-    ['viewer', ['Overview', 'Listings', 'Complaints', 'Usage']],
+    ['owner', ['Overview', 'Listings', 'Complaints', 'Usage', 'Assistant usage', 'Users', 'Staff']],
+    ['reviewer', ['Overview', 'Listings', 'Complaints', 'Usage', 'Assistant usage']],
+    ['viewer', ['Overview', 'Listings', 'Complaints', 'Usage', 'Assistant usage']],
   ] as const)('%s', async (role, items) => {
     stubApi(({ url }) => (url === '/api/v1/admin/usage' ? json(200, usage()) : undefined))
     renderAs(role, '/')

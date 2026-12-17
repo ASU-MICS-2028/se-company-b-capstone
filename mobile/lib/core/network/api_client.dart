@@ -25,6 +25,7 @@ class ApiClient {
     this.tokenProvider,
     this.onUnauthorized,
     this.onRefresh,
+    this.onVerificationRequired,
     this.timeout = const Duration(seconds: 10),
   }) : _client = client,
        _baseUri = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/');
@@ -34,6 +35,9 @@ class ApiClient {
   final TokenProvider? tokenProvider;
   final UnauthorizedHandler? onUnauthorized;
   final RefreshHandler? onRefresh;
+
+  /// Called when the API says the account still needs its sign-up code (403).
+  final UnauthorizedHandler? onVerificationRequired;
   final Duration timeout;
 
   Future<Map<String, dynamic>> getJson(
@@ -120,6 +124,32 @@ class ApiClient {
     return _decodeObject(response, authenticated: authenticated);
   }
 
+  /// POST `multipart/form-data` (text fields plus files) and decode the JSON
+  /// object reply. Uploads get a longer [timeout] than JSON calls. [files] is
+  /// a builder because a multipart body can be sent only once and a 401 retry
+  /// after a session refresh needs fresh file streams.
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    Map<String, String> fields = const {},
+    Future<List<http.MultipartFile>> Function()? files,
+    bool authenticated = false,
+    Duration timeout = const Duration(seconds: 60),
+  }) async {
+    final uri = _resolve(path);
+    final response = await _authed(
+      (headers) async {
+        final request = http.MultipartRequest('POST', uri)
+          ..headers.addAll(headers)
+          ..fields.addAll(fields)
+          ..files.addAll(files == null ? const [] : await files());
+        return http.Response.fromStream(await _client.send(request));
+      },
+      authenticated: authenticated,
+      timeout: timeout,
+    );
+    return _decodeObject(response, authenticated: authenticated);
+  }
+
   /// PUT a raw body, such as an image, and decode the JSON object reply.
   Future<Map<String, dynamic>> putBytes(
     String path, {
@@ -155,11 +185,20 @@ class ApiClient {
     return response.bodyBytes;
   }
 
-  Future<void> delete(String path, {bool authenticated = false}) async {
+  Future<void> delete(
+    String path, {
+    bool authenticated = false,
+    Map<String, dynamic>? body,
+  }) async {
     final uri = _resolve(path);
     final response = await _authed(
-      (headers) => _client.delete(uri, headers: headers),
+      (headers) => _client.delete(
+        uri,
+        headers: headers,
+        body: body == null ? null : jsonEncode(body),
+      ),
       authenticated: authenticated,
+      hasBody: body != null,
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       await _notifyIfUnauthorized(response, authenticated: authenticated);
@@ -286,6 +325,12 @@ class ApiClient {
         response.statusCode == HttpStatus.unauthorized &&
         onUnauthorized != null) {
       await onUnauthorized!();
+    }
+    if (authenticated &&
+        response.statusCode == HttpStatus.forbidden &&
+        onVerificationRequired != null &&
+        _parseApiError(response).code == 'verification_required') {
+      await onVerificationRequired!();
     }
   }
 

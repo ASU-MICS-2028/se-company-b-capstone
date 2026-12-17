@@ -6,7 +6,7 @@ import { useAuth } from '../features/auth/authContext'
 import { useT } from '../i18n/i18nContext'
 import { LanguageToggle } from '../i18n/LanguageToggle'
 
-type NavKey = 'navOverview' | 'navListings' | 'navComplaints' | 'navUsage' | 'navUsers' | 'navStaff'
+type NavKey = 'navOverview' | 'navListings' | 'navComplaints' | 'navUsage' | 'navUsers' | 'navStaff' | 'navAssistant'
 type Item = { to: string; label: NavKey; icon: string; owner?: boolean; end?: boolean }
 
 // Simple line icons (24×24), drawn with strokes in index.css.
@@ -16,6 +16,7 @@ const ICONS = {
   complaints: 'M12 3 2 21h20L12 3zM12 10v5M12 18v.5',
   usage: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',
+  assistant: 'M4 5h16v11H9l-5 4V5zM8 10h8M8 13h5',
   staff: 'M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3zM9 12l2 2 4-4',
 }
 
@@ -24,6 +25,7 @@ const ITEMS: Item[] = [
   { to: '/listings', label: 'navListings', icon: ICONS.listings },
   { to: '/complaints', label: 'navComplaints', icon: ICONS.complaints },
   { to: '/usage', label: 'navUsage', icon: ICONS.usage },
+  { to: '/assistant', label: 'navAssistant', icon: ICONS.assistant },
   { to: '/users', label: 'navUsers', icon: ICONS.users, owner: true },
   { to: '/staff', label: 'navStaff', icon: ICONS.staff, owner: true },
 ]

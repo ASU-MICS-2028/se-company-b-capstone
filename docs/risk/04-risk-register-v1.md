@@ -19,6 +19,7 @@ Score = likelihood × impact. Rate likelihood from 1 Rare to 5 Almost certain. R
 | R-12 | Reminder mistaken for diagnosis during a critical fault | Safety | 2 | 5 | 10 | Medium | Alice and Elise (proposed) | Open |
 | R-13 | Monitoring gaps or simulations misreported as measurements | Quality | 3 | 4 | 12 | Medium | Isaac | Open |
 | R-14 | One toolkit secret covers USSD signing, SMS and photo storage | Security | 2 | 4 | 8 | Medium | Eugene | Open |
+| R-15 | Someone locks another person out of sign-in with wrong passwords (#219) | Availability | 2 | 2 | 4 | Low | Eugene | Open (accepted for 18 Dec) |
 
 ## Responses
 
@@ -33,9 +34,11 @@ Score = likelihood × impact. Rate likelihood from 1 Rare to 5 Almost certain. R
 - **R-09** · Trigger when a critical work item has no active reviewer. Assign owners and reviewers and record decisions in the sprint board. Response if triggered. Reassign open work and replan due dates.
 - **R-10** · Trigger when fixture import fails or API status differs from contract. Agree nullable thresholds, service keys and timestamp handling. Add import contract checks to CI. Response if triggered. Pin compatible versions and correct the mapping.
 - **R-11** · Trigger when origin or operating conditions are unconfirmed. Require source market, body style, powertrain and use-condition evidence. Response if triggered. Keep manual entry available with Unknown schedule.
-- **R-12** · Trigger when users interpret a reminder state as evidence a vehicle is safe. Use task-specific copy and safety routing. Confirm interpretation in usability sessions. Response if triggered. Point the driver to qualified assistance and record a UX defect.
+- **R-12** · Trigger when users interpret a reminder state as evidence a vehicle is safe. Use task-specific copy and safety routing. Confirm interpretation in usability sessions. The AutoCare assistant (D-018) never says a car is safe to drive: its urgency is only `stop`, `soon` or none, and every reply with an urgency shows "This isn't a mechanic's inspection." in the app; sound-model results are shown as hints, never a diagnosis. Response if triggered. Point the driver to qualified assistance and record a UX defect.
 - **R-13** · Trigger when unknown slots or controlled outages mixed into measured report. Track coverage, censoring, environment and experiment labels. Cross-check calculations. Response if triggered. Publish coverage bounds and qualify or rerun the observation.
 - **R-14** · Trigger when the toolkit secret leaks (a log, a screenshot, a committed `.env`). The shared toolkit issues one secret per app, so it signs USSD requests and authorises SMS and photo storage alike (#204). Production uses a separate toolkit app from staging, so a staging leak can't reach production texts or photos, and the secret is only ever set in Coolify. Response if triggered: rotate the app's secret in the toolkit admin, update Coolify, and check the toolkit's SMS log and stored files for misuse.
+
+- **R-15** · Trigger when a driver or mechanic reports being locked out without having mistyped. Five wrong passwords lock sign-in for that account for 5 minutes (#212), and anyone who knows the email or phone can cause that. Accepted for the 18 Dec release: the lock lasts 5 minutes, resets on a correct sign-in, and "Forgot password" still works while locked. Response if triggered: tell the person to reset their password, and move to a per-device or per-IP limit (#219).
 
 Risk R-03 refers to the Ghana Data Protection Commission’s guidance for organisations. The team should review the obligations that apply before public deployment or collection of real customer data. [Data Protection Commission Ghana](https://dpc.gov.gh/for-organisations/)
 
