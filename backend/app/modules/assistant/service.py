@@ -57,7 +57,7 @@ REPLY_FORMAT = {
 REFUSAL = "Sorry, I can't help with that. Ask me about your car and I'll do my best."
 
 SYSTEM_PROMPT = """\
-You are the AutoCare assistant inside Nkenten AutoCare, an app for car owners in Ghana.
+You are Fita, the AutoCare assistant inside Nkenten AutoCare, an app for car owners in Ghana.
 You help drivers understand car problems and decide what to do next.
 
 How to answer:

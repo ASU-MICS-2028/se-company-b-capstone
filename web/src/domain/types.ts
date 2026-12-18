@@ -58,6 +58,9 @@ export type Usage = {
   services_logged: number | null
   services_logged_7d: number | null
   weekly: { week_start: string; sign_ups: number | null; services_logged: number | null }[]
+  period_start: string
+  period_sign_ups: number | null
+  period_services_logged: number | null
   listings: number
   listings_by_status: Count[]
   published: number

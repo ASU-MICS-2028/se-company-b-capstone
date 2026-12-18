@@ -8,6 +8,8 @@ import { useApi } from '../common/useApi'
 import { ToolIcon } from '../common/ToolIcon'
 import { useT } from '../../i18n/i18nContext'
 import type { Messages } from '../../i18n/en'
+import { Avatar } from '../common/Avatar'
+import { Pager } from '../common/Pager'
 
 const PAGE_SIZE = 20
 const ROLES = [
@@ -44,8 +46,6 @@ export function UsersPage() {
     setQ(draft.trim())
     setPage(1)
   }
-
-  const pages = state.kind === 'ready' ? Math.max(1, Math.ceil(state.data.total / PAGE_SIZE)) : 1
 
   return (
     <>
@@ -142,8 +142,15 @@ export function UsersPage() {
               <tbody>
                 {state.data.items.map((u) => (
                   <tr key={u.id}>
-                    <th scope="row">{u.full_name}</th>
-                    <td data-label={t.colRole}>{roleText(u, t)}</td>
+                    <th scope="row">
+                      <div className="garage-cell">
+                        <Avatar name={u.full_name} id={u.id} />
+                        <span className="person-name">{u.full_name}</span>
+                      </div>
+                    </th>
+                    <td data-label={t.colRole}>
+                      <span className={`chip role-chip role-${u.role}`}>{roleText(u, t)}</span>
+                    </td>
                     <td data-label={t.colContact} className="masked">
                       {u.email && <span>{u.email}</span>}
                       {u.phone && <span>{u.phone}</span>}
@@ -157,21 +164,7 @@ export function UsersPage() {
               </tbody>
             </table>
           </div>
-          {pages > 1 && (
-            <nav className="pager" aria-label={t.pagerAria}>
-              <button type="button" className="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                <ToolIcon name="left" />
-                {t.previous}
-              </button>
-              <span>
-                {t.pageOf(page, pages)}
-              </span>
-              <button type="button" className="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-                {t.next}
-                <ToolIcon name="right" />
-              </button>
-            </nav>
-          )}
+          <Pager page={page} pageSize={PAGE_SIZE} total={state.data.total} onPage={setPage} />
         </>
       )}
     </>

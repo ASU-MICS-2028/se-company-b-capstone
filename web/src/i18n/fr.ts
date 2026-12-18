@@ -373,6 +373,20 @@ export const fr: Messages = {
   typeAgain: 'Saisissez-le à nouveau',
   passwordsDiffer: 'Les deux mots de passe ne correspondent pas.',
   setPasswordAndSignIn: 'Enregistrer et se connecter',
+
+  showingRange: (from, to, total) => (total === 0 ? 'Aucun résultat' : `${from}–${to} sur ${total}`),
+  searchListings: 'Rechercher une fiche',
+  searchListingsPlaceholder: 'Rechercher par garage, identifiant ou quartier',
+  noSearchMatch: (text) => `Aucune fiche ne correspond à ${q(text)}.`,
+  clearSearch: 'Effacer la recherche',
+  periodLabel: 'Période',
+  lastWeeks: (n) => `${n} dernières semaines`,
+  weeksShort: (n) => `${n} sem.`,
+  fromDate: 'Depuis le',
+  periodSummary: (start) => `De la semaine du ${start} à aujourd'hui`,
+  periodSignUps: 'Nouveaux conducteurs sur la période',
+  periodServices: 'Entretiens enregistrés sur la période',
+  staffSummary: (active, invited) => `${active} ${active > 1 ? 'actifs' : 'actif'} · ${invited} ${invited > 1 ? 'invités' : 'invité'}`,
   assistantUsageTitle: "Utilisation de l'assistant",
   assistantUsageIntro:
     "Les types de messages que reçoit l'assistant AutoCare. Des chiffres seulement\u00a0: aucun message, photo, enregistrement, position ni conducteur n'est conservé pour cela.",
@@ -387,6 +401,21 @@ export const fr: Messages = {
   usageNeedsLocation: 'Position demandée',
   usageLatency: 'Temps de réponse moyen',
   usageSeconds: (s: string) => `${s}\u00a0s`,
+  daysShort: (n) => `${n} jours`,
+  assistantSince: (date) => `Depuis le ${date}`,
+  assistantEmpty: "Aucune question pour l'assistant pour le moment",
+  assistantEmptyBody: "Les chiffres apparaîtront ici dès que les conducteurs l'utiliseront.",
+  assistantAnsweredShare: 'Questions traitées',
+  assistantProblems: (errors, limited) =>
+    errors + limited === 0
+      ? 'Aucun échec et personne au-delà de la limite'
+      : `${errors} en échec · ${limited} au-delà de la limite quotidienne`,
+  assistantStopNote: (n) =>
+    n === 1
+      ? "L'assistant a conseillé à 1 conducteur de s'arrêter immédiatement."
+      : `L'assistant a conseillé à ${n} conducteurs de s'arrêter immédiatement.`,
+  assistantPerDay: 'Réponses par jour',
+  assistantDayTable: 'Jour par jour, avec les échecs',
   usageByDay: 'Par jour',
   usageByInput: 'Ce que les conducteurs envoient',
   usageByTopic: 'Sujet',

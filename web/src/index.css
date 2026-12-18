@@ -2815,3 +2815,228 @@ button.icon-button:hover {
     transform: rotate(5deg);
   }
 }
+
+/* ---- #226 follow-up: dropdowns, search, pages, period, people ----------------------- */
+
+/* Our own arrow with room around it, so it never touches the border. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234e5b5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px;
+  cursor: pointer;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 460px;
+  margin-top: 20px;
+  padding: 0 8px 0 14px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--soft);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+}
+
+.search-box input::-webkit-search-cancel-button {
+  display: none;
+}
+
+button.search-clear {
+  min-height: 36px;
+  width: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 20px;
+  box-shadow: none;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pager-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.period-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 4px;
+}
+
+.period-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.period-date input {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+}
+
+.period-summary {
+  margin: 8px 0 12px;
+  color: var(--muted);
+}
+
+.period-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
+}
+
+.person-name {
+  font-weight: 600;
+}
+
+.staff-summary {
+  margin: 4px 0 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.role-chip {
+  white-space: nowrap;
+}
+
+.role-driver {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.role-mechanic {
+  border-color: #c27c0e;
+  color: #8a5a00;
+}
+
+.role-admin {
+  border-color: #b4532a;
+  color: #8f3f1f;
+}
+
+@media (max-width: 800px) {
+  .search-box {
+    max-width: none;
+  }
+
+  .period-date {
+    margin-left: 0;
+  }
+
+  .pager {
+    justify-content: center;
+  }
+}
+
+/* Usage period: one compact segmented control instead of three big chips. */
+.period-bar {
+  gap: 10px;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.segmented button {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.segmented button:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  color: var(--ink);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgb(18 26 28 / 12%);
+}
+
+.period-date {
+  margin-left: 0;
+  font-size: 13px;
+}
+
+.period-date input {
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+/* Assistant usage: gauge beside the tiles. */
+.assistant-top {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) 1fr;
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+
+.assistant-top .stat-tiles {
+  margin: 0;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.assistant-stop {
+  margin: 0 0 20px;
+}
+
+.assistant-days {
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .assistant-top {
+    grid-template-columns: 1fr;
+  }
+}

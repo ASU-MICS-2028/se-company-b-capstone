@@ -15,7 +15,7 @@ function stubApi(login: () => Promise<Response>) {
   const fetchMock = vi.fn((url: string) => {
     if (url === '/api/v1/auth/login') return login()
     if (url === '/api/health') return json(200, { status: 'ok', version: 'test', db: 'ok' })
-    if (url === '/api/v1/admin/usage') return json(200, usage())
+    if (url.startsWith('/api/v1/admin/usage')) return json(200, usage())
     return json(200, { items: [], page: 1, page_size: 20, total: 0 })
   })
   vi.stubGlobal('fetch', fetchMock)

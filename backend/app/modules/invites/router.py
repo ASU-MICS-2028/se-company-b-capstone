@@ -21,7 +21,7 @@ from app.core.clock import Now
 from app.core.db import DbSession
 from app.core.errors import ERRORS, ApiError
 from app.modules.auth import repository as users
-from app.modules.auth.deps import CurrentUser, require_role
+from app.modules.auth.deps import CurrentUser
 from app.modules.auth.models import User
 from app.modules.auth.schemas import TokenOut, normalise_phone
 from app.modules.auth.security import hash_password
@@ -30,9 +30,10 @@ from app.modules.invites.models import MechanicInvite
 from app.modules.mechanics import repository, service
 from app.modules.mechanics.models import Mechanic, MechanicService, Neighbourhood
 from app.modules.mechanics.schemas import AdminMechanicOut
+from app.modules.staff.rbac import WRITE, require_staff
 
 admin = APIRouter(
-    prefix="/admin", tags=["admin"], responses=ERRORS, dependencies=[require_role("admin")]
+    prefix="/admin", tags=["admin"], responses=ERRORS, dependencies=[require_staff(*WRITE)]
 )
 public = APIRouter(prefix="/auth/invites", tags=["auth"], responses=ERRORS)
 

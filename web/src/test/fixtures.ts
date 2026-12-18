@@ -66,6 +66,9 @@ export function usage(overrides: Partial<Usage> = {}): Usage {
       { week_start: '2026-12-07', sign_ups: 7, services_logged: 0 },
       { week_start: '2026-12-14', sign_ups: null, services_logged: 0 },
     ],
+    period_start: '2026-12-07',
+    period_sign_ups: 7,
+    period_services_logged: 0,
     listings: 10,
     listings_by_status: [
       { label: 'assessed', count: 4 },

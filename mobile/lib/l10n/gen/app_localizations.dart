@@ -3023,19 +3023,19 @@ abstract class AppLocalizations {
   /// No description provided for @assistantFabLabel.
   ///
   /// In en, this message translates to:
-  /// **'Ask AutoCare assistant'**
+  /// **'Ask Fita'**
   String get assistantFabLabel;
 
   /// No description provided for @assistantTitle.
   ///
   /// In en, this message translates to:
-  /// **'AutoCare assistant'**
+  /// **'Fita'**
   String get assistantTitle;
 
   /// No description provided for @assistantGreeting.
   ///
   /// In en, this message translates to:
-  /// **'Hi! I\'m your AutoCare assistant. Tell me what\'s wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I\'ll help you figure it out.'**
+  /// **'Hi! I\'m Fita, your AutoCare assistant. Tell me what\'s wrong with your car, record the engine sound, or snap a photo of a warning light or part, and I\'ll help you figure it out.'**
   String get assistantGreeting;
 
   /// No description provided for @assistantSuggestNoise.
@@ -3125,7 +3125,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantTyping.
   ///
   /// In en, this message translates to:
-  /// **'AutoCare is thinking…'**
+  /// **'Fita is thinking…'**
   String get assistantTyping;
 
   /// No description provided for @assistantSoundMatch.
@@ -3149,7 +3149,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'The assistant isn\'t available right now. Please try again in a few minutes.'**
+  /// **'Fita isn\'t available right now. Please try again in a few minutes.'**
   String get assistantUnavailable;
 
   /// No description provided for @assistantAttachmentMissing.

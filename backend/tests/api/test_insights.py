@@ -96,3 +96,18 @@ def test_usage_counts_and_trends(client, db, owner):  # noqa: F811
     assert sum(statuses.values()) == 10
     jobs = {c["label"]: c["count"] for c in body["job_requests_by_status"]}
     assert jobs["pending"] >= 1
+
+
+def test_usage_period_can_be_chosen(client, db, owner):  # noqa: F811
+    drivers(client, db, 5)
+    drivers(client, db, 6, weeks_ago=10)
+    four = client.get(f"{V}/admin/usage", params={"weeks": 4}, headers=owner).json()
+    assert len(four["weekly"]) == 4 and four["period_start"] == "2026-11-23"
+    assert four["period_sign_ups"] == 5  # the 6 from 10 weeks ago are outside
+    twelve = client.get(f"{V}/admin/usage", params={"weeks": 12}, headers=owner).json()
+    assert twelve["period_sign_ups"] == 11
+    since = client.get(f"{V}/admin/usage", params={"since": "2026-12-01"}, headers=owner).json()
+    assert since["period_start"] == "2026-11-30" and len(since["weekly"]) == 3
+    future = client.get(f"{V}/admin/usage", params={"since": "2027-01-01"}, headers=owner)
+    assert future.status_code == 400 and future.json()["error"]["code"] == "future_date"
+    assert client.get(f"{V}/admin/usage", params={"weeks": 60}, headers=owner).status_code == 422
