@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.2"><img alt="Release v0.3.2" src="https://img.shields.io/badge/release-v0.3.2-1e5f66?style=flat-square"></a>
+  <a href="https://github.com/ASU-MICS-2028/se-company-b-capstone/tree/v0.3.3"><img alt="Version v0.3.3" src="https://img.shields.io/badge/version-v0.3.3-1e5f66?style=flat-square"></a>
   <img alt="ASERC 18 Dec 2026" src="https://img.shields.io/badge/ASERC-18_Dec_2026-1e5f66?style=flat-square">
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-22313f?style=flat-square">
   <img alt="Flutter" src="https://img.shields.io/badge/apps-Flutter-22313f?style=flat-square">
@@ -42,7 +42,7 @@ Kojo is a mechanic. He trained through a seven-year apprenticeship and has no ce
 
 AutoCare connects the two. Ama gets reminders that say *why* a service is due, and she finds mechanics near her whose skills a Nkenten admin has **assessed in practice**, with the date and the assessor on record. A driver with no data can still reach a mechanic by dialling the class's shared USSD code.
 
-**Status:** [v0.3.2](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.2) is on production for the Ashesi Software Engineering Research Conference (ASERC) on 18 Dec 2026. The personas, workflows and requirements are in [docs/requirements/ux-and-requirements.md](docs/requirements/ux-and-requirements.md).
+**Status:** [v0.3.3](https://github.com/ASU-MICS-2028/se-company-b-capstone/tree/v0.3.3) is on production for the Ashesi Software Engineering Research Conference (ASERC) on 18 Dec 2026. The personas, workflows and requirements are in [docs/requirements/ux-and-requirements.md](docs/requirements/ux-and-requirements.md).
 
 ## How it works
 
@@ -65,14 +65,14 @@ Without data, a driver dials **`*920*260#`**, chooses **0. AutoCare**, picks a s
 | **Rules** | Sourced reminder rules for the Toyota Corolla, Toyota Camry and Honda CR-V; mechanic filters, ranking and fallbacks |
 | **Availability (NFR-09)** | Over 72 hours on staging, 10 to 13 Dec: health 99.93%, reminders 99.72%, search 99.54%, against a target of 99.0%. No outage lasted longer than one minute ([results](docs/test/09-availability-results.md)) |
 | **Response time (NFR-01)** | 99.8% of 922 server-side responses under 500 ms (target 95%); reminders and search p95 110 ms ([results](docs/test/10-performance-results.md)) |
-| **Tests at v0.3.1** | Backend 455, driver app 292, mechanic app 64, admin console 141, from green CI runs on `dev`; every pull request runs them |
+| **Tests at v0.3.3** | Backend 459 and admin console 145 (green CI runs on the v0.3.3 commit); driver app 292 and mechanic app 64 (green runs at v0.3.2; the apps are unchanged in v0.3.3). Every pull request runs them |
 | **Languages** | English and French in the apps and the admin console ([ADR-008](docs/adr/008-english-and-french.md)) |
 
 ## Try it
 
 | What | Where |
 |---|---|
-| Driver and mechanic apps (Android) | [v0.3.2 release](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.2): `autocare-driver-v0.3.2.apk` and `autocare-mechanic-v0.3.2.apk` |
+| Driver and mechanic apps (Android) | [v0.3.2 release](https://github.com/ASU-MICS-2028/se-company-b-capstone/releases/tag/v0.3.2): `autocare-driver-v0.3.2.apk` and `autocare-mechanic-v0.3.2.apk`. v0.3.3 changed only the admin console, so these are the current apps |
 | Admin console | <https://autocare-prod.mesorablocks.online>. Admin accounts are created by the team on request |
 | USSD | Dial `*920*260#` and choose `0` |
 | Staging (the `staging` branch) | <https://autocare.mesorablocks.online> |
