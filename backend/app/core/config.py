@@ -19,10 +19,10 @@ class Settings(BaseSettings):
     # Signs access tokens. MUST be set (long random string) outside dev/test.
     secret_key: str = DEV_SECRET
     token_ttl_minutes: int = 12 * 60
-    # Shared USSD gateway app secret (https://ussd.mesorablocks.online). Empty = USSD off (503).
+    # Shared USSD gateway app secret (https://kit.asumics.online). Empty = USSD off (503).
     ussd_gateway_secret: str = ""
     # Shared class toolkit for SMS and file storage (#204). Unset = SMS skipped, photos off.
-    toolkit_url: str = "https://kit.mesorablocks.online"
+    toolkit_url: str = "https://kit.asumics.online"
     toolkit_app_id: str = ""
     toolkit_app_secret: str = ""
     # Firebase service account for push notifications: the JSON itself, or a path to it.

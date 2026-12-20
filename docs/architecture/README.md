@@ -38,8 +38,8 @@ C4Context
 
   System_Ext(manuals, "Manufacturer maintenance guides", "Toyota US and Honda Canada schedules. Curated into the rule seed, not called at runtime.")
   System_Ext(geo, "Phone location services", "Optional, consent-based device location.")
-  System_Ext(kit, "Shared class toolkit", "kit.mesorablocks.online. SMS (Nalo) and file storage (Cloudflare R2) behind one app id and secret.")
-  System_Ext(ussd, "Shared USSD gateway", "ussd.mesorablocks.online, *920*260#, AutoCare is option 0 (D-011). For drivers without mobile data.")
+  System_Ext(kit, "Shared class toolkit", "kit.asumics.online. SMS (Nalo) and file storage (Cloudflare R2) behind one app id and secret.")
+  System_Ext(ussd, "Shared USSD gateway", "kit.asumics.online, *920*260#, AutoCare is option 0 (D-011). For drivers without mobile data.")
   System_Ext(maps, "Maps / geocoding service (future)", "Map view and address lookup. MVP uses a fixed neighbourhood list.")
 
   Rel(driver, autocare, "Uses the Flutter app", "iOS / Android, HTTPS")
