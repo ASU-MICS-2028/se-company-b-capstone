@@ -40,8 +40,9 @@ def test_sms_request_shape_and_failure(monkeypatch):
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     assert toolkit.send_sms("0241234567", "hi") is True
     req = sent[0]
-    assert req.full_url == "https://kit.mesorablocks.online/api/apps/app1/sms"
+    assert req.full_url == "https://kit.asumics.online/api/apps/app1/sms"
     assert req.get_header("X-app-secret") == "s3cret"
+    assert req.get_header("User-agent") == "AutoCare"
     assert json.loads(req.data) == {"to": "0241234567", "message": "hi"}
 
     def down(req, timeout):
