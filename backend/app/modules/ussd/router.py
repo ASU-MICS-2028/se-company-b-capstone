@@ -1,4 +1,4 @@
-"""AutoCare's endpoint on the shared USSD gateway (https://ussd.mesorablocks.online).
+"""AutoCare's endpoint on the shared USSD gateway (https://kit.asumics.online).
 
 The gateway signs each request with our app secret; anything unsigned, wrongly signed or
 older than five minutes gets 401. The phone number is never logged (MT-15). It is stored

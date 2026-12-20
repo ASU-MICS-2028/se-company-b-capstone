@@ -1,4 +1,4 @@
-"""Client for the class's shared toolkit (https://kit.mesorablocks.online): SMS and file
+"""Client for the class's shared toolkit (https://kit.asumics.online): SMS and file
 storage (#204). AutoCare is app TOOLKIT_APP_ID there, with its own secret.
 
 Standard library only. With TOOLKIT_APP_ID or TOOLKIT_APP_SECRET unset (dev, CI, tests), SMS
@@ -33,7 +33,12 @@ def _call(method: str, path: str, body: bytes | None = None, ctype: str = "appli
         f"{s.toolkit_url}/api/apps/{s.toolkit_app_id}{path}",
         data=body,
         method=method,
-        headers={"X-App-Secret": s.toolkit_app_secret, "Content-Type": ctype},
+        # The toolkit's Cloudflare rejects urllib's default User-Agent (error 1010).
+        headers={
+            "X-App-Secret": s.toolkit_app_secret,
+            "Content-Type": ctype,
+            "User-Agent": "AutoCare",
+        },
     )
     with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
         data = res.read()
