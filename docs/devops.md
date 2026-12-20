@@ -99,7 +99,7 @@ Done on 2026-12-03. Kept here so the setup can be rebuilt.
    - `APP_ENV`: `staging` (default)
    - `DEMO_MODE`: `true` (default)
    - `USSD_GATEWAY_SECRET`: the AutoCare app's secret in the shared USSD gateway. Empty = `/api/v1/ussd` answers 503 `ussd_disabled`.
-   - `TOOLKIT_APP_ID`, `TOOLKIT_APP_SECRET`: this environment's app in the shared toolkit (kit.mesorablocks.online), used for SMS and car photos. Production uses its own toolkit app, never staging's (R-14). Empty = SMS skipped, photos off.
+   - `TOOLKIT_APP_ID`, `TOOLKIT_APP_SECRET`: this environment's app in the shared toolkit (kit.asumics.online), used for SMS and car photos. Production uses its own toolkit app, never staging's (R-14). Empty = SMS skipped, photos off.
    - `docker-compose.yml` must list every variable the API reads: Coolify only passes the ones named there.
 5. **Deploy.** Coolify's *Auto deploy* needs a webhook or GitHub App, and this app has neither, so `deploy-staging.yml` triggers deploys instead. Create an API token with *deploy* permission (Keys & Tokens) and store it as the `COOLIFY_TOKEN` repo secret.
 
